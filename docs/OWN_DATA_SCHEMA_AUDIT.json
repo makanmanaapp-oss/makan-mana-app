@@ -1,0 +1,86 @@
+{
+  "audited_project": "qtagsqtxnmdboicbmgmq",
+  "scope": "read-only schema metadata and counts; no private records copied",
+  "postgres": "PostgreSQL 17.6 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+  "inventory": {
+    "total": 27,
+    "published": 1,
+    "missing_canonical": 1,
+    "duplicate_canonical_groups": 0
+  },
+  "indexes": [
+    {
+      "indexdef": "CREATE UNIQUE INDEX merchant_place_memberships_pkey ON public.merchant_place_memberships USING btree (id)",
+      "indexname": "merchant_place_memberships_pkey",
+      "tablename": "merchant_place_memberships",
+      "schemaname": "public",
+      "tablespace": null
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX merchant_place_memberships_one_active_uidx ON public.merchant_place_memberships USING btree (merchant_account_id, registry_id) WHERE (status = 'active'::text)",
+      "indexname": "merchant_place_memberships_one_active_uidx",
+      "tablename": "merchant_place_memberships",
+      "schemaname": "public",
+      "tablespace": null
+    },
+    {
+      "indexdef": "CREATE INDEX merchant_place_memberships_registry_idx ON public.merchant_place_memberships USING btree (registry_id, status, role, updated_at DESC)",
+      "indexname": "merchant_place_memberships_registry_idx",
+      "tablename": "merchant_place_memberships",
+      "schemaname": "public",
+      "tablespace": null
+    },
+    {
+      "indexdef": "CREATE INDEX merchant_place_memberships_account_idx ON public.merchant_place_memberships USING btree (merchant_account_id, status, updated_at DESC)",
+      "indexname": "merchant_place_memberships_account_idx",
+      "tablename": "merchant_place_memberships",
+      "schemaname": "public",
+      "tablespace": null
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX place_registry_master_pkey ON public.place_registry_master USING btree (id)",
+      "indexname": "place_registry_master_pkey",
+      "tablename": "place_registry_master",
+      "schemaname": "public",
+      "tablespace": null
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX place_registry_master_firebase_id_key ON public.place_registry_master USING btree (firebase_id)",
+      "indexname": "place_registry_master_firebase_id_key",
+      "tablename": "place_registry_master",
+      "schemaname": "public",
+      "tablespace": null
+    },
+    {
+      "indexdef": "CREATE INDEX place_registry_master_area_idx ON public.place_registry_master USING btree (area_id, registry_status, updated_at DESC)",
+      "indexname": "place_registry_master_area_idx",
+      "tablename": "place_registry_master",
+      "schemaname": "public",
+      "tablespace": null
+    },
+    {
+      "indexdef": "CREATE INDEX place_registry_master_status_idx ON public.place_registry_master USING btree (registry_status, business_status, updated_at DESC)",
+      "indexname": "place_registry_master_status_idx",
+      "tablename": "place_registry_master",
+      "schemaname": "public",
+      "tablespace": null
+    },
+    {
+      "indexdef": "CREATE INDEX place_registry_master_name_idx ON public.place_registry_master USING btree (display_name)",
+      "indexname": "place_registry_master_name_idx",
+      "tablename": "place_registry_master",
+      "schemaname": "public",
+      "tablespace": null
+    },
+    {
+      "indexdef": "CREATE INDEX place_registry_master_source_update_idx ON public.place_registry_master USING btree (source_update_available, source_updated_at DESC)",
+      "indexname": "place_registry_master_source_update_idx",
+      "tablename": "place_registry_master",
+      "schemaname": "public",
+      "tablespace": null
+    }
+  ],
+  "existing_workflow": "merchant_submit_claim / merchant_admin_review_claim / merchant_admin_manage_membership",
+  "new_authority": "Existing place_registry_master retained; own_data_publications is a derived reviewed projection",
+  "live_changes": false
+}

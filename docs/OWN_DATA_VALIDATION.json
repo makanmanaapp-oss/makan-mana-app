@@ -1,0 +1,37 @@
+{
+  "checkpoint": "STEP4_OWN_DATA_FOUNDATION_ISOLATED_VALIDATED",
+  "parent_commit": "93d13eec184dfcb694e333652a8bc8c7a4c656a6",
+  "node": "22.23.4",
+  "pglite": "0.5.14",
+  "supabase_cli": "3.0.0",
+  "tests": {
+    "pass": 30,
+    "fail": 0,
+    "skip": 0,
+    "parent_tests": 1,
+    "leaf_tests": 29
+  },
+  "test_log_sha256": "d75c67f4e1992a936e095af81588e931c1019bfbcbab68b34de62274af08747e",
+  "tested_files_sha256": {
+    "own-data/src/client.mjs": "8d9cc22d86796f0b8b5cada5279847af3f34d46d12e187225b5a253240d51183",
+    "own-data/src/merchant-match.mjs": "920278036599d3ce85f5ea5b64ae4fcffa724b543fd95c29abb2729e4953b648",
+    "own-data/src/merchant-review.mjs": "35957a7e3aaa1c7b25f8e7d4d6753845cb680362df7f27398b197a0b76e5efa1",
+    "own-data/test/client-merchant.test.mjs": "92220dc47999e5cb86c02828be41c2140d80de1c069cf318952e4ec4673c2147",
+    "own-data/test/control-center.fixture.sql": "a2321b929f44cb9b4b442b6222bffa648c530d55c01160a63bee93254c5e4f2a",
+    "own-data/test/publication.test.mjs": "3830a5fe976033d22aaf1fa1359d88223fc61fc407cf4f1f4bcd9fca4f7413b1",
+    "supabase/migrations/20261102181343_own_data_publication_boundary.sql": "300b66edfc29a0133f00dfae485163e4dec6ef144feccd342d9f90d1d582b12c"
+  },
+  "android_flutter_firebase_functions_runtime_unchanged": true,
+  "live_schema_changes": false,
+  "live_record_changes": false,
+  "new_paid_resources": false,
+  "native_postgres_full_schema_rehearsal": "NOT_RUN",
+  "native_concurrency": "NOT_RUN",
+  "postgrest_http": "NOT_RUN",
+  "flutter_direct_adapter": "NOT_IMPLEMENTED",
+  "explore_map": "NOT_IMPLEMENTED",
+  "google_retirement": false,
+  "firebase_retirement": false,
+  "device_e2e": "NOT_RUN",
+  "github_ci": "PREPARED_NOT_RUN"
+}

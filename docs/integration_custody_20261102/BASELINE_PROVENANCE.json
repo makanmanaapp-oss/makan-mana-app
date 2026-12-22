@@ -1,0 +1,21 @@
+{
+  "prepared_date": "2026-11-02",
+  "timezone": "Asia/Kuala_Lumpur",
+  "source_version": "0.1.9+18",
+  "original_source_sha_reported": "ceeee5cecb472f8ecdf40b6833b554d65d302edb",
+  "original_branch_reported": "feat/featured-shop-banner-20260921",
+  "original_source_git_objects_present": false,
+  "history_type": "RECONSTRUCTED_SNAPSHOT_IMPORT",
+  "recovery_archive_sha256": "43a2ae2d74c21cb4461044a36675b4c0af64bb02a3ac47ce72fafc559c6ee331",
+  "verified_source_files": 1075,
+  "reconstructed_baseline_commit": "3dfdf360d5fa231c905da063e00644bd46b395cc",
+  "reconstructed_baseline_tree": "18f7ff71cebe049d678a2adae36397d3357ad24c",
+  "integration_branch": "upgrade/own-data-phase1-20261102",
+  "source_runtime_modified": false,
+  "pr31_patch_applied": false,
+  "live_play_match": "UNVERIFIED",
+  "build_or_app_tests_run": false,
+  "production_changes": false,
+  "remote_configured": false,
+  "push_performed": false
+}

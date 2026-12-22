@@ -1,0 +1,146 @@
+import 'dart:convert';
+
+enum OwnDataProblem { unavailable, invalidResponse, areaTooLarge }
+
+class OwnDataException implements Exception {
+  const OwnDataException(this.problem);
+  final OwnDataProblem problem;
+}
+
+class OwnDataBounds {
+  const OwnDataBounds(this.south, this.north, this.west, this.east);
+  final double south, north, west, east;
+  bool get valid =>
+      [south, north, west, east].every((v) => v.isFinite) &&
+      south >= -90 &&
+      north <= 90 &&
+      west >= -180 &&
+      east <= 180 &&
+      north > south &&
+      east > west;
+  bool get searchable => valid && north - south <= 1 && east - west <= 1;
+  bool contains(OwnDataPlace p) =>
+      p.latitude >= south &&
+      p.latitude <= north &&
+      p.longitude >= west &&
+      p.longitude <= east;
+  @override
+  bool operator ==(Object other) =>
+      other is OwnDataBounds &&
+      south == other.south &&
+      north == other.north &&
+      west == other.west &&
+      east == other.east;
+  @override
+  int get hashCode => Object.hash(south, north, west, east);
+}
+
+/// Typed public projection, with no retained source/private payload.
+class OwnDataPlace {
+  const OwnDataPlace({
+    required this.publicationId,
+    required this.canonicalId,
+    required this.name,
+    required this.latitude,
+    required this.longitude,
+    required this.businessStatus,
+    required this.halalStatus,
+    required this.publishedAt,
+    this.branch,
+    this.address,
+    this.category,
+    this.priceRange,
+  });
+  final String publicationId, canonicalId, name, businessStatus, halalStatus;
+  final String? branch, address, category, priceRange;
+  final double latitude, longitude;
+  final DateTime publishedAt;
+  factory OwnDataPlace.fromJson(Map<String, dynamic> row) {
+    Never invalid() =>
+        throw const OwnDataException(OwnDataProblem.invalidResponse);
+    String? text(String key, int max, {bool required = false}) {
+      final v = row[key];
+      if (v == null && !required) return null;
+      if (v is! String || v.trim().isEmpty || v.length > max) invalid();
+      return v;
+    }
+
+    final id = text('canonical_place_id', 256, required: true)!;
+    final publication = text('publication_id', 36, required: true)!;
+    if (id.trim() != id ||
+        !RegExp(
+          r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+        ).hasMatch(publication)) {
+      invalid();
+    }
+    final lat = row['latitude'], lng = row['longitude'];
+    if (lat is! num ||
+        lng is! num ||
+        !lat.isFinite ||
+        !lng.isFinite ||
+        lat.abs() > 90 ||
+        lng.abs() > 180 ||
+        (lat == 0 && lng == 0)) {
+      invalid();
+    }
+    final business = text('business_status', 30, required: true)!;
+    final halal = text('halal_status', 30, required: true)!;
+    final price = text('price_range', 30);
+    if (!['active', 'temporarily_closed'].contains(business) ||
+        ![
+          'verified_halal',
+          'muslim_owned',
+          'pork_free',
+          'not_halal',
+          'unknown',
+        ].contains(halal) ||
+        (price != null &&
+            !['budget', 'mid', 'premium', 'luxury', 'unknown']
+                .contains(price))) {
+      invalid();
+    }
+    final published = DateTime.tryParse(
+      text('published_at', 64, required: true)!,
+    );
+    if (published == null) invalid();
+    return OwnDataPlace(
+      publicationId: publication,
+      canonicalId: id,
+      name: text('display_name', 200, required: true)!,
+      latitude: lat.toDouble(),
+      longitude: lng.toDouble(),
+      businessStatus: business,
+      halalStatus: halal,
+      publishedAt: published,
+      branch: text('branch_name', 512),
+      address: text('address', 4096),
+      category: text('primary_category', 256),
+      priceRange: price,
+    );
+  }
+}
+
+/// PostgreSQL C collation compares UTF-8 bytes, not Dart UTF-16 code units.
+int compareCanonicalIds(String a, String b) {
+  final x = utf8.encode(a), y = utf8.encode(b);
+  for (var i = 0; i < x.length && i < y.length; i++) {
+    if (x[i] != y[i]) return x[i].compareTo(y[i]);
+  }
+  return x.length.compareTo(y.length);
+}
+
+class OwnDataPage {
+  OwnDataPage(List<OwnDataPlace> places, this.nextCursor)
+      : places = List.unmodifiable(places);
+  final List<OwnDataPlace> places;
+  final String? nextCursor;
+}
+
+abstract interface class OwnDataRepository {
+  Future<OwnDataPage> area(
+    OwnDataBounds bounds, {
+    String after = '',
+    int limit = 50,
+  });
+  Future<OwnDataPlace?> detail(String canonicalId);
+}

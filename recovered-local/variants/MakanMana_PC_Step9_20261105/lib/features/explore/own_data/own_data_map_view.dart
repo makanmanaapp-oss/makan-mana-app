@@ -1,0 +1,26 @@
+import 'package:flutter/widgets.dart';
+import '../../../core/own_data/own_data_place.dart';
+
+class OwnDataFocus {
+  const OwnDataFocus(this.latitude, this.longitude, this.revision);
+  final double latitude, longitude;
+  final int revision;
+}
+
+class OwnDataMapView {
+  const OwnDataMapView({
+    required this.places,
+    required this.onViewport,
+    required this.onSelect,
+    required this.onStatus,
+    this.focus,
+  });
+  final List<OwnDataPlace> places;
+  final void Function(OwnDataBounds) onViewport;
+  final void Function(String) onSelect;
+  final void Function({required bool ready, required bool failed}) onStatus;
+  final OwnDataFocus? focus;
+}
+
+typedef OwnDataMapBuilder = Widget Function(
+    BuildContext context, OwnDataMapView view);

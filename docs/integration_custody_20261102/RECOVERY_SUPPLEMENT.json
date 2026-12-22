@@ -1,0 +1,182 @@
+{
+  "reason": "Recovery ZIP filtered real source directory named coverage and synthetic dummyPlaces fixture. Original 1075-byte checks remain valid but did not establish source completeness.",
+  "source_repository": "makanmanaapp-oss/makan-mana-app",
+  "source_commit": "413878937406aed44c1bc75331dc84aa634531da",
+  "provenance_limit": "Verified accessible common ancestor per recovery report, NOT proven identical to original Android ceeee5c blobs. No replacement of any of the original 1075 files. 26 coverage files and one explicit dummy fixture restored, all blob hashes verified. Two additional Dart source files omitted by privacy/name heuristics restored from the same ancestor, equal blobs at PR base 43440a4. The explicit demo emulator key is non-production; the context repository contains code, not exported user data. Total 29 supplemented source/test files.",
+  "files": [
+    {
+      "path": "functions/src/domain/places/coverage/__tests__/areaCandidatePool.test.ts",
+      "git_blob_sha": "8998151035311814b71d7e9831c15ad7db4508a8",
+      "sha256": "574fc738e343662b725b50afa992282333da8c5d81a4b3d4691ad5ef1cf21f86",
+      "size": 10308
+    },
+    {
+      "path": "functions/src/domain/places/coverage/__tests__/areaRead.test.ts",
+      "git_blob_sha": "0d3484e6408d304006004d852c9f10d7a0d5be5b",
+      "sha256": "fd0e0309e7c9b72f11521291be99f8f0a6759f3d83178c3d77db380003a157bc",
+      "size": 14795
+    },
+    {
+      "path": "functions/src/domain/places/coverage/__tests__/cells.test.ts",
+      "git_blob_sha": "755fe11dc3fc5d286c6fe89a32703b74db05774c",
+      "sha256": "8ae9fc2ff155d93399ec945abd3e959d566b3a05f128a5f04d949dd57986eabe",
+      "size": 6200
+    },
+    {
+      "path": "functions/src/domain/places/coverage/__tests__/controlCenterCoverageSanitizer.test.ts",
+      "git_blob_sha": "5a9adcca41c4d91e27126f71a055811cf29efd51",
+      "sha256": "d7d5b5085831a726f3f5cc3ea08159760688cd79f3c316135cf209c498e11aeb",
+      "size": 1761
+    },
+    {
+      "path": "functions/src/domain/places/coverage/__tests__/controlCenterReferenceSanitizer.test.ts",
+      "git_blob_sha": "ecad8d30706a62288003bc7a81c55354e1e300c8",
+      "sha256": "b8d6c0cae4dea4684d08cd03eed6a9c9e83881099b682911868be83610f0fff6",
+      "size": 2106
+    },
+    {
+      "path": "functions/src/domain/places/coverage/__tests__/discoveryMetricsCache.test.ts",
+      "git_blob_sha": "83f57e9108a244cb45f8561611c477970e031995",
+      "sha256": "acaf2129902db9da7f7c6950fe04cec8dd24c63b788fa8d808544d79418af99f",
+      "size": 16331
+    },
+    {
+      "path": "functions/src/domain/places/coverage/__tests__/emulator/coverageRepository.emulator.test.ts",
+      "git_blob_sha": "035f0751d274673eb72864d4d808ec8702c06dc6",
+      "sha256": "36603b1c10d06cd242ee4cb84f197821203ef5e8212edf03572a3fb0a705d648",
+      "size": 8991
+    },
+    {
+      "path": "functions/src/domain/places/coverage/__tests__/fixtures.ts",
+      "git_blob_sha": "e02598780b81e23dae5f45d50e0d3d6fee93faa5",
+      "sha256": "af06d9bd962857ae6197cee8fc7b39d6ceeeb91920e14ea5404694873360c4bc",
+      "size": 4630
+    },
+    {
+      "path": "functions/src/domain/places/coverage/__tests__/golden.test.ts",
+      "git_blob_sha": "e54454075cab37590e1df7b7b36e1a9d97200c4d",
+      "sha256": "a3a97fbc1d39a0ae46e1b2a9ed1d71c5044b2c6e40d97cd60dcfdb79f3c50c81",
+      "size": 11905
+    },
+    {
+      "path": "functions/src/domain/places/coverage/__tests__/indexing.test.ts",
+      "git_blob_sha": "5da5c95f182ffd0cbedda1f9dcc2cd10350a176d",
+      "sha256": "1951c1f66a8c37c134f6667efa7725fa98d7d51fae7237c6798cc533688b3bc7",
+      "size": 15599
+    },
+    {
+      "path": "functions/src/domain/places/coverage/__tests__/rules-emulator/coverageRules.test.ts",
+      "git_blob_sha": "d71ec8f0899a75db318fd6fe189f11c15c10946d",
+      "sha256": "f55d29819a01840196bfcd67d50557e63855cc8704876386484e3eb767a29118",
+      "size": 6145
+    },
+    {
+      "path": "functions/src/domain/places/coverage/areaCache.ts",
+      "git_blob_sha": "dcca1f56ac4302d4da4e89249414a59dbf95bf71",
+      "sha256": "6030c78af1b9fc2c0c2878680e09d34ed7d80c6cc4c5fd663d633063fc451698",
+      "size": 4240
+    },
+    {
+      "path": "functions/src/domain/places/coverage/areaCandidatePool.ts",
+      "git_blob_sha": "979fb311e429407a6ca3f9343715a6d4c884f862",
+      "sha256": "c61af4d040a903baf698c92bb9d5ae5881c6b89c6cb51ebe3425f07304197b62",
+      "size": 13146
+    },
+    {
+      "path": "functions/src/domain/places/coverage/areaRead.ts",
+      "git_blob_sha": "9e2b57672beb95fe823559d6c898dc0c38958a45",
+      "sha256": "3a4c2d313bde940d6cc7aa639c29d7d3c1d08e113dc44e1f13b8a741161cfc9b",
+      "size": 14881
+    },
+    {
+      "path": "functions/src/domain/places/coverage/controlCenterReferenceSanitizer.ts",
+      "git_blob_sha": "350c8b6705ad754782d0304b3710f3dbfe38081f",
+      "sha256": "79322d6c7627064fd7cf941e5b91ee40f7ef50b5de1277361aabbab76927ac80",
+      "size": 3973
+    },
+    {
+      "path": "functions/src/domain/places/coverage/coverageCell.ts",
+      "git_blob_sha": "1937fcf846ae64dbfd2d21e0afd55514da9f3ebd",
+      "sha256": "696bf3302c921481f3a190e695f8a31fd5b0f12d99aaeeefef237ef981b0272c",
+      "size": 5285
+    },
+    {
+      "path": "functions/src/domain/places/coverage/coverageIndexing.ts",
+      "git_blob_sha": "c1c705df032161d35c5ebe4a438be249f5025399",
+      "sha256": "62c864a2553f877e41581ec2b93c53eeea42d5e05aae9f063f8a5579b7043a90",
+      "size": 6811
+    },
+    {
+      "path": "functions/src/domain/places/coverage/coverageMembership.ts",
+      "git_blob_sha": "61aec740b2d8bfd0382f1a072caf064467a621e9",
+      "sha256": "46010e8268fe5ca663885b9217f639be9e8af45bac05c762a462d6a391ac29a9",
+      "size": 3428
+    },
+    {
+      "path": "functions/src/domain/places/coverage/coverageMetrics.ts",
+      "git_blob_sha": "475ed40ae36a059cbf59d7496e6ae4f41af124a5",
+      "sha256": "d414a2f5b73df21d96d6fdfffe542fbc7da8a7827d506c21e62b604681d8c8b2",
+      "size": 8830
+    },
+    {
+      "path": "functions/src/domain/places/coverage/coverageRepository.ts",
+      "git_blob_sha": "f3ff31330b8d261cb1db79ff554b6bbb56c19823",
+      "sha256": "e68f7e81b42be74f0fcfc0484c43f78e9793141603cdb183c6e3c911d70f6028",
+      "size": 5237
+    },
+    {
+      "path": "functions/src/domain/places/coverage/coverageVersion.ts",
+      "git_blob_sha": "9cbe1687b7e669e0a92fb4a4967dbccc4cbc12b5",
+      "sha256": "4d54b43913f023b32a8a4dc0b70a3aa36e8568396ba5c7222fdd9fff14b85c35",
+      "size": 4898
+    },
+    {
+      "path": "functions/src/domain/places/coverage/discoveryQueue.ts",
+      "git_blob_sha": "073f9b98d50e18a35835130e50359a77a81571ed",
+      "sha256": "78ff2d4ac48fa5ff23236a3753d404ae58b2308b1219e3cf6d60a6546ed1d602",
+      "size": 3785
+    },
+    {
+      "path": "functions/src/domain/places/coverage/firestoreCoverageRepository.ts",
+      "git_blob_sha": "432e480e48a4a67a73553a257dfbb172e362331e",
+      "sha256": "4e430efb069e124d61988749cfe71a0f61914f016e294aa0d15ebfc4f72134af",
+      "size": 13283
+    },
+    {
+      "path": "functions/src/domain/places/coverage/geohash.ts",
+      "git_blob_sha": "6618c091b70f4e70248cf913c0e507f5b9d352fb",
+      "sha256": "428587d1adf7e53dd5af49c30353bde82ac5145991b831794bca4f6048b11744",
+      "size": 6566
+    },
+    {
+      "path": "functions/src/domain/places/coverage/inMemoryCoverageRepository.ts",
+      "git_blob_sha": "59001696b2a7a78dc36a8cc6cd80d683a508ad1f",
+      "sha256": "821ce7c92051db267db917a0903e2559583e6afc0f914eccd0699faafb446c5e",
+      "size": 19689
+    },
+    {
+      "path": "functions/src/domain/places/coverage/index.ts",
+      "git_blob_sha": "870c9ee6a63a9c01cf18c83d718ff03091921017",
+      "sha256": "e8eb48d34d35348f723b92cacd968d8b739ce3d88ef2806638a3bff9e9e27bd9",
+      "size": 795
+    },
+    {
+      "path": "functions/src/data/dummyPlaces.ts",
+      "git_blob_sha": "cd1f42fafc1e1abf400bd53976247d0f0f6a8ee5",
+      "sha256": "f3601524509b9d6228af58e18a39ee3211d6ce3e4bc445a150f80fc6f6b5ce06",
+      "size": 3924
+    },
+    {
+      "path": "lib/core/qa/qa_isolation_bootstrap.dart",
+      "git_blob_sha": "a8b724dbbd14467460e8e904bc0bbafe3a6a6d44",
+      "sha256": "635d586e68a401c49def8c3c312c5513389c7892dd7e82e839924642a647bc00",
+      "size": 6254
+    },
+    {
+      "path": "lib/core/data/makanmana_user_context_repository.dart",
+      "git_blob_sha": "a9f06ca638cb9eb4cd7220018e7de6d8f94c50e9",
+      "sha256": "eb03a41a5ba3b408b365a4d7ee0f9003d67206cbd9899071e30e9c0094d777f1",
+      "size": 14254
+    }
+  ]
+}

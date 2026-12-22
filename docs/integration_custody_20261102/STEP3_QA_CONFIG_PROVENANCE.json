@@ -1,0 +1,8 @@
+{
+  "source_commit": "413878937406aed44c1bc75331dc84aa634531da",
+  "path": "android/app/src/qa/google-services.json",
+  "git_blob_sha": "8aaceec243663a7cab87e75abe9003421c07d84b",
+  "sha256": "c94b924f61e856f3cffe4d68c7b6456031d319f769160cc349e044f7ee88952c",
+  "purpose": "Restore emulator-only native QA config excluded by recovery, verified byte-for-byte; no production credentials.",
+  "provenance_limit": "Same known common-ancestor source as Step 2 supplements, not proof of equivalence to inaccessible Android ceeee5c."
+}
