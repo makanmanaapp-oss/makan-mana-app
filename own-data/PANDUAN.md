@@ -79,9 +79,9 @@ sudah masuk akan ditanda `duplicate`, jadi ia tidak dicipta semula.
    menunjukkan apa yang orang awam akan nampak. Selepas mengubah data kedai, tekan
    **Kemas kini peta**; peta tidak berubah sendiri.
 
-Butang ini berada pada cawangan `feature/own-data-map-publish` dalam repo Control
-Center dan belum dipasang. Ia dimatikan sehingga `OWN_DATA_MAP_PUBLISH_ENABLED=true`
-ditetapkan pada pelayan.
+Kod butang ini sudah berada dalam `main` repo Control Center, tetapi repo itu tidak
+memasang `main` secara automatik. Ia juga dimatikan sehingga
+`OWN_DATA_MAP_PUBLISH_ENABLED=true` ditetapkan pada pelayan.
 
 ## Sumber terbuka (banyak kedai sekali gus)
 
