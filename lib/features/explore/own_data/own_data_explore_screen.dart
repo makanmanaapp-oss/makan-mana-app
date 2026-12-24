@@ -208,7 +208,7 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                       Positioned(
                         left: 0,
                         right: 0,
-                        bottom: 12,
+                        bottom: 40, // Ruang untuk butang kredit enjin peta.
                         child: _MapCarousel(
                           state: state,
                           origin: _focus,
