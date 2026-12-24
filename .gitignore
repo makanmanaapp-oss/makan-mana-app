@@ -79,3 +79,4 @@ ios/Flutter/Firebase-*.generated.xcconfig
 /own-data/*.csv
 !/own-data/templat-kedai.csv
 /own-data/*.sql
+/own-data/sumber/
