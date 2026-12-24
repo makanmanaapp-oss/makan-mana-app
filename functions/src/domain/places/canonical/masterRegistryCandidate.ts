@@ -1,4 +1,5 @@
 import {OpeningPeriod, PlaceCandidate} from "../../../types/place";
+import {isExternalProviderMedia} from "../ownPlaceSource";
 
 type Plain = Record<string, unknown>;
 
@@ -132,7 +133,7 @@ export function buildMasterRegistryCandidate(input: MasterRegistryCandidateInput
     matchScore: 0,
     matchReasonKeys: [],
     priceEstimate: "",
-    photoUrl: text(input.coverImageUrl),
+    photoUrl: isExternalProviderMedia(input.coverImageUrl) ? null : text(input.coverImageUrl),
     openingPeriods: periods,
     lat: input.latitude,
     lng: input.longitude,

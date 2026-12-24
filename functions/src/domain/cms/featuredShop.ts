@@ -23,6 +23,7 @@
  * cannot quietly start filling them in.
  */
 
+import {isExternalProviderMedia} from "../places/ownPlaceSource";
 import {
   PLACEMENT_EXPLORE_TOP,
   PLACEMENT_HOME_MID,
@@ -95,7 +96,7 @@ function photoUrlOf(value: unknown): string | null {
     return null;
   }
   if (parsed.protocol !== "https:") return null;
-  if (!parsed.hostname) return null;
+  if (!parsed.hostname || isExternalProviderMedia(raw)) return null;
   return raw;
 }
 

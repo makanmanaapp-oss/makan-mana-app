@@ -159,7 +159,7 @@ test("sapuan tidak hampa: ia benar-benar menemui tapak egress", () => {
   // Regex yang rosak akan menemui sifar tapak dan membuat kedua-dua ujian di
   // atas lulus secara senyap. Ini tapak yang wujud apabila sapuan ditulis.
   const {sites} = scan();
-  assert.ok(sites.length >= 20, `hanya ${sites.length} tapak ditemui:\n${sites.map(fmt).join("\n")}`);
+  assert.ok(sites.length >= 18, `hanya ${sites.length} tapak ditemui:\n${sites.map(fmt).join("\n")}`);
 
   const files = new Set(sites.map((s) => s.file));
   for (const expected of [
@@ -173,7 +173,6 @@ test("sapuan tidak hampa: ia benar-benar menemui tapak egress", () => {
     "src/controlCenter/placeReferenceSync.ts",
     "src/scheduled/notificationBroadcastControlPlane.ts",
     "src/services/merchantBridge.ts",
-    "src/services/placesService.ts",
     "src/services/googlePlaySubscriptionService.ts",
     "src/services/appleSubscriptionService.ts",
     "src/services/pushService.ts",

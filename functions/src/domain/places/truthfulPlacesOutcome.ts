@@ -44,18 +44,18 @@ export type PlacesOutcome =
  *                               BUKAN gangguan perkhidmatan.
  * - Pembekal gagal (termasuk had masa) -> PLACES_UNAVAILABLE, boleh dicuba
  *                               semula. BUKAN "tiada hasil".
- * - Kunci tiada              -> PLACES_UNAVAILABLE, tidak boleh dicuba semula
+ * - Sumber tidak dikonfigurasi -> PLACES_UNAVAILABLE, tidak boleh dicuba semula
  *                               (salah konfigurasi, bukan gangguan sementara).
  *
  * Calon yang ID-nya rekaan ditapis keluar sebagai pertahanan jika data lama
  * masih mengalir melalui cache atau kolam kawasan yang berterusan.
  */
 export function truthfulPlacesOutcome(input: {
-  apiKeyPresent: boolean;
+  sourceConfigured: boolean;
   providerError?: boolean;
   candidates?: readonly PlaceCandidate[] | null;
 }): PlacesOutcome {
-  if (!input.apiKeyPresent) {
+  if (!input.sourceConfigured) {
     return {
       status: PLACES_STATUS_UNAVAILABLE,
       places: [],

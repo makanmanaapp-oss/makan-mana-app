@@ -1,8 +1,7 @@
-import {defineSecret} from "firebase-functions/params";
 import {HttpsError, onCall} from "firebase-functions/v2/https";
 import {logger} from "firebase-functions/v2";
 
-import {algorithm2FlagActive, algorithm2FlagSummary, scoringSubFlags, unifiedScoringActive} from "../config/algorithm2Flags";
+import {algorithm2FlagSummary, scoringSubFlags, unifiedScoringActive} from "../config/algorithm2Flags";
 import {rankUnified} from "../domain/algorithm2/unifiedRanking";
 import {buildRecCtxFromHydration} from "../services/recommendationContextBuilder";
 import {ADMIN_UIDS} from "../config/constants";
@@ -17,8 +16,7 @@ import {resolveRolloutForRequest} from "../services/rolloutService";
 import {algorithm2LiveEligible as isAlgorithm2LiveEligible, ownerDiagnosticsAllowed} from "../domain/rollout/liveEligibility";
 import {applyCanonicalOverlay} from "../services/canonicalReadService";
 import {getAreaCandidatePool} from "../services/areaCandidatePoolService";
-import {getExpandedPool} from "../services/expandedPoolService";
-import {searchNearby, searchTextRestaurants} from "../services/placesService";
+import {searchOwnPlaces} from "../services/ownPlaceSearchService";
 import {
   PLACES_STATUS_OK,
   PLACES_STATUS_UNAVAILABLE,
@@ -28,8 +26,6 @@ import {
 import {scoreAndRank} from "../services/scoringService";
 import {PlaceCandidate} from "../types/place";
 import {buildSyntheticPlaces, decideSyntheticPlaces} from "../domain/security/qaSurfaces";
-
-const mapsApiKey = defineSecret("GOOGLE_MAPS_API_KEY");
 
 const DEFAULT_LAT = 3.1478;
 const DEFAULT_LNG = 101.6953;
@@ -57,7 +53,6 @@ interface GetNearbyInput {
  * restaurants participate BEFORE safety/ranking instead of as a late overlay.
  */
 export const getNearbyPlaces = onCall(
-  {secrets: [mapsApiKey]},
   async (request) => {
     const uid = request.auth?.uid;
     if (!uid) {
@@ -72,7 +67,6 @@ export const getNearbyPlaces = onCall(
     const query = typeof input.query === "string"
       ? input.query.trim().slice(0, MAX_SEARCH_QUERY)
       : "";
-    const isExploreRequest = input.cursor !== undefined;
     // LOCATION CONSISTENCY — echo lokasi yang PELAYAN benar-benar guna (untuk
     // silang-sah Home/Explore) + telemetri bila klien TIDAK hantar koordinat.
     const requestLocation = {
@@ -107,11 +101,10 @@ export const getNearbyPlaces = onCall(
     }
 
     let candidates: PlaceCandidate[] = [];
-    let source = "places_v1";
+    let source = "area_pool";
     // WAVE 4A — hasil JUJUR: tiada restoran rekaan. Kosong bermakna kosong,
     // gagal bermakna gagal. Ditetapkan oleh setiap cabang di bawah.
     let providerError = false;
-    const apiKey = mapsApiKey.value();
     // Phase 2.2A/2.6B — kohort + keputusan rollout AUTHORITATIF. Explore + Home
     // use the same live eligibility as Suggestions. Debug remains owner-only.
     const cohort = resolveCohortAuthorization(
@@ -124,17 +117,6 @@ export const getNearbyPlaces = onCall(
     const algorithm2LiveEligible = isAlgorithm2LiveEligible(rollout);
     const diagnosticsAllowed = ownerDiagnosticsAllowed(rollout);
     const forceLegacy = input.forceLegacy === true;
-    // Explore ialah permukaan browse teras, bukan eksperimen cohort. Ia perlu
-    // pool besar + pagination untuk SEMUA pengguna. Algorithm 2 masih mengawal
-    // scoring/session khusus, tetapi retrieval Explore tidak lagi dikunci 12.
-    const useExpandedPool = !forceLegacy &&
-      (isExploreRequest ||
-        algorithm2FlagActive("expandedPool", algorithm2LiveEligible));
-    // Core retrieval default: MakanMana database first + Google supplement.
-    // Env "false" ialah emergency kill switch sahaja; unset/true = ON.
-    const areaCoverageOn = process.env.AREA_COVERAGE_POOL_ENABLED !== "false" &&
-      !forceLegacy && hasClientCoords;
-
     // WAVE 3E — data tempat SINTETIK untuk QA Explore. Aktif HANYA dengan
     // MM_QA_SYNTHETIC_PLACES=enabled DAN runtime QA; produksi tidak pernah
     // diaktifkan walaupun bendera ditetapkan. Tiada panggilan Places.
@@ -143,106 +125,40 @@ export const getNearbyPlaces = onCall(
       candidates = buildSyntheticPlaces({lat, lng});
       source = "qa_synthetic";
       logger.info("getNearbyPlaces.qaSynthetic", {reason: synthetic.reason});
-    } else if (!hasClientCoords && query && apiKey) {
-      // Carian kawasan/nama global. Jangan bias kepada KL apabila GPS tiada.
+    } else {
       try {
-        candidates = await searchTextRestaurants({
-          query,
-          languageCode,
-          apiKey,
-          radiusMeters: radiusM,
-        });
-        source = "places_text_search";
-      } catch (e) {
-        logger.error("getNearbyPlaces.textSearchError", {
-          error: e instanceof Error ? e.message : "unknown",
-          queryLength: query.length,
-        });
-        providerError = true;
-        candidates = [];
-      }
-    } else if (apiKey) {
-      try {
-        if (areaCoverageOn) {
-          const area = await getAreaCandidatePool({
-            lat,
-            lng,
-            radiusMeters: radiusM,
-            languageCode,
-            apiKey,
-            now: Date.now(),
-          });
-          candidates = area.pool.candidates.length > 0
-            ? area.pool.candidates
-            : await searchNearby({lat, lng, radiusMeters: radiusM, languageCode, apiKey});
-          source = area.usedFallback ? "area_pool_fallback" : "area_pool";
-          const makanManaCount = area.pool.candidates.filter(
-            (p) => typeof p.canonicalPlaceId === "string" &&
-              p.canonicalPlaceId.trim().length > 0,
-          ).length;
-          const googleSupplementCount = area.pool.candidates.length - makanManaCount;
+        if (hasClientCoords) {
+          const pool = await getAreaCandidatePool({lat, lng, radiusMeters: radiusM, now: Date.now()});
+          candidates = pool.candidates;
           logger.info("getNearbyPlaces.areaCoverage", {
             cohortId: rollout.cohortId,
-            areaPoolTotal: area.pool.candidates.length,
-            makanManaCount,
-            googleSupplementCount,
-            knownCanonicalCount: area.pool.knownCanonicalCount,
-            exactRadiusCount: area.pool.exactRadiusCount,
-            activePlaceCount: area.pool.activePlaceCount,
-            newlyDiscoveredCount: area.pool.newlyDiscoveredCount,
-            discoveryPerformed: area.pool.discoveryPerformed,
-            discoveryReason: area.pool.discoveryReason,
-            providerQueryCount: area.providerQueryCount,
-            usedFallback: area.usedFallback,
-          });
-        } else if (useExpandedPool) {
-          const pool = await getExpandedPool({lat, lng, radiusMeters: radiusM, languageCode, apiKey, now: Date.now()});
-          candidates = pool.candidates.length > 0
-            ? pool.candidates
-            : await searchNearby({lat, lng, radiusMeters: radiusM, languageCode, apiKey});
-        } else {
-          candidates = await searchNearby({
-            lat,
-            lng,
-            radiusMeters: radiusM,
-            languageCode,
-            apiKey,
+            exactRadiusCount: pool.exactRadiusCount,
+            activePlaceCount: pool.activePlaceCount,
+            freshnessStatus: pool.freshnessStatus,
           });
         }
-      } catch (e) {
-        // Gangguan pembekal (termasuk had masa) BUKAN "tiada hasil".
-        logger.error("getNearbyPlaces.providerError", {
-          error: e instanceof Error ? e.message : "unknown",
-        });
-        providerError = true;
-        candidates = [];
-      }
-    }
-
-    // Explore Search: jika full retrieval pool semasa tidak mempunyai padanan,
-    // naik taraf kepada Places Text Search. Ini menjadikan query seperti nama
-    // restoran ATAU kawasan ("Puncak Alam") benar-benar mencari di provider,
-    // bukan sekadar menapis kad yang kebetulan telah dimuatkan.
-    if (query && hasClientCoords && apiKey && !providerError &&
-        searchCanonicalCandidates(candidates, query).length === 0) {
-      try {
-        const textMatches = await searchTextRestaurants({
-          query,
-          lat,
-          lng,
-          radiusMeters: radiusM,
-          languageCode,
-          apiKey,
-        });
-        if (textMatches.length > 0) {
-          candidates = textMatches;
-          source = "places_text_search";
+        // Explore Search: jika kawasan ini tiada padanan (atau lokasi tidak
+        // diketahui), cari dalam SEMUA kedai MakanMana yang diterbitkan. Nama
+        // kawasan seperti "Puncak Alam" dipadankan melalui alamat.
+        if (query && searchCanonicalCandidates(candidates, query).length === 0) {
+          const matches = await searchOwnPlaces({
+            query, now: Date.now(), ...(hasClientCoords ? {lat, lng} : {}),
+          });
+          if (matches.length > 0) {
+            candidates = matches;
+            source = "own_text_search";
+          } else if (!hasClientCoords) {
+            candidates = [];
+          }
         }
       } catch (e) {
-        logger.warn("getNearbyPlaces.textSearchFallbackFailed", {
+        // Gangguan pangkalan data BUKAN "tiada hasil".
+        logger.error("getNearbyPlaces.sourceError", {
           error: e instanceof Error ? e.message : "unknown",
           queryLength: query.length,
         });
+        providerError = true;
+        candidates = [];
       }
     }
 
@@ -252,7 +168,7 @@ export const getNearbyPlaces = onCall(
     // `decideSyntheticPlaces` sudah mengehadkannya kepada runtime QA sahaja.
     if (!synthetic.active) {
       const outcome = truthfulPlacesOutcome({
-        apiKeyPresent: Boolean(apiKey),
+        sourceConfigured: true,
         providerError,
         candidates,
       });

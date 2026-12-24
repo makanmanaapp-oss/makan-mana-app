@@ -50,7 +50,8 @@ export interface ProcessSubscriptionInput {
   serviceAccountJson: string;
   /** Supplied only by the authenticated client; never trusted as plan data. */
   expectedProductId?: string;
-  source: "verifyGooglePlaySubscription" | "handleGooglePlayRtdn";
+  source: "verifyGooglePlaySubscription" | "handleGooglePlayRtdn" |
+    "controlCenterBillingAdminBridge";
   rtdnMessageIdHash?: string;
   rtdnNotificationType?: number;
 }

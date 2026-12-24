@@ -6,6 +6,8 @@ setGlobalOptions({region: REGION, maxInstances: 10});
 
 export {getSuggestions} from "./callable/getSuggestions";
 export {getNearbyPlaces} from "./callable/getNearbyPlaces";
+export {searchCheckinPlaces} from "./callable/searchCheckinPlaces";
+export {setPlaceVouch} from "./callable/placeVouchControl";
 export {submitFeedback} from "./callable/submitFeedback";
 export {seedDefaultAlgoConfig} from "./callable/seedDefaultAlgoConfig";
 export {updateBrainMetrics} from "./scheduled/updateBrainMetrics";

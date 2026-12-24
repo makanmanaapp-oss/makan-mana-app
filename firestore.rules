@@ -1004,6 +1004,82 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Step11: kedai disimpan & pautan ditampal — PERIBADI kepada pemilik.
+    // Diuji oleh rules_test/saved_places_test.mjs.
+    function savedCanonicalId(id) {
+      return id is string && id.size() > 0 && id.size() <= 256
+        && id.trim() == id && !id.matches('.*/.*') && !id.matches('__.*__');
+    }
+    function savedText(value, max) {
+      return value is string && value.trim().size() > 0 && value.size() <= max;
+    }
+    // Simpan sekali; tiada kemas kini, jadi simpanan berulang tidak menindih.
+    match /users/{uid}/saved_outlets/{placeId} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && savedCanonicalId(placeId)
+        && request.resource.data.keys().hasOnly(['canonicalPlaceId', 'name', 'branch', 'savedAt'])
+        && request.resource.data.keys().hasAll(['canonicalPlaceId', 'name', 'savedAt'])
+        && request.resource.data.canonicalPlaceId == placeId
+        && savedText(request.resource.data.name, 200)
+        && savedText(request.resource.data.get('branch', '-'), 512)
+        && request.resource.data.savedAt == request.time;
+      allow update: if false;
+    }
+    // "Pernah pergi": rekod berasingan supaya simpanan asal tidak berubah.
+    match /users/{uid}/visited_outlets/{placeId} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && savedCanonicalId(placeId)
+        && request.resource.data.keys().hasOnly(['canonicalPlaceId', 'name', 'branch', 'visitedAt'])
+        && request.resource.data.keys().hasAll(['canonicalPlaceId', 'name', 'visitedAt'])
+        && request.resource.data.canonicalPlaceId == placeId
+        && savedText(request.resource.data.name, 200)
+        && savedText(request.resource.data.get('branch', '-'), 512)
+        && request.resource.data.visitedAt == request.time;
+      allow update: if false;
+    }
+    match /users/{uid}/saved_links/{linkId} {
+      function unmatchedLink(d) {
+        return d.keys().hasOnly(['url', 'host', 'status', 'savedAt'])
+          && d.status == 'link_saved';
+      }
+      function matchedLink(d) {
+        return d.keys().hasOnly(['url', 'host', 'status', 'savedAt', 'matchedCanonicalPlaceId',
+            'matchedName', 'matchedBranch', 'matchedAt'])
+          && d.status == 'matched'
+          && savedCanonicalId(d.get('matchedCanonicalPlaceId', null))
+          && savedText(d.get('matchedName', null), 200)
+          && savedText(d.get('matchedBranch', '-'), 512)
+          && d.get('matchedAt', null) == request.time;
+      }
+      allow read, delete: if isOwner(uid);
+      // ID = SHA-256 huruf kecil bagi URL: pautan sama tidak boleh menduakan rekod.
+      allow create: if isOwner(uid)
+        && unmatchedLink(request.resource.data)
+        && request.resource.data.keys().hasAll(['url', 'host', 'status', 'savedAt'])
+        && request.resource.data.url is string
+        && request.resource.data.url.size() <= 2048
+        && request.resource.data.url.matches('https?://[!-~]+')
+        && linkId == hashing.sha256(request.resource.data.url).toHexString().lower()
+        && savedText(request.resource.data.host, 253)
+        && request.resource.data.savedAt == request.time;
+      allow update: if isOwner(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['url', 'host', 'savedAt'])
+        && (unmatchedLink(request.resource.data) || matchedLink(request.resource.data));
+    }
+
+    // Syor kedai: undi individu hanya untuk pengundi, jumlah untuk semua yang
+    // log masuk. Tulisan melalui setPlaceVouch sahaja.
+    match /place_vouches/{vouchId} {
+      allow get: if signedIn() && (resource == null || resource.data.uid == request.auth.uid);
+      allow list, write: if false;
+    }
+    match /place_vouch_stats/{placeId} {
+      allow get: if signedIn();
+      allow list, write: if false;
+    }
+
     // Tutup semua yang lain secara lalai.
     match /{document=**} {
       allow read, write: if false;

@@ -28,7 +28,7 @@ const ID = "PLC-abc123";
 function details(over: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     displayName: "Warung Pak Din",
-    photoUrl: "https://lh3.googleusercontent.com/places/photo.jpg",
+    photoUrl: "https://cdn.makanmana.example/shop.jpg",
     formattedAddress: "12 Jalan Besar, Shah Alam, Selangor",
     rating: 4.4,
     userRatingCount: 231,
@@ -44,7 +44,7 @@ test("a real place becomes a featured shop", () => {
   assert.equal(shop.canonicalPlaceId, ID);
   assert.equal(shop.name, "Warung Pak Din");
   assert.equal(shop.address, "12 Jalan Besar, Shah Alam, Selangor");
-  assert.equal(shop.photoUrl, "https://lh3.googleusercontent.com/places/photo.jpg");
+  assert.equal(shop.photoUrl, "https://cdn.makanmana.example/shop.jpg");
 });
 
 test("a missing document cannot be featured", () => {

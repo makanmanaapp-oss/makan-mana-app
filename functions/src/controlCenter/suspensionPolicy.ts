@@ -52,6 +52,7 @@ export const SUSPENSION_POLICY: Readonly<Record<string, PolicyEntry>> = {
   nextSuggestion: {policy: "BLOCK", type: "callable", category: "recommendation/cost", file: "callable/nextSuggestion.ts"},
   getNearbyPlaces: {policy: "BLOCK", type: "callable", category: "recommendation/cost", file: "callable/getNearbyPlaces.ts"},
   searchCheckinPlaces: {policy: "BLOCK", type: "callable", category: "recommendation/cost", file: "callable/searchCheckinPlaces.ts"},
+  setPlaceVouch: {policy: "BLOCK", type: "callable", category: "restaurant-engagement", file: "callable/placeVouchControl.ts"},
   submitFeedback: {policy: "BLOCK", type: "callable", category: "recommendation/feedback", file: "callable/submitFeedback.ts"},
   seedDefaultAlgoConfig: {policy: "BLOCK", type: "callable", category: "config-bootstrap", file: "callable/seedDefaultAlgoConfig.ts"},
 

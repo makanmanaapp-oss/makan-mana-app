@@ -81,14 +81,14 @@ test("penapis rekaan mengekalkan tempat sebenar mengikut susunan", () => {
 
 test("calon sebenar diteruskan tanpa diubah", () => {
   const places = [place("ChIJ_a"), place("ChIJ_b")];
-  const out = truthfulPlacesOutcome({apiKeyPresent: true, candidates: places});
+  const out = truthfulPlacesOutcome({sourceConfigured: true, candidates: places});
   assert.equal(out.status, PLACES_STATUS_OK);
   assert.deepEqual(out.places, places);
 });
 
 test("kawasan tanpa hasil -> OK_EMPTY, bukan gangguan dan bukan tempat rekaan", () => {
   for (const candidates of [[], null, undefined]) {
-    const out = truthfulPlacesOutcome({apiKeyPresent: true, candidates});
+    const out = truthfulPlacesOutcome({sourceConfigured: true, candidates});
     assert.equal(out.status, PLACES_STATUS_EMPTY);
     assert.deepEqual(out.places, []);
     assert.equal(out.status === PLACES_STATUS_EMPTY && out.retryable, false);
@@ -96,7 +96,7 @@ test("kawasan tanpa hasil -> OK_EMPTY, bukan gangguan dan bukan tempat rekaan", 
 });
 
 test("ralat pembekal (termasuk had masa) -> UNAVAILABLE boleh dicuba semula", () => {
-  const out = truthfulPlacesOutcome({apiKeyPresent: true, providerError: true});
+  const out = truthfulPlacesOutcome({sourceConfigured: true, providerError: true});
   assert.equal(out.status, PLACES_STATUS_UNAVAILABLE);
   assert.equal(out.status === PLACES_STATUS_UNAVAILABLE && out.retryable, true);
   assert.equal(out.status === PLACES_STATUS_UNAVAILABLE && out.reason, "provider_error");
@@ -106,17 +106,17 @@ test("had masa TIDAK dilaporkan sebagai kawasan kosong", () => {
   // Pembekal melontar -> senarai calon kosong. Tanpa bendera providerError,
   // itu tidak boleh dibezakan daripada kawasan kosong sebenar.
   const timeout = truthfulPlacesOutcome({
-    apiKeyPresent: true, providerError: true, candidates: [],
+    sourceConfigured: true, providerError: true, candidates: [],
   });
   assert.equal(timeout.status, PLACES_STATUS_UNAVAILABLE);
-  const genuinelyEmpty = truthfulPlacesOutcome({apiKeyPresent: true, candidates: []});
+  const genuinelyEmpty = truthfulPlacesOutcome({sourceConfigured: true, candidates: []});
   assert.equal(genuinelyEmpty.status, PLACES_STATUS_EMPTY);
   assert.notEqual(timeout.status, genuinelyEmpty.status);
 });
 
-test("kunci hilang -> UNAVAILABLE, salah konfigurasi, tidak dicuba semula", () => {
+test("sumber tidak dikonfigurasi -> UNAVAILABLE, salah konfigurasi, tidak dicuba semula", () => {
   const out = truthfulPlacesOutcome({
-    apiKeyPresent: false, candidates: [place("ChIJ_a")],
+    sourceConfigured: false, candidates: [place("ChIJ_a")],
   });
   assert.equal(out.status, PLACES_STATUS_UNAVAILABLE);
   assert.equal(out.status === PLACES_STATUS_UNAVAILABLE && out.reason, "not_configured");
@@ -125,22 +125,22 @@ test("kunci hilang -> UNAVAILABLE, salah konfigurasi, tidak dicuba semula", () =
 
 test("TIADA hasil yang pernah mengandungi DUMMY_PLACES", () => {
   const mixed = [...DUMMY_PLACES, place("ChIJ_real")];
-  const out = truthfulPlacesOutcome({apiKeyPresent: true, candidates: mixed});
+  const out = truthfulPlacesOutcome({sourceConfigured: true, candidates: mixed});
   assert.deepEqual(out.places.map((p) => p.placeId), ["ChIJ_real"]);
-  const onlyDummy = truthfulPlacesOutcome({apiKeyPresent: true, candidates: DUMMY_PLACES});
+  const onlyDummy = truthfulPlacesOutcome({sourceConfigured: true, candidates: DUMMY_PLACES});
   assert.equal(onlyDummy.status, PLACES_STATUS_EMPTY);
 });
 
 test("medan wayar tidak mendedahkan diagnostik dalaman", () => {
   const notConfigured = placesOutcomeWireFields(
-    truthfulPlacesOutcome({apiKeyPresent: false}),
+    truthfulPlacesOutcome({sourceConfigured: false}),
   );
   assert.deepEqual(Object.keys(notConfigured).sort(), ["places", "reason", "retryable", "status"]);
   assert.equal(notConfigured.reason, "not_configured");
   // Sebab ialah enum tertutup — tiada mesej pembekal, tiada nama kunci.
   assert.ok(["provider_error", "not_configured"].includes(notConfigured.reason!));
   const ok = placesOutcomeWireFields(
-    truthfulPlacesOutcome({apiKeyPresent: true, candidates: [place("ChIJ_a")]}),
+    truthfulPlacesOutcome({sourceConfigured: true, candidates: [place("ChIJ_a")]}),
   );
   assert.deepEqual(Object.keys(ok).sort(), ["places", "status"]);
 });
@@ -169,18 +169,13 @@ test("submitFeedback menolak tempat bukan-sebenar dan tidak mencari nama rekaan"
   assert.ok(guard < firstAdd, "pagar selepas add pertama");
 });
 
-test("Home/Spin: cabang sintetik mendahului SEBARANG laluan Places", () => {
+test("Home/Spin: cabang sintetik mendahului bacaan kolam kedai", () => {
   const text = source("src/callable/getSuggestions.ts");
   const synthetic = text.indexOf("decideSyntheticPlaces({env: process.env})");
-  const apiKeyBranch = text.indexOf("} else if (apiKey) {");
-  const firstProviderCall = Math.min(
-    ...["searchNearby(", "getExpandedPool(", "getAreaCandidatePool("]
-      .map((needle) => text.indexOf(needle))
-      .filter((i) => i > 0),
-  );
+  const firstPoolRead = text.indexOf("await getAreaCandidatePool(");
   assert.ok(synthetic > 0, "getSuggestions tiada cabang sintetik");
-  assert.ok(synthetic < apiKeyBranch, "cabang sintetik selepas cabang apiKey");
-  assert.ok(synthetic < firstProviderCall, "cabang sintetik selepas panggilan pembekal");
+  assert.ok(firstPoolRead > 0, "getSuggestions tidak membaca kolam sendiri");
+  assert.ok(synthetic < firstPoolRead, "cabang sintetik selepas bacaan kolam");
 });
 
 test("sesi tersimpan tidak pernah menyajikan semula tempat rekaan", () => {

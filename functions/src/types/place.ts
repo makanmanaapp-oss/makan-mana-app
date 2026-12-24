@@ -39,7 +39,7 @@ export interface PlaceCandidate {
   canonicalPlaceId?: string;
   /**
    * FULL RADIUS COVERAGE — koordinat mentah tempat (opsyenal). Diisi oleh
-   * searchNearby supaya penemuan boleh disimpan ke place_registry + sel liputan
+   * sumber data supaya penemuan boleh disimpan ke place_registry + sel liputan
    * (indeks geo). Tidak wajib; laluan lama tidak terjejas.
    */
   lat?: number;

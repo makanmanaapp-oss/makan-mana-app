@@ -16,7 +16,6 @@ import {defineSecret} from "firebase-functions/params";
 import {onRequest} from "firebase-functions/v2/https";
 
 import {
-  billingTokenVaultKey,
   playServiceAccount,
 } from "../callable/verifyGooglePlaySubscription";
 
@@ -54,6 +53,11 @@ import {
 import {
   checkBridgeRate,
 } from "./bridge/rateLimit";
+
+// The recovered source imported this from verifyGooglePlaySubscription, which
+// does not export it. This bridge is not exported from index.ts, so nothing is
+// deployed with this name yet: confirm the real secret name before exporting.
+const billingTokenVaultKey = defineSecret("BILLING_TOKEN_VAULT_KEY");
 
 const BILLING_ADMIN_BRIDGE_SECRET =
   defineSecret("BILLING_ADMIN_BRIDGE_SECRET");

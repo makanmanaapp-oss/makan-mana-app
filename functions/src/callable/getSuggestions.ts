@@ -1,5 +1,4 @@
 import {createHash, randomUUID} from "node:crypto";
-import {defineSecret} from "firebase-functions/params";
 import {HttpsError, onCall} from "firebase-functions/v2/https";
 import {logger} from "firebase-functions/v2";
 import {db} from "../config/firebase";
@@ -7,7 +6,6 @@ import {planForSubscriptionUser} from "../domain/billing/appleAccess";
 import {computeContextHash} from "../domain/algorithm2/sessionEngine";
 import {RECOMMENDATION_POLICY_VERSION} from "../domain/algorithm2/recommendationPolicy";
 import {getAreaCandidatePool} from "../services/areaCandidatePoolService";
-import {searchNearby} from "../services/placesService";
 import {prepareRecommendationSource} from "../services/recommendationSourceService";
 import {consumeRecommendationQueue, deliverRecommendation, runRecommendationRequest, type RecommendationDelivery} from "../services/recommendationDeliveryService";
 import {reserveSpin, releaseSpin, incrementPaywallShown, spinLimitForPlan} from "../services/usageService";
@@ -17,7 +15,6 @@ import {buildSyntheticPlaces, decideSyntheticPlaces, QA_SYNTHETIC_ALGORITHM_VERS
 import {PlaceCandidate} from "../types/place";
 import {truthfulPlacesOutcome, PLACES_STATUS_OK} from "../domain/places/truthfulPlacesOutcome";
 
-const mapsApiKey = defineSecret("GOOGLE_MAPS_API_KEY");
 interface Input {
   lat?: number; lng?: number; radius?: number; radiusMeters?: number;
   mood?: string; selectedMood?: string; languageCode?: string;
@@ -27,7 +24,7 @@ interface Input {
 /** One delivery boundary for Home and Spin, regardless of ranking rollout.
  * Only the primary is delivered. The server owns the entire Next queue; a client
  * can no longer resurrect a locally prefetched/rejected outlet. */
-export const getSuggestions = onCall({secrets: [mapsApiKey]}, async (request) => {
+export const getSuggestions = onCall(async (request) => {
   const uid = request.auth?.uid;
   if (!uid) throw new HttpsError("unauthenticated", "Sila log masuk dahulu.");
   const input = (request.data ?? {}) as Input;
@@ -79,29 +76,23 @@ export const getSuggestions = onCall({secrets: [mapsApiKey]}, async (request) =>
       let candidates: PlaceCandidate[] = [];
       let providerError = false;
       const synthetic = decideSyntheticPlaces({env: process.env});
-      const apiKey = mapsApiKey.value();
       if (synthetic.active) {
         candidates = buildSyntheticPlaces({lat, lng, count: 20});
         context.source = SYNTHETIC_PLACE_SOURCE;
-      } else if (apiKey) {
+      } else {
         try {
-          if (process.env.AREA_COVERAGE_POOL_ENABLED !== "false" && input.forceLegacy !== true) {
-            const area = await getAreaCandidatePool({lat, lng, radiusMeters, languageCode, apiKey, now: Date.now()});
-            candidates = area.pool.candidates;
-          } else {
-            candidates = await searchNearby({lat, lng, radiusMeters, languageCode, apiKey});
-          }
+          candidates = (await getAreaCandidatePool({lat, lng, radiusMeters, now: Date.now()})).candidates;
         } catch {
           providerError = true;
-          logger.warn("getSuggestions.providerUnavailable");
+          logger.warn("getSuggestions.areaPoolUnavailable");
         }
       }
       if (!synthetic.active) {
-        const provider = truthfulPlacesOutcome({apiKeyPresent: true, providerError, candidates});
+        const provider = truthfulPlacesOutcome({sourceConfigured: true, providerError, candidates});
         candidates = provider.status === PLACES_STATUS_OK ? provider.places : [];
       }
-      // Supabase approved publications are a source in their own right. A missing
-      // Google key must not suppress otherwise valid merchant publications.
+      // Published registry rows are read afresh here, so an unavailable area cell
+      // never suppresses an otherwise valid MakanMana outlet.
       const source = await prepareRecommendationSource(candidates, context, Date.now(), !synthetic.active);
       const delivery = await deliverRecommendation(uid, source, context);
       if (delivery) {
@@ -114,7 +105,7 @@ export const getSuggestions = onCall({secrets: [mapsApiKey]}, async (request) =>
         return success(delivery, synthetic.active ? QA_SYNTHETIC_ALGORITHM_VERSION : "profile_memory_26h_v1");
       }
       if (reserved) { spinUsed = await releaseSpin(uid); reserved = false; }
-      const unavailable = source.candidates.length === 0 && (providerError || !apiKey);
+      const unavailable = source.candidates.length === 0 && providerError;
       logger.info("getSuggestions.noPlaces", {mode, spinRefunded: mode === "spin",
         status: unavailable ? "PLACES_UNAVAILABLE" : "OK_EMPTY"});
       return {status: unavailable ? "PLACES_UNAVAILABLE" : "OK_EMPTY", mode,

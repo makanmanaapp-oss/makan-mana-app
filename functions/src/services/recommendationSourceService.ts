@@ -20,7 +20,7 @@ const number = (v: unknown): number | undefined => typeof v === "number" && Numb
  * Missing/withdrawn publications remove BOTH canonical and provider aliases. */
 export async function prepareRecommendationSource(
   existing: readonly PlaceCandidate[], location: RecommendationLocation, now: number,
-  includePublished = true,
+  includePublished = true, maxPool = 300,
 ): Promise<RecommendationSource> {
   const checks = new Map<string, string | null>();
   const remember = (snapshot: DocumentSnapshot) => checks.set(snapshot.ref.path, snapshot.updateTime?.valueOf() ?? null);
@@ -172,7 +172,7 @@ export async function prepareRecommendationSource(
     const id = resolve(provider);
     if (aliases[id]) aliases[id].push(provider);
   }
-  if (out.size > 300) throw new Error("recommendation_pool_requires_pagination");
+  if (out.size > maxPool) throw new Error("recommendation_pool_requires_pagination");
   const publicCandidates = [...out.values()].map((candidate) => {
     const allowed: Array<keyof PlaceCandidate> = ["placeId", "name", "cuisine", "emoji", "rating", "userRatingCount",
       "priceLevel", "distanceKm", "isOpen", "address", "matchScore", "matchReasonKeys", "negativeSignals", "priceEstimate",
