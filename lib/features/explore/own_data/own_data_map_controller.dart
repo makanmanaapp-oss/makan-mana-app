@@ -35,7 +35,7 @@ class OwnDataMapController extends StateNotifier<OwnDataMapState> {
   OwnDataMapController(this.repository) : super(const OwnDataMapState());
   final OwnDataRepository repository;
   int _query = 0, _detail = 0;
-  static const maxPlaces = 300;
+  static const maxPlaces = 300, pageSize = 100;
   void viewportChanged(OwnDataBounds b) {
     if (b == state.viewport) return;
     _query++;
@@ -120,6 +120,7 @@ class OwnDataMapController extends StateNotifier<OwnDataMapState> {
       final page = await repository.area(
         b,
         after: more ? before.cursor! : '',
+        limit: pageSize,
         filters: before.filters,
       );
       if (!mounted || token != _query) return;
@@ -142,6 +143,18 @@ class OwnDataMapController extends StateNotifier<OwnDataMapState> {
         cursor: more ? before.cursor : null,
         problem: e is OwnDataException ? e.problem : OwnDataProblem.unavailable,
       );
+    }
+  }
+
+  /// One tap on search loads up to [maxPlaces], page by page, so the first pins
+  /// show early. Moving the map or changing a filter stops it.
+  Future<void> searchAll() async {
+    await search();
+    while (mounted &&
+        !state.loading &&
+        state.problem == null &&
+        state.cursor != null) {
+      await search(more: true);
     }
   }
 

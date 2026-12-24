@@ -53,7 +53,7 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
     if (map == null || p == null || !mounted || map.isDisposed) return;
     try {
       await map.animateCamera(
-        CameraUpdate.newLatLngZoom(LatLng(p.latitude, p.longitude), 13),
+        CameraUpdate.newLatLngZoom(LatLng(p.latitude, p.longitude), 14),
       );
     } catch (_) {
       if (mounted && map == _map && p.revision == widget.view.focus?.revision) {
@@ -137,7 +137,9 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
           'case',
           ['get', 'selected'],
           '#123C72',
+          ['get', 'reviewed'],
           '#DD1F22',
+          '#6B7280',
         ],
         circleRadius: [
           'case',
@@ -164,6 +166,7 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
               'properties': {
                 'canonical_id': p.canonicalId,
                 'selected': p.canonicalId == widget.view.selectedId,
+                'reviewed': p.reviewed,
               },
               'geometry': {
                 'type': 'Point',
@@ -186,15 +189,15 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
       final hits = await map.queryRenderedFeatures(
           point, const [OwnDataNativeMap._pins], null);
       if (!mounted || map != _map) return;
-      for (final hit in hits) {
-        if (hit is! Map || hit['properties'] is! Map) continue;
-        final id = (hit['properties'] as Map)['canonical_id'];
-        if (id is String &&
-            widget.view.places.any((p) => p.canonicalId == id)) {
-          widget.view.onSelect(id);
-          return;
-        }
-      }
+      final known = {for (final p in widget.view.places) p.canonicalId};
+      final ids = <String>{
+        for (final hit in hits)
+          if (hit is Map && hit['properties'] is Map)
+            if ((hit['properties'] as Map)['canonical_id'] case final String id
+                when known.contains(id))
+              id,
+      };
+      if (ids.isNotEmpty) widget.view.onSelect(ids.toList());
     } catch (_) {
       // Ketukan yang gagal tidak menjejaskan peta; senarai masih boleh dipakai.
     }

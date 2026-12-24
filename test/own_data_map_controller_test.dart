@@ -146,6 +146,54 @@ void main() {
     q.complete(OwnDataPage([ownPlace()], null));
     await search;
   });
+  test('one search loads every page, then stops at the last or at 300',
+      () async {
+    List<OwnDataPlace> rows(String after) {
+      final start = after.isEmpty ? 0 : int.parse(after.substring(4)) + 1;
+      return List.generate(
+        100,
+        (i) => ownPlace('PLC-${(start + i).toString().padLeft(4, '0')}'),
+      );
+    }
+
+    var last = 2;
+    repo.onArea = (_, after, limit) async {
+      expect(limit, 100);
+      final page = rows(after);
+      return OwnDataPage(
+        page,
+        repo.calls.length == last ? null : page.last.canonicalId,
+      );
+    };
+    controller.viewportChanged(ownBounds);
+    await controller.searchAll();
+    expect(controller.state.places.length, 200);
+    expect(controller.state.capped, isFalse);
+    repo.calls.clear();
+    last = 99;
+    await controller.searchAll();
+    expect(repo.calls.length, 3);
+    expect(controller.state.places.length, 300);
+    expect(controller.state.capped, isTrue);
+  });
+  test('moving the map or a failed page ends the page loading', () async {
+    repo.onArea = (_, after, __) async {
+      if (after.isEmpty) return OwnDataPage([ownPlace()], 'PLC-A');
+      controller.viewportChanged(const OwnDataBounds(3.1, 3.25, 101.6, 101.7));
+      return OwnDataPage([ownPlace('PLC-B')], 'PLC-B');
+    };
+    controller.viewportChanged(ownBounds);
+    await controller.searchAll();
+    expect(repo.calls.length, 2);
+    expect(controller.state.places, isEmpty);
+    repo.onArea = (_, after, __) async => after.isEmpty
+        ? OwnDataPage([ownPlace()], 'PLC-A')
+        : throw const OwnDataException(OwnDataProblem.unavailable);
+    await controller.searchAll();
+    expect(repo.calls.length, 4);
+    expect(controller.state.places.single.canonicalId, 'PLC-A');
+    expect(controller.state.cursor, 'PLC-A', reason: 'boleh cuba lagi');
+  });
   test('map accumulation is capped at 300 and requests stop', () async {
     var page = 0;
     repo.onArea = (_, __, ___) async {

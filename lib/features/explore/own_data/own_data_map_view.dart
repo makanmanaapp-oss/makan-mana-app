@@ -10,6 +10,15 @@ const ownDataDefaultArea = OwnDataBounds(
   ownDataDefaultLongitude + .05,
 );
 
+/// Kawasan pertama yang mempunyai data; pintasan ini hanya menggerakkan peta.
+const ownDataAreas = <(String, double, double)>[
+  ('Puncak Alam', 3.2290, 101.4250),
+  ('Setia Alam', 3.1070, 101.4560),
+  ('Shah Alam', 3.0733, 101.5185),
+  ('Petaling Jaya', 3.1073, 101.6067),
+  ('Puchong', 3.0270, 101.6180),
+];
+
 class OwnDataFocus {
   const OwnDataFocus(this.latitude, this.longitude, this.revision);
   final double latitude, longitude;
@@ -27,7 +36,9 @@ class OwnDataMapView {
   });
   final List<OwnDataPlace> places;
   final void Function(OwnDataBounds) onViewport;
-  final void Function(String) onSelect;
+
+  /// Every shop under the tap: shops in one mall often share the same point.
+  final void Function(List<String>) onSelect;
   final void Function({required bool ready, required bool failed}) onStatus;
   final OwnDataFocus? focus;
   final String? selectedId;

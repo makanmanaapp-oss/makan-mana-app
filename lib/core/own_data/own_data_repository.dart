@@ -137,7 +137,7 @@ class HttpOwnDataRepository implements OwnDataRepository {
       throw ArgumentError('invalid_search_term');
     }
     final rows = await _rpc(
-      filters.active ? 'own_data_search_area_v1' : 'own_data_area_v1',
+      'own_data_area_v2',
       {
         'p_south': b.south,
         'p_north': b.north,
@@ -173,7 +173,7 @@ class HttpOwnDataRepository implements OwnDataRepository {
     if (id.trim().isEmpty || id.length > 256) {
       throw ArgumentError('invalid_canonical_id');
     }
-    final rows = await _rpc('own_data_detail_v1', {'p_canonical_place_id': id});
+    final rows = await _rpc('own_data_detail_v2', {'p_canonical_place_id': id});
     if (rows.length > 1 || (rows.isNotEmpty && rows.single.canonicalId != id)) {
       throw const OwnDataException(OwnDataProblem.invalidResponse);
     }

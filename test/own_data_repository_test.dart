@@ -53,7 +53,7 @@ void main() {
   });
   test('area sends explicit viewport and only public headers', () async {
     final client = MockClient((r) async {
-      expect(r.url.path, '/rest/v1/rpc/own_data_area_v1');
+      expect(r.url.path, '/rest/v1/rpc/own_data_area_v2');
       expect(r.method, 'POST');
       expect(r.headers['apikey'], settings.publishableKey);
       expect(r.headers.containsKey('authorization'), isFalse);
@@ -88,7 +88,7 @@ void main() {
     'filtered area sends the search RPC and rejects mismatched public flags',
     () async {
       final client = MockClient((request) async {
-        expect(request.url.path, '/rest/v1/rpc/own_data_search_area_v1');
+        expect(request.url.path, '/rest/v1/rpc/own_data_area_v2');
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         expect(body['p_term'], 'Cafe %_');
         expect(body['p_price_range'], 'budget');
@@ -233,7 +233,7 @@ void main() {
         [ownRow(), ownRow()],
       ]) {
         final client = MockClient((r) async {
-          expect(r.url.path, '/rest/v1/rpc/own_data_detail_v1');
+          expect(r.url.path, '/rest/v1/rpc/own_data_detail_v2');
           return http.Response(jsonEncode(rows), 200);
         });
         final future = HttpOwnDataRepository(settings, client).detail('PLC-A');

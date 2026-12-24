@@ -252,7 +252,7 @@ void main() {
     await t.ensureVisible(find.byKey(const Key('own-data-search')));
     await t.tap(find.byKey(const Key('own-data-search')));
     await t.pumpAndSettle();
-    p.view!.onSelect('PLC-A');
+    p.view!.onSelect(['PLC-A']);
     await t.pumpAndSettle();
     expect(find.text('This place is no longer available.'), findsOneWidget);
     expect(p.view!.places, isEmpty);
@@ -269,7 +269,7 @@ void main() {
       await t.ensureVisible(find.byKey(const Key('own-data-search')));
       await t.tap(find.byKey(const Key('own-data-search')));
       await t.pumpAndSettle();
-      p.view!.onSelect('PLC-A');
+      p.view!.onSelect(['PLC-A']);
       await t.pump();
       container.read(testUid.notifier).state = 'other-account';
       await t.pump();

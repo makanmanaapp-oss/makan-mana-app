@@ -23,7 +23,10 @@ class OwnDataStrings {
     'ownMapLocation': 'Lokasi saya',
     'ownMapLocationError':
         'Lokasi tidak tersedia. Anda masih boleh gerakkan peta.',
-    'ownMapLegend': 'Pin merah: kedai MakanMana',
+    'ownMapLegend': 'Pin merah: disemak MakanMana · Pin kelabu: belum disahkan',
+    'ownMapUnverified': 'Belum disahkan',
+    'ownMapUnverifiedNote':
+        'Maklumat ini daripada data terbuka Overture Maps dan belum disemak MakanMana. Kedai mungkin sudah tutup atau berpindah.',
     'ownMapClosed': 'Ditutup sementara',
     'ownMapLoading': 'Memuatkan kedai…',
   };
@@ -50,7 +53,10 @@ class OwnDataStrings {
     'ownMapLocation': 'My location',
     'ownMapLocationError':
         'Location is unavailable. You can still move the map.',
-    'ownMapLegend': 'Red pins: MakanMana places',
+    'ownMapLegend': 'Red pins: checked by MakanMana · Grey pins: not verified',
+    'ownMapUnverified': 'Not verified',
+    'ownMapUnverifiedNote':
+        'This comes from Overture Maps open data and MakanMana has not checked it. The place may have closed or moved.',
     'ownMapClosed': 'Temporarily closed',
     'ownMapLoading': 'Loading places…',
   };
@@ -76,7 +82,10 @@ class OwnDataStrings {
     'ownMapHours': '营业时间暂未提供。',
     'ownMapLocation': '我的位置',
     'ownMapLocationError': '无法获取位置，您仍可移动地图。',
-    'ownMapLegend': '红色标记：MakanMana 餐厅',
+    'ownMapLegend': '红色标记：MakanMana 已核实 · 灰色标记：未核实',
+    'ownMapUnverified': '未核实',
+    'ownMapUnverifiedNote':
+        '此信息来自 Overture Maps 开放数据，MakanMana 尚未核实。餐厅可能已关闭或搬迁。',
     'ownMapClosed': '暂时关闭',
     'ownMapLoading': '正在加载餐厅…',
   };
@@ -104,7 +113,11 @@ class OwnDataStrings {
     'ownMapHours': 'திறந்திருக்கும் நேரம் இன்னும் கிடைக்கவில்லை.',
     'ownMapLocation': 'என் இருப்பிடம்',
     'ownMapLocationError': 'இருப்பிடம் கிடைக்கவில்லை. வரைபடத்தை நகர்த்தலாம்.',
-    'ownMapLegend': 'சிவப்பு குறிகள்: MakanMana உணவகங்கள்',
+    'ownMapLegend':
+        'சிவப்பு குறிகள்: MakanMana சரிபார்த்தவை · சாம்பல் குறிகள்: சரிபார்க்கப்படாதவை',
+    'ownMapUnverified': 'சரிபார்க்கப்படவில்லை',
+    'ownMapUnverifiedNote':
+        'இத்தகவல் Overture Maps திறந்த தரவிலிருந்து வந்தது; MakanMana இன்னும் சரிபார்க்கவில்லை. உணவகம் மூடப்பட்டிருக்கலாம் அல்லது இடம் மாறியிருக்கலாம்.',
     'ownMapClosed': 'தற்காலிகமாக மூடப்பட்டுள்ளது',
     'ownMapLoading': 'உணவகங்கள் ஏற்றப்படுகின்றன…',
   };

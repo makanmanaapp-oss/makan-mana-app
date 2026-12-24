@@ -13,7 +13,10 @@ Map<String, dynamic> ownRow([String id = 'PLC-A']) => {
       'halal_status': 'unknown',
       'business_status': 'active',
       'published_at': '2026-11-03T00:00:00Z',
+      'review_state': 'reviewed',
     };
+OwnDataPlace ownSource([String id = 'src-A']) =>
+    OwnDataPlace.fromJson({...ownRow(id), 'review_state': 'source'});
 OwnDataPlace ownPlace([String id = 'PLC-A']) =>
     OwnDataPlace.fromJson(ownRow(id));
 const ownBounds = OwnDataBounds(3.1, 3.2, 101.6, 101.7);

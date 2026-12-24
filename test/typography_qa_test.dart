@@ -322,7 +322,9 @@ void main() {
     // DATA SENDIRI: +124 kunci merentas 4 bahasa - peta data sendiri (24),
     //   simpanan kedai dan pautan (43), kategori harga (4), serta syor
     //   komuniti, navigasi dan panduan simpan (53).
-    expect(msKeys, hasLength(1974));
+    // Sumber data terbuka: +2 kunci (ownMapUnverified, ownMapUnverifiedNote)
+    //   merentas 4 bahasa.
+    expect(msKeys, hasLength(1976));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {

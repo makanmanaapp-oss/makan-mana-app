@@ -187,7 +187,7 @@ void main() {
       );
       // south, north, west, east
       await repo.area(const OwnDataBounds(3.0, 3.3, 101.5, 101.9));
-      expect(called?.toString(), '$_origin/rest/v1/rpc/own_data_area_v1');
+      expect(called?.toString(), '$_origin/rest/v1/rpc/own_data_area_v2');
     });
   });
 

@@ -48,7 +48,8 @@ node own-data/semak-kedai.mjs own-data/senarai.csv --admin EMEL_ADMIN --hak "Law
 
 ## 3. Masukkan sebagai draf
 
-Pangkalan data Control Center perlu mempunyai tiga migrasi dalam
+Pangkalan data Control Center perlu mempunyai semua migrasi peta (`20261102181343`,
+`20261224110000`, `20261224110100`, `20261224120000`) dalam
 `supabase/migrations/`, mengikut urutan nama fail. Cuba pada pangkalan ujian dahulu.
 
 1. Jalankan fail SQL tadi dalam SQL Editor. Ia hanya menyimpan senarai dan
@@ -82,11 +83,39 @@ Butang ini berada pada cawangan `feature/own-data-map-publish` dalam repo Contro
 Center dan belum dipasang. Ia dimatikan sehingga `OWN_DATA_MAP_PUBLISH_ENABLED=true`
 ditetapkan pada pelayan.
 
+## Sumber terbuka (banyak kedai sekali gus)
+
+Selain senarai sendiri, kedai boleh diambil daripada data terbuka Overture Maps
+(gabungan Meta, Microsoft, Foursquare dan lain-lain; bukan Google). Lesennya
+membenarkan guna semula dengan kredit. Kedai ini **belum disemak**: aplikasi
+menandanya "Belum disahkan", dan status halal serta harga tidak pernah diteka.
+
+```bash
+pip install pyarrow requests numpy scipy
+python3 own-data/sources/ambil_overture.py --keluar own-data/sumber
+```
+
+Hasilnya `sumber-kedai.json` untuk dimuat naik dan `sumber-kedai.csv` untuk dibaca.
+Folder itu tidak masuk ke Git. Kawasan: Puncak Alam, Setia Alam, Shah Alam, Puchong
+dan Petaling Jaya; ubah `AREA` dalam skrip untuk menambah kawasan.
+
+Dalam Control Center, buka **Place Data → Sumber Kedai**:
+
+1. Muat naik fail JSON. Semua kedai masuk dalam keadaan tersembunyi. Jika sambungan
+   terputus, tekan sekali lagi untuk sambung.
+2. Tekan **Tunjukkan** bagi setiap kawasan. 0.6 ke atas ialah pilihan biasa; di bawah
+   itu lebih banyak kedai yang mungkin sudah tutup.
+3. **Buang** kedai yang salah. Ia kekal dibuang walaupun fail baharu dimuat naik.
+4. **Jadikan draf** untuk kedai yang mahu disemak. Selepas dilengkapkan dan
+   diterbitkan ke peta, rekod sumbernya diganti secara automatik.
+
+Muat naik keluaran baharu beberapa bulan sekali; keputusan anda dikekalkan.
+
 ## Ujian
 
 ```bash
 node --test own-data/test/semak-kedai.test.mjs
 ```
 
-`own-data/test/place_import_and_search.sql` menguji pangkalan data. Jalankan hanya
-pada pangkalan tempatan yang boleh dibuang.
+`place_import_and_search.sql` dan `open_sources.sql` dalam `own-data/test/` menguji
+pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.

@@ -46,6 +46,7 @@ class OwnDataPlace {
     required this.businessStatus,
     required this.halalStatus,
     required this.publishedAt,
+    required this.reviewed,
     this.branch,
     this.address,
     this.category,
@@ -55,6 +56,15 @@ class OwnDataPlace {
   final String? branch, address, category, priceRange;
   final double latitude, longitude;
   final DateTime publishedAt;
+
+  /// False for a shop taken from open data that nobody at MakanMana has checked.
+  final bool reviewed;
+
+  /// IDs of shops from open data. They have no MakanMana record behind them, so
+  /// anything that needs one (such as a vouch) is not offered.
+  static const sourceIdPrefix = 'src-';
+  bool get hasMakanManaRecord =>
+      reviewed && !canonicalId.startsWith(sourceIdPrefix);
   factory OwnDataPlace.fromJson(Map<String, dynamic> row) {
     Never invalid() =>
         throw const OwnDataException(OwnDataProblem.invalidResponse);
@@ -104,6 +114,8 @@ class OwnDataPlace {
             ].contains(price))) {
       invalid();
     }
+    final review = text('review_state', 30, required: true)!;
+    if (!['reviewed', 'source'].contains(review)) invalid();
     final published = DateTime.tryParse(
       text('published_at', 64, required: true)!,
     );
@@ -117,6 +129,7 @@ class OwnDataPlace {
       businessStatus: business,
       halalStatus: halal,
       publishedAt: published,
+      reviewed: review == 'reviewed',
       branch: text('branch_name', 512),
       address: text('address', 4096),
       category: text('primary_category', 256),

@@ -36,6 +36,13 @@ double ownPlaceDistanceKm(OwnDataFocus from, OwnDataPlace to) {
   return 12742 * math.asin(math.min(1, math.sqrt(a)));
 }
 
+/// Terdekat dahulu selepas pengguna meminta lokasi; jika tidak, susunan pelayan.
+List<OwnDataPlace> nearestFirst(List<OwnDataPlace> places, OwnDataFocus? from) {
+  if (from == null) return places;
+  final km = {for (final p in places) p: ownPlaceDistanceKm(from, p)};
+  return [...places]..sort((a, b) => km[a]!.compareTo(km[b]!));
+}
+
 MapDestination _destination(OwnDataPlace p) => MapDestination(
       name: p.name,
       address: p.address ?? '',
@@ -126,6 +133,14 @@ class OwnPlaceCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall,
                       ),
+                    if (!place.reviewed)
+                      Text(
+                        l.t('ownMapUnverified'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
                     if (place.businessStatus == 'temporarily_closed')
                       Text(
                         l.t('ownMapClosed'),
@@ -176,6 +191,19 @@ class OwnPlaceDetailContent extends StatelessWidget {
       children: [
         Text(place.name, style: theme.textTheme.headlineSmall),
         if (place.branch != null) Text(place.branch!),
+        if (!place.reviewed)
+          Container(
+            key: const Key('own-place-unverified'),
+            margin: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              '${l.t('ownMapUnverified')}. ${l.t('ownMapUnverifiedNote')}',
+            ),
+          ),
         if (place.address != null) fact(Icons.place_outlined, place.address!),
         if (place.category != null)
           fact(Icons.restaurant_outlined, place.category!),
@@ -203,8 +231,10 @@ class OwnPlaceDetailContent extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         SaveOutletButton(place: place),
-        const SizedBox(height: 20),
-        PlaceVouchPanel(canonicalId: place.canonicalId),
+        if (place.hasMakanManaRecord) ...[
+          const SizedBox(height: 20),
+          PlaceVouchPanel(canonicalId: place.canonicalId),
+        ],
       ],
     );
   }

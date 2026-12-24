@@ -25,8 +25,8 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
       _gpsBusy = false,
       _locationFailed = false,
       _expanded = false;
-  int _nonce = 0, _gps = 0;
-  OwnDataFocus? _focus;
+  int _nonce = 0, _gps = 0, _moves = 0;
+  OwnDataFocus? _focus, _origin;
   final _term = TextEditingController();
   VoidCallback? _cancelLocation;
   Future<void> _locate() async {
@@ -69,17 +69,8 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
           (lat == 0 && lng == 0)) {
         setState(() => _locationFailed = true);
       } else {
-        setState(() => _focus = OwnDataFocus(lat, lng, token));
-        if (_mapFailed) {
-          ref.read(ownDataMapControllerProvider.notifier).viewportChanged(
-                OwnDataBounds(
-                  (lat - .05).clamp(-90.0, 90.0).toDouble(),
-                  (lat + .05).clamp(-90.0, 90.0).toDouble(),
-                  (lng - .05).clamp(-180.0, 180.0).toDouble(),
-                  (lng + .05).clamp(-180.0, 180.0).toDouble(),
-                ),
-              );
-        }
+        _goTo(lat, lng);
+        setState(() => _origin = _focus);
       }
     } catch (_) {
       if (mounted && token == _gps) setState(() => _locationFailed = true);
@@ -88,6 +79,58 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
       _cancelLocation = null;
       if (mounted && token == _gps) setState(() => _gpsBusy = false);
     }
+  }
+
+  /// Moves the map (or the list area when the map failed); never searches.
+  void _goTo(double lat, double lng) {
+    setState(() => _focus = OwnDataFocus(lat, lng, ++_moves));
+    if (!_mapFailed) return;
+    ref.read(ownDataMapControllerProvider.notifier).viewportChanged(
+          OwnDataBounds(
+            (lat - .05).clamp(-90.0, 90.0).toDouble(),
+            (lat + .05).clamp(-90.0, 90.0).toDouble(),
+            (lng - .05).clamp(-180.0, 180.0).toDouble(),
+            (lng + .05).clamp(-180.0, 180.0).toDouble(),
+          ),
+        );
+  }
+
+  Future<void> _tapped(List<String> ids) async {
+    if (ids.length == 1) return _details(ids.single);
+    final places = nearestFirst(
+      ref
+          .read(ownDataMapControllerProvider)
+          .places
+          .where((p) => ids.contains(p.canonicalId))
+          .toList(),
+      _origin,
+    );
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheet) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(sheet).height * .7,
+          ),
+          child: ListView.separated(
+            key: const Key('own-data-choose'),
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            itemCount: places.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            itemBuilder: (_, i) => OwnPlaceCard(
+              key: ValueKey('own-choose-${places[i].canonicalId}'),
+              place: places[i],
+              origin: _origin,
+              onTap: () => Navigator.of(sheet).pop(places[i].canonicalId),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (chosen != null && mounted) _details(chosen);
   }
 
   void _details(String id) {
@@ -109,6 +152,7 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
     final state = ref.watch(ownDataMapControllerProvider),
         c = ref.read(ownDataMapControllerProvider.notifier);
     final mapBuilder = ref.watch(ownDataMapBuilderProvider);
+    final places = nearestFirst(state.places, _origin);
     final knownArea = state.viewport?.searchable ?? false;
     final useDefaultArea = _mapFailed && !knownArea;
     return SafeArea(
@@ -160,7 +204,7 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                           onViewport: (bounds) {
                             if (!_mapFailed) c.viewportChanged(bounds);
                           },
-                          onSelect: _details,
+                          onSelect: _tapped,
                           onStatus: ({required ready, required failed}) {
                             if (mounted &&
                                 (ready != _ready || failed != _mapFailed)) {
@@ -211,12 +255,13 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                         bottom: 40, // Ruang untuk butang kredit enjin peta.
                         child: _MapCarousel(
                           state: state,
-                          origin: _focus,
+                          places: places,
+                          origin: _origin,
                           onOpen: _details,
                           onSearch: !state.loading &&
                                   knownArea &&
                                   state.filters.validTerm
-                              ? () => unawaited(c.search())
+                              ? () => unawaited(c.searchAll())
                               : null,
                         ),
                       ),
@@ -258,7 +303,6 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                         l.t('ownMapLegend'),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
-                      const SizedBox(height: 8),
                       TextField(
                         key: const Key('own-data-term'),
                         controller: _term,
@@ -348,7 +392,7 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                                     if (useDefaultArea) {
                                       c.viewportChanged(ownDataDefaultArea);
                                     }
-                                    unawaited(c.search());
+                                    unawaited(c.searchAll());
                                   },
                             icon: const Icon(Icons.search),
                             label: Text(l.t(useDefaultArea ||
@@ -365,6 +409,23 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                             label: Text(l.t('ownMapLocation')),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 8),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final (name, lat, lng) in ownDataAreas)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ActionChip(
+                                  key: ValueKey('own-data-area-$name'),
+                                  label: Text(name),
+                                  onPressed: () => _goTo(lat, lng),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 8),
                       if (_mapFailed) Text(l.t('ownMapListMode')),
@@ -398,15 +459,15 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverList.separated(
-                  itemCount: state.places.length,
+                  itemCount: places.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
-                    final p = state.places[index];
+                    final p = places[index];
                     return OwnPlaceCard(
                       key: ValueKey('own-place-${p.canonicalId}'),
                       place: p,
                       selected: state.selectedId == p.canonicalId,
-                      origin: _focus,
+                      origin: _origin,
                       onTap: () => _details(p.canonicalId),
                     );
                   },
@@ -457,7 +518,10 @@ class _MapCredit extends StatelessWidget {
         onPressed: () => unawaited(
           launchUrl(Uri.parse('https://openfreemap.org/quick_start/')),
         ),
-        child: const Text('© OpenStreetMap · OpenMapTiles · OpenFreeMap'),
+        child: const Text(
+          '© OpenStreetMap · OpenMapTiles · OpenFreeMap · Overture Maps',
+          textAlign: TextAlign.center,
+        ),
       );
 }
 
@@ -465,12 +529,14 @@ class _MapCredit extends StatelessWidget {
 class _MapCarousel extends StatelessWidget {
   const _MapCarousel({
     required this.state,
+    required this.places,
     required this.onOpen,
     required this.onSearch,
     this.origin,
   });
 
   final OwnDataMapState state;
+  final List<OwnDataPlace> places;
   final OwnDataFocus? origin;
   final void Function(String) onOpen;
   final VoidCallback? onSearch;
@@ -484,7 +550,9 @@ class _MapCarousel extends StatelessWidget {
             ? 'ownMapUnavailable'
             : state.searched && state.places.isEmpty
                 ? (state.filters.active ? 'ownMapNoMatches' : 'ownMapEmpty')
-                : null;
+                : state.capped
+                    ? 'ownMapZoom'
+                    : null;
     final width = (MediaQuery.sizeOf(context).width * .82).clamp(240.0, 380.0);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -502,7 +570,7 @@ class _MapCarousel extends StatelessWidget {
               child: Text(l.t(message)),
             ),
           ),
-        if (state.places.isNotEmpty) ...[
+        if (places.isNotEmpty) ...[
           const SizedBox(height: 8),
           // Tinggi ikut kandungan, jadi teks besar tidak pernah terpotong.
           SingleChildScrollView(
@@ -512,7 +580,7 @@ class _MapCarousel extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                for (final p in state.places.take(50))
+                for (final p in places.take(50))
                   Padding(
                     padding: const EdgeInsets.only(right: 10),
                     child: SizedBox(
