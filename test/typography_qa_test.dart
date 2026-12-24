@@ -319,7 +319,10 @@ void main() {
     //   memuatkan restoran sekarang" kini ayat berasingan yang JUJUR. Sebelum
     //   ini kedua-dua keadaan digantikan dengan sepuluh restoran REKAAN.
     // First iOS release: +1 native Apple sign-in label in all four languages.
-    expect(msKeys, hasLength(1850));
+    // DATA SENDIRI: +124 kunci merentas 4 bahasa - peta data sendiri (24),
+    //   simpanan kedai dan pautan (43), kategori harga (4), serta syor
+    //   komuniti, navigasi dan panduan simpan (53).
+    expect(msKeys, hasLength(1974));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {

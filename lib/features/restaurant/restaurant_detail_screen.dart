@@ -17,13 +17,16 @@ import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/services/restaurant_profile_v2_service.dart';
+import '../../core/utils/map_navigation.dart';
 import '../../core/utils/place_actions.dart';
+import '../../core/utils/place_display_format.dart';
 import '../../core/widgets/location_preview_card.dart';
 import '../../core/widgets/place_image.dart';
 import '../../models/place_summary.dart';
 import '../home/home_palette.dart';
 import '../place_migration/cohort_diagnostics_overlay.dart';
 import '../reviews/rating_page.dart';
+import '../vouches/place_vouch_panel.dart';
 import 'canonical/canonical_restaurant_detail_screen.dart';
 import 'canonical/restaurant_detail_adapter.dart';
 import 'canonical/restaurant_detail_view_model.dart';
@@ -140,10 +143,13 @@ class _RestaurantDetailScreenState
     final copiedMessage = l.t('copiedToClipboard');
     // Templat statik dilokalkan; nama kedai, masakan, rating dan pautan
     // kekal dinamik dan tidak diterjemah.
-    final text = '🍽️ ${place.name} (${place.cuisine}) — ⭐ ${place.rating}\n'
-        '${l.t('shareInviteText')}\n'
-        'https://www.google.com/maps/search/?api=1&query='
-        '${Uri.encodeComponent(place.name)}';
+    final text = [
+      '🍽️ ${place.name} (${place.cuisine})'
+          '${place.rating > 0 ? ' — ⭐ ${place.rating}' : ''}',
+      if (place.address.isNotEmpty) place.address,
+      l.t('shareInviteText'),
+      if (shareMapLink(place.lat, place.lng) case final link?) link,
+    ].join('\n');
     try {
       await SharePlus.instance.share(ShareParams(text: text));
     } catch (e) {
@@ -271,7 +277,7 @@ class _RestaurantDetailScreenState
                 uid: diagUid, surfaceSourceLabel: surface, child: w)
             : w;
     final current = ref.watch(currentSuggestionProvider);
-    // WAVE 4A — utamakan tempat semasa jika ID sepadan (tempat Google sebenar).
+    // WAVE 4A — utamakan tempat semasa jika ID sepadan (tempat sebenar).
     // Contoh demo dicari HANYA dalam mod demo eksplisit; dalam produksi, ID
     // yang tidak dikenali memaparkan keadaan "tidak dijumpai" dan BUKAN
     // restoran rekaan yang dibentangkan sebagai perniagaan sebenar.
@@ -335,14 +341,21 @@ class _RestaurantDetailScreenState
               cmsCanonicalPlaceId: canonicalId,
               engagement: canonicalId == null || canonicalId.isEmpty
                   ? null
-                  : RestaurantFollowButton(
-                      canonicalPlaceId: canonicalId,
-                      onError: (message) {
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(message)),
-                        );
-                      },
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        RestaurantFollowButton(
+                          canonicalPlaceId: canonicalId,
+                          onError: (message) {
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(message)),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        PlaceVouchPanel(canonicalId: canonicalId),
+                      ],
                     ),
               onOpenMenuItemComments:
                   canonicalId == null || canonicalId.isEmpty
@@ -450,9 +463,11 @@ class _RestaurantDetailScreenState
     final String moodId = ref.watch(selectedMoodProvider);
     final int radiusKm =
         ref.watch(makanManaUserContextProvider).effectiveRadiusKm.round();
-    final String? priceText = place.priceEstimate.trim().isNotEmpty
-        ? place.priceEstimate
-        : (place.priceLevel > 0 ? place.priceLabel : null);
+    final String? priceText = placePriceText(
+      priceEstimate: place.priceEstimate,
+      priceLevel: place.priceLevel,
+      t: l.t,
+    );
 
     // Check-in dinamik (semantik sama: check-in → tunggu 5 min → rate).
     final checkinAt =
@@ -475,7 +490,7 @@ class _RestaurantDetailScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 2. Hero — foto sebenar (Google) / monogram jujur. BoxFit.cover
+              // 2. Hero — foto sebenar / monogram jujur. BoxFit.cover
               //    dikendali oleh PlaceImage; peraturan fallback kanonikal kekal.
               PlaceImage(
                 name: place.name,
@@ -538,10 +553,10 @@ class _RestaurantDetailScreenState
                       iconColor: AppColors.warmYellow,
                       text: '${place.rating} (${place.userRatingCount})',
                     ),
-                  if (place.distanceKm > 0)
+                  if (formatPlaceDistance(place.distanceKm) case final distance?)
                     _MetricCard(
                       icon: Icons.location_on_outlined,
-                      text: '${place.distanceKm} km',
+                      text: distance,
                     ),
                   _MetricCard(
                     icon: open
@@ -695,6 +710,11 @@ class _RestaurantDetailScreenState
                     ),
                   ),
                 ),
+                const SizedBox(height: 22),
+              ],
+              // 9. Syor komuniti — hanya untuk kedai dalam data MakanMana.
+              if ((place.canonicalPlaceId ?? '').isNotEmpty) ...[
+                PlaceVouchPanel(canonicalId: place.canonicalPlaceId!),
                 const SizedBox(height: 22),
               ],
               // 10. Ulasan komuniti (data/callback kekal).

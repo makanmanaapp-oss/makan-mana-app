@@ -30,6 +30,7 @@ import 'package:flutter/services.dart' show appFlavor;
 
 import '../constants/app_constants.dart';
 import 'qa_isolation.dart';
+import 'qa_own_data_loopback.dart';
 
 /// Options for the isolated project.
 ///
@@ -162,3 +163,20 @@ Future<QaIsolationDecision> bootstrapQaIsolation({
   );
   return decision;
 }
+
+/// Laluan own-data QA melalui USB, dinilai hanya selepas get emulator lulus.
+Future<QaOwnDataLoopbackDecision> bootstrapQaOwnDataLoopback(
+  QaIsolationDecision isolation, {
+  QaPortProbe probe = _probeFromDevice,
+}) =>
+    probeQaOwnDataLoopback(
+      decision: decideQaOwnDataLoopback(
+        flagOn: kQaOwnDataLoopbackHttpFlag,
+        isDebugBuild: kDebugMode,
+        flavor: appFlavor,
+        isAndroid: defaultTargetPlatform == TargetPlatform.android,
+        isolationReady: isolation.isAllowed,
+        origin: const String.fromEnvironment('MM_OWN_DATA_URL'),
+      ),
+      probe: probe,
+    );

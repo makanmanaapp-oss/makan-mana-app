@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
 import 'place_card_strings.dart';
+import 'community_strings.dart';
 import 'correction_strings.dart';
 import 'app_check_error_strings.dart';
 import 'correction_error_strings.dart';
 import 'restaurant_detail_strings.dart';
+import 'own_data_strings.dart';
+import 'price_category_strings.dart';
 import 'promotion_strings.dart';
+import 'saved_places_strings.dart';
 import 'sport_strings_en.dart';
 import 'sport_strings_ms.dart';
 import 'sport_strings_ta.dart';
@@ -64,10 +68,10 @@ class AppLocalizations {
       'activityEmpty': 'Belum ada aktiviti di sini',
       'activityNotifSettings': 'Tetapan notifikasi',
       'activityTitle': 'Aktiviti',
-      'checkinDirections': 'Arah di Google Maps',
+      'checkinDirections': 'Tunjuk arah',
       'checkinPlaceManual': 'Tempat manual — belum disahkan',
       'checkinPlaceVerified':
-          'Tempat disahkan daripada carian MakanMana / Google',
+          'Tempat disahkan dalam data MakanMana',
       'checkinRemovePlace': 'Buang tempat dipilih',
       'checkinUseManual': 'Guna nama tempat ini secara manual',
       'groupFeedEmptyHint':
@@ -137,6 +141,10 @@ class AppLocalizations {
       'socialTimeWeekOne': '1 minggu',
       'socialTimeWeeks': '{count} minggu',
       ...kSportStringsMs,
+      ...OwnDataStrings.ms,
+      ...SavedPlacesStrings.ms,
+      ...PriceCategoryStrings.ms,
+      ...CommunityStrings.ms,
       ...kPlaceCardStringsMs,
       ...kCorrectionStringsMs,
       ...kRestaurantDetailStringsMs,
@@ -1491,9 +1499,9 @@ class AppLocalizations {
       'activityEmpty': 'Nothing to see here yet',
       'activityNotifSettings': 'Notification settings',
       'activityTitle': 'Activity',
-      'checkinDirections': 'Directions in Google Maps',
+      'checkinDirections': 'Get directions',
       'checkinPlaceManual': 'Manual place — not verified',
-      'checkinPlaceVerified': 'Place verified from MakanMana / Google search',
+      'checkinPlaceVerified': 'Place verified in MakanMana data',
       'checkinRemovePlace': 'Remove selected place',
       'checkinUseManual': 'Use this place name manually',
       'groupFeedEmptyHint':
@@ -1562,6 +1570,10 @@ class AppLocalizations {
       'socialTimeWeekOne': '1 week',
       'socialTimeWeeks': '{count} weeks',
       ...kSportStringsEn,
+      ...OwnDataStrings.en,
+      ...SavedPlacesStrings.en,
+      ...PriceCategoryStrings.en,
+      ...CommunityStrings.en,
       ...kPlaceCardStringsEn,
       ...kCorrectionStringsEn,
       ...kRestaurantDetailStringsEn,
@@ -2886,9 +2898,9 @@ class AppLocalizations {
       'activityEmpty': '这里暂时没有动态',
       'activityNotifSettings': '通知设置',
       'activityTitle': '动态',
-      'checkinDirections': '在 Google 地图中导航',
+      'checkinDirections': '导航到这里',
       'checkinPlaceManual': '手动地点 — 未验证',
-      'checkinPlaceVerified': '地点已通过 MakanMana / Google 搜索验证',
+      'checkinPlaceVerified': '地点已通过 MakanMana 数据验证',
       'checkinRemovePlace': '移除所选地点',
       'checkinUseManual': '手动使用这个地点名称',
       'groupFeedEmptyHint': '开始对话，或与成员分享点什么。',
@@ -2951,6 +2963,10 @@ class AppLocalizations {
       'socialTimeWeekOne': '1周前',
       'socialTimeWeeks': '{count}周前',
       ...kSportStringsZh,
+      ...OwnDataStrings.zh,
+      ...SavedPlacesStrings.zh,
+      ...PriceCategoryStrings.zh,
+      ...CommunityStrings.zh,
       ...kPlaceCardStringsZh,
       ...kCorrectionStringsZh,
       ...kRestaurantDetailStringsZh,
@@ -4191,10 +4207,10 @@ class AppLocalizations {
       'activityEmpty': 'இங்கே இன்னும் எதுவும் இல்லை',
       'activityNotifSettings': 'அறிவிப்பு அமைப்புகள்',
       'activityTitle': 'செயல்பாடு',
-      'checkinDirections': 'Google Maps வழிகாட்டுதல்',
+      'checkinDirections': 'வழி காட்டு',
       'checkinPlaceManual': 'கைமுறை இடம் — உறுதிப்படுத்தப்படவில்லை',
       'checkinPlaceVerified':
-          'MakanMana / Google தேடலில் உறுதிப்படுத்தப்பட்ட இடம்',
+          'MakanMana தரவில் உறுதிப்படுத்தப்பட்ட இடம்',
       'checkinRemovePlace': 'தேர்ந்த இடத்தை அகற்று',
       'checkinUseManual': 'இந்த இடப்பெயரை கைமுறையாகப் பயன்படுத்தவும்',
       'groupFeedEmptyHint':
@@ -4267,6 +4283,10 @@ class AppLocalizations {
       'socialTimeWeekOne': '1 வாரம்',
       'socialTimeWeeks': '{count} வாரம்',
       ...kSportStringsTa,
+      ...OwnDataStrings.ta,
+      ...SavedPlacesStrings.ta,
+      ...PriceCategoryStrings.ta,
+      ...CommunityStrings.ta,
       ...kPlaceCardStringsTa,
       ...kCorrectionStringsTa,
       ...kRestaurantDetailStringsTa,

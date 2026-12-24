@@ -10,6 +10,7 @@ import '../../core/mood/mood_formula.dart';
 import '../../core/providers.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/utils/place_actions.dart';
+import '../../core/utils/place_display_format.dart';
 import '../../core/widgets/location_preview_card.dart';
 import '../../core/widgets/mm_icons.dart';
 import '../../core/widgets/place_image.dart';
@@ -321,9 +322,8 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
                     : l.t('ratingUnknown'),
               ),
               _InfoBadge(
-                text: place.distanceKm > 0
-                    ? '${place.distanceKm} km'
-                    : l.t('distanceUnknown'),
+                text: formatPlaceDistance(place.distanceKm) ??
+                    l.t('distanceUnknown'),
               ),
               // Phase 2.3C — status buka BERASAS BUKTI (helper tunggal). "Open
               // now" HANYA bila waktu disahkan + buka; jika tidak → neutral.
@@ -334,9 +334,12 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
                     : context.mm.onCardMuted,
               ),
               _InfoBadge(
-                text: place.priceEstimate.isNotEmpty
-                    ? place.priceEstimate
-                    : l.t('priceRangeUnknown'),
+                text: placePriceText(
+                      priceEstimate: place.priceEstimate,
+                      priceLevel: place.priceLevel,
+                      t: l.t,
+                    ) ??
+                    l.t('priceRangeUnknown'),
               ),
             ],
           ),

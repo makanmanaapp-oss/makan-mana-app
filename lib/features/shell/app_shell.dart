@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +15,7 @@ import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../account/account_status_guard.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
+import '../saved_places/share_intake.dart';
 import '../suggestions/spin_controller.dart';
 
 /// Rangka utama app: 4 tab + butang Spin tengah (aksi utama MakanMana).
@@ -131,7 +134,10 @@ class AppShell extends ConsumerWidget {
     // (bukan pil terapung), permukaan putih/tema, pembahagi atas halus,
     // aktif merah / tidak aktif kelabu, Spin bersepadu naik 10px sahaja.
     return Scaffold(
-      body: navigationShell,
+      body: ShareIntakeListener(
+        onShared: (text) => context.push(RoutePaths.savedPlaces, extra: text),
+        child: navigationShell,
+      ),
       bottomNavigationBar: Container(
         // Front Page Redesign 1A — bekas warm-white bersudut-atas bulat +
         // bayang lembut ke atas (arah imej rujukan). Destinasi/callback kekal.
@@ -322,6 +328,11 @@ class _MainNavigationPagerState extends State<MainNavigationPager> {
   late final PageController _controller;
   late int _currentIndex;
 
+  /// Animasi yang dimulakan oleh ketukan tab. Selagi ia berjalan, halaman yang
+  /// dilalui bukan pilihan pengguna dan tidak dilaporkan.
+  int _tabAnimation = 0;
+  bool _animatingToTab = false;
+
   @override
   void initState() {
     super.initState();
@@ -335,13 +346,37 @@ class _MainNavigationPagerState extends State<MainNavigationPager> {
     if (widget.currentIndex == _currentIndex) return;
     _currentIndex = widget.currentIndex;
     if (!_controller.hasClients) return;
-    final visible = _controller.page?.round();
-    if (visible == _currentIndex) return;
-    _controller.animateToPage(
-      _currentIndex,
+    unawaited(_showTab(_currentIndex));
+  }
+
+  Future<void> _showTab(int index) async {
+    final run = ++_tabAnimation;
+    final page = _controller.page ?? index.toDouble();
+    // Tab yang jauh dibuka terus: animasi merentas halaman akan membina dan
+    // memilih setiap halaman di antaranya.
+    if ((page - index).abs() > 1) {
+      _animatingToTab = true;
+      _controller.jumpToPage(index);
+      _animatingToTab = false;
+      return;
+    }
+    _animatingToTab = true;
+    await _controller.animateToPage(
+      index,
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
     );
+    if (!mounted || run != _tabAnimation) return;
+    _animatingToTab = false;
+    // Sentuhan boleh menghentikan animasi di halaman lain: ikut apa yang dilihat.
+    final landed = _controller.page?.round() ?? index;
+    if (landed != _currentIndex) _select(landed);
+  }
+
+  void _select(int index) {
+    if (index == _currentIndex) return;
+    _currentIndex = index;
+    widget.onBranchSelected(index);
   }
 
   @override
@@ -355,9 +390,7 @@ class _MainNavigationPagerState extends State<MainNavigationPager> {
         controller: _controller,
         itemCount: widget.children.length,
         onPageChanged: (index) {
-          if (index == _currentIndex) return;
-          _currentIndex = index;
-          widget.onBranchSelected(index);
+          if (!_animatingToTab) _select(index);
         },
         itemBuilder: (_, index) => _KeepAliveBranch(
           key: ValueKey('main-navigation-branch-$index'),

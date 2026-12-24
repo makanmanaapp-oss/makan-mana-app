@@ -66,7 +66,7 @@ class SpinController {
   /// true jika sesi semasa diuruskan oleh Cloud Function (Milestone 3).
   bool _remoteSession = false;
 
-  /// Calon dari pelayan (tempat Google sebenar) untuk reject-chain.
+  /// Calon dari pelayan (tempat sebenar) untuk reject-chain.
   List<PlaceSummary> _remoteCandidates = [];
 
   /// Phase 2.2D — contextHash opaque (kohort) untuk Reject/Next authoritative.
@@ -130,8 +130,8 @@ class SpinController {
       payload['lat'] = loc.lat;
       payload['lng'] = loc.lng;
     }
-    debugPrint('MM-LOC spin: lat=${loc.maskedLatLng()} '
-        'radiusM=${loc.radiusMeters} cell=${loc.locationGrid} src=${loc.source}');
+    // Tanpa sebarang nilai lokasi: log peranti boleh dibaca pihak lain.
+    debugPrint('MM-LOC spin: radiusM=${loc.radiusMeters} src=${loc.source}');
     final remote = await _ref
         .read(cloudSuggestionServiceProvider)
         .getSuggestions(payload: payload, mode: 'spin');
@@ -165,7 +165,7 @@ class SpinController {
 
     // ---- WAVE 4A: Functions tidak tersedia ----
     // Dahulu: spin tempatan atas sepuluh restoran REKAAN, direkod sebagai
-    // cadangan sebenar dan boleh dibuka dalam Google Maps. Kini kegagalan
+    // cadangan sebenar dan boleh dibuka dalam peta. Kini kegagalan
     // dilaporkan dengan jujur: tiada kuota digunakan, tiada rekod dicipta.
     _remoteSession = false;
     _remoteCandidates = const [];

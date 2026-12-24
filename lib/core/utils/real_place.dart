@@ -24,7 +24,7 @@ bool isRealPlaceId(String? placeId) {
       !placeId.startsWith(kQaSyntheticPlaceIdPrefix);
 }
 
-/// true jika tempat ini boleh dibuka dalam Google Maps sebagai kedai sebenar.
+/// true jika tempat ini boleh dibuka dalam aplikasi peta sebagai kedai sebenar.
 ///
 /// Contoh dan data sintetik TIDAK boleh: menghantar pengguna mencari nama
 /// rekaan di kawasan sebenar ialah kerosakan yang dibaiki oleh Wave 4A.

@@ -90,7 +90,7 @@ class CloudSpinResult {
   /// Calon tambahan dari pelayan (untuk reject-chain tanpa panggilan baru).
   final List<PlaceSummary> candidates;
 
-  /// Prompt 6: sumber data (google_places | mock_fallback | ...).
+  /// Prompt 6: sumber data (area_pool | mock_fallback | ...).
   final String? source;
 
   bool get isSample =>

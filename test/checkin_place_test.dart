@@ -36,8 +36,9 @@ void main() {
 
     test('missing server fields get safe defaults', () {
       final place = CheckinPlace.fromMap({'name': 'Kedai'});
-      expect(place.provider, 'google');
-      expect(place.source, 'google_places');
+      // Tanpa sumber, tempat itu dianggap ditaip sendiri — bukan data Google.
+      expect(place.provider, 'manual');
+      expect(place.source, 'manual');
       expect(place.verified, isFalse);
       expect(place.areaLabel, isEmpty);
       expect(place.lat, isNull);

@@ -9,6 +9,7 @@ import {db} from "../../../../config/firebase";
 import {getAreaCandidatePool} from "../../../../services/areaCandidatePoolService";
 import {searchOwnPlaces} from "../../../../services/ownPlaceSearchService";
 import {setPlaceVouch} from "../../../../callable/placeVouchControl";
+import {createFeedPost} from "../../../../callable/createFeedPost";
 import {searchCheckinPlaces} from "../../../../callable/searchCheckinPlaces";
 import {storageCellForPlace} from "../../coverage/areaCandidatePool";
 import {buildMasterRegistryCandidate} from "../../canonical/masterRegistryCandidate";
@@ -60,6 +61,18 @@ test("carian nama kawasan mencari seluruh daftar, tanpa jarak rekaan", async () 
   const checkin = await call(searchCheckinPlaces, "u1", {query: "Warung"});
   assert.equal(checkin.places[0].provider, "makanmana");
   await assert.rejects(call(searchCheckinPlaces, null, {query: "Warung"}));
+});
+
+test("check-in: nama dan ID datang daripada data kita, bukan daripada klien", async () => {
+  await publish("PLC-1", "Warung Kita", "Puncak Alam");
+  const post = async (checkinPlace: object) => {
+    const r = await call(createFeedPost, "u1", {postType: "checkin", placeName: "Nama klien", placeId: "PLC-X", checkinPlace});
+    return (await db.doc(`feed_posts/${r.postId}`).get()).data()!;
+  };
+  const own = await post({placeId: "PLC-1", isManual: false});
+  assert.deepEqual([own.placeId, own.placeName, own.placeVerified], ["PLC-1", "Warung Kita", true]);
+  const fake = await post({placeId: "PLC-PALSU", verified: true});
+  assert.deepEqual([fake.placeId, fake.placeName, fake.placeVerified], [null, "Nama klien", false]);
 });
 
 test("syor: satu undi seakaun walaupun serentak; tukar dan buang kekal tepat", async () => {

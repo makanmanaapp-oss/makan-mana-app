@@ -7,12 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'core/own_data/own_data_repository.dart';
 import 'core/providers.dart';
 import 'core/qa/qa_blocked_app.dart';
 import 'core/qa/platform_configuration.dart';
 import 'core/qa/qa_isolation_bootstrap.dart';
 import 'core/security/app_check_bootstrap.dart';
 import 'core/widgets/build_error_fallback.dart';
+import 'features/explore/own_data/own_data_map_providers.dart';
 import 'features/place_migration/qa_canonical_activation.dart';
 import 'firebase_options.dart';
 
@@ -47,12 +49,21 @@ Future<void> main() async {
     // App Check is deliberately NOT activated: attestation is a production
     // service, and an isolated build must not talk to it.
     final qaPrefs = await SharedPreferences.getInstance();
+    final ownDataLoopback = await bootstrapQaOwnDataLoopback(isolation);
+    if (!ownDataLoopback.isAllowed) {
+      debugPrint('MM QA OWN DATA: ${ownDataLoopback.blockedReason}');
+    }
     applyQaCanonicalActivation();
     runApp(
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(qaPrefs),
           firebaseReadyProvider.overrideWithValue(true),
+          ownDataSettingsProvider.overrideWithValue(
+            OwnDataSettings.environment(
+              qaLoopbackHttp: ownDataLoopback.isAllowed,
+            ),
+          ),
         ],
         child: const MakanManaApp(),
       ),

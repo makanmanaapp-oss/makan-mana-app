@@ -65,6 +65,9 @@ class MakanManaUserContextNotifier extends StateNotifier<MakanManaUserContext> {
   // ---------------- Hidrat ----------------
 
   /// Muatkan konteks untuk [uid]. Dilangkau jika sudah dimuat & tidak paksa.
+  ///
+  /// Hidrasi yang siap selepas akaun bertukar DIBUANG: data akaun lama tidak
+  /// boleh menimpa akaun baharu.
   Future<void> loadForUser(String uid, {bool force = false}) async {
     if (uid.isEmpty) return;
     // Langkau jika sudah/sedang dimuat utk uid sama (elak double-load
@@ -85,17 +88,32 @@ class MakanManaUserContextNotifier extends StateNotifier<MakanManaUserContext> {
       languageCode: _ref.read(languageProvider).languageCode,
     );
     state = base;
+    final load = ++_load;
     final hydrated = await _repo.hydrate(uid: uid, base: base);
+    if (!mounted || load != _load) return;
+    // Lokasi yang tiba semasa hidrasi lebih baharu daripada asasnya.
+    final now = state;
     // Kekalkan bahasa = locale app semasa (Firestore ialah simpanan durable,
     // tetapi Prompt 2 tidak menukar bahasa yang dilihat).
     state = hydrated.copyWith(
       languageCode: _ref.read(languageProvider).languageCode,
+      currentLat: now.currentLat,
+      currentLng: now.currentLng,
+      locationName: now.locationName,
+      locationGrid: now.locationGrid,
+      locationState: now.locationState,
+      locationPermissionStatus: now.locationPermissionStatus,
+      lastLocationUpdatedAt: now.lastLocationUpdatedAt,
     );
   }
+
+  /// Bertambah pada setiap muatan dan pengosongan.
+  int _load = 0;
 
   Future<void> refresh() => loadForUser(_uid, force: true);
 
   void clear() {
+    _load++;
     state = const MakanManaUserContext();
   }
 

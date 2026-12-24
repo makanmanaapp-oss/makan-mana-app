@@ -3,7 +3,7 @@ import 'dart:math';
 import '../../models/place_summary.dart';
 
 /// Sumber cadangan dummy untuk Milestone 1-3.
-/// Akan digantikan dengan Cloud Function getSuggestions + Google Places di Milestone 4.
+/// Akan digantikan dengan Cloud Function getSuggestions di Milestone 4.
 /// WAVE 4A — CONTOH MOD DEMO SAHAJA.
 ///
 /// Sehingga Wave 3F, sepuluh restoran ini juga merupakan sandaran PRODUKSI:

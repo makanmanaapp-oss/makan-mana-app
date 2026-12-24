@@ -1,5 +1,5 @@
 /// Ringkasan tempat makan. Milestone 1: data dummy sahaja.
-/// Milestone 4 akan isi dari Google Places API (New).
+/// Diisi oleh pelayan daripada data kedai MakanMana.
 class PlaceSummary {
   const PlaceSummary({
     required this.placeId,
@@ -20,6 +20,8 @@ class PlaceSummary {
     this.source,
     this.dataSource,
     this.canonicalPlaceId,
+    this.lat,
+    this.lng,
   });
 
   final String placeId;
@@ -28,7 +30,7 @@ class PlaceSummary {
   final String emoji;
   final double rating;
   final int userRatingCount;
-  final int priceLevel; // 1-4
+  final int priceLevel; // 1-4; 0 = tidak diketahui
   final double distanceKm;
   final bool isOpen;
   final String address;
@@ -36,14 +38,14 @@ class PlaceSummary {
   final List<String> matchReasonKeys; // kunci l10n cth. withinBudget
   final String priceEstimate;
 
-  /// Foto sebenar kedai dari Google Places (null = guna monogram).
+  /// Foto sebenar kedai daripada MakanMana (null = guna monogram).
   final String? photoUrl;
 
   /// Prompt 6: isyarat negatif jujur (cth. possible_allergy_conflict,
   /// price_unknown). Bukan jaminan keselamatan.
   final List<String> negativeSignals;
 
-  /// Sumber data: google_places | firestore_cache | mock_fallback |
+  /// Sumber data: area_pool | own_text_search | firestore_cache | mock_fallback |
   /// demo_preview | offline_fallback | null.
   final String? source;
 
@@ -53,6 +55,10 @@ class PlaceSummary {
 
   /// Phase 1.14G: ID kanonikal (kohort sahaja) untuk penghalaan stabil.
   final String? canonicalPlaceId;
+
+  /// Koordinat kedai untuk navigasi tepat; null bila pelayan tidak memberinya.
+  final double? lat;
+  final double? lng;
 
   bool get isCanonicalData => dataSource == 'canonical';
 
@@ -92,6 +98,8 @@ class PlaceSummary {
         source: newSource,
         dataSource: dataSource,
         canonicalPlaceId: canonicalPlaceId,
+        lat: lat,
+        lng: lng,
       );
 
   /// Dari respons Cloud Function getSuggestions (Milestone 3+).
@@ -102,7 +110,7 @@ class PlaceSummary {
         emoji: map['emoji'] as String? ?? '🍽️',
         rating: (map['rating'] as num?)?.toDouble() ?? 0,
         userRatingCount: (map['userRatingCount'] as num?)?.toInt() ?? 0,
-        priceLevel: (map['priceLevel'] as num?)?.toInt() ?? 1,
+        priceLevel: (map['priceLevel'] as num?)?.toInt() ?? 0,
         distanceKm: (map['distanceKm'] as num?)?.toDouble() ?? 0,
         isOpen: map['isOpen'] as bool? ?? true,
         address: map['address'] as String? ?? '',
@@ -116,5 +124,7 @@ class PlaceSummary {
         source: map['source'] as String?,
         dataSource: map['dataSource'] as String?,
         canonicalPlaceId: map['canonicalPlaceId'] as String?,
+        lat: (map['lat'] as num?)?.toDouble(),
+        lng: (map['lng'] as num?)?.toDouble(),
       );
 }

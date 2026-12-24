@@ -1,0 +1,211 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../../app/localization/app_localizations.dart';
+import '../../../core/own_data/own_data_place.dart';
+import '../../../core/utils/map_navigation.dart';
+import '../../../core/utils/place_display_format.dart';
+import '../../../core/widgets/place_image.dart';
+import '../../saved_places/save_outlet_button.dart';
+import '../../vouches/place_vouch_panel.dart';
+import 'own_data_map_view.dart';
+
+/// Hanya nilai yang diterbitkan; status tidak diketahui tidak pernah diteka.
+String halalLabelKey(String status) => switch (status) {
+      'verified_halal' => 'ownMapVerifiedHalal',
+      'muslim_owned' => 'ownMapHalalOwned',
+      'pork_free' => 'ownMapPorkFree',
+      'not_halal' => 'ownMapNotHalal',
+      _ => 'ownMapHalalUnknown',
+    };
+
+String? _priceText(AppLocalizations l, OwnDataPlace p) {
+  final i = OwnDataPriceRange.values.indexWhere((r) => r.name == p.priceRange);
+  return i < 0 ? null : l.t(priceCategoryKey(i + 1)!);
+}
+
+/// Jarak garis lurus dari kedudukan yang pengguna minta, dalam km.
+double ownPlaceDistanceKm(OwnDataFocus from, OwnDataPlace to) {
+  double rad(double d) => d * math.pi / 180;
+  final a = math.pow(math.sin(rad(to.latitude - from.latitude) / 2), 2) +
+      math.cos(rad(from.latitude)) *
+          math.cos(rad(to.latitude)) *
+          math.pow(math.sin(rad(to.longitude - from.longitude) / 2), 2);
+  return 12742 * math.asin(math.min(1, math.sqrt(a)));
+}
+
+MapDestination _destination(OwnDataPlace p) => MapDestination(
+      name: p.name,
+      address: p.address ?? '',
+      lat: p.latitude,
+      lng: p.longitude,
+    );
+
+/// Kad kedai untuk senarai dan karusel peta.
+class OwnPlaceCard extends StatelessWidget {
+  const OwnPlaceCard({
+    super.key,
+    required this.place,
+    required this.onTap,
+    this.selected = false,
+    this.origin,
+    this.compact = false,
+  });
+
+  final OwnDataPlace place;
+  final VoidCallback onTap;
+  final bool selected, compact;
+  final OwnDataFocus? origin;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context), theme = Theme.of(context);
+    final distance = origin == null
+        ? null
+        : formatPlaceDistance(ownPlaceDistanceKm(origin!, place));
+    final facts = [
+      if (distance != null) distance,
+      if (place.category != null) place.category!,
+      if (_priceText(l, place) case final price?) price,
+      if (place.halalStatus != 'unknown') l.t(halalLabelKey(place.halalStatus)),
+    ];
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(
+          color: selected
+              ? theme.colorScheme.primary
+              : theme.colorScheme.outlineVariant,
+          width: selected ? 2 : 1,
+        ),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              PlaceImage(
+                name: place.name,
+                photoUrl: null,
+                width: 64,
+                height: 64,
+                borderRadius: 14,
+                monogramFontSize: 20,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      place.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    if (place.branch != null && !compact)
+                      Text(place.branch!, style: theme.textTheme.bodySmall),
+                    if (facts.isNotEmpty)
+                      Text(
+                        facts.join(' · '),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    if (place.address != null && !compact)
+                      Text(
+                        place.address!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    if (place.businessStatus == 'temporarily_closed')
+                      Text(
+                        l.t('ownMapClosed'),
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: theme.colorScheme.error),
+                      ),
+                  ],
+                ),
+              ),
+              IconButton.filled(
+                key: ValueKey('own-place-go-${place.canonicalId}'),
+                tooltip: l.t('navigateGo'),
+                icon: const Icon(Icons.directions_outlined),
+                onPressed: () => unawaited(
+                  showNavigationSheet(context, _destination(place)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Isi butiran satu kedai, dikongsi oleh peta dan simpanan.
+class OwnPlaceDetailContent extends StatelessWidget {
+  const OwnPlaceDetailContent({super.key, required this.place});
+  final OwnDataPlace place;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context), theme = Theme.of(context);
+    Widget fact(IconData icon, String text) => Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, size: 20, color: theme.colorScheme.primary),
+              const SizedBox(width: 10),
+              Expanded(child: Text(text)),
+            ],
+          ),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(place.name, style: theme.textTheme.headlineSmall),
+        if (place.branch != null) Text(place.branch!),
+        if (place.address != null) fact(Icons.place_outlined, place.address!),
+        if (place.category != null)
+          fact(Icons.restaurant_outlined, place.category!),
+        if (_priceText(l, place) case final price?)
+          fact(Icons.payments_outlined, price),
+        // Tanda sah hanya untuk halal yang benar-benar disahkan.
+        fact(
+          switch (place.halalStatus) {
+            'verified_halal' => Icons.verified_outlined,
+            'muslim_owned' || 'pork_free' || 'not_halal' => Icons.info_outline,
+            _ => Icons.help_outline,
+          },
+          l.t(halalLabelKey(place.halalStatus)),
+        ),
+        if (place.businessStatus == 'temporarily_closed')
+          fact(Icons.block, l.t('ownMapClosed')),
+        fact(Icons.schedule, l.t('ownMapHours')),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          key: const Key('own-place-navigate'),
+          onPressed: () =>
+              unawaited(showNavigationSheet(context, _destination(place))),
+          icon: const Icon(Icons.directions_outlined),
+          label: Text(l.t('navigateGo')),
+        ),
+        const SizedBox(height: 8),
+        SaveOutletButton(place: place),
+        const SizedBox(height: 20),
+        PlaceVouchPanel(canonicalId: place.canonicalId),
+      ],
+    );
+  }
+}

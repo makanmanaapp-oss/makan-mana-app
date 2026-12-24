@@ -12,6 +12,7 @@ import '../cms/cms_slot.dart';
 import '../cms/featured_shop_carousel.dart';
 import '../../core/location/location_display.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
+import '../../core/utils/place_display_format.dart';
 import '../../core/widgets/place_image.dart';
 import '../../models/place_summary.dart';
 import '../home/home_palette.dart';
@@ -104,15 +105,28 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  l.t('navExplore'),
-                  style: TextStyle(
-                    color: palette.text,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
+                // Sebaris sahaja: pada skrin sempit tajuk mengecil, bukan
+                // membalut dan menolak hasil carian ke bawah.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    l.t('navExplore'),
+                    style: TextStyle(
+                      color: palette.text,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
+                    ),
                   ),
                 ),
+              ),
+              IconButton(
+                key: const Key('explore-saved'),
+                tooltip: l.t('savedOpen'),
+                visualDensity: VisualDensity.compact,
+                icon: Icon(Icons.bookmarks_outlined, color: palette.text),
+                onPressed: () => context.push(RoutePaths.savedPlaces),
               ),
               _TrendingPill(onTap: () => context.push(RoutePaths.social)),
             ],
@@ -589,13 +603,12 @@ class ExplorePlaceCard extends ConsumerWidget {
     // Paparan JUJUR: sembunyi rating 0.0 / jarak 0.0 / kiraan ulasan palsu.
     final bool hasRating = place.rating > 0;
     final bool hasReviews = place.userRatingCount > 0;
-    final bool hasDistance = place.distanceKm > 0;
     final metaParts = <String>[
       if (hasRating)
         hasReviews
             ? '${place.rating} (${place.userRatingCount})'
             : '${place.rating}',
-      if (hasDistance) '${place.distanceKm} km',
+      if (formatPlaceDistance(place.distanceKm) case final distance?) distance,
     ];
     final String metaText = metaParts.join('  •  ');
 
@@ -629,7 +642,7 @@ class ExplorePlaceCard extends ConsumerWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Foto sebenar (Google) / monogram jujur. BoxFit.cover dlm
+                // Foto sebenar / monogram jujur. BoxFit.cover dlm
                 // PlaceImage; tiada imej ganti/rekaan.
                 PlaceImage(
                   name: place.name,

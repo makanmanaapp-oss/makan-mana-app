@@ -186,7 +186,6 @@ class SourceMode {
 /// Asal data hasil (untuk label jujur sample vs live).
 class ResultSource {
   ResultSource._();
-  static const googlePlaces = 'google_places';
   static const firestoreCache = 'firestore_cache';
   static const mockFallback = 'mock_fallback';
   static const demoPreview = 'demo_preview';

@@ -67,6 +67,8 @@ class ProfileScreen extends ConsumerWidget {
           () => context.push('/food-memory')),
       _MenuItem(Icons.favorite_outline, l.t('favoritesTitle'),
           () => context.push('/favorites')),
+      _MenuItem(Icons.bookmarks_outlined, l.t('savedTitle'),
+          () => context.push(RoutePaths.savedPlaces)),
       _MenuItem(Icons.tune, l.t('dietBudget'),
           () => context.push(RoutePaths.onboarding)),
     ];

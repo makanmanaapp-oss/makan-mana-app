@@ -47,7 +47,21 @@
                     android:host="makanmana-c59f3.web.app"
                     android:pathPrefix="/invite/" />
             </intent-filter>
+
+            <!-- "Kongsi" dari TikTok, Instagram, Facebook dan lain-lain. -->
+            <intent-filter android:label="@string/share_target_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="makanmana_activity" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_makanmana" />
 
         <meta-data
             android:name="flutterEmbedding"
@@ -63,6 +77,15 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT" />
             <data android:mimeType="text/plain" />
+        </intent>
+        <!-- Navigasi: Waze (https) atau aplikasi peta telefon (geo:). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
         </intent>
     </queries>
 

@@ -244,11 +244,13 @@ class _PostCardState extends ConsumerState<PostCard> {
 
   Future<void> _openCheckinPlace() async {
     final place = _checkinPlace();
-    if (!place.verified || place.providerPlaceId == null) {
-      await openCheckinPlaceInMaps(place);
+    // Kedai MakanMana dikenali dengan ID kanonikal; siaran lama mungkin hanya
+    // menyimpan ID pembekal.
+    final id = place.placeId ?? place.providerPlaceId;
+    if (!place.verified || id == null || id.isEmpty) {
+      await openCheckinPlaceInMaps(context, place);
       return;
     }
-    final id = place.providerPlaceId!;
     context.push('/restaurant/$id',
         extra: PlaceSummary(
           placeId: id,
@@ -257,7 +259,7 @@ class _PostCardState extends ConsumerState<PostCard> {
           emoji: '🍽️',
           rating: 0,
           userRatingCount: 0,
-          priceLevel: 1,
+          priceLevel: 0,
           distanceKm: 0,
           isOpen: true,
           address: place.address,
@@ -265,6 +267,8 @@ class _PostCardState extends ConsumerState<PostCard> {
           matchReasonKeys: const [],
           source: place.source,
           canonicalPlaceId: place.placeId,
+          lat: place.lat,
+          lng: place.lng,
         ));
   }
 
@@ -818,7 +822,7 @@ class _PostCardState extends ConsumerState<PostCard> {
                           tooltip: l.t('checkinDirections'),
                           visualDensity: VisualDensity.compact,
                           onPressed: () =>
-                              openCheckinPlaceInMaps(_checkinPlace()),
+                              openCheckinPlaceInMaps(context, _checkinPlace()),
                           icon: const Icon(Icons.directions_outlined,
                               size: 18, color: AppColors.warmYellow),
                         ),

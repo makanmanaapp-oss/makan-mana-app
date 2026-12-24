@@ -7,6 +7,7 @@ import '../../models/place_summary.dart';
 import '../constants/app_colors.dart';
 import '../providers/makanmana_user_context_provider.dart';
 import '../utils/place_actions.dart';
+import '../utils/place_display_format.dart';
 
 /// Kad pratonton lokasi yang JUJUR (Prompt 4).
 /// Kami tidak ada lat/lng dalam PlaceSummary, jadi ini BUKAN peta palsu —
@@ -105,7 +106,9 @@ class LocationPreviewCard extends ConsumerWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _pill(context, '${place.distanceKm} km'),
+                    if (formatPlaceDistance(place.distanceKm)
+                        case final distance?)
+                      _pill(context, distance),
                     _pill(context, 'Radius $radiusKm km'),
                   ],
                 ),

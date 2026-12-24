@@ -59,6 +59,8 @@ class RoutePaths {
   static const pmMealTime = '/pm/meal-time';
   // Placeholder masa depan
   // PART 1 Phase 1.11 — sejarah laporan/pembetulan pelapor.
+  static const savedPlaces = '/saved-places';
+  static const saveGuide = '/saved-places/guide';
   static const placeReports = '/profile/place-reports';
   static const social = '/social';
   static const group = '/group';

@@ -3,8 +3,8 @@ import 'package:cloud_functions/cloud_functions.dart';
 import '../../core/constants/app_constants.dart';
 import 'checkin_place.dart';
 
-/// Carian tempat untuk composer sahaja. API key Google tidak pernah berada
-/// dalam aplikasi; callable memilih DB bersama dahulu dan Google sebagai fallback.
+/// Carian tempat untuk composer sahaja. Callable mencari kedai
+/// MakanMana yang diterbitkan; tiada pembekal luar.
 class CheckinPlaceService {
   FirebaseFunctions get _functions =>
       FirebaseFunctions.instanceFor(region: AppConstants.functionsRegion);

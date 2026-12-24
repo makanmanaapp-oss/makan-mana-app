@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:geocoding/geocoding.dart';
 
+import 'malaysia_state_boundaries.dart';
 import 'malaysia_state_hero_voice.dart';
 
 /// Batas yang boleh dimock supaya ujian tidak bergantung kepada GPS atau
@@ -20,19 +20,36 @@ class MalaysiaAdministrativeArea {
   final String? administrativeArea;
 }
 
-class PlatformMalaysiaAdministrativeGeocoder
+/// Mencari negeri pada peranti daripada sempadan domain awam. Tiada panggilan
+/// rangkaian, jadi lokasi pengguna tidak dihantar kepada sesiapa.
+class OfflineMalaysiaAdministrativeGeocoder
     implements MalaysiaAdministrativeGeocoder {
+  const OfflineMalaysiaAdministrativeGeocoder();
+
   @override
   Future<MalaysiaAdministrativeArea?> reverse(
       double latitude, double longitude) async {
-    final placemarks =
-        await Geocoding().placemarkFromCoordinates(latitude, longitude);
-    if (placemarks.isEmpty) return null;
-    final place = placemarks.first;
-    return MalaysiaAdministrativeArea(
-      country: place.isoCountryCode ?? place.country,
-      administrativeArea: place.administrativeArea,
-    );
+    for (final state in malaysiaStates) {
+      if (state.rings.any((r) => _contains(r, latitude, longitude))) {
+        return MalaysiaAdministrativeArea(
+          country: 'MY',
+          administrativeArea: state.name,
+        );
+      }
+    }
+    return null;
+  }
+
+  static bool _contains(List<double> ring, double lat, double lng) {
+    var inside = false;
+    for (var i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+      final x1 = ring[i], y1 = ring[i + 1], x2 = ring[j], y2 = ring[j + 1];
+      if ((y1 > lat) != (y2 > lat) &&
+          lng < (x2 - x1) * (lat - y1) / (y2 - y1) + x1) {
+        inside = !inside;
+      }
+    }
+    return inside;
   }
 }
 

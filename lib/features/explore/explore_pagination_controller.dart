@@ -232,7 +232,7 @@ class ExplorePaginationController extends StateNotifier<ExplorePaginationState> 
     }
 
     // Canonical identity, not raw provider ID, is the dedupe key. This prevents
-    // a later Google/provider alias from creating a second restaurant card.
+    // a later provider alias from creating a second restaurant card.
     final existing = reset
         ? <String>{}
         : state.places.map(_identityKey).toSet();

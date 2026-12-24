@@ -55,7 +55,7 @@ class EventLog {
   final int? radiusMeters;
   final String? locationGrid; // grid kasar, BUKAN lat/lng tepat
   final String? sourceMode; // preview | spin | manual | sample | system
-  final String? resultSource; // google_places | mock_fallback | ...
+  final String? resultSource; // area_pool | mock_fallback | ...
   final bool isSample;
   final bool isPreview;
   final String? placeNameSnapshot;

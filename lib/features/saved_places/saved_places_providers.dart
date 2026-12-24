@@ -5,6 +5,7 @@ import '../../core/own_data/own_data_place.dart';
 import '../../core/providers.dart';
 import '../../core/saved_places/firestore_saved_places_store.dart';
 import '../../core/saved_places/saved_places.dart';
+import '../../core/saved_places/visited_places.dart';
 import '../explore/own_data/own_data_map_providers.dart';
 
 /// Null until Firebase is ready: no private record is read or written before.
@@ -28,6 +29,19 @@ final savedLinksProvider = StreamProvider.autoDispose<List<SavedLink>>((ref) {
       store = ref.watch(savedPlacesStoreProvider);
   if (uid.isEmpty || store == null) return Stream.value(const []);
   return store.links(uid);
+});
+
+final visitedPlacesStoreProvider = Provider<VisitedPlacesStore?>((ref) {
+  if (!ref.watch(firebaseReadyProvider)) return null;
+  return FirestoreVisitedPlacesStore(FirebaseFirestore.instance);
+});
+
+/// Canonical IDs the account marked "been there". Null while unavailable.
+final visitedOutletsProvider = StreamProvider.autoDispose<Set<String>>((ref) {
+  final uid = ref.watch(currentUidProvider),
+      store = ref.watch(visitedPlacesStoreProvider);
+  if (uid.isEmpty || store == null) return Stream.value(const {});
+  return store.visited(uid);
 });
 
 /// Live public projection of a saved outlet. `null` = no longer published.
@@ -75,6 +89,15 @@ class SavedPlacesActions {
 
   Future<void> removeOutlet(String canonicalId) =>
       _run((uid, store) => store.removeOutlet(uid, canonicalId));
+
+  Future<void> setVisited(SavedOutlet outlet, {required bool visited}) =>
+      _run((uid, _) {
+        final store = ref.read(visitedPlacesStoreProvider);
+        if (store == null) {
+          throw const SavedPlacesError(SavedPlacesFailure.notSignedIn);
+        }
+        return store.setVisited(uid, outlet, visited);
+      });
 
   Future<SaveOutcome> saveLink(String pasted) {
     final normalized = PastedLink.normalize(pasted);

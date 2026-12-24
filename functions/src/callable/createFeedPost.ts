@@ -5,6 +5,7 @@ import {logEvent} from "../services/eventService";
 import {currentTimeSlot} from "../utils/timeSlot";
 import {AUTHOR_TYPE_USER, resolveOrdinaryPostType} from "../domain/feed/postTypes";
 import {newPostLifecycleFields} from "../domain/feed/postLifecycle";
+import {readPublishedRestaurantProfileV2} from "../services/restaurantProfileV2ReadService";
 
 interface CreateFeedPostInput {
   text?: string;
@@ -25,6 +26,7 @@ interface CreateFeedPostInput {
   totalSpend?: number;
   userRating?: number;
   moodTags?: string[];
+  checkinPlace?: {placeId?: unknown; isManual?: unknown};
 }
 
 const MAX_TEXT_LENGTH = 500;
@@ -78,6 +80,18 @@ function sanitizeCheckinFields(input: CreateFeedPostInput) {
 }
 
 /**
+ * Kedai yang dipilih daripada carian check-in. Hanya ID dipercayai; nama dan
+ * alamat dibaca semula daripada penerbitan MakanMana. null = tempat manual.
+ */
+async function resolveCheckinPlace(input: CreateFeedPostInput) {
+  const raw = input.checkinPlace;
+  const id = typeof raw?.placeId === "string" ? raw.placeId.trim() : "";
+  if (!id || raw?.isManual === true) return null;
+  const profile = await readPublishedRestaurantProfileV2(id);
+  return profile ? {id: profile.canonicalPlaceId, name: profile.name, address: profile.address || null} : null;
+}
+
+/**
  * Siaran ke Feed Makan (awam/pengikut/grup/peribadi) dengan pemilih
  * keterlihatan dan jenis siaran. Melalui pelayan untuk sahkan & moderate.
  */
@@ -116,7 +130,8 @@ export const createFeedPost = onCall(async (request) => {
     postType !== "food_post" && postType !== "status" && !isCheckin;
 
   const checkin = isCheckin ? sanitizeCheckinFields(input) : null;
-  const placeName = (input.placeName ?? "").trim();
+  const ownPlace = isCheckin ? await resolveCheckinPlace(input) : null;
+  const placeName = ownPlace?.name ?? (input.placeName ?? "").trim();
 
   // Check-in: mesti ada nama tempat ATAU cerita ringkas.
   if (isCheckin && placeName.length === 0 && text.length === 0) {
@@ -213,7 +228,8 @@ export const createFeedPost = onCall(async (request) => {
     groupId: groupId.length > 0 ? groupId : null,
     visibility,
     payload: isShareCard ? payload : null,
-    placeId: input.placeId ?? null,
+    // Tempat check-in yang tidak ditemui dalam data kita tidak diberi ID.
+    placeId: isCheckin ? ownPlace?.id ?? null : input.placeId ?? null,
     placeName: placeName.length > 0 ? placeName : null,
     emoji: input.emoji ?? "😋",
     likeCount: 0,
@@ -232,6 +248,11 @@ export const createFeedPost = onCall(async (request) => {
         userRating: checkin.userRating,
         moodTags: checkin.moodTags,
         source: "composer_checkin",
+        placeVerified: ownPlace !== null,
+        placeProvider: ownPlace ? "makanmana" : "manual",
+        placeSource: ownPlace ? "makanmana_shared" : "manual",
+        placeAddress: ownPlace?.address ?? null,
+        isManualPlace: ownPlace === null,
         commentEnabled: true,
         updatedAt: FieldValue.serverTimestamp(),
       } :

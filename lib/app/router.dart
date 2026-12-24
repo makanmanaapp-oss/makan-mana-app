@@ -10,7 +10,9 @@ import '../features/admin/admin_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/phone_login_screen.dart';
 import '../features/auth/register_screen.dart';
-import '../features/explore/explore_screen.dart';
+import '../features/explore/own_data/own_data_explore_entry.dart';
+import '../features/saved_places/save_guide_screen.dart';
+import '../features/saved_places/saved_places_screen.dart';
 import '../features/fit/fit_extras_screens.dart';
 import '../features/fit/fit_monitor_screen.dart';
 import '../features/fit/fit_onboarding_screen.dart';
@@ -101,7 +103,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [
             GoRoute(
               path: RoutePaths.explore,
-              builder: (context, state) => const ExploreScreen(),
+              builder: (context, state) => const OwnDataExploreEntry(),
             ),
           ]),
           StatefulShellBranch(routes: [
@@ -304,6 +306,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/admin',
         builder: (context, state) => const AdminScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.savedPlaces,
+        builder: (context, state) => SavedPlacesScreen(
+          sharedText: state.extra is String ? state.extra as String : null,
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.saveGuide,
+        builder: (context, state) => const SaveGuideScreen(),
       ),
       GoRoute(
         path: '/favorites',

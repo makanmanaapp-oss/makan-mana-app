@@ -10,7 +10,7 @@ import 'makanmana_user_context_provider.dart';
 
 final malaysiaAdministrativeGeocoderProvider =
     Provider<MalaysiaAdministrativeGeocoder>(
-  (ref) => PlatformMalaysiaAdministrativeGeocoder(),
+  (ref) => const OfflineMalaysiaAdministrativeGeocoder(),
 );
 
 /// Satu resolver berskop aplikasi/session; cache grid 3dp hidup merentas
@@ -154,7 +154,7 @@ final locationContextProvider =
         : 'device_gps';
     assert(() {
       // QA-only (di-strip release): TIADA koordinat — sumber+grid(hash)+radius.
-      debugPrint('MM LOC: source=$src grid=${grid.hashCode} radiusM=$radiusM');
+      debugPrint('MM LOC: source=$src radiusM=$radiusM');
       return true;
     }());
     return LocationRequestContext(

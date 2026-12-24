@@ -1,7 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-/// Visual kedai profesional: foto sebenar Google Places jika ada,
+/// Visual kedai profesional: foto sebenar jika ada,
 /// fallback monogram gradient (gaya merchant placeholder Grab/UberEats).
 /// Menggantikan emoji supaya app nampak matang, bukan "AI-made".
 class PlaceImage extends StatelessWidget {

@@ -62,7 +62,9 @@ class PrivacyScreen extends StatelessWidget {
     ),
     (
       '6. Pihak ketiga',
-      '• Google Places: data kedai dan gambar kedai.\n'
+      '• OpenFreeMap / OpenStreetMap: lukisan peta latar sahaja.\n'
+      '• Waze atau aplikasi peta telefon: dibuka hanya bila anda memilih '
+          'navigasi, dengan lokasi kedai yang dituju.\n'
           '• Google Play Billing: pemprosesan langganan (bila '
           'diaktifkan) — kami tidak menyimpan maklumat kad anda.\n'
           '• Firebase/Google: infrastruktur, analitik dan log ranap '

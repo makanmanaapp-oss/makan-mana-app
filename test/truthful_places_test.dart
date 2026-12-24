@@ -181,11 +181,13 @@ void main() {
     test('buka-peta disekat untuk tempat bukan-sebenar', () {
       final src = read('lib/core/utils/place_actions.dart');
       expect(src.contains('isNavigablePlace(place)'), isTrue);
-      // Pagar mesti mendahului kedua-dua log event dan launchUrl.
+      // Pagar mesti mendahului kedua-dua log event dan pilihan aplikasi peta.
+      // Hanya helaian itu yang membuka peta: tiada launchUrl terus di sini.
       final guard = src.indexOf('isNavigablePlace(place)');
       expect(guard, greaterThan(0));
       expect(guard, lessThan(src.indexOf('logEvent(')));
-      expect(guard, lessThan(src.indexOf('launchUrl(')));
+      expect(guard, lessThan(src.indexOf('showNavigationSheet(')));
+      expect(src.contains('launchUrl('), isFalse);
       // Tiada lagi laluan carian khas untuk ID rekaan.
       expect(src.contains("startsWith('dummy_')"), isFalse);
     });

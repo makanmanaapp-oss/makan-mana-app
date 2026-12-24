@@ -6,10 +6,11 @@ import '../../../app/localization/app_localizations.dart';
 import '../../../core/own_data/own_data_place.dart';
 import '../../../core/providers.dart';
 import '../../../core/utils/place_display_format.dart';
-import '../../saved_places/save_outlet_button.dart';
 import '../../saved_places/saved_places_screen.dart';
 import 'own_data_map_providers.dart';
+import 'own_data_map_controller.dart';
 import 'own_data_map_view.dart';
+import 'own_place_card.dart';
 
 class OwnDataExploreScreen extends ConsumerStatefulWidget {
   const OwnDataExploreScreen({super.key});
@@ -22,7 +23,8 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
   bool _ready = false,
       _mapFailed = false,
       _gpsBusy = false,
-      _locationFailed = false;
+      _locationFailed = false,
+      _expanded = false;
   int _nonce = 0, _gps = 0;
   OwnDataFocus? _focus;
   final _term = TextEditingController();
@@ -141,7 +143,9 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
             ),
             SliverToBoxAdapter(
               child: SizedBox(
-                height: (constraints.maxHeight * .45).clamp(180.0, 340.0),
+                height: _expanded
+                    ? (constraints.maxHeight - 76).clamp(180.0, 2000.0)
+                    : (constraints.maxHeight * .45).clamp(180.0, 340.0),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -169,6 +173,53 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                         ),
                       ),
                     ),
+                    if (!_ready && !_mapFailed)
+                      IgnorePointer(
+                        child: Center(
+                          child: Card(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
+                              child: Text(l.t('ownMapMapLoading')),
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (_ready && !_mapFailed)
+                      Positioned(
+                        top: 12,
+                        left:
+                            12, // Kanan atas ialah atribusi peta; jangan ditindih.
+                        child: IconButton.filledTonal(
+                          key: const Key('own-data-expand'),
+                          tooltip: l.t(
+                            _expanded ? 'ownMapCollapse' : 'ownMapExpand',
+                          ),
+                          icon: Icon(
+                            _expanded ? Icons.view_list : Icons.fullscreen,
+                          ),
+                          onPressed: () =>
+                              setState(() => _expanded = !_expanded),
+                        ),
+                      ),
+                    if (_expanded && !_mapFailed)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 12,
+                        child: _MapCarousel(
+                          state: state,
+                          origin: _focus,
+                          onOpen: _details,
+                          onSearch: !state.loading &&
+                                  knownArea &&
+                                  state.filters.validTerm
+                              ? () => unawaited(c.search())
+                              : null,
+                        ),
+                      ),
                     if (_mapFailed)
                       ColoredBox(
                         color: Theme.of(context).colorScheme.surface,
@@ -196,203 +247,191 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                 ),
               ),
             ),
-            SliverPadding(
-              padding: const EdgeInsets.all(16),
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      l.t('ownMapLegend'),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      key: const Key('own-data-term'),
-                      controller: _term,
-                      maxLength: OwnDataAreaFilters.maxTermLength,
-                      decoration: InputDecoration(
-                        labelText: l.t('ownMapSearchTerm'),
-                        counterText: '',
-                        errorText: state.filters.validTerm
-                            ? null
-                            : l.t('ownMapTermTooLong'),
-                        border: const OutlineInputBorder(),
+            if (!_expanded || _mapFailed) ...[
+              SliverPadding(
+                padding: const EdgeInsets.all(16),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l.t('ownMapLegend'),
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
-                      onChanged: (value) => c.filtersChanged(
-                        OwnDataAreaFilters(
-                          term: value.trim(),
-                          priceRange: state.filters.priceRange,
-                          verifiedHalal: state.filters.verifiedHalal,
+                      const SizedBox(height: 8),
+                      TextField(
+                        key: const Key('own-data-term'),
+                        controller: _term,
+                        maxLength: OwnDataAreaFilters.maxTermLength,
+                        decoration: InputDecoration(
+                          labelText: l.t('ownMapSearchTerm'),
+                          counterText: '',
+                          errorText: state.filters.validTerm
+                              ? null
+                              : l.t('ownMapTermTooLong'),
+                          border: const OutlineInputBorder(),
+                        ),
+                        onChanged: (value) => c.filtersChanged(
+                          OwnDataAreaFilters(
+                            term: value.trim(),
+                            priceRange: state.filters.priceRange,
+                            verifiedHalal: state.filters.verifiedHalal,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        DropdownButton<OwnDataPriceRange>(
-                          key: const Key('own-data-price-filter'),
-                          isExpanded: true,
-                          value: state.filters.priceRange,
-                          hint: Text(
-                            l.t('ownMapAllPrices'),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          items: [
-                            DropdownMenuItem<OwnDataPriceRange>(
-                              child: Text(
-                                l.t('ownMapAllPrices'),
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          DropdownButton<OwnDataPriceRange>(
+                            key: const Key('own-data-price-filter'),
+                            isExpanded: true,
+                            value: state.filters.priceRange,
+                            hint: Text(
+                              l.t('ownMapAllPrices'),
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            for (final price in OwnDataPriceRange.values)
-                              DropdownMenuItem(
-                                value: price,
+                            items: [
+                              DropdownMenuItem<OwnDataPriceRange>(
                                 child: Text(
-                                  l.t(priceCategoryKey(price.index + 1)!),
+                                  l.t('ownMapAllPrices'),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                          ],
-                          onChanged: (value) => c.filtersChanged(
-                            OwnDataAreaFilters(
-                              term: state.filters.term,
-                              priceRange: value,
-                              verifiedHalal: state.filters.verifiedHalal,
+                              for (final price in OwnDataPriceRange.values)
+                                DropdownMenuItem(
+                                  value: price,
+                                  child: Text(
+                                    l.t(priceCategoryKey(price.index + 1)!),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                            ],
+                            onChanged: (value) => c.filtersChanged(
+                              OwnDataAreaFilters(
+                                term: state.filters.term,
+                                priceRange: value,
+                                verifiedHalal: state.filters.verifiedHalal,
+                              ),
                             ),
                           ),
-                        ),
-                        FilterChip(
-                          key: const Key('own-data-halal-filter'),
-                          label: Text(l.t('ownMapVerifiedHalal')),
-                          selected: state.filters.verifiedHalal,
-                          onSelected: (value) => c.filtersChanged(
-                            OwnDataAreaFilters(
-                              term: state.filters.term,
-                              priceRange: state.filters.priceRange,
-                              verifiedHalal: value,
+                          FilterChip(
+                            key: const Key('own-data-halal-filter'),
+                            label: Text(l.t('ownMapVerifiedHalal')),
+                            selected: state.filters.verifiedHalal,
+                            onSelected: (value) => c.filtersChanged(
+                              OwnDataAreaFilters(
+                                term: state.filters.term,
+                                priceRange: state.filters.priceRange,
+                                verifiedHalal: value,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        FilledButton.icon(
-                          key: const Key('own-data-search'),
-                          onPressed: (!_ready && !_mapFailed) ||
-                                  !state.filters.validTerm ||
-                                  state.loading ||
-                                  (!knownArea && !useDefaultArea)
-                              ? null
-                              : () {
-                                  FocusScope.of(context).unfocus();
-                                  if (useDefaultArea) {
-                                    c.viewportChanged(ownDataDefaultArea);
-                                  }
-                                  unawaited(c.search());
-                                },
-                          icon: const Icon(Icons.search),
-                          label: Text(l.t(useDefaultArea ||
-                                  (_mapFailed &&
-                                      state.viewport == ownDataDefaultArea)
-                              ? 'ownMapSearchDefaultArea'
-                              : 'ownMapSearch')),
-                        ),
-                        OutlinedButton.icon(
-                          key: const Key('own-data-locate'),
-                          onPressed:
-                              _gpsBusy ? null : () => unawaited(_locate()),
-                          icon: const Icon(Icons.my_location),
-                          label: Text(l.t('ownMapLocation')),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    if (_mapFailed) Text(l.t('ownMapListMode')),
-                    if (_locationFailed) Text(l.t('ownMapLocationError')),
-                    if (state.loading) ...[
-                      const LinearProgressIndicator(),
-                      Text(l.t('ownMapLoading')),
-                    ] else if (state.problem != null)
-                      Text(
-                        l.t(
-                          state.problem == OwnDataProblem.areaTooLarge &&
-                                  !_mapFailed
-                              ? 'ownMapZoom'
-                              : 'ownMapUnavailable',
-                        ),
-                      )
-                    else if (!state.searched && !_mapFailed)
-                      Text(l.t('ownMapHint'))
-                    else if (state.searched && state.places.isEmpty)
-                      Text(
-                        l.t(
-                          state.filters.active
-                              ? 'ownMapNoMatches'
-                              : 'ownMapEmpty',
-                        ),
+                        ],
                       ),
-                  ],
-                ),
-              ),
-            ),
-            SliverList.builder(
-              itemCount: state.places.length,
-              itemBuilder: (context, index) {
-                final p = state.places[index];
-                return ListTile(
-                  key: ValueKey('own-place-${p.canonicalId}'),
-                  selected: state.selectedId == p.canonicalId,
-                  leading: const Icon(Icons.place_outlined),
-                  title: Text(p.name),
-                  subtitle: Text(
-                    [
-                      if (p.branch != null) p.branch!,
-                      if (p.address != null) p.address!,
-                      if (p.businessStatus == 'temporarily_closed')
-                        l.t('ownMapClosed'),
-                    ].join('\n'),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          FilledButton.icon(
+                            key: const Key('own-data-search'),
+                            onPressed: (!_ready && !_mapFailed) ||
+                                    !state.filters.validTerm ||
+                                    state.loading ||
+                                    (!knownArea && !useDefaultArea)
+                                ? null
+                                : () {
+                                    FocusScope.of(context).unfocus();
+                                    if (useDefaultArea) {
+                                      c.viewportChanged(ownDataDefaultArea);
+                                    }
+                                    unawaited(c.search());
+                                  },
+                            icon: const Icon(Icons.search),
+                            label: Text(l.t(useDefaultArea ||
+                                    (_mapFailed &&
+                                        state.viewport == ownDataDefaultArea)
+                                ? 'ownMapSearchDefaultArea'
+                                : 'ownMapSearch')),
+                          ),
+                          OutlinedButton.icon(
+                            key: const Key('own-data-locate'),
+                            onPressed:
+                                _gpsBusy ? null : () => unawaited(_locate()),
+                            icon: const Icon(Icons.my_location),
+                            label: Text(l.t('ownMapLocation')),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      if (_mapFailed) Text(l.t('ownMapListMode')),
+                      if (_locationFailed) Text(l.t('ownMapLocationError')),
+                      if (state.loading) ...[
+                        const LinearProgressIndicator(),
+                        Text(l.t('ownMapLoading')),
+                      ] else if (state.problem != null)
+                        Text(
+                          l.t(
+                            state.problem == OwnDataProblem.areaTooLarge &&
+                                    !_mapFailed
+                                ? 'ownMapZoom'
+                                : 'ownMapUnavailable',
+                          ),
+                        )
+                      else if (!state.searched && !_mapFailed)
+                        Text(l.t('ownMapHint'))
+                      else if (state.searched && state.places.isEmpty)
+                        Text(
+                          l.t(
+                            state.filters.active
+                                ? 'ownMapNoMatches'
+                                : 'ownMapEmpty',
+                          ),
+                        ),
+                    ],
                   ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _details(p.canonicalId),
-                );
-              },
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (state.cursor != null && !state.capped)
-                      OutlinedButton(
-                        onPressed: state.loading
-                            ? null
-                            : () => unawaited(c.search(more: true)),
-                        child: Text(l.t('ownMapMore')),
-                      ),
-                    if (state.capped) Text(l.t('ownMapZoom')),
-                    TextButton(
-                      onPressed: () => unawaited(
-                        launchUrl(
-                          Uri.parse('https://openfreemap.org/quick_start/'),
-                        ),
-                      ),
-                      child: const Text(
-                        '© OpenStreetMap · OpenMapTiles · OpenFreeMap',
-                      ),
-                    ),
-                  ],
                 ),
               ),
-            ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverList.separated(
+                  itemCount: state.places.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    final p = state.places[index];
+                    return OwnPlaceCard(
+                      key: ValueKey('own-place-${p.canonicalId}'),
+                      place: p,
+                      selected: state.selectedId == p.canonicalId,
+                      origin: _focus,
+                      onTap: () => _details(p.canonicalId),
+                    );
+                  },
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (state.cursor != null && !state.capped)
+                        OutlinedButton(
+                          onPressed: state.loading
+                              ? null
+                              : () => unawaited(c.search(more: true)),
+                          child: Text(l.t('ownMapMore')),
+                        ),
+                      if (state.capped) Text(l.t('ownMapZoom')),
+                      const _MapCredit(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -405,6 +444,101 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
     _cancelLocation?.call();
     _term.dispose();
     super.dispose();
+  }
+}
+
+/// Kredit peta wajib; dipaparkan dalam kedua-dua mod peta.
+class _MapCredit extends StatelessWidget {
+  const _MapCredit();
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+        key: const Key('own-data-map-credit'),
+        onPressed: () => unawaited(
+          launchUrl(Uri.parse('https://openfreemap.org/quick_start/')),
+        ),
+        child: const Text('© OpenStreetMap · OpenMapTiles · OpenFreeMap'),
+      );
+}
+
+/// Kad kedai yang boleh dileret di atas peta besar.
+class _MapCarousel extends StatelessWidget {
+  const _MapCarousel({
+    required this.state,
+    required this.onOpen,
+    required this.onSearch,
+    this.origin,
+  });
+
+  final OwnDataMapState state;
+  final OwnDataFocus? origin;
+  final void Function(String) onOpen;
+  final VoidCallback? onSearch;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final message = state.loading
+        ? 'ownMapLoading'
+        : state.problem != null
+            ? 'ownMapUnavailable'
+            : state.searched && state.places.isEmpty
+                ? (state.filters.active ? 'ownMapNoMatches' : 'ownMapEmpty')
+                : null;
+    final width = (MediaQuery.sizeOf(context).width * .82).clamp(240.0, 380.0);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FilledButton.icon(
+          key: const Key('own-data-search-expanded'),
+          onPressed: onSearch,
+          icon: const Icon(Icons.search),
+          label: Text(l.t('ownMapSearch')),
+        ),
+        if (message != null)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(l.t(message)),
+            ),
+          ),
+        if (state.places.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          // Tinggi ikut kandungan, jadi teks besar tidak pernah terpotong.
+          SingleChildScrollView(
+            key: const Key('own-data-carousel'),
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final p in state.places.take(50))
+                  Padding(
+                    padding: const EdgeInsets.only(right: 10),
+                    child: SizedBox(
+                      width: width,
+                      child: OwnPlaceCard(
+                        key: ValueKey('own-carousel-${p.canonicalId}'),
+                        place: p,
+                        compact: true,
+                        selected: state.selectedId == p.canonicalId,
+                        origin: origin,
+                        onTap: () => onOpen(p.canonicalId),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 6),
+        Material(
+          color: Theme.of(context).colorScheme.surface.withValues(alpha: .9),
+          borderRadius: BorderRadius.circular(20),
+          child: const _MapCredit(),
+        ),
+      ],
+    );
   }
 }
 
@@ -447,16 +581,7 @@ class _OwnDataDetails extends ConsumerWidget {
                 child: Text(l.t('ownMapRetry')),
               ),
             ] else ...[
-              Text(p.name, style: Theme.of(context).textTheme.headlineSmall),
-              if (p.branch != null) Text(p.branch!),
-              if (p.address != null) Text(p.address!),
-              if (p.category != null) Text(p.category!),
-              if (p.businessStatus == 'temporarily_closed')
-                Text(l.t('ownMapClosed')),
-              const SizedBox(height: 12),
-              Text(l.t('ownMapHours')),
-              const SizedBox(height: 12),
-              SaveOutletButton(place: p),
+              OwnPlaceDetailContent(place: p),
             ],
           ],
         ),

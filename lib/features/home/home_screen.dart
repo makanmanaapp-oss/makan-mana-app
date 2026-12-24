@@ -22,6 +22,7 @@ import '../cms/cms_content.dart';
 import '../cms/featured_shop_card.dart';
 import '../cms/cms_slot.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
+import '../../core/utils/place_display_format.dart';
 import '../../core/widgets/mm_icons.dart';
 import '../../core/widgets/place_image.dart';
 import 'home_local_hero.dart';
@@ -1311,8 +1312,12 @@ class _HeroPickCard extends StatelessWidget {
     final palette = HomePalette.of(context);
     // Papar-jujur: tunjuk medan HANYA bila authoritatif (tiada nilai palsu).
     final showRating = place.rating > 0;
-    final showDistance = place.distanceKm > 0;
-    final showPrice = place.priceEstimate.trim().isNotEmpty;
+    final distance = formatPlaceDistance(place.distanceKm);
+    final price = placePriceText(
+      priceEstimate: place.priceEstimate,
+      priceLevel: place.priceLevel,
+      t: l.t,
+    );
     final showMatch = place.matchScore > 0;
     final reason = place.matchReasonKeys.isNotEmpty
         ? l.t(place.matchReasonKeys.first)
@@ -1387,9 +1392,9 @@ class _HeroPickCard extends StatelessWidget {
                     children: [
                       if (showRating)
                         _meta(Icons.star_rounded, '${place.rating}'),
-                      if (showDistance)
-                        _meta(Icons.place_rounded, '${place.distanceKm} km'),
-                      if (showPrice) _meta(null, place.priceEstimate),
+                      if (distance != null)
+                        _meta(Icons.place_rounded, distance),
+                      if (price != null) _meta(null, price),
                       if (showMatch)
                         _meta(Icons.bolt_rounded,
                             '${place.matchScore}% ${l.t('matchLabel')}'),
@@ -1474,11 +1479,10 @@ class _NearbyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = HomePalette.of(context);
     final showRating = place.rating > 0;
-    final showDistance = place.distanceKm > 0;
     final showMatch = place.matchScore > 0;
     final metaBits = <String>[
       if (showRating) '★ ${place.rating}',
-      if (showDistance) '${place.distanceKm} km',
+      if (formatPlaceDistance(place.distanceKm) case final distance?) distance,
     ];
     return GestureDetector(
       onTap: onTap,

@@ -1,4 +1,6 @@
-import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../core/utils/map_navigation.dart';
 
 /// Nilai tempat yang dipilih untuk check-in. Ini ialah snapshot paparan;
 /// pelayan tetap menyelesaikan semula tempat yang disahkan sebelum menyimpan.
@@ -35,13 +37,13 @@ class CheckinPlace {
     return CheckinPlace(
       placeId: map['placeId'] as String?,
       providerPlaceId: map['providerPlaceId'] as String?,
-      provider: map['provider'] as String? ?? 'google',
+      provider: map['provider'] as String? ?? 'manual',
       name: map['name'] as String? ?? '',
       areaLabel: map['areaLabel'] as String? ?? '',
       address: map['address'] as String? ?? '',
       lat: number('lat'),
       lng: number('lng'),
-      source: map['source'] as String? ?? 'google_places',
+      source: map['source'] as String? ?? 'manual',
       verified: map['verified'] == true,
       isManual: map['isManual'] == true,
     );
@@ -71,12 +73,13 @@ class CheckinPlace {
       };
 }
 
-Future<void> openCheckinPlaceInMaps(CheckinPlace place) async {
-  final query = Uri.encodeComponent('${place.name} ${place.address}'.trim());
-  final id = place.providerPlaceId;
-  final idParam = id == null || id.isEmpty ? '' : '&query_place_id=$id';
-  await launchUrl(
-    Uri.parse('https://www.google.com/maps/search/?api=1&query=$query$idParam'),
-    mode: LaunchMode.externalApplication,
-  );
-}
+Future<bool> openCheckinPlaceInMaps(BuildContext context, CheckinPlace place) =>
+    showNavigationSheet(
+      context,
+      MapDestination(
+        name: place.name,
+        address: place.address,
+        lat: place.lat,
+        lng: place.lng,
+      ),
+    );
