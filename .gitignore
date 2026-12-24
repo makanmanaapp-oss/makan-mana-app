@@ -74,3 +74,8 @@ ios/Firebase/**/*.json
 ios/Flutter/Firebase-*.generated.xcconfig
 *.p8
 *.p12
+
+# Real shop lists never belong in this public repository.
+/own-data/*.csv
+!/own-data/templat-kedai.csv
+/own-data/*.sql
