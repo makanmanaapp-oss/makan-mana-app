@@ -48,9 +48,11 @@ node own-data/semak-kedai.mjs own-data/senarai.csv --admin EMEL_ADMIN --hak "Law
 
 ## 3. Masukkan sebagai draf
 
-Pangkalan data Control Center perlu mempunyai semua migrasi peta (`20261102181343`,
-`20261224110000`, `20261224110100`, `20261224120000`) dalam
-`supabase/migrations/`, mengikut urutan nama fail. Cuba pada pangkalan ujian dahulu.
+Pangkalan data Control Center sudah mempunyai semua migrasi peta (`20261102181343`,
+`20261224110000`, `20261224110100`, `20261224120000`) sejak 24 Disember 2026. Ia
+dijalankan terus sebagai SQL, jadi ia tidak tersenarai dalam sejarah migrasi Supabase.
+Pangkalan data lain perlu menjalankannya dahulu, mengikut urutan nama fail dalam
+`supabase/migrations/`.
 
 1. Jalankan fail SQL tadi dalam SQL Editor. Ia hanya menyimpan senarai dan
    menunjukkan status setiap baris: `ready`, `error` atau `duplicate`.
