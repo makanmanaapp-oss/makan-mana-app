@@ -1,199 +1,130 @@
+import {createHash, randomUUID} from "node:crypto";
 import {defineSecret} from "firebase-functions/params";
 import {HttpsError, onCall} from "firebase-functions/v2/https";
-
-import {db, FieldValue} from "../config/firebase";
-import {DUMMY_PLACES} from "../data/dummyPlaces";
-import {logEvent} from "../services/eventService";
+import {logger} from "firebase-functions/v2";
+import {db} from "../config/firebase";
+import {planForSubscriptionUser} from "../domain/billing/appleAccess";
+import {computeContextHash} from "../domain/algorithm2/sessionEngine";
+import {RECOMMENDATION_POLICY_VERSION} from "../domain/algorithm2/recommendationPolicy";
+import {getAreaCandidatePool} from "../services/areaCandidatePoolService";
 import {searchNearby} from "../services/placesService";
-import {ScoringContext, scoreAndRank} from "../services/scoringService";
-import {
-  getTodayUsage,
-  incrementPaywallShown,
-  incrementSpin,
-  spinLimitForPlan,
-} from "../services/usageService";
-import {PlaceCandidate} from "../types/place";
+import {prepareRecommendationSource} from "../services/recommendationSourceService";
+import {consumeRecommendationQueue, deliverRecommendation, runRecommendationRequest, type RecommendationDelivery} from "../services/recommendationDeliveryService";
+import {reserveSpin, releaseSpin, incrementPaywallShown, spinLimitForPlan} from "../services/usageService";
+import {logEvent} from "../services/eventService";
 import {currentTimeSlot} from "../utils/timeSlot";
+import {buildSyntheticPlaces, decideSyntheticPlaces, QA_SYNTHETIC_ALGORITHM_VERSION, SYNTHETIC_PLACE_SOURCE} from "../domain/security/qaSurfaces";
+import {PlaceCandidate} from "../types/place";
+import {truthfulPlacesOutcome, PLACES_STATUS_OK} from "../domain/places/truthfulPlacesOutcome";
 
 const mapsApiKey = defineSecret("GOOGLE_MAPS_API_KEY");
-
-// Lalai: pusat Kuala Lumpur (jika lokasi peranti tidak diberikan).
-const DEFAULT_LAT = 3.1478;
-const DEFAULT_LNG = 101.6953;
-const DEFAULT_RADIUS_M = 3000;
-
-interface GetSuggestionsInput {
-  lat?: number;
-  lng?: number;
-  radius?: number;
-  mood?: string;
-  languageCode?: string;
+interface Input {
+  lat?: number; lng?: number; radius?: number; radiusMeters?: number;
+  mood?: string; selectedMood?: string; languageCode?: string;
+  mode?: string; requestId?: string; forceLegacy?: boolean;
 }
 
-/**
- * Spin utama MakanMana (Milestone 4):
- * Google Places API (New) + cache + skor pemberat penuh.
- * Fallback ke senarai dummy jika API key tiada / API gagal.
- */
-export const getSuggestions = onCall(
-  {secrets: [mapsApiKey]},
-  async (request) => {
-    const uid = request.auth?.uid;
-    if (!uid) {
-      throw new HttpsError("unauthenticated", "Sila log masuk dahulu.");
-    }
-    const input = (request.data ?? {}) as GetSuggestionsInput;
-    const mood = input.mood ?? null;
-    const languageCode = input.languageCode ?? "ms";
-    const lat = input.lat ?? DEFAULT_LAT;
-    const lng = input.lng ?? DEFAULT_LNG;
-    const radiusM = input.radius ?? DEFAULT_RADIUS_M;
-
-    // Pelan dari users/{uid}; lalai free.
-    const userSnap = await db.collection("users").doc(uid).get();
-    const plan = (userSnap.data()?.plan as string | undefined) ?? "free";
-
+/** One delivery boundary for Home and Spin, regardless of ranking rollout.
+ * Only the primary is delivered. The server owns the entire Next queue; a client
+ * can no longer resurrect a locally prefetched/rejected outlet. */
+export const getSuggestions = onCall({secrets: [mapsApiKey]}, async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "Sila log masuk dahulu.");
+  const input = (request.data ?? {}) as Input;
+  const mode = input.mode === "preview" ? "preview" : "spin";
+  const lat = input.lat;
+  const lng = input.lng;
+  const radiusMeters = input.radiusMeters ?? input.radius ?? 3000;
+  if (typeof lat !== "number" || !Number.isFinite(lat) || lat < -90 || lat > 90 ||
+      typeof lng !== "number" || !Number.isFinite(lng) || lng < -180 || lng > 180 ||
+      !Number.isFinite(radiusMeters) || radiusMeters < 100 || radiusMeters > 50000) {
+    return {status: "PLACES_UNAVAILABLE", mode, source: "location_unavailable", reason: "location_unavailable", primary: null, alternatives: [], candidates: [], retryable: true};
+  }
+  const rawMood = input.selectedMood ?? input.mood;
+  const mood = typeof rawMood === "string" ? rawMood.slice(0, 80) : null;
+  const languageCode = typeof input.languageCode === "string" ? input.languageCode.slice(0, 10) : "ms";
+  // Old clients get a server-generated logical id; upgraded clients retain their
+  // request id on network retry. Neither path bypasses the outlet cooldown.
+  const requestId = input.requestId ?? randomUUID();
+  const fingerprint = createHash("sha256").update(JSON.stringify({mode, lat, lng, radiusMeters, mood, languageCode})).digest("hex");
+  return runRecommendationRequest(uid, requestId, fingerprint, async () => {
+    const user = await db.collection("users").doc(uid).get();
+    const plan = planForSubscriptionUser(user.data());
+    const contextHash = computeContextHash({uid, lat, lng, radiusMeters, mood, plan, timeSegment: currentTimeSlot()});
+    const context = {lat, lng, radiusMeters, mood, languageCode, contextHash, source: "makanmana_pool"};
+    let spinUsed = 0;
+    let spinLimit = spinLimitForPlan(plan);
+    let reserved = false;
+    let delivered = false;
     const base = {userId: uid, mood, languageCode, plan};
-    await logEvent({...base, eventType: "spin_started"});
-
-    // Had spin harian (pelayan ialah penguat kuasa sebenar).
-    const usage = await getTodayUsage(uid, plan);
-    if (usage.spinLimit >= 0 && usage.spinUsed >= usage.spinLimit) {
-      await logEvent({...base, eventType: "paywall_viewed"});
-      await incrementPaywallShown(uid);
-      return {
-        status: "PAYWALL_REQUIRED",
-        spinUsed: usage.spinUsed,
-        spinLimit: usage.spinLimit,
-      };
-    }
-
-    // Konteks skor: profil + sejarah makan terkini (variety & penalti ulang).
-    const [profileSnap, mealsSnap] = await Promise.all([
-      db.collection("user_profiles").doc(uid).get(),
-      db
-        .collection("users")
-        .doc(uid)
-        .collection("meals")
-        .orderBy("mealTime", "desc")
-        .limit(5)
-        .get(),
-    ]);
-    const profile = profileSnap.data() ?? {};
-    const lastCuisines: string[] = [];
-    const recentPlaceIds: string[] = [];
-    for (const doc of mealsSnap.docs) {
-      const d = doc.data();
-      recentPlaceIds.push((d.placeId as string) ?? "");
-      for (const c of (d.cuisineTags as string[] | undefined) ?? []) {
-        lastCuisines.push(c);
+    if (mode === "spin") {
+      const usage = await reserveSpin(uid, plan);
+      spinUsed = usage.spinUsed; spinLimit = usage.spinLimit;
+      if (!usage.allowed) {
+        await incrementPaywallShown(uid);
+        return {status: "PAYWALL_REQUIRED", spinUsed, spinLimit, requiredPlan: "plus", featureId: "unlimited_spin"};
       }
+      reserved = true;
     }
-
-    // Calon: Google Places (cache-first) atau dummy fallback.
-    let candidatesSource: PlaceCandidate[];
-    let algorithmVersion: string;
-    const apiKey = mapsApiKey.value();
-    if (apiKey) {
-      try {
-        candidatesSource = await searchNearby({
-          lat,
-          lng,
-          radiusMeters: radiusM,
-          languageCode,
-          apiKey,
-        });
-        algorithmVersion = "places_v1";
-        if (candidatesSource.length === 0) {
-          candidatesSource = DUMMY_PLACES;
-          algorithmVersion = "dummy_server_v1";
+    const success = (delivery: RecommendationDelivery, algorithmVersion: string) => {
+      delivered = true;
+      return {status: "OK", mode, ...delivery, candidates: [delivery.primary],
+        selectedMood: mood, radiusMeters, algorithmVersion,
+        ...(mode === "spin" ? {spinUsed, spinLimit} : {}),
+        canonicalDiagnostics: {contextHash, policyVersion: RECOMMENDATION_POLICY_VERSION}};
+    };
+    try {
+      const queued = await consumeRecommendationQueue(uid, contextHash);
+      if (queued) return success(queued, "profile_memory_26h_queue_v1");
+      let candidates: PlaceCandidate[] = [];
+      let providerError = false;
+      const synthetic = decideSyntheticPlaces({env: process.env});
+      const apiKey = mapsApiKey.value();
+      if (synthetic.active) {
+        candidates = buildSyntheticPlaces({lat, lng, count: 20});
+        context.source = SYNTHETIC_PLACE_SOURCE;
+      } else if (apiKey) {
+        try {
+          if (process.env.AREA_COVERAGE_POOL_ENABLED !== "false" && input.forceLegacy !== true) {
+            const area = await getAreaCandidatePool({lat, lng, radiusMeters, languageCode, apiKey, now: Date.now()});
+            candidates = area.pool.candidates;
+          } else {
+            candidates = await searchNearby({lat, lng, radiusMeters, languageCode, apiKey});
+          }
+        } catch {
+          providerError = true;
+          logger.warn("getSuggestions.providerUnavailable");
         }
-      } catch (e) {
-        console.error("Places API gagal, guna dummy:", e);
-        candidatesSource = DUMMY_PLACES;
-        algorithmVersion = "dummy_server_v1";
       }
-    } else {
-      candidatesSource = DUMMY_PLACES;
-      algorithmVersion = "dummy_server_v1";
+      if (!synthetic.active) {
+        const provider = truthfulPlacesOutcome({apiKeyPresent: true, providerError, candidates});
+        candidates = provider.status === PLACES_STATUS_OK ? provider.places : [];
+      }
+      // Supabase approved publications are a source in their own right. A missing
+      // Google key must not suppress otherwise valid merchant publications.
+      const source = await prepareRecommendationSource(candidates, context, Date.now(), !synthetic.active);
+      const delivery = await deliverRecommendation(uid, source, context);
+      if (delivery) {
+        // Learning telemetry is best-effort after the authoritative transaction.
+        try {
+          await logEvent({...base, eventType: "suggestion_shown", placeId: delivery.primary.placeId,
+            sessionId: delivery.sessionId, suggestionId: delivery.suggestionId,
+            metadata: {mode, source: context.source, policyVersion: RECOMMENDATION_POLICY_VERSION}});
+        } catch { logger.warn("getSuggestions.telemetryDeferred"); }
+        return success(delivery, synthetic.active ? QA_SYNTHETIC_ALGORITHM_VERSION : "profile_memory_26h_v1");
+      }
+      if (reserved) { spinUsed = await releaseSpin(uid); reserved = false; }
+      const unavailable = source.candidates.length === 0 && (providerError || !apiKey);
+      logger.info("getSuggestions.noPlaces", {mode, spinRefunded: mode === "spin",
+        status: unavailable ? "PLACES_UNAVAILABLE" : "OK_EMPTY"});
+      return {status: unavailable ? "PLACES_UNAVAILABLE" : "OK_EMPTY", mode,
+        source: unavailable ? "unavailable" : "makanmana_pool",
+        reason: unavailable ? "provider_unavailable" : "no_eligible_new_recommendations",
+        primary: null, alternatives: [], candidates: [], retryable: unavailable,
+        policyVersion: RECOMMENDATION_POLICY_VERSION,
+        ...(mode === "spin" ? {spinUsed, spinLimit, spinRefunded: true} : {})};
+    } finally {
+      if (reserved && !delivered) await releaseSpin(uid);
     }
-
-    const ctx: ScoringContext = {
-      budgetMax: (profile.budgetMax as number | undefined) ?? null,
-      favoriteCuisines:
-        (profile.favoriteCuisines as string[] | undefined) ?? [],
-      lastCuisines,
-      recentPlaceIds,
-      mood,
-      radiusKm: radiusM / 1000,
-      // Diet Goal (Pro): pengaruh berterusan pada semua cadangan.
-      dietGoal: plan === "pro" ?
-        ((profile.dietGoal as string | undefined) ?? null) :
-        null,
-    };
-    const ranked = scoreAndRank(candidatesSource, ctx);
-    const candidates = ranked.slice(0, 5);
-    const primary = candidates[0];
-    if (!primary) {
-      throw new HttpsError("not-found", "Tiada calon tersedia.");
-    }
-
-    // Sesi cadangan baharu.
-    const sessionRef = db.collection("suggestion_sessions").doc();
-    await sessionRef.set({
-      userId: uid,
-      startedAt: FieldValue.serverTimestamp(),
-      lat,
-      lng,
-      radius: radiusM,
-      mood,
-      timeSlot: currentTimeSlot(),
-      candidatePlaceIds: candidates.map((p) => p.placeId),
-      shownPlaceIds: [primary.placeId],
-      rejectedPlaceIds: [],
-      finalAction: null,
-      source: "cloud_function",
-      algorithmVersion,
-    });
-
-    // Rekod cadangan utama.
-    const suggestionRef = db
-      .collection("users")
-      .doc(uid)
-      .collection("suggestions")
-      .doc();
-    await suggestionRef.set({
-      placeId: primary.placeId,
-      sessionId: sessionRef.id,
-      status: "shown",
-      matchScore: primary.matchScore,
-      timeSlot: currentTimeSlot(),
-      rankPosition: 1,
-      algorithmVersion,
-      distanceKm: primary.distanceKm,
-      priceEstimate: primary.priceEstimate,
-      matchReasons: primary.matchReasonKeys,
-      createdAt: FieldValue.serverTimestamp(),
-    });
-
-    await logEvent({
-      ...base,
-      eventType: "suggestion_shown",
-      placeId: primary.placeId,
-      suggestionId: suggestionRef.id,
-      sessionId: sessionRef.id,
-    });
-    await incrementSpin(uid, plan);
-
-    return {
-      status: "OK",
-      sessionId: sessionRef.id,
-      suggestionId: suggestionRef.id,
-      primary,
-      candidates,
-      spinUsed: usage.spinUsed + 1,
-      spinLimit: spinLimitForPlan(plan),
-      algorithmVersion,
-    };
-  },
-);
+  });
+});

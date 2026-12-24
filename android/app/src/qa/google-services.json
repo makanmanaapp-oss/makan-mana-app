@@ -1,0 +1,42 @@
+{
+  "_comment": [
+    "QA FLAVOUR ONLY. This file contains NO credentials and NO production configuration.",
+    "It describes a Firebase EMULATOR-ONLY project: the 'demo-' prefix makes the project",
+    "unreachable upstream by definition, the api_key is a well-formed but meaningless",
+    "string, and the project number is all zeros.",
+    "",
+    "WHY IT EXISTS. The Google Services Gradle plugin falls back to a PARENT package when",
+    "it cannot find an exact match, so 'com.makanmana.apps.qa' silently resolved to the",
+    "production client 'com.makanmana.apps'. That is how the QA flavour ended up inside",
+    "the production Firebase project. This file gives the QA package its own, dead,",
+    "configuration, so the generated google_app_id / project_id / api_key resources in a",
+    "QA build cannot describe production even if every other guard were removed."
+  ],
+  "project_info": {
+    "project_number": "000000000000",
+    "project_id": "demo-makanmana-qa",
+    "storage_bucket": "demo-makanmana-qa.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+        "android_client_info": {
+          "package_name": "com.makanmana.apps.qa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaQaIsolatedEmulatorOnly0000000000000"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

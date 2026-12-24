@@ -1,8 +1,3 @@
-/// PART 1 Phase 1.10 — skrin Butiran Kedai KANONIKAL (paparan jujur).
-///
-/// Widget paparan tulen (tiada Riverpod) supaya mudah diuji. Skrin legasi
-/// membina view model melalui adapter dan menyuntik callback ke handler legasi
-/// sedia ada. Peraturan kejujuran diwarisi daripada primitif kad Phase 1.9.
 library;
 
 import 'package:flutter/material.dart';
@@ -11,9 +6,13 @@ import '../../../app/localization/app_localizations.dart';
 import '../../../app/theme.dart';
 import '../../place_cards/place_card_primitives.dart';
 import '../../place_corrections/place_correction_flags.dart';
+import '../../cms/cms_content.dart';
+import '../../cms/cms_slot.dart';
+import '../../promotions/promotion.dart';
+import '../../promotions/promotion_section.dart';
 import 'restaurant_detail_view_model.dart';
+import '../../../core/events/event_types.dart';
 
-/// Callback tindakan butiran (dipetakan ke handler legasi oleh pemanggil).
 class RestaurantDetailCallbacks {
   const RestaurantDetailCallbacks({
     this.onBack,
@@ -27,6 +26,8 @@ class RestaurantDetailCallbacks {
     this.onAccept,
     this.onReject,
     this.onReportIncorrectInformation,
+    this.onMenuTabOpened,
+    this.onPromotionsShown,
   });
 
   final VoidCallback? onBack;
@@ -39,42 +40,127 @@ class RestaurantDetailCallbacks {
   final VoidCallback? onRate;
   final VoidCallback? onAccept;
   final VoidCallback? onReject;
-
-  /// PART 1 Phase 1.11 — titik masuk laporan/pembetulan. Dipapar HANYA bila
-  /// PlaceCorrectionFlags.placeCorrectionEnabled ON dan data bukan sample.
   final VoidCallback? onReportIncorrectInformation;
+
+  /// WAVE 6 — the customer actually switched to the Menu tab. Fired on the
+  /// user's tap, not on build: a TabBarView constructs its children eagerly,
+  /// so counting a build would report menu interest that never happened.
+  final ValueChanged<int>? onMenuTabOpened;
+
+  /// WAVE 6 — the offer strip was rendered on the tab the customer is looking
+  /// at. Anything built off-screen is not an impression.
+  final VoidCallback? onPromotionsShown;
 }
 
-/// Skrin butiran kanonikal lengkap dengan AppBar + badan boleh skrol.
+/// GATE 3F — REAL MakanMana community review data for the Ulasan tab.
+///
+/// Built by the live route from the EXISTING `placeReviewsProvider`
+/// (`place_reviews`, approved only). [average] is null whenever it cannot be
+/// derived honestly from the approved reviews — it is never invented, and the
+/// external/general rating is never reused here.
+class CommunityReviewsData {
+  const CommunityReviewsData({
+    required this.count,
+    this.average,
+    this.list,
+  });
+
+  final int count;
+  final double? average;
+  final Widget? list;
+
+  bool get hasReviews => count > 0 && list != null;
+}
+
 class CanonicalRestaurantDetailScreen extends StatelessWidget {
   const CanonicalRestaurantDetailScreen({
     super.key,
     required this.vm,
     this.callbacks = const RestaurantDetailCallbacks(),
+    this.engagement,
+    this.onOpenMenuItemComments,
+    this.communityReviews,
+    this.promotions = const [],
+    this.cmsCanonicalPlaceId,
   });
 
   final RestaurantDetailViewModel vm;
   final RestaurantDetailCallbacks callbacks;
 
+  /// WAVE 3D Gate 2 — optional engagement strip (restaurant follow).
+  ///
+  /// Injected by the live route ONLY once the canonical Restaurant Profile V2
+  /// publication has resolved, so this screen stays a pure presentational
+  /// widget with no Riverpod dependency and no knowledge of the canonical id.
+  /// Null (the default) renders nothing.
+  final Widget? engagement;
+
+  /// WAVE 3D Gate 2 — optional per-menu-item comment affordance. Null renders
+  /// nothing, so the menu is unchanged wherever engagement is not wired.
+  final void Function(DetailMenuItem item)? onOpenMenuItemComments;
+
+  /// GATE 3F — real MakanMana community review data for the Ulasan tab.
+  /// This screen stays presentational and never queries reviews itself.
+  final CommunityReviewsData? communityReviews;
+
+  /// WAVE 4 — active public offers, already filtered server-side by the server
+  /// clock and by the viewer's plan. Empty (the default) renders nothing, so a
+  /// restaurant without an offer keeps exactly the page it has today.
+  final List<Promotion> promotions;
+
+  /// WAVE 5 — the RESOLVED canonical identity, used only to scope the CMS slot.
+  /// Null (the default) renders no CMS at all, so nothing changes where it is
+  /// not wired.
+  final String? cmsCanonicalPlaceId;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(vm.title)),
-      body: CanonicalRestaurantDetailBody(vm: vm, callbacks: callbacks),
+      // Nama penuh dipaparkan dalam identity header. AppBar dibiarkan bersih
+      // supaya nama panjang tidak diulang lalu dipotong dengan ellipsis.
+      appBar: AppBar(),
+      body: CanonicalRestaurantDetailBody(
+        vm: vm,
+        callbacks: callbacks,
+        engagement: engagement,
+        onOpenMenuItemComments: onOpenMenuItemComments,
+        communityReviews: communityReviews,
+        promotions: promotions,
+        cmsCanonicalPlaceId: cmsCanonicalPlaceId,
+      ),
     );
   }
 }
 
-/// Badan butiran (tanpa Scaffold) — boleh disemat dalam skrin lain / ujian.
 class CanonicalRestaurantDetailBody extends StatefulWidget {
   const CanonicalRestaurantDetailBody({
     super.key,
     required this.vm,
     this.callbacks = const RestaurantDetailCallbacks(),
+    this.engagement,
+    this.onOpenMenuItemComments,
+    this.communityReviews,
+    this.promotions = const [],
+    this.cmsCanonicalPlaceId,
   });
 
   final RestaurantDetailViewModel vm;
   final RestaurantDetailCallbacks callbacks;
+
+  /// See [CanonicalRestaurantDetailScreen.engagement].
+  final Widget? engagement;
+
+  /// See [CanonicalRestaurantDetailScreen.onOpenMenuItemComments].
+  final void Function(DetailMenuItem item)? onOpenMenuItemComments;
+
+  /// See [CanonicalRestaurantDetailScreen.communityReviews].
+  final CommunityReviewsData? communityReviews;
+
+  /// See [CanonicalRestaurantDetailScreen.promotions].
+  final List<Promotion> promotions;
+
+  /// See [CanonicalRestaurantDetailScreen.cmsCanonicalPlaceId].
+  final String? cmsCanonicalPlaceId;
 
   @override
   State<CanonicalRestaurantDetailBody> createState() =>
@@ -87,113 +173,251 @@ class _CanonicalRestaurantDetailBodyState
   bool _weeklyExpanded = false;
   bool _submitting = false;
 
+  /// GATE 3F — selected menu category. Null == "Semua".
+  String? _menuCategory;
+
   RestaurantDetailViewModel get vm => widget.vm;
 
-  /// Bungkus tindakan supaya hantar-dua-kali dicegah + tindakan sample disekat.
   VoidCallback? _guard(VoidCallback? cb, {required bool allowed}) {
     if (cb == null || !allowed || vm.isSample) return null;
     return () {
       if (_submitting) return;
       setState(() => _submitting = true);
       cb();
-      // Lepaskan kunci pada frame seterusnya (cukup untuk cegah dua-kali pantas).
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) setState(() => _submitting = false);
       });
     };
   }
 
+  /// GATE 3F — Restaurant Detail is a shared identity header plus THREE tabs:
+  /// "Profil", "Ulasan" and "Menu". The header scrolls away while the tab bar
+  /// pins, so both tabs keep their own vertical scroll without nesting
+  /// conflicts, and horizontal swipe stays in sync with the indicator.
+  ///
+  /// The Menu tab ALWAYS exists — an empty menu renders an honest empty state
+  /// instead of removing the tab.
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final mm = context.mm;
+    return DefaultTabController(
+      length: 3,
+      child: NestedScrollView(
+        headerSliverBuilder: (context, innerScrolled) => [
+          SliverToBoxAdapter(child: _header(t, mm)),
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _TabBarHeader(
+              background: mm.appBackground,
+              child: TabBar(
+                key: const Key('restaurant-detail-tabs'),
+                onTap: (index) => widget.callbacks.onMenuTabOpened?.call(index),
+                labelColor: MMColors.danger,
+                unselectedLabelColor: mm.onCardMuted,
+                indicatorColor: MMColors.danger,
+                indicatorSize: TabBarIndicatorSize.tab,
+                labelStyle:
+                    const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
+                unselectedLabelStyle:
+                    const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                tabs: [
+                  Tab(key: const Key('tab-profile'), text: t.t('profileTab')),
+                  Tab(key: const Key('tab-reviews'), text: t.t('reviewsTab')),
+                  Tab(key: const Key('tab-menu'), text: t.t('menuTab')),
+                ],
+              ),
+            ),
+          ),
+        ],
+        body: TabBarView(
+          key: const Key('restaurant-detail-tabviews'),
+          children: [
+            _profileTab(t, mm),
+            _reviewsTab(t, mm),
+            _menuTab(t, mm),
+          ],
+        ),
+      ),
+    );
+  }
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-      child: Column(
+  /// Shared header: identity, hero, follow and the compact key facts.
+  Widget _header(AppLocalizations t, MMColors mm) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (vm.isSample) _sampleBanner(t, mm),
+            _hero(t, mm),
+            const SizedBox(height: 14),
+            _identity(t, mm),
+            if (widget.engagement != null) ...[
+              const SizedBox(height: 10),
+              KeyedSubtree(
+                key: const Key('restaurant-engagement-strip'),
+                child: widget.engagement!,
+              ),
+            ],
+            _businessBanner(t, mm),
+            const SizedBox(height: 12),
+            _quickFacts(),
+            const SizedBox(height: 4),
+          ],
+        ),
+      );
+
+  /// TAB 1 — Profil & Ulasan, ordered by what a diner actually needs first.
+  ///
+  /// Deliberately a SingleChildScrollView + Column rather than a lazy ListView:
+  /// the profile has a small, bounded set of sections, and building them all
+  /// keeps semantics/accessibility traversal (and screen-level assertions)
+  /// working for content below the fold. The MENU tab stays lazy, because it
+  /// can legitimately hold up to 200 items.
+  Widget _profileTab(AppLocalizations t, MMColors mm) => SingleChildScrollView(
+        key: const Key('restaurant-profile-tab'),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // WAVE 4 — live offers sit above the static summary because they
+            // are the most perishable thing on the page. Renders nothing when
+            // there is no offer.
+            // WAVE 6 — an impression is reported only when the strip is
+            // genuinely built with content, on the tab in front of the
+            // customer. The widget itself renders nothing when the list is
+            // empty, so this mirrors exactly what was on screen.
+            _PromotionImpression(
+              promotions: widget.promotions,
+              onShown: widget.callbacks.onPromotionsShown,
+              child: PromotionSection(promotions: widget.promotions),
+            ),
+            // WAVE 5 — editorial CMS sits BELOW the merchant's own offer: the
+            // restaurant's promotion is the more relevant thing on its page.
+            // Scoped to this restaurant, so an unrelated banner cannot appear.
+            CmsSlot(
+              placement: CmsPlacement.restaurantDetail,
+              canonicalPlaceId: widget.cmsCanonicalPlaceId,
+              sourceScreen: SourceScreen.restaurantDetail,
+            ),
+            // Restaurant INFORMATION only — community reviews live in their
+            // own tab so the two are never visually conflated.
+            if (_hasSummary)
+              _section(t.t('restaurantSummaryTitle'), _summary(t, mm)),
+            _section(t.t('hoursTitle'), _hours(t, mm)),
+            _section(t.t('halalInfo'), _halal(t, mm)),
+            if (vm.dietaryStates.isNotEmpty)
+              _section(t.t('dietaryInfo'), _dietary(t, mm)),
+            _section(t.t('allergenInfo'), _allergen(t, mm)),
+            _section(t.t('locationLabel'), _location(t, mm)),
+            _section(t.t('contactLabel'), _contact(t)),
+            _section(t.t('sourceInformation'), _provenance(t, mm)),
+            const SizedBox(height: 8),
+            _actions(t, mm),
+          ],
+        ),
+      );
+
+  bool get _hasSummary =>
+      _hasAnyTag ||
+      vm.dishHighlights.isNotEmpty ||
+      vm.serviceLabels.isNotEmpty ||
+      vm.ambienceLabels.isNotEmpty ||
+      vm.price.state != CardPriceState.unknown;
+
+  /// Summary merges price, cuisine tags, dish highlights and service/ambience
+  /// into ONE block instead of four separately-carded sections.
+  Widget _summary(AppLocalizations t, MMColors mm) => _plain(Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 20. Amaran sample/mock (paling atas supaya jujur & jelas).
-          if (vm.isSample) _sampleBanner(t, mm),
-          // 1. Hero / galeri.
-          _hero(t, mm),
-          const SizedBox(height: 14),
-          // 2. Identiti & status.
-          _identity(t, mm),
-          _businessBanner(t, mm),
-          const SizedBox(height: 12),
-          // 3. Fakta ringkas.
-          _quickFacts(),
-          const SizedBox(height: 16),
-          // 4. Waktu operasi.
-          _section(t.t('hoursTitle'), _hours(t, mm)),
-          // 5. Harga.
-          _section(t.t('priceTitle'), _price(t, mm)),
-          // 6. Penilaian & ulasan.
-          _section(t.t('ratingReviewsTitle'), _ratingSummary(t, mm)),
-          // 7. Masakan & jenis + 13. tag lain.
-          if (_hasAnyTag) _section(t.t('cuisineTypeTitle'), _tags(t, mm)),
-          // 8. Hidangan pilihan.
-          if (vm.dishHighlights.isNotEmpty)
-            _section(t.t('dishHighlights'), _dishes(mm)),
-          // 9. Perkhidmatan & suasana.
-          if (vm.serviceLabels.isNotEmpty || vm.ambienceLabels.isNotEmpty)
-            _section(t.t('servicesLabel'), _serviceAmbience()),
-          // 10. Halal.
-          _section(t.t('halalInfo'), _halal()),
-          // 11. Pemakanan.
-          if (vm.dietaryStates.isNotEmpty)
-            _section(t.t('dietaryInfo'), _dietary(t, mm)),
-          // 12. Alahan.
-          _section(t.t('allergenInfo'), _allergen(t, mm)),
-          // 14. Lokasi.
-          _section(t.t('locationLabel'), _location(t, mm)),
-          // 15. Hubungan.
-          _section(t.t('contactLabel'), _contact(t, mm)),
-          // 16-18. Pengesahan, kesegaran & asal data.
-          _section(t.t('sourceInformation'), _provenance(t, mm)),
-          const SizedBox(height: 8),
-          // 19. Tindakan.
-          _actions(t, mm),
+          _infoRowWidget(
+              mm, t.t('priceTitle'), PlacePriceLabel(model: vm.price)),
+          if (vm.subtitle != null && vm.subtitle!.trim().isNotEmpty)
+            _infoRow(mm, t.t('cuisineTypeTitle'), vm.subtitle!.trim()),
+          if (_hasAnyTag) ...[
+            const SizedBox(height: 6),
+            _tags(t),
+          ],
+          if (vm.dishHighlights.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(t.t('dishHighlights'),
+                style: TextStyle(
+                    color: mm.onCard,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            _dishes(mm),
+          ],
+          if (vm.serviceLabels.isNotEmpty || vm.ambienceLabels.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(t.t('servicesLabel'),
+                style: TextStyle(
+                    color: mm.onCard,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            _serviceAmbience(),
+          ],
         ],
-      ),
-    );
-  }
+      ));
 
-  // --- Pembantu susun atur -------------------------------------------------
+  Widget _section(String title, Widget child) => Padding(
+        padding: const EdgeInsets.only(bottom: 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title,
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: context.mm.onCard)),
+            const SizedBox(height: 8),
+            child,
+          ],
+        ),
+      );
 
-  Widget _section(String title, Widget child) {
-    final mm = context.mm;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title,
-              style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: mm.onCard)),
-          const SizedBox(height: 8),
-          child,
-        ],
-      ),
-    );
-  }
+  Widget _card(Widget child) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: context.mm.card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: context.mm.border),
+        ),
+        child: child,
+      );
 
-  Widget _card(Widget child) {
-    final mm = context.mm;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: mm.card,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: mm.border),
-      ),
-      child: child,
-    );
-  }
+  /// GATE 3F polish — lightweight section body: no border, no fill, just the
+  /// content followed by a subtle divider. Large bordered cards are now
+  /// RESERVED for the two places where grouping genuinely helps: the location
+  /// block (address + map CTA) and the allergen safety warning.
+  Widget _plain(Widget child) => Container(
+        key: const Key('restaurant-plain-section'),
+        width: double.infinity,
+        padding: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          border: Border(
+              bottom: BorderSide(color: context.mm.border, width: 0.6)),
+        ),
+        child: child,
+      );
+
+  /// Compact `label ....... value-widget` row for values that are not plain text.
+  Widget _infoRowWidget(MMColors mm, String label, Widget value) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(label,
+                  style: TextStyle(color: mm.onCardMuted, fontSize: 13.5)),
+            ),
+            const SizedBox(width: 12),
+            Flexible(child: Align(alignment: Alignment.centerRight, child: value)),
+          ],
+        ),
+      );
 
   Widget _muted(String text) => Text(text,
       style: TextStyle(color: context.mm.onCardMuted, fontSize: 13.5));
@@ -206,8 +430,6 @@ class _CanonicalRestaurantDetailBodyState
       vm.portionTagIds.isNotEmpty ||
       vm.speedTagIds.isNotEmpty;
 
-  // --- Seksyen -------------------------------------------------------------
-
   Widget _sampleBanner(AppLocalizations t, MMColors mm) => Container(
         width: double.infinity,
         margin: const EdgeInsets.only(bottom: 12),
@@ -216,93 +438,94 @@ class _CanonicalRestaurantDetailBodyState
           color: MMColors.accentYellow.withValues(alpha: 0.18),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(
-          children: [
-            const Icon(Icons.science_outlined, size: 18),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                '${t.t('sampleDataLabel')} — ${t.t('sampleActionBlocked')}',
-                style: TextStyle(
-                    color: mm.onCard,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600),
-              ),
+        child: Row(children: [
+          const Icon(Icons.science_outlined, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '${t.t('sampleDataLabel')} — ${t.t('sampleActionBlocked')}',
+              style: TextStyle(
+                  color: mm.onCard,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600),
             ),
-          ],
-        ),
+          ),
+        ]),
       );
 
   Widget _hero(AppLocalizations t, MMColors mm) {
     final hero = vm.gallery.hero;
-    return Stack(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: PlaceCardImage(
-            model: hero?.image ?? const CardImageModel(),
-            title: vm.title,
-            width: double.infinity,
-            height: 210,
-            borderRadius: 20,
+    final image = hero?.image ?? const CardImageModel();
+    // GATE 3F: a monogram fallback used to occupy the same 210dp as a real
+    // photo and dominated the screen. Only a REAL image earns the full height;
+    // no photo is ever invented to fill the space.
+    final height = image.hasApprovedImage ? 210.0 : 116.0;
+    return Stack(children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: PlaceCardImage(
+          model: image,
+          title: vm.title,
+          width: double.infinity,
+          height: height,
+          borderRadius: 20,
+        ),
+      ),
+      if (vm.isSample)
+        const Positioned(
+          left: 10,
+          top: 10,
+          child: PlaceCardSampleBadge(sourceMode: CardSourceMode.sample),
+        ),
+      if (vm.gallery.count > 1)
+        Positioned(
+          right: 10,
+          bottom: 10,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text('${vm.gallery.count} ${t.t('galleryCountLabel')}',
+                style: const TextStyle(color: Colors.white, fontSize: 11.5)),
           ),
         ),
-        if (vm.isSample)
-          const Positioned(
-            left: 10,
-            top: 10,
-            child: PlaceCardSampleBadge(sourceMode: CardSourceMode.sample),
-          ),
-        if (vm.gallery.count > 1)
-          Positioned(
-            right: 10,
-            bottom: 10,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text('${vm.gallery.count} ${t.t('galleryCountLabel')}',
-                  style: const TextStyle(color: Colors.white, fontSize: 11.5)),
-            ),
-          ),
-      ],
-    );
+    ]);
   }
 
-  Widget _identity(AppLocalizations t, MMColors mm) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(vm.title,
-                  style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: mm.onCard)),
-              if (vm.subtitle != null && vm.subtitle!.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                Text(vm.subtitle!,
-                    style: TextStyle(color: mm.onCardMuted, fontSize: 13.5)),
+  Widget _identity(AppLocalizations t, MMColors mm) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(vm.title,
+                    style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: mm.onCard)),
+                if (vm.subtitle != null && vm.subtitle!.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(vm.subtitle!,
+                      style: TextStyle(color: mm.onCardMuted, fontSize: 13.5)),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        PlaceStatusChip(hours: vm.hours.model, business: vm.businessState),
-      ],
-    );
-  }
+          const SizedBox(width: 8),
+          Flexible(
+            child: PlaceStatusChip(hours: vm.hours.model, business: vm.businessState),
+          ),
+        ],
+      );
 
   Widget _businessBanner(AppLocalizations t, MMColors mm) {
     IconData? icon;
     String? label;
     Color? color;
-    bool strong = false;
+    var strong = false;
     switch (vm.businessState) {
       case CardBusinessState.temporarilyClosed:
         icon = Icons.pause_circle_outline;
@@ -340,21 +563,17 @@ class _CanonicalRestaurantDetailBodyState
           borderRadius: BorderRadius.circular(12),
           border: strong ? Border.all(color: color) : null,
         ),
-        // Status tidak bergantung pada warna sahaja — ikon + teks jelas.
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: color),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(label,
-                  style: TextStyle(
-                      color: mm.onCard,
-                      fontSize: 13,
-                      fontWeight:
-                          strong ? FontWeight.w800 : FontWeight.w600)),
-            ),
-          ],
-        ),
+        child: Row(children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(label,
+                style: TextStyle(
+                    color: mm.onCard,
+                    fontSize: 13,
+                    fontWeight: strong ? FontWeight.w800 : FontWeight.w600)),
+          ),
+        ]),
       ),
     );
   }
@@ -371,32 +590,37 @@ class _CanonicalRestaurantDetailBodyState
         ],
       );
 
+  String _localizedHoursLabel(AppLocalizations t, String raw) {
+    if (raw == '__closed__') return t.t('closedAllDay');
+    if (raw == '__24h__') return t.t('open24Hours');
+    final sessions = raw.split('||').where((item) => item.trim().isNotEmpty).toList();
+    if (sessions.length <= 1) return sessions.isEmpty ? raw : sessions.first;
+    return '${sessions.first} · ${t.t('breakLabel')} · ${sessions[1]}';
+  }
+
   Widget _hours(AppLocalizations t, MMColors mm) {
     final h = vm.hours;
     final children = <Widget>[
-      Row(
+      Wrap(
+        spacing: 10,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           PlaceStatusChip(hours: h.model, business: vm.businessState),
-          if (h.todayLabel != null) ...[
-            const SizedBox(width: 10),
-            Flexible(
-                child: Text('${t.t('todayHours')}: ${h.todayLabel}',
-                    style: TextStyle(color: mm.onCard, fontSize: 13))),
-          ],
+          if (h.todayLabel != null)
+            Text('${t.t('todayHours')}: ${h.todayLabel}',
+                style: TextStyle(color: mm.onCard, fontSize: 13)),
         ],
       ),
     ];
     if (h.model.state == CardHoursState.hoursExpired) {
       children.add(Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: _recheck(t.t('hoursExpired'), mm),
-      ));
+          padding: const EdgeInsets.only(top: 6),
+          child: _recheck(t.t('hoursExpired'), mm)));
     }
     if (!h.hasWeekly && h.todayLabel == null) {
-      children.add(Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: _muted(t.t('hoursUnknown')),
-      ));
+      // Compact single row instead of a tall unknown-hours block.
+      children.add(_infoRow(mm, t.t('todayHours'), t.t('hoursUnknown')));
     }
     if (h.hasWeekly) {
       children.add(_expandRow(
@@ -407,14 +631,21 @@ class _CanonicalRestaurantDetailBodyState
       if (_weeklyExpanded) {
         for (final d in h.weeklySchedule) {
           children.add(Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: 5),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(t.t(d.dayLabelKey),
-                    style: TextStyle(color: mm.onCardMuted, fontSize: 12.5)),
-                Text(d.hoursLabel,
-                    style: TextStyle(color: mm.onCard, fontSize: 12.5)),
+                SizedBox(
+                  width: 92,
+                  child: Text(t.t(d.dayLabelKey),
+                      style: TextStyle(color: mm.onCardMuted, fontSize: 12.5)),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(_localizedHoursLabel(t, d.hoursLabel),
+                      textAlign: TextAlign.right,
+                      style: TextStyle(color: mm.onCard, fontSize: 12.5)),
+                ),
               ],
             ),
           ));
@@ -423,45 +654,169 @@ class _CanonicalRestaurantDetailBodyState
     }
     if (h.lastVerifiedLabel != null) {
       children.add(Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: _muted('${t.t('lastVerified')}: ${h.lastVerifiedLabel}'),
-      ));
+          padding: const EdgeInsets.only(top: 6),
+          child: _muted('${t.t('lastVerified')}: ${h.lastVerifiedLabel}')));
     }
-    return _card(Column(
+    return _plain(Column(
         crossAxisAlignment: CrossAxisAlignment.start, children: children));
   }
 
-  Widget _price(AppLocalizations t, MMColors mm) =>
-      _card(Align(alignment: Alignment.centerLeft, child: PlacePriceLabel(model: vm.price)));
-
-  Widget _ratingSummary(AppLocalizations t, MMColors mm) {
-    if (!vm.hasRating) {
-      return _card(_muted(t.t('ratingUnavailable')));
-    }
-    return _card(Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        PlaceRatingLabel(model: vm.rating),
-        if (!vm.hasReviewCount) ...[
-          const SizedBox(height: 4),
-          _muted(t.t('notEnoughReviews')),
+  /// TAB 2 — ULASAN: MakanMana community reviews ONLY.
+  ///
+  /// The general/external rating stays as compact metadata at the top and is
+  /// explicitly labelled as external, so its count can never be read as a
+  /// MakanMana review count. Everything below it is real approved
+  /// `place_reviews` data supplied by the route — nothing is invented.
+  Widget _reviewsTab(AppLocalizations t, MMColors mm) {
+    final data = widget.communityReviews;
+    final canWrite = vm.actions.canRate && widget.callbacks.onRate != null;
+    return SingleChildScrollView(
+      key: const Key('restaurant-reviews-tab'),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _generalRatingStrip(t, mm),
+          const SizedBox(height: 18),
+          Text(t.t('communityReviewsTitle'),
+              style: TextStyle(
+                  fontSize: 15, fontWeight: FontWeight.w800, color: mm.onCard)),
+          const SizedBox(height: 10),
+          if (data != null && data.hasReviews) ...[
+            Row(
+              key: const Key('restaurant-community-summary'),
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                if (data.average != null) ...[
+                  const Icon(Icons.star_rounded,
+                      size: 22, color: MMColors.accentYellow),
+                  const SizedBox(width: 4),
+                  Text(data.average!.toStringAsFixed(1),
+                      style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: mm.onCard)),
+                  const SizedBox(width: 10),
+                ],
+                Text('${data.count} ${t.t('communityReviewsCountSuffix')}',
+                    style: TextStyle(color: mm.onCardMuted, fontSize: 13.5)),
+              ],
+            ),
+            const SizedBox(height: 14),
+            if (canWrite) _writeReviewButton(t),
+            if (canWrite) const SizedBox(height: 14),
+            KeyedSubtree(
+              key: const Key('restaurant-community-reviews'),
+              child: data.list!,
+            ),
+          ] else ...[
+            Column(
+              key: const Key('restaurant-community-reviews-empty'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t.t('noMakanManaReviews'),
+                    style: TextStyle(
+                        color: mm.onCard,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text(t.t('beFirstReviewer'),
+                    style: TextStyle(color: mm.onCardMuted, fontSize: 13.5)),
+                if (canWrite) ...[
+                  const SizedBox(height: 14),
+                  _writeReviewButton(t),
+                ],
+              ],
+            ),
+          ],
         ],
-      ],
-    ));
+      ),
+    );
   }
 
-  Widget _tags(AppLocalizations t, MMColors mm) {
-    final labels = <String>[
+  /// Reuses the EXISTING rating/review callback and route — no second submit
+  /// path and no change to place_reviews write semantics or eligibility.
+  Widget _writeReviewButton(AppLocalizations t) => Align(
+        alignment: Alignment.centerLeft,
+        child: FilledButton.icon(
+          key: const Key('restaurant-write-review'),
+          onPressed: _guard(widget.callbacks.onRate, allowed: vm.actions.canRate),
+          icon: const Icon(Icons.rate_review_outlined, size: 18),
+          label: Text(t.t('writeReview')),
+        ),
+      );
+
+  /// Compact EXTERNAL rating metadata. Labelled and counted as external.
+  Widget _generalRatingStrip(AppLocalizations t, MMColors mm) {
+    if (!vm.hasRating) {
+      return _infoRow(mm, t.t('generalRatingTitle'), t.t('ratingUnavailable'));
+    }
+    return Column(
+      key: const Key('restaurant-general-rating'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(t.t('generalRatingTitle'),
+            style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: mm.onCardMuted)),
+        const SizedBox(height: 4),
+        Row(children: [
+          PlaceRatingLabel(model: vm.rating),
+          if (vm.hasReviewCount) ...[
+            const SizedBox(width: 8),
+            Text('${vm.reviewCount} ${t.t('generalRatingCountSuffix')}',
+                style: TextStyle(color: mm.onCardMuted, fontSize: 13)),
+          ],
+        ]),
+        if (!vm.hasReviewCount) ...[
+          const SizedBox(height: 2),
+          _muted(t.t('notEnoughReviews')),
+        ],
+        const SizedBox(height: 4),
+        Text(t.t('generalRatingSourceNote'),
+            style: TextStyle(color: mm.onCardMuted, fontSize: 11.5)),
+      ],
+    );
+  }
+
+  /// Minimalist "label ....... value" row — replaces a bordered card per field.
+  Widget _infoRow(MMColors mm, String label, String value, {IconData? icon}) =>
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 16, color: mm.iconMuted),
+              const SizedBox(width: 8),
+            ],
+            Expanded(
+              child: Text(label,
+                  style: TextStyle(color: mm.onCardMuted, fontSize: 13.5)),
+            ),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(value,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                      color: mm.onCard,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600)),
+            ),
+          ],
+        ),
+      );
+
+  Widget _tags(AppLocalizations t) {
+    final all = <String>{
       ...vm.cuisineLabels,
       ...vm.placeTypeLabels,
-    ];
-    final extra = <String>[
       ...vm.healthTagIds,
       ...vm.spiceTagIds,
       ...vm.portionTagIds,
       ...vm.speedTagIds,
-    ];
-    final all = <String>{...labels, ...extra}.toList(); // buang pendua
+    }.toList();
     final shown = _tagsExpanded ? all : all.take(6).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -495,22 +850,268 @@ class _CanonicalRestaurantDetailBodyState
         ],
       );
 
+  /// Categories derived from the ACTUAL menu data — never hard-coded.
+  List<String> get _menuCategories {
+    final seen = <String>[];
+    for (final item in vm.menuItems) {
+      final category = item.category?.trim();
+      if (category == null || category.isEmpty) continue;
+      if (!seen.contains(category)) seen.add(category);
+    }
+    return seen;
+  }
+
+  /// TAB 2 — always present. An empty menu shows an honest empty state rather
+  /// than removing the tab, and never manufactures an item or comment target.
+  Widget _menuTab(AppLocalizations t, MMColors mm) {
+    if (!vm.hasMenu) {
+      return ListView(
+        key: const Key('restaurant-menu-tab'),
+        padding: const EdgeInsets.fromLTRB(16, 28, 16, 32),
+        children: [
+          Column(
+            key: const Key('restaurant-menu-empty'),
+            children: [
+              Icon(Icons.restaurant_menu_outlined, size: 40, color: mm.iconMuted),
+              const SizedBox(height: 12),
+              Text(t.t('emptyMenuTitle'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      color: mm.onCard,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6),
+              Text(t.t('emptyMenuSubtitle'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: mm.onCardMuted, fontSize: 13.5)),
+            ],
+          ),
+        ],
+      );
+    }
+
+    final categories = _menuCategories;
+    final selected = _menuCategory;
+    final visible = selected == null
+        ? vm.menuItems
+        : vm.menuItems
+            .where((item) => (item.category ?? '').trim() == selected)
+            .toList();
+    final foods = visible.where((item) => item.isFood).toList();
+    final drinks = visible.where((item) => item.isDrink).toList();
+
+    return ListView(
+      key: const Key('restaurant-menu-tab'),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+      children: [
+        if (categories.length > 1) ...[
+          SizedBox(
+            height: 38,
+            child: ListView(
+              key: const Key('restaurant-menu-categories'),
+              scrollDirection: Axis.horizontal,
+              children: [
+                _categoryChip(t.t('menuCategoryAll'), selected == null,
+                    () => setState(() => _menuCategory = null), mm),
+                for (final category in categories)
+                  _categoryChip(category, selected == category,
+                      () => setState(() => _menuCategory = category), mm),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (foods.isNotEmpty) ...[
+          Text(t.t('foodMenu'),
+              style: TextStyle(
+                  color: mm.onCard, fontSize: 15, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          for (final item in foods) _menuItem(t, mm, item),
+        ],
+        if (foods.isNotEmpty && drinks.isNotEmpty) const SizedBox(height: 18),
+        if (drinks.isNotEmpty) ...[
+          Text(t.t('drinkMenu'),
+              style: TextStyle(
+                  color: mm.onCard, fontSize: 15, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          for (final item in drinks) _menuItem(t, mm, item),
+        ],
+      ],
+    );
+  }
+
+  Widget _categoryChip(
+      String label, bool active, VoidCallback onTap, MMColors mm) {
+    return Padding(
+      key: ValueKey('menu-category-$label'),
+      padding: const EdgeInsets.only(right: 8),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: active ? MMColors.danger : mm.card,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: active ? MMColors.danger : mm.border),
+          ),
+          child: Text(label,
+              style: TextStyle(
+                  color: active ? Colors.white : mm.onCardMuted,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700)),
+        ),
+      ),
+    );
+  }
+
+  /// Clean menu row: name, description, price + availability, and a plain
+  /// "Komen" affordance. Thin divider instead of a bordered card per item.
+  ///
+  /// The row key and the comment key both carry the STABLE DetailMenuItem.id —
+  /// the exact menuItemId the Wave 3 callable expects. It is never regenerated.
+  Widget _menuItem(AppLocalizations t, MMColors mm, DetailMenuItem item) {
+    final subtitle = [item.category, item.description]
+        .whereType<String>()
+        .where((value) => value.trim().isNotEmpty)
+        .join(' · ');
+    final canComment = widget.onOpenMenuItemComments != null;
+    return Container(
+      key: ValueKey('restaurant-menu-${item.id}'),
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: mm.border, width: 0.6)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (item.imageUrl != null && item.imageUrl!.trim().isNotEmpty) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: PlaceCardImage(
+                model: CardImageModel(url: item.imageUrl),
+                title: item.name,
+                width: 56,
+                height: 56,
+                borderRadius: 10,
+              ),
+            ),
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(item.name,
+                    style: TextStyle(
+                        color: item.available ? mm.onCard : mm.onCardMuted,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700)),
+                if (subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(subtitle,
+                      style: TextStyle(color: mm.onCardMuted, fontSize: 12.5)),
+                ],
+                const SizedBox(height: 6),
+                Row(children: [
+                  if (item.priceLabel != null) ...[
+                    Text(item.priceLabel!,
+                        style: TextStyle(
+                            color: mm.onCard,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800)),
+                    const SizedBox(width: 10),
+                  ],
+                  Text(
+                    item.available
+                        ? t.t('menuAvailable')
+                        : t.t('menuUnavailable'),
+                    style: TextStyle(
+                        color: item.available
+                            ? MMColors.successGreen
+                            : mm.onCardMuted,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700),
+                  ),
+                ]),
+                // WAVE 3 — comments for THIS exact menu item. The canonical
+                // restaurant identity is supplied by the live route, so this
+                // widget never has to know or guess it. No real comment count
+                // is available cheaply, so the label stays a plain "Komen"
+                // rather than inventing a number.
+                if (canComment) ...[
+                  const SizedBox(height: 2),
+                  InkWell(
+                    key: ValueKey('restaurant-menu-comments-${item.id}'),
+                    onTap: () => widget.onOpenMenuItemComments!(item),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.mode_comment_outlined,
+                            size: 15, color: MMColors.danger),
+                        const SizedBox(width: 5),
+                        Text(t.t('menuCommentOpen'),
+                            style: const TextStyle(
+                                color: MMColors.danger,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700)),
+                      ]),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _serviceAmbience() =>
       PlaceTagChips(labels: [...vm.serviceLabels, ...vm.ambienceLabels], max: 8);
 
-  Widget _halal() =>
-      _card(PlaceVerificationBadges(halal: vm.halalState, badges: vm.verificationBadges));
-
-  Widget _dietary(AppLocalizations t, MMColors mm) {
-    return _card(Wrap(
-      spacing: 8,
-      runSpacing: 6,
+  Widget _halal(AppLocalizations t, MMColors mm) {
+    final (String label, IconData icon, Color color) = switch (vm.halalState) {
+      HalalDisplayState.certified =>
+        (t.t('halalCertified'), Icons.verified_rounded, MMColors.successGreen),
+      HalalDisplayState.merchantClaimed =>
+        (t.t('halalMerchantClaim'), Icons.storefront_outlined, mm.onCardMuted),
+      HalalDisplayState.communityReported =>
+        (t.t('halalCommunityReport'), Icons.groups_outlined, mm.onCardMuted),
+      HalalDisplayState.recheckRequired =>
+        (t.t('halalRecheck'), Icons.update_rounded, MMColors.accentYellow),
+      HalalDisplayState.possibleNonHalal =>
+        (t.t('warnPossibleNonHalal'), Icons.help_outline_rounded, MMColors.danger),
+      HalalDisplayState.unknown =>
+        (t.t('halalUnknown'), Icons.help_outline_rounded, mm.onCardFaint),
+      HalalDisplayState.none =>
+        (t.t('noInfoAvailable'), Icons.info_outline_rounded, mm.onCardFaint),
+    };
+    return _plain(Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final d in vm.dietaryStates)
-          _evidenceChip(mm, d.tagId, _evidenceKey(d.evidence), t),
+        Icon(icon, size: 17, color: color),
+        const SizedBox(width: 7),
+        Expanded(
+          child: Text(label,
+              softWrap: true,
+              style: TextStyle(
+                  color: color, fontSize: 12.5, fontWeight: FontWeight.w600)),
+        ),
       ],
     ));
   }
+
+  Widget _dietary(AppLocalizations t, MMColors mm) => Align(
+        alignment: Alignment.centerLeft,
+        child: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          for (final d in vm.dietaryStates)
+            _evidenceChip(mm, d.tagId, _evidenceKey(d.evidence), t),
+        ],
+      ));
 
   String _evidenceKey(EvidenceLevel e) {
     switch (e) {
@@ -526,32 +1127,27 @@ class _CanonicalRestaurantDetailBodyState
   }
 
   Widget _evidenceChip(
-      MMColors mm, String label, String evidenceKey, AppLocalizations t) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: mm.chipBackground,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: mm.border),
-      ),
-      child: Text('$label · ${t.t(evidenceKey)}',
-          style: TextStyle(color: mm.chipText, fontSize: 11.5)),
-    );
-  }
+          MMColors mm, String label, String evidenceKey, AppLocalizations t) =>
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: mm.chipBackground,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: mm.border),
+        ),
+        child: Text('$label · ${t.t(evidenceKey)}',
+            style: TextStyle(color: mm.chipText, fontSize: 11.5)),
+      );
 
   Widget _allergen(AppLocalizations t, MMColors mm) {
-    // Ketiadaan data TIDAK PERNAH dipapar "selamat".
     final known = vm.allergenStates.where((a) => a.isKnownPresent).toList();
     final provenAbsent = vm.allergenStates.where((a) => a.provesAbsent).toList();
-    final incomplete = known.isEmpty && provenAbsent.isEmpty;
-    if (incomplete) {
-      return _card(Row(
-        children: [
-          Icon(Icons.info_outline_rounded, size: 16, color: mm.onCardMuted),
-          const SizedBox(width: 6),
-          Expanded(child: _muted(t.t('allergenCaution'))),
-        ],
-      ));
+    if (known.isEmpty && provenAbsent.isEmpty) {
+      return _card(Row(children: [
+        Icon(Icons.info_outline_rounded, size: 16, color: mm.onCardMuted),
+        const SizedBox(width: 6),
+        Expanded(child: _muted(t.t('allergenCaution'))),
+      ]));
     }
     return _card(Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -560,8 +1156,7 @@ class _CanonicalRestaurantDetailBodyState
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Row(children: [
-              Icon(Icons.warning_amber_rounded,
-                  size: 16, color: MMColors.danger),
+              Icon(Icons.warning_amber_rounded, size: 16, color: MMColors.danger),
               const SizedBox(width: 6),
               Expanded(
                   child: Text(a.allergenId,
@@ -578,19 +1173,16 @@ class _CanonicalRestaurantDetailBodyState
     return _card(Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.location_on_outlined, size: 18, color: MMColors.danger),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                loc.address.isNotEmpty ? loc.address : t.t('noInfoAvailable'),
-                style: TextStyle(color: mm.onCard, fontSize: 13.5),
-              ),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.location_on_outlined, size: 18, color: MMColors.danger),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              loc.address.isNotEmpty ? loc.address : t.t('noInfoAvailable'),
+              style: TextStyle(color: mm.onCard, fontSize: 13.5),
             ),
-          ],
-        ),
+          ),
+        ]),
         if (loc.movedWarningKey != null) ...[
           const SizedBox(height: 6),
           _recheck(t.t(loc.movedWarningKey!), mm),
@@ -608,19 +1200,19 @@ class _CanonicalRestaurantDetailBodyState
     ));
   }
 
-  Widget _contact(AppLocalizations t, MMColors mm) {
+  Widget _contact(AppLocalizations t) {
     final c = vm.contact;
     if (!c.hasPhone && !c.hasWebsite) {
-      return _card(_muted(t.t('contactUnavailable')));
+      return _plain(_infoRow(
+          context.mm, t.t('callAction'), t.t('contactUnavailable')));
     }
-    return _card(Wrap(
+    return _plain(Wrap(
       spacing: 10,
       runSpacing: 8,
       children: [
         if (c.hasPhone)
           OutlinedButton.icon(
-            onPressed:
-                _guard(widget.callbacks.onCall, allowed: vm.actions.canCall),
+            onPressed: _guard(widget.callbacks.onCall, allowed: vm.actions.canCall),
             icon: const Icon(Icons.call_outlined, size: 18),
             label: Text(t.t('callAction')),
           ),
@@ -637,9 +1229,9 @@ class _CanonicalRestaurantDetailBodyState
 
   Widget _provenance(AppLocalizations t, MMColors mm) {
     final p = vm.provenance;
-    final rows = <Widget>[];
-    // Label sumber selamat-pengguna (TIADA UID/audit/payload dalaman).
-    rows.add(_provRow(mm, t.t('provenanceTitle'), _sourceLabel(t, p.sourceMode)));
+    final rows = <Widget>[
+      _provRow(mm, t.t('provenanceTitle'), _sourceLabel(t, p.sourceMode)),
+    ];
     if (p.lastUpdatedLabel != null) {
       rows.add(_provRow(mm, t.t('lastUpdated'), p.lastUpdatedLabel!));
     }
@@ -662,7 +1254,7 @@ class _CanonicalRestaurantDetailBodyState
         child: PlaceWarnings(warnings: vm.warnings, max: 3),
       ));
     }
-    return _card(Column(
+    return _plain(Column(
         crossAxisAlignment: CrossAxisAlignment.start, children: rows));
   }
 
@@ -681,43 +1273,39 @@ class _CanonicalRestaurantDetailBodyState
 
   Widget _provRow(MMColors mm, String k, String v) => Padding(
         padding: const EdgeInsets.only(bottom: 4),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(k, style: TextStyle(color: mm.onCardMuted, fontSize: 12.5)),
-            const SizedBox(width: 12),
-            Flexible(
-                child: Text(v,
-                    textAlign: TextAlign.right,
-                    style: TextStyle(color: mm.onCard, fontSize: 12.5))),
-          ],
+        child: Row(children: [
+          Text(k, style: TextStyle(color: mm.onCardMuted, fontSize: 12.5)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(v,
+                textAlign: TextAlign.right,
+                style: TextStyle(color: mm.onCard, fontSize: 12.5)),
+          ),
+        ]),
+      );
+
+  Widget _recheck(String text, MMColors mm) => Row(children: [
+        Icon(Icons.update_rounded, size: 15, color: MMColors.accentYellow),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(text,
+              style: TextStyle(color: mm.onCardMuted, fontSize: 12.5)),
         ),
-      );
+      ]);
 
-  Widget _recheck(String text, MMColors mm) => Row(
-        children: [
-          Icon(Icons.update_rounded, size: 15, color: MMColors.accentYellow),
-          const SizedBox(width: 6),
-          Flexible(
-              child: Text(text,
-                  style: TextStyle(color: mm.onCardMuted, fontSize: 12.5))),
-        ],
-      );
-
-  Widget _expandRow(
-      {required String label,
-      required bool expanded,
-      required VoidCallback onTap}) {
-    return Semantics(
-      button: true,
-      label: label,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
+  Widget _expandRow({
+    required String label,
+    required bool expanded,
+    required VoidCallback onTap,
+  }) =>
+      Semantics(
+        button: true,
+        label: label,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(label,
                   style: TextStyle(
                       color: MMColors.danger,
@@ -725,45 +1313,39 @@ class _CanonicalRestaurantDetailBodyState
                       fontWeight: FontWeight.w600)),
               Icon(expanded ? Icons.expand_less : Icons.expand_more,
                   size: 18, color: MMColors.danger),
-            ],
+            ]),
           ),
         ),
-      ),
-    );
-  }
+      );
 
   Widget _actions(AppLocalizations t, MMColors mm) {
     final a = vm.actions;
     final buttons = <Widget>[
+      // GATE 3F: compact utility actions only. The RATING/REVIEW action moved
+      // to the Ulasan tab, so it no longer appears here at all.
       if (a.canOpenMaps)
-        _actionBtn(t.t('openMap'), Icons.map_outlined,
-            _guard(widget.callbacks.onOpenMaps, allowed: a.canOpenMaps),
-            primary: true),
-      if (a.canRate)
-        _actionBtn(t.t('logMealAction'), Icons.restaurant_rounded,
-            _guard(widget.callbacks.onRate, allowed: a.canRate)),
+        _compactAction(mm, 'maps', t.t('openMap'), Icons.map_outlined,
+            _guard(widget.callbacks.onOpenMaps, allowed: a.canOpenMaps)),
       if (a.canSave)
-        _actionBtn(t.t('save'), Icons.bookmark_border_rounded,
+        _compactAction(mm, 'save', t.t('save'), Icons.bookmark_border_rounded,
             _guard(widget.callbacks.onSave, allowed: a.canSave)),
       if (a.canShare)
-        // Kongsi dibenarkan walau untuk sample (tiada kesan live berbahaya).
-        _actionBtn(t.t('share'), Icons.share_outlined,
+        _compactAction(mm, 'share', t.t('share'), Icons.share_outlined,
             _submitting ? null : widget.callbacks.onShare),
       if (a.canLogMeal)
-        _actionBtn(t.t('logMealAction'), Icons.account_balance_wallet_outlined,
+        _compactAction(mm, 'logmeal', t.t('logMealAction'), Icons.restaurant_rounded,
             _guard(widget.callbacks.onLogMeal, allowed: a.canLogMeal)),
       if (a.canAccept)
-        _actionBtn(t.t('save'), Icons.check_rounded,
+        _compactAction(mm, 'accept', t.t('save'), Icons.check_rounded,
             _guard(widget.callbacks.onAccept, allowed: a.canAccept)),
       if (a.canReject)
-        _actionBtn(t.t('showLess'), Icons.close_rounded,
+        _compactAction(mm, 'reject', t.t('showLess'), Icons.close_rounded,
             _guard(widget.callbacks.onReject, allowed: a.canReject)),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(spacing: 10, runSpacing: 10, children: buttons),
-        // Phase 1.11: laporan adalah tindakan sekunder yang tenang, bukan CTA.
         if (_showReportEntry)
           Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -783,65 +1365,68 @@ class _CanonicalRestaurantDetailBodyState
     );
   }
 
-  /// Sample tidak boleh dilaporkan — tiada rekod sebenar untuk dibetulkan.
   bool get _showReportEntry =>
       PlaceCorrectionFlags.placeCorrectionEnabled &&
       widget.callbacks.onReportIncorrectInformation != null &&
       !vm.isSample;
 
-  Widget _actionBtn(String label, IconData icon, VoidCallback? cb,
-      {bool primary = false}) {
-    if (primary) {
-      return FilledButton.icon(
-        onPressed: cb,
-        icon: Icon(icon, size: 18),
-        label: Text(label),
-        style: FilledButton.styleFrom(
-          backgroundColor: MMColors.danger,
-          foregroundColor: Colors.white,
-          minimumSize: const Size(0, 46),
-        ),
-      );
-    }
-    return OutlinedButton.icon(
-      onPressed: cb,
-      icon: Icon(icon, size: 18),
-      label: Text(label),
-      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// KEADAAN UI PERINGKAT SKRIN (loading / not-found / missing-id)
-// ---------------------------------------------------------------------------
-
-/// Keadaan memuat (skeleton butiran).
-class RestaurantDetailLoading extends StatelessWidget {
-  const RestaurantDetailLoading({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            PlaceCardSkeleton(height: 210),
-            SizedBox(height: 16),
-            PlaceCardSkeleton(height: 90),
-            SizedBox(height: 12),
-            PlaceCardSkeleton(height: 90),
-          ],
+  /// Small icon+label tile. Replaces the oversized filled buttons that used to
+  /// dominate the profile.
+  Widget _compactAction(MMColors mm, String keyId, String label, IconData icon,
+      VoidCallback? cb) {
+    final enabled = cb != null;
+    return SizedBox(
+      width: 78,
+      child: InkWell(
+        key: ValueKey('detail-action-$keyId'),
+        onTap: cb,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Column(
+            children: [
+              Icon(icon,
+                  size: 22,
+                  color: enabled ? MMColors.danger : mm.iconMuted),
+              const SizedBox(height: 6),
+              Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: enabled ? mm.onCard : mm.onCardMuted)),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Keadaan ID tiada.
+class RestaurantDetailLoading extends StatelessWidget {
+  const RestaurantDetailLoading({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(),
+        body: const Padding(
+          padding: EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PlaceCardSkeleton(height: 210),
+              SizedBox(height: 16),
+              PlaceCardSkeleton(height: 90),
+              SizedBox(height: 12),
+              PlaceCardSkeleton(height: 90),
+            ],
+          ),
+        ),
+      );
+}
+
 class RestaurantDetailMissingId extends StatelessWidget {
   const RestaurantDetailMissingId({super.key, this.onBack});
   final VoidCallback? onBack;
@@ -851,7 +1436,6 @@ class RestaurantDetailMissingId extends StatelessWidget {
       _stateScaffold(context, 'missingPlaceId', onBack);
 }
 
-/// Keadaan kedai tidak dijumpai.
 class RestaurantDetailNotFound extends StatelessWidget {
   const RestaurantDetailNotFound({super.key, this.onBack});
   final VoidCallback? onBack;
@@ -886,4 +1470,78 @@ Widget _stateScaffold(BuildContext context, String key, VoidCallback? onBack) {
       ),
     ),
   );
+}
+
+
+/// GATE 3F — pins the two-tab bar under the shared restaurant header.
+class _TabBarHeader extends SliverPersistentHeaderDelegate {
+  const _TabBarHeader({required this.child, required this.background});
+
+  final TabBar child;
+  final Color background;
+
+  @override
+  double get minExtent => child.preferredSize.height;
+
+  @override
+  double get maxExtent => child.preferredSize.height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Container(color: background, child: child);
+  }
+
+  @override
+  bool shouldRebuild(_TabBarHeader oldDelegate) =>
+      oldDelegate.child != child || oldDelegate.background != background;
+}
+
+
+/// WAVE 6 — reports a promotion impression once per screen visit.
+///
+/// Deliberately not a scroll/visibility observer: the strip sits inside the
+/// Profil tab, which is the tab the screen opens on, and a single honest signal
+/// per visit is worth more than a stream of half-visible fractions nobody can
+/// audit later.
+class _PromotionImpression extends StatefulWidget {
+  const _PromotionImpression({
+    required this.promotions,
+    required this.child,
+    this.onShown,
+  });
+
+  final List<Promotion> promotions;
+  final Widget child;
+  final VoidCallback? onShown;
+
+  @override
+  State<_PromotionImpression> createState() => _PromotionImpressionState();
+}
+
+class _PromotionImpressionState extends State<_PromotionImpression> {
+  bool _reported = false;
+
+  @override
+  void didUpdateWidget(covariant _PromotionImpression oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _maybeReport();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _maybeReport();
+  }
+
+  void _maybeReport() {
+    if (_reported || widget.promotions.isEmpty) return;
+    _reported = true;
+    // After the frame, so this counts something that was actually painted.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onShown?.call();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

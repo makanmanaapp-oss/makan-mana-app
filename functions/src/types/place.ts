@@ -37,4 +37,16 @@ export interface PlaceCandidate {
   dataSource?: "canonical" | "legacy";
   /** Phase 1.14G — ID kanonikal (kohort sahaja) untuk penghalaan stabil. */
   canonicalPlaceId?: string;
+  /**
+   * FULL RADIUS COVERAGE — koordinat mentah tempat (opsyenal). Diisi oleh
+   * searchNearby supaya penemuan boleh disimpan ke place_registry + sel liputan
+   * (indeks geo). Tidak wajib; laluan lama tidak terjejas.
+   */
+  lat?: number;
+  lng?: number;
+  /** Approved public publication evidence, never inferred from merchant identity. */
+  halalStatus?: string;
+  dietaryReported?: string[];
+  allergenReported?: string[];
+  menuItems?: Array<{name: string; price: number; available: boolean; section: "makanan" | "minuman"}>;
 }

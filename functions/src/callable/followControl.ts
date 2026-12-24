@@ -2,6 +2,13 @@ import {HttpsError, onCall} from "firebase-functions/v2/https";
 
 import {db, FieldValue} from "../config/firebase";
 import {logEvent} from "../services/eventService";
+import {actorDisplaySnapshot, notifySafely} from "../domain/notifications/notificationProducers";
+import {
+  buildMenuCommentReportContext,
+  isValidReportTarget,
+  type MenuCommentReportContext,
+} from "../domain/restaurantEngagement/reportTargets";
+import {normalizeCommentId} from "../domain/restaurantEngagement/identity";
 
 /**
  * Sistem sosial makan: follow / unfollow / mute / block / report.
@@ -36,9 +43,9 @@ export const followUser = onCall(async (request) => {
   }
 
   const fRef = db.collection("follows").doc(followId(uid, targetUid));
-  await db.runTransaction(async (tx) => {
+  const created = await db.runTransaction(async (tx) => {
     const snap = await tx.get(fRef);
-    if (snap.exists) return; // sudah ikut
+    if (snap.exists) return false; // sudah ikut
     tx.set(fRef, {
       followerUid: uid,
       followingUid: targetUid,
@@ -54,7 +61,23 @@ export const followUser = onCall(async (request) => {
       {followersCount: FieldValue.increment(1)},
       {merge: true},
     );
+    return true;
   });
+
+  if (created) {
+    await notifySafely({
+      recipientUid: targetUid,
+      type: "social_follow",
+      sourceEventId: `follow:${uid}:${targetUid}`,
+      actorUid: uid,
+      actorDisplaySnapshot: await actorDisplaySnapshot(uid),
+      entityType: "profile",
+      entityId: uid,
+      titleKey: "notificationSocialFollowTitle",
+      bodyKey: "notificationSocialFollowBody",
+      deepLink: `/u/${uid}`,
+    });
+  }
 
   await logEvent({
     userId: uid,
@@ -179,19 +202,43 @@ export const reportContent = onCall(async (request) => {
     reason?: string;
   };
   const type = (targetType ?? "").trim();
-  if (!["post", "comment", "user", "group", "bill"].includes(type)) {
+  if (!isValidReportTarget(type)) {
     throw new HttpsError("invalid-argument", "Jenis laporan tidak sah.");
   }
   const trimmed = (reason ?? "").trim().slice(0, 300);
 
+  // Wave 3B — menu-comment reports carry moderation context derived from the
+  // SERVER-LOADED target document. targetId is required, the target must exist,
+  // and no restaurant/menu context supplied by the client is trusted. Behaviour
+  // for post/comment/user/group/bill targets is unchanged.
+  let menuComment: MenuCommentReportContext | null = null;
+  if (type === "menu_comment") {
+    const commentId = normalizeCommentId(targetId);
+    if (!commentId) {
+      throw new HttpsError("invalid-argument", "targetId diperlukan untuk laporan komen menu.");
+    }
+    const snap = await db.collection("menu_comments").doc(commentId).get();
+    menuComment = buildMenuCommentReportContext(commentId, snap.exists ? snap.data() : null);
+    if (!menuComment) {
+      throw new HttpsError("not-found", "Komen menu tidak dijumpai.");
+    }
+  }
+
   await db.collection("reports").add({
     reporterUid: uid,
     targetType: type,
-    targetId: (targetId ?? "").trim() || null,
-    targetUid: (targetUid ?? "").trim() || null,
+    targetId: menuComment ? menuComment.targetId : ((targetId ?? "").trim() || null),
+    targetUid: menuComment ? menuComment.authorUid : ((targetUid ?? "").trim() || null),
     reason: trimmed,
     status: "pending",
     createdAt: FieldValue.serverTimestamp(),
+    ...(menuComment ? {
+      canonicalPlaceId: menuComment.canonicalPlaceId,
+      menuItemId: menuComment.menuItemId,
+      authorType: menuComment.authorType,
+      restaurantId: menuComment.restaurantId,
+      parentCommentId: menuComment.parentCommentId,
+    } : {}),
   });
   await logEvent({
     userId: uid,

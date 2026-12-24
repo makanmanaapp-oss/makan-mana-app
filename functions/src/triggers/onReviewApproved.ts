@@ -4,6 +4,7 @@ import {db, FieldValue} from "../config/firebase";
 import {pushToUser} from "../services/pushService";
 import {recomputePlaceRating} from "../services/reviewService";
 import {currentTimeSlot} from "../utils/timeSlot";
+import {newPostLifecycleFields} from "../domain/feed/postLifecycle";
 
 /**
  * Bila admin meluluskan ulasan delivery (pending -> approved di Console):
@@ -25,11 +26,16 @@ export const onReviewApproved = onDocumentUpdated(
       if (after.shareToFeed === true) {
         await db.collection("feed_posts").add({
           type: "review",
+          // Wave 3C read boundary: approval publishes a NEW post, born active.
+          ...newPostLifecycleFields(),
           authorUid: after.authorUid,
           displayName: after.displayName,
           text: after.text ?? null,
           imageUrl: after.imageUrl ?? null,
           groupId: null,
+          // Social 1.1: visibility eksplisit; dikongsi atas persetujuan
+          // pengguna (shareToFeed=true semasa hantar review).
+          visibility: "public",
           placeId: after.placeId,
           placeName: after.placeName ?? null,
           cuisine: after.cuisine ?? null,
@@ -38,7 +44,9 @@ export const onReviewApproved = onDocumentUpdated(
           timeSlot: currentTimeSlot(),
           likeCount: 0,
           likedBy: [],
+          // Approval creates a new feed post; this is its one publication time.
           createdAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         });
       }
     }

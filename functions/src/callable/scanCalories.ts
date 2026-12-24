@@ -1,8 +1,10 @@
+import {planForSubscriptionUser} from "../domain/billing/appleAccess";
 import {GoogleAuth} from "google-auth-library";
 import {HttpsError, onCall} from "firebase-functions/v2/https";
 
 import {db} from "../config/firebase";
 import {logEvent} from "../services/eventService";
+import {decideEgress} from "../domain/security/egressGuard";
 
 const VERTEX_LOCATION = "us-central1";
 const VERTEX_MODEL = "gemini-2.5-flash";
@@ -37,7 +39,7 @@ export const scanCalories = onCall(
     }
     // Penguatkuasaan Pro di pelayan.
     const userSnap = await db.collection("users").doc(uid).get();
-    const plan = (userSnap.data()?.plan as string | undefined) ?? "free";
+    const plan = planForSubscriptionUser(userSnap.data());
     if (plan !== "pro") {
       return {status: "PRO_REQUIRED"};
     }
@@ -53,9 +55,13 @@ export const scanCalories = onCall(
     const auth = new GoogleAuth({
       scopes: ["https://www.googleapis.com/auth/cloud-platform"],
     });
+    // Wave 3D: URL Vertex di bawah dibina daripada projectId INI, jadi ia
+    // ialah projek sasaran sebenar. Pagar dinilai sebelum token diperoleh.
+    const projectId = await auth.getProjectId();
+    const egress = decideEgress({kind: "google_cloud_api", targetProjectId: projectId});
+    if (!egress.allowed) throw new HttpsError("unavailable", "calorie_scan_egress_blocked");
     const client = await auth.getClient();
     const token = await client.getAccessToken();
-    const projectId = await auth.getProjectId();
 
     const url =
       `https://${VERTEX_LOCATION}-aiplatform.googleapis.com/v1/projects/` +
@@ -94,8 +100,9 @@ export const scanCalories = onCall(
       }),
     });
     if (!res.ok) {
-      const body = await res.text();
-      console.error(`Vertex ${res.status}: ${body.slice(0, 500)}`);
+      // Privacy: never log the response body — it may contain model-generated
+      // or image-derived text. Log only the status category.
+      console.error(`scanCalories vertex_error status=${res.status}`);
       throw new HttpsError(
         "unavailable",
         "Analisis gagal. Cuba sebentar lagi.",
@@ -123,7 +130,8 @@ export const scanCalories = onCall(
           cleaned,
       );
     } catch (e) {
-      console.error("Gagal parse JSON Gemini:", cleaned.slice(0, 300));
+      // Privacy: do not log the model text (may contain image-derived content).
+      console.error("scanCalories parse_error");
       throw new HttpsError("internal", "Format analisis tidak dijangka.");
     }
 

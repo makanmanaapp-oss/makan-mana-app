@@ -21,24 +21,90 @@ service cloud.firestore {
       );
     }
 
-    // Billing fields are backend-owned. A client may create its own initial
-    // Free profile, but cannot grant/revoke/alter paid entitlement afterwards.
+    // WAVE 3C — KITARAN HAYAT siaran (status). Bukan-pengarang HANYA boleh
+    // baca siaran yang statusnya TEPAT 'active'.
+    //
+    // GAGAL-TERTUTUP: 'hidden' (disorok moderator), 'deleted' (dipadam
+    // pengguna ATAU dibuang moderator), status tidak dikenali, DAN status
+    // TIADA semuanya DITOLAK untuk bukan-pengarang. Tiada lalai 'active' di
+    // sini — dokumen legasi tanpa medan status dinormalkan dahulu oleh
+    // skrip backfill (Fasa 4 runbook) SEBELUM rules ini di-deploy (Fasa 7).
+    // Sengaja TIDAK guna get('status','active'): lalai itulah yang dahulu
+    // menjadikan siaran disorok-moderator mustahil dibezakan daripada siaran
+    // legasi, jadi sempadan bacaan tidak dapat dikuatkuasa langsung.
+    function postLifecycleActive(p) {
+      return p.get('status', '') == 'active';
+    }
+
+    // WAVE 3D — KITARAN HAYAT komen post (feed_posts/{postId}/comments).
+    // Bukan-pengarang HANYA boleh baca komen yang statusnya TEPAT 'active'.
+    // GAGAL-TERTUTUP: 'deleted' (padam-sendiri pengguna), status tidak
+    // dikenali, DAN status TIADA semuanya DITOLAK. Sengaja TIDAK guna
+    // get('status','active'): komen legasi dinormalkan dahulu oleh skrip
+    // backfill (Fasa C5) SEBELUM rules ini di-deploy (Fasa C8).
+    // NOTA: ini BUKAN menu_comments — itu domain Wave 3C yang berasingan.
+    function commentLifecycleActive(c) {
+      return c.get('status', '') == 'active';
+    }
+
+    // SP9 + SP9.2B: kebolehbacaan siaran feed berdasarkan keterlihatan.
+    // - pemilik: sentiasa (termasuk hidden/deleted sendiri — sejarah pemilik).
+    // - group_only: HANYA ahli grup.
+    // - public/unlisted: mana-mana pengguna log masuk.
+    // - private: pemilik sahaja.
+    // - followers_only: pemilik SAHAJA (SP9.2B: followers_only dimatikan
+    //   untuk public beta — jadi dilayan owner-only, setara private.
+    //   Audience-map penuh ditangguh selepas beta).
+    // WAVE 3C: setiap cabang BUKAN-PEMILIK kini juga perlu status 'active'.
+    function canReadPostData(p) {
+      let vis = p.get('visibility', 'public');
+      return p.get('authorUid', '') == request.auth.uid
+        || (postLifecycleActive(p)
+            && (vis == 'group_only'
+                ? isGroupMember(p.get('groupId', '__none__'))
+                : (vis == 'public' || vis == 'unlisted')));
+    }
+
+    // PAY-01 + SP9.2A: medan istimewa TIDAK boleh ditulis/diubah dari
+    // klien biasa — hanya Console/Admin SDK/Cloud Functions. Termasuk
+    // medan pelan (plan) DAN medan admin/peranan (isAdmin/role/...).
+    // KRITIKAL: sebelum ini isAdmin tidak dilindungi → pengguna boleh
+    // beri diri sendiri admin (privilege escalation). Kini dikunci.
+    function protectedUserFields() {
+      return [
+        'plan', 'planStatus', 'planSource',
+        // FINAL PRE-AAB: medan langganan Google Play — ditulis HANYA oleh
+        // callable verifyGooglePlaySubscription (Admin SDK). Klien tak boleh
+        // memalsu tarikh luput / auto-renew / produk untuk self-grant.
+        'planUpdatedAt', 'subscriptionProductId',
+        'subscriptionExpiryMillis', 'subscriptionAutoRenewing',
+        'isAdmin', 'admin', 'role', 'roles', 'permissions',
+        'isOwner', 'owner', 'moderator', 'isModerator',
+        'customClaims', 'claims', 'staff',
+        // PROMPT 12: medan kupon Pro Trial — server-only (redeemCoupon /
+        // expireCouponTrials). Klien tidak boleh self-grant trial.
+        'couponCode', 'couponRedeemedAt', 'couponExpiresAt',
+        'planBeforeCoupon', 'couponStatus',
+        // Notification V2: preferences are callable/server-authoritative.
+        // Direct client writes are denied; Admin SDK bypasses rules.
+        'notificationPreferences', 'notificationQuietHours',
+      ];
+    }
+
+    function noProtectedFieldsInRequest() {
+      return !request.resource.data.keys().hasAny(protectedUserFields());
+    }
+
+    function protectedUserFieldsUnchanged() {
+      return !request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(protectedUserFields());
+    }
+
     match /users/{uid} {
       allow read: if isOwner(uid);
-      allow create: if isOwner(uid)
-        && request.resource.data.uid == uid
-        && request.resource.data.plan == 'free'
-        && request.resource.data.planStatus == 'active'
-        && !request.resource.data.keys().hasAny([
-          'planSource', 'planPeriodEnd', 'billingProvider',
-          'subscriptionProductId', 'billingUpdatedAt'
-        ]);
-      allow update: if isOwner(uid)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
-          'plan', 'planStatus', 'planSource', 'planPeriodEnd',
-          'billingProvider', 'subscriptionProductId', 'billingUpdatedAt'
-        ]);
-      allow delete: if isOwner(uid);
+      allow create: if isOwner(uid) && noProtectedFieldsInRequest();
+      allow update: if isOwner(uid) && protectedUserFieldsUnchanged();
+      allow delete: if false;
 
       match /suggestions/{suggestionId} {
         allow read, write: if isOwner(uid);
@@ -46,6 +112,64 @@ service cloud.firestore {
 
       match /meals/{mealId} {
         allow read, write: if isOwner(uid);
+      }
+
+      // Social Prompt 3: post yang disimpan (bookmark) — owner sahaja.
+      // Client tulis snapshot minimum (postId, postOwnerId, createdAt,
+      // sourceScreen); kandungan post kekal dibaca dari feed_posts
+      // dengan rules keterlihatan sedia ada (tiada pintasan privasi).
+      match /saved_posts/{postId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      // Phase 2.15A-D — rekod idempotensi Calorie Scan (saveScanMeal).
+      // Butiran pelaksanaan DALAMAN pelayan: ditulis HANYA oleh Admin SDK
+      // (yang memintas rules). Klien — WALAU pemilik UID, Pro, atau owner —
+      // TIDAK boleh create/read/update/delete/list. Deny eksplisit ini
+      // menghalang klien memalsukan kunci idempotensi (elak self-DoS simpan).
+      match /scan_saves/{actionId} {
+        allow read, write: if false;
+      }
+
+      // ---------- Front Page Redesign 1: Notification Center ----------
+      // Notifikasi milik pengguna (users/{uid}/notifications/{id}). Klien:
+      //  - BACA notifikasi SENDIRI sahaja (isOwner).
+        //  - KEMAS KINI keadaan-baca/open SAHAJA. Tiada medan kandungan lain
+      //    boleh diubah — elak klien memalsu jenis/destinasi/keutamaan/badan.
+      //  - TIDAK boleh CIPTA (notifikasi istimewa dicipta HANYA oleh Cloud
+      //    Functions / Admin SDK yang memintas rules — elak klien fabrikasi
+      //    kupon/langganan/sistem, dan elak kiraan belum-baca palsu).
+      //  - TIDAK boleh PADAM (jejak dikekalkan; pembersihan/luput server-side).
+      match /notifications/{notificationId} {
+        allow read: if isOwner(uid);
+        allow create, delete: if false;
+        allow update: if isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['isRead', 'readAt', 'openedAt', 'status'])
+          && request.resource.data.isRead == true
+          && request.resource.data.readAt != null
+          // Backward compatible: current mobile clients write isRead + readAt
+          // without changing status. If status IS changed, it may only become read.
+          && (
+            !request.resource.data.diff(resource.data).affectedKeys()
+                .hasAny(['status'])
+            || request.resource.data.status == 'read'
+          );
+      }
+
+      // Notification V2 / Prompt 3 — push device registry (FCM tokens).
+      // Tokens are SENSITIVE. Written ONLY by registerPushDevice/unregister
+      // Push Device (Admin SDK bypasses rules). Klien TIDAK boleh tulis (elak
+      // memalsu token akaun lain) dan TIDAK boleh senaraikan/baca token (elak
+      // pendedahan). Owner boleh baca dokumen SENDIRI sahaja (diagnostik),
+      // tiada enumerasi silang-pengguna kerana ia bersarang di bawah uid.
+      match /pushDevices/{deviceId} {
+        allow read: if isOwner(uid);
+        allow create, update, delete: if false;
+      }
+      // Jejak penghantaran push — server-only sepenuhnya (tokenMask, status).
+      match /push_deliveries/{deliveryId} {
+        allow read, write: if false;
       }
     }
 
@@ -82,6 +206,19 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Phase 2.5 — keahlian rollout beta: SERVER/ADMIN sahaja. Klien TIDAK boleh
+    // baca/tulis (elak self-enable + elak baca kohort orang lain).
+    match /algorithm_rollout_members/{uid} {
+      allow read, write: if false;
+    }
+    // Phase 2.5 — konfig & audit rollout: server-only.
+    match /algorithm_rollout_config/{docId} {
+      allow read, write: if false;
+    }
+    match /algorithm_rollout_audit/{auditId} {
+      allow read, write: if false;
+    }
+
     match /places_cache/{cacheId} {
       allow read: if signedIn();
       allow write: if false;
@@ -93,33 +230,6 @@ service cloud.firestore {
     }
 
     match /brain_metrics/{date} {
-      allow read, write: if false;
-    }
-
-    // ---------- Google Play Billing Authority ----------
-    // Purchase ownership, raw tokens, entitlement state and RTDN receipts are
-    // server-only. Firebase Admin SDK bypasses these client rules.
-    match /billing_account_links/{docId} {
-      allow read, write: if false;
-    }
-
-    match /billing_purchase_tokens/{tokenHash} {
-      allow read, write: if false;
-    }
-
-    match /billing_entitlements/{uid} {
-      allow read, write: if false;
-    }
-
-    match /billing_events/{eventId} {
-      allow read, write: if false;
-    }
-
-    match /billing_rtdn_receipts/{messageId} {
-      allow read, write: if false;
-    }
-
-    match /billing_unmatched_rtdn/{messageId} {
       allow read, write: if false;
     }
 
@@ -243,6 +353,16 @@ service cloud.firestore {
 
     match /area_place_cache/{cacheKey} {
       allow read, write: if false;
+
+      // SCALABLE AREA CACHE — candidates dipindah keluar daripada dokumen
+      // induk kepada subkoleksi. Rules Firestore TIDAK menurun ke dalam
+      // subkoleksi melainkan padanan menggunakan wildcard rekursif, dan
+      // peraturan di atas tidak. Tanpa blok ini laluan baharu itu ditadbir
+      // hanya oleh catch-all. Dinyatakan secara eksplisit supaya pendirian
+      // server-only kelihatan di sini, bukan disimpulkan dari tempat lain.
+      match /candidates/{candidateId} {
+        allow read, write: if false;
+      }
     }
 
     // ---------- PART 1 (Phase 1.11): Pembetulan & Laporan Pengguna ----------
@@ -359,7 +479,7 @@ service cloud.firestore {
         // deleted, dan induk hidden/deleted menutup akses komen.
         allow read: if signedIn()
           && (resource.data.get('authorUid', '') == request.auth.uid
-              || (resource.data.get('status', '') != 'deleted'
+              || (commentLifecycleActive(resource.data)
                   && exists(/databases/$(database)/documents/feed_posts/$(postId))
                   && get(/databases/$(database)/documents/feed_posts/$(postId))
                       .data.get('status', 'active') != 'deleted'
@@ -369,6 +489,10 @@ service cloud.firestore {
                       get(/databases/$(database)/documents/feed_posts/$(postId)).data)));
         allow create: if signedIn()
           && request.resource.data.authorUid == request.auth.uid
+          // WAVE 3D: kitaran hayat DIKUATKUASA di rules. Klien (termasuk
+          // klien lama/berniat jahat) TIDAK boleh mencipta komen yang terus
+          // 'deleted', berstatus tidak dikenali, atau TANPA status.
+          && request.resource.data.status == 'active'
           // ISSUE 005: medan denormalisasi PILIHAN mesti BENAR jika hadir
           // (postId = induk sebenar; parentVisibility = visibility induk
           // sebenar). Klien lama tanpa medan ini kekal diterima.
@@ -396,12 +520,27 @@ service cloud.firestore {
     // Cipta/kemaskini/peranan/keahlian HANYA melalui Cloud Functions
     // (createGroupV2, joinGroupV2, addGroupMember, changeGroupRole, dll).
     match /groups/{groupId} {
-      allow read: if signedIn();
+      // FIX 3 — grup PERIBADI: dokumen grup (nama/desc/pin/status) hanya boleh
+      // dibaca oleh AHLI. Grup AWAM (atau legasi tanpa medan privacy) kekal
+      // boleh dibaca oleh mana-mana pengguna log masuk (discovery). Penerima
+      // jemputan melihat nama grup dari snapshot dalam group_invites, jadi
+      // tidak perlu membaca dokumen grup peribadi. Query discovery WAJIB
+      // menapis where privacy=='public' (list query tak boleh pulangkan doc
+      // peribadi yang rules tolak).
+      allow read: if signedIn()
+        && (resource.data.get('privacy', 'public') != 'private'
+            || isGroupMember(groupId));
+      // Semua tulisan dokumen grup melalui Cloud Functions (termasuk SOFT
+      // DELETE owner: deleteGroupV2). Klien tak boleh cipta/ubah/padam.
       allow create, update, delete: if false;
 
       // Keahlian + peranan: server sahaja (elak self-assign owner/admin).
+      // FIX 3.0A — senarai ahli hanya boleh dibaca oleh AHLI grup itu
+      // (dulu signedIn() → bukan-ahli boleh enumerasi ahli grup peribadi).
+      // Pengguna tetap boleh baca dokumen keahlian SENDIRI melalui rule
+      // wildcard {path=**}/members di bawah (uid == auth.uid).
       match /members/{memberId} {
-        allow read: if signedIn();
+        allow read: if isGroupMember(groupId);
         allow write: if false;
       }
 
@@ -421,6 +560,18 @@ service cloud.firestore {
         allow read: if isGroupMember(groupId);
         allow write: if false;
       }
+    }
+
+    // FIX 3 — Jemputan grup peribadi. Baca HANYA oleh penerima atau penjemput
+    // (tiada enumerasi jemputan orang lain). Semua tulisan melalui Cloud
+    // Functions (inviteToGroup / respondGroupInvite / cancelGroupInvite) —
+    // klien TIDAK boleh cipta/terima/ubah (elak pemalsuan UID / self-add ke
+    // grup peribadi). Query "jemputan saya" mesti where inviteeUid==uid.
+    match /group_invites/{inviteId} {
+      allow read: if signedIn()
+        && (resource.data.inviteeUid == request.auth.uid
+            || resource.data.inviterUid == request.auth.uid);
+      allow create, update, delete: if false;
     }
 
     // ---------- V4 Social: profil awam, follow, blok, mute, laporan ----------
@@ -468,8 +619,34 @@ service cloud.firestore {
     }
 
     // MakanMana Fit Coach: data kesihatan/kecergasan owner-only.
+    // Phase 2.16A — bounded Fit profile so impossible values (e.g. height=0)
+    // cannot be persisted even if a client bypasses the UI. Ranges mirror
+    // lib/features/fit/fit_profile_validation.dart (FitProfileBounds).
+    function fitNum(d, k, lo, hi) {
+      return !(k in d) || (d[k] is number && d[k] >= lo && d[k] <= hi);
+    }
+    function fitProfileInBounds(d) {
+      return fitNum(d, 'heightCm', 100, 250)
+        && fitNum(d, 'weightKg', 25, 400)
+        && fitNum(d, 'age', 10, 120)
+        && fitNum(d, 'trainingDaysPerWeek', 1, 7)
+        && fitNum(d, 'sessionDurationMinutes', 5, 240)
+        && fitNum(d, 'stepTarget', 0, 100000);
+    }
+    function fitTouchesBounded(d) {
+      return 'heightCm' in d || 'weightKg' in d || 'age' in d
+        || 'trainingDaysPerWeek' in d || 'sessionDurationMinutes' in d
+        || 'stepTarget' in d;
+    }
     match /fitness_profiles/{uid} {
-      allow read, write: if isOwner(uid);
+      allow read: if isOwner(uid);
+      // Writes that touch bounded fields must be in-range; partial merges that
+      // do NOT include any bounded field (e.g. selectedSportMood only) still
+      // pass. Each bounded field is validated only when present, so a valid
+      // partial update of one field is not blocked by absent others.
+      allow write: if isOwner(uid)
+        && (!fitTouchesBounded(request.resource.data)
+            || fitProfileInBounds(request.resource.data));
     }
 
     match /sport_preferences/{uid} {
@@ -629,16 +806,202 @@ service cloud.firestore {
       allow delete: if signedIn()
         && resource.data.hostId == request.auth.uid;
 
+      // SP9: settlements dulu TERBUKA (read/create/update: signedIn) —
+      // kini terhad peserta bil induk sahaja (elak bocor hutang/bukti).
       match /settlements/{settlementId} {
-        allow read: if signedIn();
-        allow create, update: if signedIn();
+        allow read, create, update: if signedIn()
+          && request.auth.uid in
+              get(/databases/$(database)/documents/group_bills/$(billId))
+                .data.participantUids;
         allow delete: if false;
       }
     }
 
+    // ---------- DM V1 (Social Prompt 7) ----------
+    // threadId DETERMINISTIK = uidKecil_uidBesar (uid Firebase tiada '_').
+    // Peserta disemak terus dari threadId — tiada get() tambahan.
+    function isDmParticipant(threadId) {
+      return signedIn() && request.auth.uid in threadId.split('_');
+    }
+
+    match /dm_threads/{threadId} {
+      // Baca: peserta sahaja. Dua bentuk bukti — threadId (GET dokumen
+      // terus) ATAU medan participantUids (untuk QUERY inbox
+      // arrayContains; kekangan query membuktikan syarat ini).
+      allow read: if signedIn()
+        && (request.auth.uid in threadId.split('_')
+            || request.auth.uid in resource.data.participantUids);
+
+      // Cipta: mesti peserta, 2 uid berbeza, participantUids padan threadId.
+      allow create: if isDmParticipant(threadId)
+        && threadId.split('_').size() == 2
+        && threadId.split('_')[0] != threadId.split('_')[1]
+        && request.resource.data.participantUids is list
+        && request.resource.data.participantUids.size() == 2
+        && request.resource.data.participantUids.hasAll(threadId.split('_'));
+
+      // Kemas kini: hanya medan metadata selamat; peserta tidak boleh ubah.
+      allow update: if isDmParticipant(threadId)
+        && request.resource.data.participantUids
+            == resource.data.participantUids
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+            ['lastMessageText', 'lastMessageSenderId', 'lastMessageAt',
+             'lastMessageType', 'updatedAt', 'unreadCounts', 'mutedFor']);
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if isDmParticipant(threadId);
+
+        // Hantar: sender = diri sendiri, receiver = peserta lain,
+        // teks 1-1000 aksara, dan TIADA blok dua-dua arah
+        // (blocks/{blocker}_{blocked} — dikuatkuasa di peringkat rules).
+        allow create: if isDmParticipant(threadId)
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.receiverId in threadId.split('_')
+          && request.resource.data.receiverId != request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && !exists(/databases/$(database)/documents/blocks/$(request.auth.uid + '_' + request.resource.data.receiverId))
+          && !exists(/databases/$(database)/documents/blocks/$(request.resource.data.receiverId + '_' + request.auth.uid));
+
+        // V1: mesej kekal — tiada edit/padam.
+        allow update, delete: if false;
+      }
+    }
+
     // Untuk query collection-group "grup mana saya sertai".
-    match /{path=**}/members/{memberId} {
+    // ISSUE 004/005: query collectionGroup 'comments' HANYA untuk komen
+    // SENDIRI (authorUid == pengguna) - membolehkan tab Balasan profil
+    // sendiri & "Komen Saya". Komen orang lain kekal melalui laluan
+    // feed_posts/{postId}/comments dengan semakan induk sedia ada.
+    // Induk SEMASA mesti boleh dibaca - snapshot lama tidak pernah
+    // memberikan akses (ISSUE 004/005 closeout keselamatan).
+    function canReadCurrentParent(parentPath) {
+      let p = get(/databases/$(database)/documents/$(parentPath)).data;
+      return p.get('status', 'active') != 'deleted'
+        && p.get('status', 'active') != 'hidden'
+        && canReadPostData(p);
+    }
+
+    match /{path=**}/comments/{commentId} {
+      // GET: kandungan komen hanya mengalir melalui sempadan KUAT -
+      // induk SEMASA mesti boleh dibaca sekarang (get per dokumen).
+      // Snapshot basi TIDAK PERNAH memberi akses kandungan.
+      allow get: if signedIn()
+        && (resource.data.get('authorUid', '') == request.auth.uid
+            || (commentLifecycleActive(resource.data)
+                && canReadCurrentParent(path)));
+      // LIST: komen SENDIRI sahaja (boleh dibuktikan oleh penapis
+      // authorUid). Senarai balasan pengguna LAIN menggunakan indeks
+      // ID-sahaja public_reply_activity (tiada teks) + GET di atas.
+      allow list: if signedIn()
+        && resource.data.get('authorUid', '') == request.auth.uid;
+    }
+
+    // Indeks aktiviti balasan awam - dikekalkan HANYA oleh Cloud
+    // Functions (onCommentChanged / onPostVisibilityChanged). Dokumen
+    // mengandungi ID sahaja (authorUid, postId, commentId, createdAt,
+    // active) - TIADA teks, jadi entri basi tidak membocorkan kandungan.
+    match /public_reply_activity/{entryId} {
       allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // FIX 3.0A — collection-group 'members': pengguna hanya boleh membaca
+    // dokumen keahlian MILIK SENDIRI (uid == auth.uid). Ini membolehkan
+    // myGroupIdsProvider (collectionGroup where uid==me) berfungsi TANPA
+    // mendedahkan keahlian pengguna lain / senarai ahli grup peribadi.
+    // (Baca senarai ahli penuh grup dikawal oleh rule khusus
+    // groups/{groupId}/members = isGroupMember di atas.)
+    match /{path=**}/members/{memberId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // PROMPT 11: permintaan pemadaman akaun (beta-safe).
+    // Pengguna hanya boleh CIPTA permintaan untuk DIRI SENDIRI dengan
+    // status 'pending'; tiada baca/ubah/padam dari client (diproses
+    // oleh pasukan melalui Console/Admin SDK).
+    match /deletion_requests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.source == 'app';
+      allow read, update, delete: if false;
+    }
+
+    // PROMPT 12: kod kupon — TULEN server-only. redeemCoupon/createCoupon
+    // guna Admin SDK (memintas rules). Klien tidak perlu baca (elak
+    // enumerasi kod) atau tulis. Semua ditolak.
+    match /coupon_codes/{code} {
+      allow read, write: if false;
+    }
+
+    // Rekod tebusan kupon — pengguna boleh BACA sejarah sendiri (untuk
+    // papar status trial); TIADA tulisan klien (dicipta oleh callable).
+    match /coupon_redemptions/{redemptionId} {
+      allow read: if signedIn()
+        && resource.data.uid == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    // ---------- Wave 3B: Restaurant Content & Engagement ----------
+    // Restaurant POSTS reuse feed_posts (server-created, publicly readable,
+    // authorUid=null → not user-deletable; moderation reuses feed_posts).
+    //
+    // Restaurant FOLLOW: first-class, SEPARATE from user↔user `follows`. A user
+    // may read ONLY their own follow doc (state retrieval) — the follower list
+    // is NOT globally enumerable. All writes are server-mediated (followRestaurant
+    // / unfollowRestaurant); direct client writes denied.
+    match /restaurant_follows/{followId} {
+      allow read: if signedIn() && resource.data.followerUid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // Restaurant public aggregate (server-authoritative follower COUNT +
+    // display-name snapshot). Public COUNT is readable by signed-in users; the
+    // count is server-write only and NOT coupled to public_profiles.
+    match /restaurant_public/{canonicalPlaceId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // MENU COMMENTS: first-class, SEPARATE from feed_posts comments. Signed-in
+    // users read VISIBLE comments/replies only (removed/hidden are moderation
+    // state, not client-readable). All writes server-mediated (createMenuComment
+    // / replyToRestaurantMenuComment); direct client writes + spoofing denied.
+    match /menu_comments/{commentId} {
+      allow read: if signedIn() && resource.data.status == 'visible';
+      allow write: if false;
+    }
+
+    // WAVE 4 — Commercial Tools: restaurant promotions.
+    //
+    // SERVER-WRITE ONLY, like every other merchant-authored surface. The whole
+    // write plane is merchantPromotionControl, which resolves the canonical
+    // identity and checks membership through the merchant bridge first.
+    //
+    // Reads stay closed to the client on purpose. Public visibility is not a
+    // property of the stored row: it also depends on the server clock (a window
+    // may have closed) and on the viewer's plan (eligibility). A rule cannot
+    // express either honestly, and a client-side query would let a device with
+    // a wrong clock, or a user asserting their own plan, surface an offer they
+    // must not see. getRestaurantProfileV2 is the single read path.
+    match /restaurant_promotions/{promotionId} {
+      allow read, write: if false;
+    }
+
+    // WAVE 5 — CMS & Discovery. SERVER-ONLY for the same reason promotions are:
+    // whether a banner is live depends on the server clock AND on viewer
+    // targeting (language, region, plan), and a rule can express neither
+    // honestly. A client-side query would let a device with a wrong clock, or a
+    // user asserting their own plan, surface content they must not see.
+    // getCmsContent is the single read path.
+    match /cms_content/{contentId} {
+      allow read, write: if false;
+    }
+    match /cms_collections/{collectionId} {
+      allow read, write: if false;
     }
 
     // Tutup semua yang lain secara lalai.

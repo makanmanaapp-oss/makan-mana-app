@@ -13,36 +13,41 @@ class UserRepository {
   CollectionReference<Map<String, dynamic>> get _users =>
       FirebaseFirestore.instance.collection('users');
 
-  /// Cipta profil pengguna baharu dengan plan Free yang selamat. Untuk dokumen
-  /// sedia ada, kemas kini profil biasa SAHAJA dan jangan sentuh field billing.
-  Future<void> upsertUser(AppUser user) async {
-    if (!firebaseReady) return;
-    try {
-      final ref = _users.doc(user.uid);
-      final existing = await ref.get().timeout(const Duration(seconds: 8));
-      final profile = <String, dynamic>{
-        'uid': user.uid,
-        'email': user.email,
-        'displayName': user.displayName,
-        'photoUrl': user.photoUrl,
-        'language': user.language,
-        'updatedAt': FieldValue.serverTimestamp(),
-      };
+  /// Jangan biar UI tergantung jika backend lambat/belum sedia:
+  /// SDK Firestore akan beratur tulisan secara offline dan sync kemudian.
+  ///
+  /// PAY-01: medan pelan (plan/planStatus) TIDAK dihantar dari klien —
+  /// rules Firestore menolak tulisan pelan klien. Pengguna tanpa medan plan
+  /// dianggap 'free' (PlanTier.parse fallback). Pelan hanya diubah melalui
+  /// Firebase Console (QA internal) / Cloud Functions / IAP disahkan pelayan.
+  /// SP10.4: peta selamat untuk upsert (tulen, diuji unit).
+  /// - Buang medan pelan (PAY-01 — pelan dikawal pelayan sahaja).
+  /// - Buang SEMUA nilai null — merge dengan null MENIMPA medan media
+  ///   sedia ada (displayName/photoUrl hilang setiap login — bug 10.3).
+  static Map<String, dynamic> sanitizedUserMap(AppUser user) =>
+      user.toMap()
+        ..remove('plan')
+        ..remove('planStatus')
+        ..removeWhere((key, value) => value == null);
 
-      if (existing.exists) {
-        // Important: plan/planStatus/planSource/planPeriodEnd are backend-owned.
-        await ref.set(profile, SetOptions(merge: true))
-            .timeout(const Duration(seconds: 8));
-      } else {
-        await ref.set({
-          ...profile,
-          'plan': 'free',
-          'planStatus': 'active',
+  /// [extra] (SP10.1B): medan tambahan selamat (cth. phoneNumber,
+  /// providerIds) — pemanggil WAJIB pastikan tiada protected/null.
+  Future<void> upsertUser(AppUser user,
+      {Map<String, dynamic>? extra}) async {
+    if (!firebaseReady) return;
+    final map = sanitizedUserMap(user);
+    try {
+      await _users.doc(user.uid).set(
+        {
+          ...map,
+          ...?extra,
           'createdAt': FieldValue.serverTimestamp(),
-        }).timeout(const Duration(seconds: 8));
-      }
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      ).timeout(const Duration(seconds: 8));
     } on TimeoutException {
-      debugPrint('MakanMana: tulisan users/{uid} beratur/tertangguh.');
+      debugPrint('MakanMana: tulisan users/{uid} beratur (offline queue).');
     }
   }
 

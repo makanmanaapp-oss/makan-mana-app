@@ -15,6 +15,7 @@ import '../fit/fit_log_sheets.dart';
 import '../fit/fit_models.dart';
 import '../fit/fit_providers.dart';
 import '../fit/fit_widgets.dart';
+import '../fit/weekly_report_state.dart';
 import '../reviews/rating_page.dart';
 
 /// Sejarah (V3): 4 tab - Makanan, Fitness, Monitor, Laporan.
@@ -25,38 +26,128 @@ class HistoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
 
-    return DefaultTabController(
-      length: 4,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l.t('historyTitle')),
-          bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            labelColor: AppColors.primaryRed,
-            unselectedLabelColor: context.mm.onCardMuted,
-            indicatorColor: AppColors.primaryRed,
-            labelStyle: const TextStyle(
-                fontWeight: FontWeight.w800, fontSize: 13.5),
-            tabs: [
-              Tab(text: l.t('historyTabMeals')),
-              Tab(text: l.t('historyTabFitness')),
-              Tab(text: l.t('historyTabMonitor')),
-              Tab(text: l.t('historyTabReports')),
+    return HistoryEdgeSwipeHandoff(
+      // History menggunakan TabBarView mendatar penuh. Ia secara sah menang
+      // gesture di kandungan, jadi shell PageView tidak menerima drag pada
+      // sempadannya. Handoff ini sengaja terhad kepada jalur tepi 52dp: tab
+      // History kekal boleh diswipe di kawasan biasa, manakala pengguna masih
+      // boleh bergerak ke branch shell bersebelahan tanpa bottom navigation.
+      onPreviousBranch: () =>
+          StatefulNavigationShell.maybeOf(context)?.goBranch(1),
+      onNextBranch: () => StatefulNavigationShell.maybeOf(context)?.goBranch(3),
+      child: DefaultTabController(
+        length: 4,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(l.t('historyTitle')),
+            bottom: TabBar(
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              labelColor: AppColors.primaryRed,
+              unselectedLabelColor: context.mm.onCardMuted,
+              indicatorColor: AppColors.primaryRed,
+              labelStyle:
+                  const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+              tabs: [
+                Tab(text: l.t('historyTabMeals')),
+                Tab(text: l.t('historyTabFitness')),
+                Tab(text: l.t('historyTabMonitor')),
+                Tab(text: l.t('historyTabReports')),
+              ],
+            ),
+          ),
+          body: const TabBarView(
+            children: [
+              _MealsTab(),
+              _FitnessTab(),
+              _MonitorTab(),
+              _ReportsTab(),
             ],
           ),
-        ),
-        body: const TabBarView(
-          children: [
-            _MealsTab(),
-            _FitnessTab(),
-            _MonitorTab(),
-            _ReportsTab(),
-          ],
         ),
       ),
     );
   }
+}
+
+/// Memberi laluan keluar yang kecil dan jelas daripada pager History kepada
+/// navigasi utama. Ini ialah fallback untuk dua pager mendatar bersarang;
+/// ia tidak memasang detector global atau mengganggu drag pada kandungan/tab.
+class HistoryEdgeSwipeHandoff extends StatefulWidget {
+  const HistoryEdgeSwipeHandoff({
+    super.key,
+    required this.child,
+    required this.onPreviousBranch,
+    required this.onNextBranch,
+  });
+
+  static const double edgeWidth = 52;
+  static const double triggerDistance = 72;
+
+  final Widget child;
+  final VoidCallback onPreviousBranch;
+  final VoidCallback onNextBranch;
+
+  @override
+  State<HistoryEdgeSwipeHandoff> createState() =>
+      _HistoryEdgeSwipeHandoffState();
+}
+
+class _HistoryEdgeSwipeHandoffState extends State<HistoryEdgeSwipeHandoff> {
+  double _dragExtent = 0;
+  bool _handled = false;
+
+  void _start() {
+    _dragExtent = 0;
+    _handled = false;
+  }
+
+  void _update(DragUpdateDetails details, {required bool towardNext}) {
+    if (_handled) return;
+    _dragExtent += details.delta.dx;
+    final crossedBoundary = towardNext
+        ? _dragExtent <= -HistoryEdgeSwipeHandoff.triggerDistance
+        : _dragExtent >= HistoryEdgeSwipeHandoff.triggerDistance;
+    if (!crossedBoundary) return;
+    _handled = true;
+    if (towardNext) {
+      widget.onNextBranch();
+    } else {
+      widget.onPreviousBranch();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        fit: StackFit.expand,
+        children: [
+          widget.child,
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: HistoryEdgeSwipeHandoff.edgeWidth,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: (_) => _start(),
+              onHorizontalDragUpdate: (details) =>
+                  _update(details, towardNext: false),
+            ),
+          ),
+          Positioned(
+            right: 0,
+            top: 0,
+            bottom: 0,
+            width: HistoryEdgeSwipeHandoff.edgeWidth,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: (_) => _start(),
+              onHorizontalDragUpdate: (details) =>
+                  _update(details, towardNext: true),
+            ),
+          ),
+        ],
+      );
 }
 
 // ---------- Tab 1: Makanan (kandungan asal V1/V2) ----------
@@ -164,8 +255,8 @@ class _FitnessTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final access = ref.watch(fitAccessProvider);
-    final workouts = ref.watch(recentWorkoutsProvider).value ?? const [];
-    final mealLogs = ref.watch(todayMealLogsProvider).value ?? const [];
+    final workouts = ref.watch(recentWorkoutsProvider).valueOrNull ?? const [];
+    final mealLogs = ref.watch(todayMealLogsProvider).valueOrNull ?? const [];
 
     final body = ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
@@ -310,10 +401,10 @@ class _MonitorTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final access = ref.watch(fitAccessProvider);
-    final profile = ref.watch(fitProfileProvider).value;
+    final profile = ref.watch(fitProfileProvider).valueOrNull;
     final targets = ref.watch(nutritionTargetsProvider);
     final metrics =
-        ref.watch(todayMetricsProvider).value ?? const DailyMetrics();
+        ref.watch(todayMetricsProvider).valueOrNull ?? const DailyMetrics();
     final score = ref.watch(dailyFitScoreProvider) ?? 0;
 
     final unlocked = access == FitAccess.full && profile != null;
@@ -396,9 +487,24 @@ class _ReportsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final access = ref.watch(fitAccessProvider);
-    final report = access == FitAccess.full
-        ? ref.watch(fitWeeklyReportProvider).value
+    final async = access == FitAccess.full
+        ? ref.watch(fitWeeklyReportProvider)
         : null;
+    final report = async?.value;
+
+    // Phase 2.16A: honest report state — NEVER sample values (4/5, 7850, 71%).
+    final loadError = async?.hasError ?? false;
+    final profileValid = report?['profileValid'] != false;
+    final trackedDays = (report?['trackedDays'] as num?)?.toInt() ?? 0;
+    final hasActivity = report?['hasActivity'] == true;
+    final state = resolveWeeklyReportState(WeeklyReportSignals(
+      profileValid: profileValid,
+      loadError: loadError,
+      trackedDays: trackedDays,
+      windowDays: 7,
+      hasAnyActivity: hasActivity,
+    ));
+    final stepsTracked = report?['stepsTracked'] == true;
 
     final body = ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
@@ -409,34 +515,48 @@ class _ReportsTab extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${report?['coachSummary'] ?? l.t('fitReportTeaser')}',
+                _summaryFor(l, state, report),
                 style: const TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
                     height: 1.45),
               ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _StatBox(
-                    icon: MmIconType.fitCoach,
-                    value:
-                        '${report?['trainingCompleted'] ?? 4}/${report?['trainingPlanned'] ?? 5}',
-                    label: l.t('fitTrainingDone'),
-                  ),
-                  _StatBox(
-                    icon: MmIconType.berhampiran,
-                    value: _fmt(report?['averageSteps'] ?? 7850),
-                    label: l.t('fitAvgSteps'),
-                  ),
-                  _StatBox(
-                    icon: MmIconType.healthy,
-                    value: '${report?['proteinHitRate'] ?? 71}%',
-                    label: l.t('fitProteinHit'),
-                  ),
-                ],
-              ),
+              if (state == WeeklyReportState.realData ||
+                  state == WeeklyReportState.insufficientHistory ||
+                  state == WeeklyReportState.zeroActivity) ...[
+                const SizedBox(height: 6),
+                Text(
+                  l.t('fitReportRange').replaceAll(
+                      '{days}', trackedDays.toString()),
+                  style: TextStyle(
+                      fontSize: 12, color: context.mm.onCardMuted),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _StatBox(
+                      icon: MmIconType.fitCoach,
+                      value:
+                          '${(report?['trainingCompleted'] as num?)?.toInt() ?? 0}/${(report?['trainingPlanned'] as num?)?.toInt() ?? 0}',
+                      label: l.t('fitTrainingDone'),
+                    ),
+                    _StatBox(
+                      icon: MmIconType.berhampiran,
+                      value: stepsTracked
+                          ? _fmt(report?['averageSteps'])
+                          : l.t('fitNotTracked'),
+                      label: l.t('fitAvgSteps'),
+                    ),
+                    _StatBox(
+                      icon: MmIconType.healthy,
+                      value:
+                          '${(report?['proteinHitRate'] as num?)?.toInt() ?? 0}%',
+                      label: l.t('fitProteinHit'),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -456,6 +576,24 @@ class _ReportsTab extends ConsumerWidget {
     return access == FitAccess.full
         ? body
         : LockedProOverlay(locked: true, child: body);
+  }
+
+  static String _summaryFor(
+      AppLocalizations l, WeeklyReportState state, Map<String, dynamic>? report) {
+    switch (state) {
+      case WeeklyReportState.realData:
+        return '${report?['coachSummary'] ?? l.t('fitReportTeaser')}';
+      case WeeklyReportState.insufficientHistory:
+        return l.t('fitInsufficientHistory');
+      case WeeklyReportState.zeroActivity:
+        return l.t('fitZeroActivity');
+      case WeeklyReportState.profileIncomplete:
+        return l.t('fitProfileIncomplete');
+      case WeeklyReportState.notTracked:
+        return l.t('fitNotTracked');
+      case WeeklyReportState.error:
+        return l.t('fitReportUnavailable');
+    }
   }
 
   static String _fmt(dynamic n) {

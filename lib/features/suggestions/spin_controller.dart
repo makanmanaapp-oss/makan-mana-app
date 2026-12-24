@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
+import '../../core/providers/location_context_provider.dart';
+import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/utils/time_slot_utils.dart';
 import '../../models/event_log.dart';
 import '../../models/meal.dart';
@@ -14,12 +17,36 @@ import '../../models/suggestion_record.dart';
 class SpinOutcome {
   const SpinOutcome.blocked()
       : blocked = true,
-        place = null;
+        place = null,
+        emptyArea = false,
+        unavailable = false;
 
-  const SpinOutcome.success(this.place) : blocked = false;
+  const SpinOutcome.success(this.place)
+      : blocked = false,
+        emptyArea = false,
+        unavailable = false;
+
+  /// WAVE 4A — kawasan ini benar-benar tiada restoran yang ngam.
+  const SpinOutcome.emptyArea()
+      : blocked = false,
+        place = null,
+        emptyArea = true,
+        unavailable = false;
+
+  /// WAVE 4A — perkhidmatan cadangan tidak dapat dilayan. Dahulu laluan ini
+  /// memutar sepuluh restoran REKAAN dan merekodkannya sebagai cadangan.
+  const SpinOutcome.unavailable()
+      : blocked = false,
+        place = null,
+        emptyArea = false,
+        unavailable = true;
 
   final bool blocked;
   final PlaceSummary? place;
+  final bool emptyArea;
+  final bool unavailable;
+
+  bool get hasNoSuggestion => emptyArea || unavailable;
 }
 
 /// Orkestrasi spin Milestone 2 (client-side, data dummy):
@@ -42,9 +69,21 @@ class SpinController {
   /// Calon dari pelayan (tempat Google sebenar) untuk reject-chain.
   List<PlaceSummary> _remoteCandidates = [];
 
+  /// Phase 2.2D — contextHash opaque (kohort) untuk Reject/Next authoritative.
+  String? _contextHash;
+  String? get contextHash => _contextHash;
+
+  /// Getter awam untuk SuggestionActionController (Prompt 7): baca id sesi
+  /// spin semasa supaya skrin cadangan boleh kekalkan sessionId/suggestionId.
+  String? get sessionId => _sessionId;
+  String? get currentSuggestionId => _currentSuggestionId;
+  bool get isRemoteSession => _remoteSession;
+  List<PlaceSummary> get remoteCandidates =>
+      List<PlaceSummary>.unmodifiable(_remoteCandidates);
+
   String get _uid =>
       _ref.read(authRepositoryProvider).currentUser?.uid ?? '';
-  String get _plan => _ref.read(userPlanProvider).value ?? 'free';
+  String get _plan => _ref.read(userPlanProvider).valueOrNull ?? 'free';
   String get _language =>
       _ref.read(languageProvider).languageCode;
 
@@ -74,22 +113,48 @@ class SpinController {
   /// Cuba Cloud Function dahulu (pelayan = penguat kuasa sebenar);
   /// fallback ke logik tempatan jika Functions belum sedia.
   Future<SpinOutcome> spin({String? mood}) async {
-    // Lokasi sebenar peranti (null = pelayan guna lalai KL).
-    final position =
-        await _ref.read(locationServiceProvider).getPosition();
-    final remote = await _ref.read(cloudSuggestionServiceProvider).getSuggestions(
-          mood: mood,
-          languageCode: _language,
-          lat: position?.latitude,
-          lng: position?.longitude,
-          radius: 3000,
-        );
+    // LOCATION CONSISTENCY HOTFIX — lokasi dari konteks AUTHORITATIF yang SAMA
+    // dengan Home & Explore (provider menyelesaikan GPS + kemas kini Core Spine).
+    // Menggantikan getPosition langsung supaya Spin, Home & Explore konsisten.
+    final loc = await _ref.read(locationContextProvider.future);
+    // Prompt 6: payload PENUH dari MakanManaUserContext (mood, radius,
+    // budget, diet, allergy, cuisine, food memory) — sama seperti Home.
+    // buildSuggestionRequestBase sudah mengandungi lat/lng/radius dari konteks
+    // (dikemas kini oleh locationContextProvider), jadi konsisten dengan Home.
+    final payload = _ref
+        .read(makanManaUserContextProvider)
+        .buildSuggestionRequestBase();
+    payload['languageCode'] = _language;
+    if (mood != null) payload['selectedMood'] = mood;
+    if (loc.hasLocation) {
+      payload['lat'] = loc.lat;
+      payload['lng'] = loc.lng;
+    }
+    debugPrint('MM-LOC spin: lat=${loc.maskedLatLng()} '
+        'radiusM=${loc.radiusMeters} cell=${loc.locationGrid} src=${loc.source}');
+    final remote = await _ref
+        .read(cloudSuggestionServiceProvider)
+        .getSuggestions(payload: payload, mode: 'spin');
     if (remote != null) {
       if (remote.paywallRequired) return const SpinOutcome.blocked();
+      // WAVE 4A — pelayan menjawab dengan JUJUR: tiada hasil, atau pembekal
+      // tidak tersedia. Klien TIDAK menggantikannya dengan restoran rekaan.
+      if (remote.hasNoSuggestion) {
+        _remoteSession = false;
+        _remoteCandidates = const [];
+        return remote.isEmptyArea
+            ? const SpinOutcome.emptyArea()
+            : const SpinOutcome.unavailable();
+      }
       _remoteSession = true;
       _sessionId = remote.sessionId;
       _currentSuggestionId = remote.suggestionId;
       _remoteCandidates = remote.candidates;
+      _contextHash = remote.contextHash;
+      // Phase 2.2D — jejak: sahkan contextHash authoritative diterima dari server.
+      debugPrint('MM-A2 spin.remote: contextHash='
+          '${remote.contextHash == null ? "NULL" : "SET(${remote.contextHash!.length})"} '
+          'candidates=${remote.candidates.length} source=${remote.source}');
       _shownPlaceIds
         ..clear()
         ..add(remote.place!.placeId);
@@ -98,30 +163,15 @@ class SpinController {
       return SpinOutcome.success(remote.place);
     }
 
-    // ---- Fallback tempatan (Functions tidak tersedia) ----
+    // ---- WAVE 4A: Functions tidak tersedia ----
+    // Dahulu: spin tempatan atas sepuluh restoran REKAAN, direkod sebagai
+    // cadangan sebenar dan boleh dibuka dalam Google Maps. Kini kegagalan
+    // dilaporkan dengan jujur: tiada kuota digunakan, tiada rekod dicipta.
     _remoteSession = false;
+    _remoteCandidates = const [];
     final events = _ref.read(eventRepositoryProvider);
-    final usage = _ref.read(usageRepositoryProvider);
-
     await events.log(_event('spin_started', mood: mood));
-
-    final today = await usage.getToday(_uid, _plan);
-    if (!today.canSpin) {
-      await events.log(_event('paywall_viewed', mood: mood));
-      await usage.incrementPaywallShown(_uid);
-      return const SpinOutcome.blocked();
-    }
-
-    // Setiap spin memulakan sesi baru; reject-chain kekal dalam sesi sama.
-    _sessionId = 'sess_${DateTime.now().millisecondsSinceEpoch}';
-    _shownPlaceIds.clear();
-    _rejectedPlaceIds.clear();
-
-    final place = _pickCandidate();
-    await usage.incrementSpin(_uid, _plan);
-    await _recordShown(place, mood: mood);
-    _ref.read(currentSuggestionProvider.notifier).state = place;
-    return SpinOutcome.success(place);
+    return const SpinOutcome.unavailable();
   }
 
   /// Terima cadangan: rekod meal + kemas kini status + event.
@@ -162,7 +212,14 @@ class SpinController {
           ),
         );
     await _ref.read(eventRepositoryProvider).log(
-          _event('accept', place: place),
+          _event('suggestion_accept', place: place),
+        );
+    _ref.read(eventLoggerProvider).logMealLogged(
+          source: 'suggestion',
+          placeId: place.placeId,
+          placeNameSnapshot: place.name,
+          sourceMode: 'spin',
+          fromSuggestion: true,
         );
     await _updateSession(finalAction: 'accept', acceptedPlaceId: place.placeId);
     _sessionId = null; // sesi tamat
@@ -170,7 +227,9 @@ class SpinController {
 
   /// Tolak dengan sebab. Calon baru dipaparkan SERTA-MERTA (optimistic);
   /// log AI Brain berjalan di belakang tabir supaya UI tidak menunggu.
-  Future<PlaceSummary> reject(PlaceSummary place, String reasonKey) async {
+  /// WAVE 4A: memulangkan null bila tiada calon SEBENAR yang tinggal. Dahulu
+  /// laluan ini beralih kepada restoran rekaan dan merekodkannya.
+  Future<PlaceSummary?> reject(PlaceSummary place, String reasonKey) async {
     _rejectedPlaceIds.add(place.placeId);
     final rejectedSuggestionId = _currentSuggestionId;
     final wasRemote = _remoteSession;
@@ -192,7 +251,7 @@ class SpinController {
                 );
         if (ok) {
           // Calon seterusnya direkod secara tempatan (dibenarkan rules).
-          await _recordShown(next);
+          if (next != null) await _recordShown(next);
           return;
         }
       }
@@ -203,32 +262,32 @@ class SpinController {
             reason: reasonKey,
           );
       await _ref.read(eventRepositoryProvider).log(
-            _event('reject', place: place, metadata: {'reason': reasonKey}),
+            _event('suggestion_reject',
+                place: place, metadata: {'reason': reasonKey}),
           );
-      await _recordShown(next);
+      if (next != null) await _recordShown(next);
     }());
 
     return next;
   }
 
-  PlaceSummary _pickCandidate({String? excludePlaceId}) {
-    // Sesi remote: guna calon Google sebenar dari pelayan dahulu.
-    final source = _remoteSession && _remoteCandidates.length > 1
-        ? _remoteCandidates
-        : _ref.read(dummySuggestionServiceProvider).nearby(limit: 100);
-    final all = source
+  /// Calon seterusnya daripada sesi pelayan. WAVE 4A: null bila tiada calon
+  /// sebenar — tiada lagi kolam rekaan tempatan.
+  PlaceSummary? _pickCandidate({String? excludePlaceId}) {
+    if (!_remoteSession || _remoteCandidates.length <= 1) return null;
+    final all = _remoteCandidates
         .where((p) => p.isOpen && p.placeId != excludePlaceId)
         .toList();
+    if (all.isEmpty) return null;
     final fresh = all
         .where((p) =>
             !_rejectedPlaceIds.contains(p.placeId) &&
             !_shownPlaceIds.contains(p.placeId))
         .toList();
-    final pool = fresh.isNotEmpty
-        ? fresh
-        : all.where((p) => !_rejectedPlaceIds.contains(p.placeId)).toList();
-    final safePool = pool.isNotEmpty ? pool : all;
-    return safePool[_random.nextInt(safePool.length)];
+    if (fresh.isEmpty) return null;
+    final next = fresh[_random.nextInt(fresh.length)];
+    _shownPlaceIds.add(next.placeId);
+    return next;
   }
 
   Future<void> _recordShown(PlaceSummary place, {String? mood}) async {
@@ -251,7 +310,15 @@ class SpinController {
         );
     await _updateSession();
     await _ref.read(eventRepositoryProvider).log(
-          _event('suggestion_shown', place: place, mood: mood),
+          _event(
+            'suggestion_shown',
+            place: place,
+            mood: mood,
+            // NET-01: tanda sample supaya AI Brain tidak anggap ia live.
+            metadata: place.isSample
+                ? {'isSample': true, 'source': place.source}
+                : const {},
+          ),
         );
   }
 

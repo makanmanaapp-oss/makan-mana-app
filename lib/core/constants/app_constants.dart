@@ -2,11 +2,18 @@ class AppConstants {
   AppConstants._();
 
   static const appName = 'MakanMana';
-  static const packageName = 'com.makanmana.app';
+  static const packageName = 'com.makanmana.apps';
   static const defaultLanguage = 'ms';
   static const supportedLanguages = ['ms', 'en', 'zh', 'ta'];
   static const functionsRegion = 'asia-southeast1';
 }
+
+/// Label versi yang DIPAPAR dalam Tetapan.
+///
+/// Mesti sepadan dengan `version:` dalam pubspec.yaml — dikunci oleh ujian
+/// supaya ia tidak boleh menyimpang lagi (ia pernah tersangkut pada v0.1.0
+/// sembilan keluaran selepas fakta).
+const String kAppVersionLabel = 'MakanMana v0.1.9';
 
 class RoutePaths {
   RoutePaths._();
@@ -25,6 +32,8 @@ class RoutePaths {
   static const themePicker = '/theme-picker';
   static const privacy = '/privacy';
   static const settings = '/settings';
+  static const notificationSettings = '/settings/notifications';
+  static const merchantCenter = '/merchant';
   static const fitToday = '/fit/today';
   static const fitMonitor = '/fit/monitor';
   static const fitOnboarding = '/fit/onboarding';
@@ -41,8 +50,18 @@ class RoutePaths {
   static const myActivity = '/profile/activity';
   // V4 Social + Group Hub
   static const editFoodProfile = '/edit-food-profile';
+  // Prompt 3: Profile Makanan hub + editor
+  static const profileMakanan = '/profile-makanan';
+  static const pmDietAllergy = '/pm/diet-allergy';
+  static const pmBudgetRadius = '/pm/budget-radius';
+  static const pmCuisine = '/pm/cuisine';
+  static const pmSpice = '/pm/spice';
+  static const pmMealTime = '/pm/meal-time';
   // Placeholder masa depan
-  static const nutrition = '/nutrition';
+  // PART 1 Phase 1.11 — sejarah laporan/pembetulan pelapor.
+  static const placeReports = '/profile/place-reports';
   static const social = '/social';
   static const group = '/group';
+  // Front Page Redesign 1 — Notification Center.
+  static const notifications = '/notifications';
 }

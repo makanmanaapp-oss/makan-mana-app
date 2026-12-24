@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,20 +11,91 @@ final socialServiceProvider = Provider<SocialService>(
   (ref) => SocialService(firebaseReady: ref.watch(firebaseReadyProvider)),
 );
 
+/// Backend tidak pernah naik (Firebase.initializeApp gagal), jadi feed TIADA
+/// jawapan — bukan jawapan "tiada siaran".
+///
+/// Prinsip sama seperti WAVE 3 GATE 3F pada butang Follow: bacaan yang GAGAL
+/// bukan jawapan negatif. Dulu penjaga di bawah memulangkan
+/// `Stream.value(const [])`, jadi Riverpod melaporkan AsyncData([]) dan skrin
+/// memapar keadaan KOSONG ("Belum ada siaran lagi") sedangkan pelayan tidak
+/// pernah ditanya.
+class FeedBackendUnavailable implements Exception {
+  const FeedBackendUnavailable();
+
+  @override
+  String toString() => 'FeedBackendUnavailable';
+}
+
+/// Strim yang terus gagal — dipakai oleh setiap senarai feed apabila backend
+/// tidak tersedia, supaya UI masuk cabang RALAT (dengan Cuba Lagi) dan bukan
+/// cabang KOSONG.
+Stream<T> _backendUnavailable<T>() =>
+    Stream<T>.error(const FeedBackendUnavailable(), StackTrace.current);
+
+/// Strim yang tidak pernah memancar - mengekalkan penyedia dalam keadaan
+/// MEMUATKAN sementara kebergantungannya belum selesai. Memulangkan senarai
+/// kosong di sini akan memaparkan "anda tidak mengikut sesiapa" seketika
+/// kepada seseorang yang sebenarnya mengikut orang.
+Stream<T> _stillLoading<T>() => Stream<T>.fromFuture(Completer<T>().future);
+
+/// PRIVASI (Social 1.1): post auto lama ("makan kat ...") yang dicipta
+/// tanpa persetujuan/visibility TIDAK lagi dipapar di permukaan awam —
+/// hanya penulisnya sendiri boleh nampak. Backend baharu sudah berhenti
+/// mencipta post sebegini; backfill Firestore penuh = Social Prompt 8.
+bool _legacyAutoHidden(Map<String, dynamic> data, String myUid) =>
+    data['type'] == 'auto' &&
+    (myUid.isEmpty || data['authorUid'] != myUid);
+
+/// WAVE 3C — sempadan bacaan kitaran hayat siaran.
+///
+/// `canReadPostData` dalam firestore.rules kini menolak SEBARANG bacaan
+/// bukan-pengarang melainkan status TEPAT 'active' (hidden/deleted/tidak
+/// dikenali/tiada = ditolak). Query senarai Firestore GAGAL SEPENUHNYA jika
+/// ia boleh memulangkan dokumen yang rules tolak — jadi setiap query senarai
+/// BUKAN-PEMILIK di bawah WAJIB membawa kekangan ini. Ini bukan sekadar
+/// penapisan UI: tanpa ia, feed akan permission-denied selepas rules Fasa 7.
+///
+/// Query PEMILIK-SAHAJA (myPostsProvider, profil sendiri) sengaja TIDAK
+/// dikekang — pemilik berhak melihat sejarahnya sendiri (rules benarkan), dan
+/// penapis client sedia ada yang menyembunyikan 'deleted' kekal.
+const kPostStatusActive = 'active';
+
+/// WAVE 3D — sempadan kitaran hayat KOMEN post.
+///
+/// Rules menolak bacaan bukan-pengarang melainkan status komen TEPAT
+/// 'active' (deleted / tidak dikenali / TIADA = ditolak). Query senarai
+/// Firestore GAGAL SEPENUHNYA jika ia boleh memulangkan dokumen yang rules
+/// tolak — jadi satu komen yang dipadam-sendiri dahulu mematikan SELURUH
+/// thread untuk semua orang kecuali pengarang post. Kekangan di bawah itulah
+/// yang menutup blocker tersebut.
+///
+/// Ini BUKAN menu_comments (domain Wave 3C berasingan).
+const kCommentStatusActive = 'active';
+
 /// Feed awam (bukan grup), 50 siaran terkini.
-/// Post soft-deleted (status=deleted) ditapis di client - tidak muncul.
+/// SP9.2B: query HANYA visibility=='public' — followers_only kini
+/// owner-only di rules (query luas akan gagal jika pulangkan doc yang
+/// rules tolak). Post soft-deleted ditapis di client.
 final publicFeedProvider =
     StreamProvider<List<FeedPostData>>((ref) {
-  if (!ref.watch(firebaseReadyProvider)) return Stream.value(const []);
+  // Backend tak tersedia = TIADA jawapan, bukan "tiada siaran" (lihat
+  // FeedBackendUnavailable). Senarai feed SAHAJA diubah di sini.
+  if (!ref.watch(firebaseReadyProvider)) return _backendUnavailable();
+  final myUid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
   return FirebaseFirestore.instance
       .collection('feed_posts')
-      .where('groupId', isNull: true)
+      .where('visibility', isEqualTo: 'public')
+      // WAVE 3C: kekangan kitaran hayat WAJIB (lihat kPostStatusActive).
+      .where('status', isEqualTo: kPostStatusActive)
       .orderBy('createdAt', descending: true)
       .limit(60)
       .snapshots()
       .map((snap) => snap.docs
-          .map((d) => FeedPostData(id: d.id, data: d.data()))
-          .where((p) => p.data['status'] != 'deleted')
+          .map((d) => FeedPostData(id: d.id, data: d.data(), pending: d.metadata.hasPendingWrites))
+          .where((p) =>
+              p.data['status'] != 'deleted' &&
+              p.data['groupId'] == null &&
+              !_legacyAutoHidden(p.data, myUid))
           .take(50)
           .toList());
 });
@@ -31,22 +104,36 @@ final publicFeedProvider =
 /// Firestore `in` had 30 - ambil 30 pertama yang diikuti.
 final followingFeedProvider =
     StreamProvider.autoDispose<List<FeedPostData>>((ref) {
-  if (!ref.watch(firebaseReadyProvider)) return Stream.value(const []);
-  final ids = ref.watch(myFollowingIdsProvider).value ?? const {};
+  // Backend tak tersedia = TIADA jawapan, bukan "tiada siaran" (lihat
+  // FeedBackendUnavailable). Senarai feed SAHAJA diubah di sini.
+  if (!ref.watch(firebaseReadyProvider)) return _backendUnavailable();
+  // Tiga keadaan, tiga jawapan berbeza. `.value` akan MELONTAR pada ralat dan
+  // `?? const {}` akan menukar ralat DAN loading menjadi "tidak mengikut
+  // sesiapa" - dua dakwaan yang tidak benar.
+  final followingAsync = ref.watch(myFollowingIdsProvider);
+  if (followingAsync.hasError) return _backendUnavailable();
+  final ids = followingAsync.valueOrNull;
+  if (ids == null) return _stillLoading();
   if (ids.isEmpty) return Stream.value(const []);
+  final myUid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
   final slice = ids.take(30).toList();
+  // SP9.2B: semasa beta, following feed HANYA post public dari orang
+  // diikut (followers_only dimatikan → owner-only; query luas gagal).
   return FirebaseFirestore.instance
       .collection('feed_posts')
       .where('authorUid', whereIn: slice)
+      .where('visibility', isEqualTo: 'public')
+      // WAVE 3C: kekangan kitaran hayat WAJIB (lihat kPostStatusActive).
+      .where('status', isEqualTo: kPostStatusActive)
       .orderBy('createdAt', descending: true)
       .limit(60)
       .snapshots()
       .map((snap) => snap.docs
-          .map((d) => FeedPostData(id: d.id, data: d.data()))
+          .map((d) => FeedPostData(id: d.id, data: d.data(), pending: d.metadata.hasPendingWrites))
           .where((p) =>
               p.data['status'] != 'deleted' &&
               p.data['groupId'] == null &&
-              p.data['visibility'] != 'private')
+              !_legacyAutoHidden(p.data, myUid))
           .take(50)
           .toList());
 });
@@ -54,19 +141,26 @@ final followingFeedProvider =
 /// Feed "Trending": siaran awam paling banyak like.
 final trendingFeedProvider =
     StreamProvider.autoDispose<List<FeedPostData>>((ref) {
-  if (!ref.watch(firebaseReadyProvider)) return Stream.value(const []);
+  // Backend tak tersedia = TIADA jawapan, bukan "tiada siaran" (lihat
+  // FeedBackendUnavailable). Senarai feed SAHAJA diubah di sini.
+  if (!ref.watch(firebaseReadyProvider)) return _backendUnavailable();
+  final myUid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
+  // SP9.2B: query visibility=='public' (bukan groupId null) — selari
+  // rules; followers_only owner-only tidak dipulangkan.
   return FirebaseFirestore.instance
       .collection('feed_posts')
-      .where('groupId', isNull: true)
+      .where('visibility', isEqualTo: 'public')
+      // WAVE 3C: kekangan kitaran hayat WAJIB (lihat kPostStatusActive).
+      .where('status', isEqualTo: kPostStatusActive)
       .orderBy('likeCount', descending: true)
       .limit(50)
       .snapshots()
       .map((snap) => snap.docs
-          .map((d) => FeedPostData(id: d.id, data: d.data()))
+          .map((d) => FeedPostData(id: d.id, data: d.data(), pending: d.metadata.hasPendingWrites))
           .where((p) =>
               p.data['status'] != 'deleted' &&
-              (p.data['visibility'] == null ||
-                  p.data['visibility'] == 'public') &&
+              p.data['groupId'] == null &&
+              !_legacyAutoHidden(p.data, myUid) &&
               ((p.data['likeCount'] as num?)?.toInt() ?? 0) > 0)
           .take(40)
           .toList());
@@ -86,7 +180,7 @@ final myPostsProvider =
       .limit(60)
       .snapshots()
       .map((snap) => snap.docs
-          .map((d) => FeedPostData(id: d.id, data: d.data()))
+          .map((d) => FeedPostData(id: d.id, data: d.data(), pending: d.metadata.hasPendingWrites))
           .where((p) => p.data['status'] != 'deleted')
           .toList());
 });
@@ -97,20 +191,33 @@ final userPublicPostsProvider = StreamProvider.autoDispose
   if (!ref.watch(firebaseReadyProvider) || targetUid.isEmpty) {
     return Stream.value(const []);
   }
-  return FirebaseFirestore.instance
+  final myUid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
+  final isOwnProfile = myUid.isNotEmpty && myUid == targetUid;
+  final base = FirebaseFirestore.instance
       .collection('feed_posts')
-      .where('authorUid', isEqualTo: targetUid)
+      .where('authorUid', isEqualTo: targetUid);
+  // SP9.2B: profil ORANG LAIN → HANYA public (followers_only kini
+  // owner-only; private/group_only tak pernah bocor). Profil SENDIRI →
+  // semua post sendiri bukan-grup (rules benarkan pemilik).
+  // WAVE 3C: profil ORANG LAIN = bacaan bukan-pemilik → kekangan kitaran
+  // hayat WAJIB. Profil SENDIRI kekal TANPA kekangan: rules benarkan pemilik
+  // membaca sejarahnya sendiri (termasuk hidden), dan menapisnya di sini akan
+  // menyembunyikan siaran pemilik daripada pemiliknya.
+  final query = isOwnProfile
+      ? base.where('groupId', isNull: true)
+      : base
+          .where('visibility', isEqualTo: 'public')
+          .where('status', isEqualTo: kPostStatusActive);
+  return query
       .orderBy('createdAt', descending: true)
       .limit(60)
       .snapshots()
       .map((snap) => snap.docs
-          .map((d) => FeedPostData(id: d.id, data: d.data()))
+          .map((d) => FeedPostData(id: d.id, data: d.data(), pending: d.metadata.hasPendingWrites))
           .where((p) =>
               p.data['status'] != 'deleted' &&
-              p.data['groupId'] == null &&
-              (p.data['visibility'] == null ||
-                  p.data['visibility'] == 'public' ||
-                  p.data['visibility'] == 'followers_only'))
+              (isOwnProfile || p.data['groupId'] == null) &&
+              !_legacyAutoHidden(p.data, myUid))
           .take(40)
           .toList());
 });
@@ -134,9 +241,56 @@ final myCommentsProvider =
                   ...d.data(),
                   'postId': d.reference.parent.parent?.id ?? '',
                 },
+                pending: d.metadata.hasPendingWrites,
               ))
           .where((c) => c.data['status'] != 'deleted')
           .toList());
+});
+
+/// ISSUE 005 (closeout keselamatan): balasan AWAM seseorang.
+/// Senarai datang daripada indeks ID-SAHAJA public_reply_activity yang
+/// dikekalkan Cloud Functions (tiada teks - entri basi tidak membocorkan
+/// kandungan). Teks komen diambil per-item melalui GET, dan rules GET
+/// menyemak induk SEMASA - induk yang bertukar private/hidden/deleted
+/// ditolak serta-merta dan item DISKIP.
+final userPublicRepliesProvider = StreamProvider.autoDispose
+    .family<List<FeedPostData>, String>((ref, targetUid) {
+  if (!ref.watch(firebaseReadyProvider) || targetUid.isEmpty) {
+    return Stream.value(const []);
+  }
+  final db = FirebaseFirestore.instance;
+  return db
+      .collection('public_reply_activity')
+      .where('authorUid', isEqualTo: targetUid)
+      .where('active', isEqualTo: true)
+      .limit(60)
+      .snapshots()
+      .asyncMap((snap) async {
+    final out = <FeedPostData>[];
+    for (final e in snap.docs.take(30)) {
+      final postId = e.data()['postId'] as String? ?? '';
+      final commentId = e.data()['commentId'] as String? ?? '';
+      if (postId.isEmpty || commentId.isEmpty) continue;
+      try {
+        final c = await db
+            .collection('feed_posts')
+            .doc(postId)
+            .collection('comments')
+            .doc(commentId)
+            .get();
+        final d = c.data();
+        if (d != null && d['status'] != 'deleted') {
+          out.add(FeedPostData(
+              id: c.id,
+              data: {...d, 'postId': postId},
+              pending: c.metadata.hasPendingWrites));
+        }
+      } catch (_) {
+        // GET ditolak rules (induk tidak lagi boleh dibaca) -> skip.
+      }
+    }
+    return out;
+  });
 });
 
 /// Feed satu grup.
@@ -146,11 +300,15 @@ final groupFeedProvider = StreamProvider.autoDispose
   return FirebaseFirestore.instance
       .collection('feed_posts')
       .where('groupId', isEqualTo: groupId)
+      // WAVE 3C: feed grup memulangkan siaran ahli LAIN → kekangan kitaran
+      // hayat WAJIB. Ia juga membetulkan kelemahan sedia ada: feed grup tidak
+      // pernah menapis siaran yang dipadam/disorok langsung.
+      .where('status', isEqualTo: kPostStatusActive)
       .orderBy('createdAt', descending: true)
       .limit(50)
       .snapshots()
       .map((snap) => snap.docs
-          .map((d) => FeedPostData(id: d.id, data: d.data()))
+          .map((d) => FeedPostData(id: d.id, data: d.data(), pending: d.metadata.hasPendingWrites))
           .toList());
 });
 
@@ -164,7 +322,7 @@ final allGroupsProvider =
       .limit(50)
       .snapshots()
       .map((snap) => snap.docs
-          .map((d) => FeedPostData(id: d.id, data: d.data()))
+          .map((d) => FeedPostData(id: d.id, data: d.data(), pending: d.metadata.hasPendingWrites))
           .toList());
 });
 
@@ -192,11 +350,13 @@ final commentsProvider = StreamProvider.autoDispose
       .collection('feed_posts')
       .doc(postId)
       .collection('comments')
+      // WAVE 3D: kekangan kitaran hayat WAJIB (lihat kCommentStatusActive).
+      .where('status', isEqualTo: kCommentStatusActive)
       .orderBy('createdAt', descending: false)
       .limit(100)
       .snapshots()
       .map((snap) => snap.docs
-          .map((d) => FeedPostData(id: d.id, data: d.data()))
+          .map((d) => FeedPostData(id: d.id, data: d.data(), pending: d.metadata.hasPendingWrites))
           .where((c) => c.data['status'] != 'deleted')
           .toList());
 });
@@ -232,10 +392,59 @@ final myDisplayNameProvider = StreamProvider<String>((ref) {
   });
 });
 
+/// Social Prompt 3: "Tak berminat" — post yang pengguna sorok.
+/// Pilihan LOKAL sesi sahaja (tiada tulisan backend); kad runtuh kepada
+/// tile kecil dengan butang buat asal. Reset bila app dilancar semula.
+final hiddenPostIdsProvider =
+    StateProvider<Set<String>>((ref) => const {});
+
 /// Pembalut ringkas dokumen Firestore (id + data).
+///
+/// [pending]: `snapshot.metadata.hasPendingWrites` — benar hanya untuk tulisan
+/// optimistik pengguna sendiri yang serverTimestamp-nya belum diselesaikan.
+/// Digunakan supaya post BAHARU papar "baru tadi" manakala post lama/hilang
+/// TIDAK (lihat [relativePostTime]).
 class FeedPostData {
-  const FeedPostData({required this.id, required this.data});
+  const FeedPostData({
+    required this.id,
+    required this.data,
+    this.pending = false,
+  });
 
   final String id;
   final Map<String, dynamic> data;
+  final bool pending;
 }
+
+/// One shared, lightweight clock for all live social timestamps.
+///
+/// Riverpod keeps one subscription while any social surface watches it, so a
+/// feed of hundreds of cards never creates hundreds of timers. The immediate
+/// value still comes from DateTime.now() at render time; this stream only asks
+/// active labels to recalculate roughly once per minute.
+final socialClockProvider = StreamProvider.autoDispose<DateTime>((ref) {
+  return Stream<DateTime>.periodic(
+    const Duration(minutes: 1),
+    (_) => DateTime.now(),
+  );
+});
+
+/// QA-DEV17: undi SENDIRI pengguna pada feed poll (feed_posts/{postId}/
+/// pollVotes/{uid}). Berkunci postId (bukan groupId/pollId). Rules benarkan
+/// baca undi sendiri sahaja. AutoDispose → dilupus bila kad poll tak ditonton;
+/// batal semula selepas undi/log keluar/padam melalui aliran Firestore.
+final feedPollVoteProvider =
+    StreamProvider.autoDispose.family<String?, String>((ref, postId) {
+  final uid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
+  if (!ref.watch(firebaseReadyProvider) || uid.isEmpty || postId.isEmpty) {
+    return Stream.value(null);
+  }
+  return FirebaseFirestore.instance
+      .collection('feed_posts')
+      .doc(postId)
+      .collection('pollVotes')
+      .doc(uid)
+      .snapshots()
+      .map((snap) =>
+          snap.exists ? (snap.data()?['optionKey'] as String?) : null);
+});

@@ -21,6 +21,66 @@ Widget _harness(Widget child, {double scale = 1.0}) => MaterialApp(
       ),
     );
 
+/// 55 kunci Fit ISSUE 001.1 - senarai dikunci, dikongsi oleh ujian
+/// placeholder dan ujian penghalaan skrip (ISSUE 001.3).
+const completedFitKeys = [
+  'fitSetupTitle',
+  'fitSetupBody',
+  'fitBodyBasics',
+  'fitHeight',
+  'fitWeight',
+  'fitAge',
+  'fitGender',
+  'fitMale',
+  'fitFemale',
+  'fitGoalTitle',
+  'fitGoalHealthy',
+  'fitGoalFatLoss',
+  'fitGoalLean',
+  'fitGoalRecomp',
+  'fitGoalMuscle',
+  'fitGoalSport',
+  'fitLevel',
+  'fitLevelBeginner',
+  'fitLevelIntermediate',
+  'fitLevelAdvanced',
+  'fitLevelAthlete',
+  'fitTrainingPref',
+  'fitDaysPerWeek',
+  'fitSessionDuration',
+  'fitTargets',
+  'fitBudgetMin',
+  'fitBudgetMax',
+  'fitStepTarget',
+  'fitSaveProfile',
+  'fitStartSetup',
+  'fitEditProfile',
+  'fitTodayTitle',
+  'fitNutritionTargets',
+  'fitWater',
+  'fitLogWater',
+  'fitLogSteps',
+  'fitLogWeight',
+  'fitWorkoutToday',
+  'fitChangeMood',
+  'fitFinishWorkout',
+  'fitMenuSuggestions',
+  'fitMonitorTitle',
+  'fitWeeklyScore',
+  'fitStepsTrend',
+  'fitCaloriesTrend',
+  'fitBodyTrend',
+  'fitBodyTrendEmpty',
+  'fitWeeklyReport',
+  'fitRecentWorkouts',
+  'fitNoWorkoutYet',
+  'fitSampleReport',
+  'fitSampleRecProtein',
+  'fitSampleRecSteps',
+  'fitSportMoodTitle',
+  'fitSportMoodIntro',
+];
+
 void main() {
   testWidgets('AppChip label Tamil panjang @360dp 1.30 tiada overflow',
       (tester) async {
@@ -129,8 +189,9 @@ void main() {
     expect(MMColors.dark.elevatedCard.toARGB32(), 0xFF1E2229);
     expect(MMColors.dark.onCard.toARGB32(), 0xFFF5F7FA);
     expect(MMColors.dark.chipSelectedBackground.toARGB32(), 0xFFF6D778);
-    // Bright DILINDUNGI — nilai diluluskan owner tidak berubah.
-    expect(MMColors.light.appBackground.toARGB32(), 0xFFFFF9F2);
+    // QA-DEV10: latar utama Bright Mode = PUTIH TULEN #FFFFFF (diluluskan owner,
+    // ganti krim lama #FFF9F2). Kad kekal putih; token lain Bright tak berubah.
+    expect(MMColors.light.appBackground.toARGB32(), 0xFFFFFFFF);
     expect(MMColors.light.card.toARGB32(), 0xFFFFFFFF);
     expect(MMColors.light.onCard.toARGB32(), 0xFF1C1D20);
     expect(MMColors.light.border.toARGB32(), 0xFFE4E1DC);
@@ -188,63 +249,6 @@ void main() {
   });
 
   test('l10n: Fit zh dan ta tiada lagi placeholder English', () {
-    const completedFitKeys = [
-      'fitSetupTitle',
-      'fitSetupBody',
-      'fitBodyBasics',
-      'fitHeight',
-      'fitWeight',
-      'fitAge',
-      'fitGender',
-      'fitMale',
-      'fitFemale',
-      'fitGoalTitle',
-      'fitGoalHealthy',
-      'fitGoalFatLoss',
-      'fitGoalLean',
-      'fitGoalRecomp',
-      'fitGoalMuscle',
-      'fitGoalSport',
-      'fitLevel',
-      'fitLevelBeginner',
-      'fitLevelIntermediate',
-      'fitLevelAdvanced',
-      'fitLevelAthlete',
-      'fitTrainingPref',
-      'fitDaysPerWeek',
-      'fitSessionDuration',
-      'fitTargets',
-      'fitBudgetMin',
-      'fitBudgetMax',
-      'fitStepTarget',
-      'fitSaveProfile',
-      'fitStartSetup',
-      'fitEditProfile',
-      'fitTodayTitle',
-      'fitNutritionTargets',
-      'fitWater',
-      'fitLogWater',
-      'fitLogSteps',
-      'fitLogWeight',
-      'fitWorkoutToday',
-      'fitChangeMood',
-      'fitFinishWorkout',
-      'fitMenuSuggestions',
-      'fitMonitorTitle',
-      'fitWeeklyScore',
-      'fitStepsTrend',
-      'fitCaloriesTrend',
-      'fitBodyTrend',
-      'fitBodyTrendEmpty',
-      'fitWeeklyReport',
-      'fitRecentWorkouts',
-      'fitNoWorkoutYet',
-      'fitSampleReport',
-      'fitSampleRecProtein',
-      'fitSampleRecSteps',
-      'fitSportMoodTitle',
-      'fitSportMoodIntro',
-    ];
     final en = AppLocalizations(const Locale('en'));
     for (final language in ['zh', 'ta']) {
       final translated = AppLocalizations(Locale(language));
@@ -256,10 +260,66 @@ void main() {
   });
 
   // 919 kunci asal + 334 kunci Sport Mood/blok senaman + 5 kunci UI statik
-  // (ISSUE 001.2).
-  test('l10n: semua 1258 kunci dan parameter sepadan', () {
+  // + 6 kunci UI am ISSUE 001.3 (notis legal, kongsi, keutamaan lanjut)
+  // + 124 kunci kad kedai/detail + 88 kunci laporan/pembetulan Phase 1.11.
+  // Baseline semasa termasuk kunci Check-in, social timestamp dan
+  // Notification V2 Prompt 2 (16 terjemahan untuk empat jenis group/social).
+  test('l10n: semua kunci dan parameter sepadan merentas 4 bahasa', () {
     final msKeys = AppLocalizations.keysForTesting(const Locale('ms'));
-    expect(msKeys, hasLength(1258));
+    // Phase 2.2A: +2 kunci (loadMore, endOfResults) merentas 4 bahasa.
+    // Location hotfix: +1 kunci (near) merentas 4 bahasa.
+    // Phase 2.3: +9 kunci (5 sebab + 4 isyarat negatif) merentas 4 bahasa.
+    // Phase 2.3A: +1 kunci (nutritionNotVerified) merentas 4 bahasa.
+    // Phase 2.3C: +2 kunci (reasonSupperBounded, openStatusUnknown) merentas 4 bahasa.
+    // Phase 2.4: +3 kunci (fmReset, fmResetConfirm, fmResetDone) merentas 4 bahasa.
+    // Phase 2.8A: +3 kunci (locDefaultArea, locFallbackNotice, chooseArea)
+    //   merentas 4 bahasa — pendedahan jujur lokasi lalai (fallback KL).
+    // Phase 2.15A: +18 kunci Calorie Scan (kalori/makro anggaran, pendedahan
+    //   estimasi + disclaimer alahan/halal/perubatan, aliran sunting, validasi)
+    //   merentas 4 bahasa.
+    // Phase 2.16A: +13 kunci (7 validasi profil Fit + 6 keadaan laporan
+    //   mingguan jujur) merentas 4 bahasa.
+    // Front Page Redesign 1: +9 kunci Notification Center (notificationsTitle,
+    //   markAllRead, notifToday, notifEarlier, noNotifications, allCaughtUp,
+    //   notifLoadError, newNotification, seeAll) merentas 4 bahasa.
+    // Front Page Redesign 1A: +2 kunci hero Home (homeHeroLead, homeHeroAccent)
+    //   merentas 4 bahasa.
+    // Refinement Home: +2 kunci (threadsLabel, fitExclusive) merentas 4 bahasa.
+    // PROMPT 4: +26 kunci Tetapan Notifikasi (notifSettingsTitle..notifSaveError,
+    //   notifLoadError sedia ada) merentas 4 bahasa.
+    // QA-DEV21: +17 kunci Activity (tab, pengelasan masa, empty state,
+    // actions dan salinan notifikasi) merentas 4 bahasa.
+    // QA-DEV28: +1 bentuk Follow dengan nama pelaku awam.
+    // QA-DEV29: +8 kunci salinan sosial mesra-pelaku merentas 4 bahasa —
+    //   Reaction/Comment/Reply/Repost/Quote BodyWithActor + Mention
+    //   Title/Body/BodyWithActor (nama pelaku sebenar untuk semua jenis sosial).
+    // PHASE 1C-A1: +2 kunci status akaun (accountSuspendedTitle/Body) untuk
+    //   penguatkuasaan penggantungan akaun sisi-app merentas 4 bahasa.
+    // REKONSILIASI UI/WAVE3: +51 kunci. Ledger ini KESATUAN dua generasi —
+    //   tiada kunci digugurkan dari mana-mana sisi. Dari WAVE3: restoran
+    //   kanonikal / Restaurant Profile V2, ikut restoran, komen menu, Merchant
+    //   Center, dmLoadError, purchaseUnavailable, notificationComment*.
+    //   Dari baseline UI diluluskan: tetapan notifikasi, penapis Activity,
+    //   check-in, undian suapan, hero tempatan mengikut negeri.
+    // WAVE 4 Commercial Tools: +44 kunci promosi (permukaan peniaga,
+    //   status, jenis tawaran, kad awam) merentas 4 bahasa.
+    // FEED MAKAN: +1 kunci (feedUnavailable) merentas 4 bahasa — bacaan feed
+    //   yang GAGAL kini mempunyai ayatnya sendiri dan tidak lagi meminjam
+    //   profileError ("Profile tak dapat dibuka.") atau disalah-lapor
+    //   sebagai keadaan kosong.
+    // TAB GRUP: +1 kunci (groupsUnavailable) merentas 4 bahasa - senarai grup
+    //   yang GAGAL dibaca kini mempunyai ayatnya sendiri dan tidak lagi
+    //   berpura-pura "anda tiada grup".
+    // KELAS D: +1 kunci (sectionLoadFailed) merentas 4 bahasa - tab Undian
+    //   dan Ahli grup, tetapan grup, Meal Wallet, sheet taxonomy dan Fit yang
+    //   GAGAL dibaca kini berkata begitu, bukannya menunjukkan senarai kosong,
+    //   RM0, sifar, atau (tab Ahli) "Profile tak dapat dibuka".
+    // WAVE 4A: +2 kunci (placesEmptyAreaTitle, placesUnavailableTitle)
+    //   merentas 4 bahasa - "tiada restoran di kawasan ini" dan "tidak dapat
+    //   memuatkan restoran sekarang" kini ayat berasingan yang JUJUR. Sebelum
+    //   ini kedua-dua keadaan digantikan dengan sepuluh restoran REKAAN.
+    // First iOS release: +1 native Apple sign-in label in all four languages.
+    expect(msKeys, hasLength(1850));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {
@@ -326,6 +386,51 @@ void main() {
     for (final entry in values.entries) {
       expect(entry.value, isNot(matches(informal)),
           reason: '${entry.key} masih menggunakan salinan tidak formal');
+    }
+  });
+
+  // ISSUE 001.3: bukti positif penghalaan - kunci Fit + Sport Mood zh/ta
+  // MESTI mengandungi skrip bahasa masing-masing (bukan sekadar "tidak
+  // sama dengan English"). Tajuk Sport Mood dikecualikan kerana istilah
+  // teknikal/jenama (cth 'MMA Hybrid', '5KM Prep') sengaja dikekalkan.
+  test('l10n: kunci Fit zh/ta diselesaikan dari peta skrip yang betul', () {
+    final cjk = RegExp(r'[一-鿿]');
+    final tamil = RegExp(r'[஀-௿]');
+    final zh = AppLocalizations.valuesForTesting(const Locale('zh'));
+    final ta = AppLocalizations.valuesForTesting(const Locale('ta'));
+
+    final routedKeys = <String>[
+      // 55 kunci Fit ISSUE 001.1 (senarai dikunci di atas).
+      ...completedFitKeys,
+      // Ayat penuh Sport Mood ISSUE 001.2.
+      for (final key in AppLocalizations.keysForTesting(const Locale('ms')))
+        if (key.startsWith('sportMood') &&
+            (key.endsWith('Purpose') || key.endsWith('FoodFocus')))
+          key,
+      'fitCoachNoteFatLoss',
+      'fitCoachNoteRestDay',
+      'legalMalayOnlyNotice',
+    ];
+    expect(routedKeys.length, greaterThan(110));
+
+    for (final key in routedKeys) {
+      expect(cjk.hasMatch(zh[key]!), isTrue,
+          reason: 'nilai zh $key tiada aksara Cina - mungkin salah halaman');
+      expect(tamil.hasMatch(ta[key]!), isTrue,
+          reason: 'nilai ta $key tiada aksara Tamil - mungkin salah halaman');
+    }
+  });
+
+  // ISSUE 001.3: tiada nilai memulangkan nama kuncinya sendiri.
+  test('l10n: tiada nilai sama dengan nama kunci', () {
+    for (final code in ['ms', 'en', 'zh', 'ta']) {
+      final values = AppLocalizations.valuesForTesting(Locale(code));
+      for (final entry in values.entries) {
+        expect(entry.value, isNot(entry.key),
+            reason: '$code ${entry.key} memulangkan kuncinya sendiri');
+        expect(entry.value.trim(), isNotEmpty,
+            reason: '$code ${entry.key} kosong');
+      }
     }
   });
 }

@@ -1,7 +1,10 @@
 import {HttpsError, onCall} from "firebase-functions/v2/https";
+import {logger} from "firebase-functions/v2";
 
 import {db, FieldValue} from "../config/firebase";
-import {DUMMY_PLACES} from "../data/dummyPlaces";
+import {isRealPlaceId} from "../domain/places/realPlaceIdentity";
+import {recordRecommendationReject} from "../services/recommendationDeliveryService";
+import {randomUUID} from "node:crypto";
 import {logEvent} from "../services/eventService";
 import {currentTimeSlot} from "../utils/timeSlot";
 
@@ -17,6 +20,7 @@ interface PlaceSnapshot {
 }
 
 interface SubmitFeedbackInput {
+  eventId?: string;
   suggestionId?: string;
   placeId?: string;
   sessionId?: string;
@@ -24,6 +28,12 @@ interface SubmitFeedbackInput {
   reason?: string;
   /** Snapshot tempat dari client (untuk tempat Google Places sebenar). */
   place?: PlaceSnapshot;
+  // Prompt 7: konteks tambahan (PILIHAN) untuk event AI Brain yang lebih kaya.
+  source?: string;
+  mood?: string;
+  radiusMeters?: number;
+  negativeSignals?: string[];
+  metadata?: Record<string, unknown>;
 }
 
 /** Terima maklum balas pengguna dan kemas kini AI Brain. */
@@ -38,19 +48,30 @@ export const submitFeedback = onCall(async (request) => {
     throw new HttpsError("invalid-argument", "action tidak sah.");
   }
   const placeId = input.placeId ?? null;
-  // Snapshot client diutamakan (tempat Google Places sebenar);
-  // fallback ke senarai dummy pelayan.
-  const dummy = DUMMY_PLACES.find((p) => p.placeId === placeId) ?? null;
+  // Prompt 8: mod tindakan (spin/preview/nearby) dari metadata client.
+  const originMode = (input.metadata?.origin as string | undefined) ?? null;
+
+  // WAVE 4A — tindakan pada tempat BUKAN-SEBENAR (rekaan legasi atau sintetik
+  // QA) tidak pernah menjadi isyarat citarasa sebenar: tiada rekod makan, tiada
+  // status cadangan, tiada reject-memory, tiada event pembelajaran. Ia diterima
+  // dengan jujur supaya klien lama tidak melihat ralat, dan tidak melakukan apa-apa.
+  if (!isRealPlaceId(placeId)) {
+    logger.info("submitFeedback.nonRealPlaceIgnored", {action, hasSnapshot: Boolean(input.place)});
+    return {status: "IGNORED_NON_REAL_PLACE", action};
+  }
+
+  // Snapshot client (tempat Google Places sebenar). WAVE 4A: tiada lagi
+  // carian nama daripada senarai rekaan pelayan.
   const snapshot = input.place ?? null;
-  const place = snapshot || dummy ?
+  const place = snapshot ?
     {
       placeId: placeId ?? "",
-      name: snapshot?.name ?? dummy?.name ?? "Tempat Makan",
-      cuisine: snapshot?.cuisine ?? dummy?.cuisine ?? "Restoran",
-      emoji: snapshot?.emoji ?? dummy?.emoji ?? "🍽️",
-      priceLevel: snapshot?.priceLevel ?? dummy?.priceLevel ?? 1,
-      priceEstimate: snapshot?.priceEstimate ?? dummy?.priceEstimate ?? "",
-      matchScore: snapshot?.matchScore ?? dummy?.matchScore ?? null,
+      name: snapshot.name ?? "Tempat Makan",
+      cuisine: snapshot.cuisine ?? "Restoran",
+      emoji: snapshot.emoji ?? "🍽️",
+      priceLevel: snapshot.priceLevel ?? 1,
+      priceEstimate: snapshot.priceEstimate ?? "",
+      matchScore: snapshot.matchScore ?? null,
     } :
     null;
 
@@ -73,6 +94,11 @@ export const submitFeedback = onCall(async (request) => {
           {
             status,
             ...(input.reason ? {reason: input.reason} : {}),
+            ...(input.source ? {source: input.source} : {}),
+            ...(input.mood ? {mood: input.mood} : {}),
+            ...(input.radiusMeters != null ?
+              {radiusMeters: input.radiusMeters} :
+              {}),
             updatedAt: FieldValue.serverTimestamp(),
           },
           {merge: true},
@@ -85,7 +111,11 @@ export const submitFeedback = onCall(async (request) => {
     const sessionRef = db
       .collection("suggestion_sessions")
       .doc(input.sessionId);
-    if (action === "accept") {
+    const session = await sessionRef.get();
+    if (session.exists && session.data()?.userId !== uid) {
+      throw new HttpsError("permission-denied", "session_not_owned");
+    }
+    if (session.exists && action === "accept") {
       await sessionRef.set(
         {
           acceptedPlaceId: placeId,
@@ -94,7 +124,7 @@ export const submitFeedback = onCall(async (request) => {
         },
         {merge: true},
       );
-    } else if (action === "reject" && placeId) {
+    } else if (session.exists && action === "reject" && placeId) {
       await sessionRef.set(
         {rejectedPlaceIds: FieldValue.arrayUnion(placeId)},
         {merge: true},
@@ -102,61 +132,84 @@ export const submitFeedback = onCall(async (request) => {
     }
   }
 
-  // Accept => rekod makan + siaran Feed Makan komuniti.
-  if (action === "accept" && place && place.placeId) {
-    await db.collection("users").doc(uid).collection("meals").add({
-      placeId: place.placeId,
-      placeNameSnapshot: place.name,
-      cuisineTags: [place.cuisine],
-      emoji: place.emoji,
-      timeSlot: currentTimeSlot(),
-      mealTime: new Date().toISOString(),
-      source: "suggestion",
-      matchScore: place.matchScore,
-      priceLevel: place.priceLevel,
-      priceEstimate: place.priceEstimate,
-      createdAt: FieldValue.serverTimestamp(),
-    });
-
-    // Feed komuniti: nama paparan sahaja, tiada uid didedahkan ke client.
-    try {
-      const userSnap = await db.collection("users").doc(uid).get();
-      const email = (userSnap.data()?.email as string | undefined) ?? "";
-      const displayName =
-        (userSnap.data()?.displayName as string | undefined) ||
-        (email.includes("@") ? email.split("@")[0] : "Foodie");
-      const photoUrl =
-        (userSnap.data()?.photoUrl as string | undefined) ?? null;
-      await db.collection("feed_posts").add({
-        type: "auto",
-        authorUid: uid,
-        displayName,
-        photoUrl,
-        text: null,
-        imageUrl: null,
-        groupId: null,
-        placeId: place.placeId,
-        placeName: place.name,
-        cuisine: place.cuisine,
-        emoji: place.emoji,
-        timeSlot: currentTimeSlot(),
-        matchScore: place.matchScore,
-        likeCount: 0,
-        likedBy: [],
-        createdAt: FieldValue.serverTimestamp(),
-      });
-    } catch (e) {
-      console.error("feed_posts gagal:", e);
-    }
+  // Product policy applies to every account and survives session/profile changes.
+  if (action === "reject" && placeId) {
+    const eventId = input.eventId ?? (input.suggestionId ? `reject:${input.suggestionId}` : `reject:${randomUUID()}`);
+    await recordRecommendationReject(uid, placeId, eventId, input.reason);
   }
 
-  await logEvent({
+  // Accept => rekod makan + siaran Feed Makan komuniti.
+  if (action === "accept" && place && place.placeId) {
+    const mealRef = await db
+      .collection("users")
+      .doc(uid)
+      .collection("meals")
+      .add({
+        placeId: place.placeId,
+        placeNameSnapshot: place.name,
+        cuisineTags: [place.cuisine],
+        emoji: place.emoji,
+        timeSlot: currentTimeSlot(),
+        mealTime: new Date().toISOString(),
+        source: "suggestion",
+        matchScore: place.matchScore,
+        priceLevel: place.priceLevel,
+        priceEstimate: place.priceEstimate,
+        createdAt: FieldValue.serverTimestamp(),
+      });
+
+    // Prompt 8: meal_logged dimiliki oleh backend bila backend cipta meal.
+    await logEvent({
+      userId: uid,
+      eventType: "meal_logged",
+      placeId: place.placeId,
+      placeNameSnapshot: place.name,
+      suggestionId: input.suggestionId ?? null,
+      sessionId: input.sessionId ?? null,
+      mood: input.mood ?? null,
+      sourceMode: originMode ?? undefined,
+      resultSource: input.source ?? null,
+      matchScore: place.matchScore ?? null,
+      metadata: {mealId: mealRef.id, source: "suggestion", fromSuggestion: true},
+    });
+
+    // PRIVASI (Social 1.1): auto-post feed "makan kat <kedai>" DIBUANG.
+    // Ia mendedahkan lokasi/tabiat makan secara awam tanpa persetujuan.
+    // Perkongsian ke feed kini HANYA melalui tindakan eksplisit pengguna
+    // (createFeedPost / shareToFeed review; check-in ber-visibility akan
+    // dibina dalam Social Prompt 4). Meal, event AI Brain dan status
+    // suggestion di atas tidak terjejas.
+  }
+
+  // Prompt 8: nama event kanonik (snake_case). accept -> suggestion_accept,
+  // reject -> suggestion_reject. view_details/open_map kekal (jika dipanggil).
+  const canonicalType =
+    action === "accept" ?
+      "suggestion_accept" :
+      action === "reject" ?
+        "suggestion_reject" :
+        action;
+
+  if (action !== "reject") await logEvent({
     userId: uid,
-    eventType: action,
+    eventType: canonicalType,
     placeId,
+    placeNameSnapshot: input.place?.name ?? null,
     suggestionId: input.suggestionId ?? null,
     sessionId: input.sessionId ?? null,
-    metadata: input.reason ? {reason: input.reason} : {},
+    mood: input.mood ?? null,
+    sourceMode: originMode ?? undefined,
+    resultSource: input.source ?? null,
+    radiusMeters: input.radiusMeters ?? null,
+    matchScore: input.place?.matchScore ?? null,
+    metadata: {
+      ...(input.metadata ?? {}),
+      ...(input.reason ? {reason: input.reason} : {}),
+      ...(input.source ? {source: input.source} : {}),
+      ...(input.negativeSignals && input.negativeSignals.length > 0 ?
+        {negativeSignals: input.negativeSignals} :
+        {}),
+    },
   });
 
   return {status: "OK"};
