@@ -73,9 +73,14 @@ sudah masuk akan ditanda `duplicate`, jadi ia tidak dicipta semula.
 
 1. Semak draf dan terbitkan dalam Control Center seperti biasa. Langkah itu yang
    memberi ID tetap kedai.
-2. Peta data sendiri membaca salinan awam yang berasingan. Salinan itu dibuat oleh
-   `own_data_review_v1` dan `own_data_publish_v1`. Control Center belum mempunyai
-   butang untuk langkah ini.
+2. Peta data sendiri membaca salinan awam yang berasingan. Buka halaman kedai itu
+   dalam Control Center dan tekan **Terbitkan ke peta** di bawah borang. Panel itu
+   menunjukkan apa yang orang awam akan nampak. Selepas mengubah data kedai, tekan
+   **Kemas kini peta**; peta tidak berubah sendiri.
+
+Butang ini berada pada cawangan `feature/own-data-map-publish` dalam repo Control
+Center dan belum dipasang. Ia dimatikan sehingga `OWN_DATA_MAP_PUBLISH_ENABLED=true`
+ditetapkan pada pelayan.
 
 ## Ujian
 
