@@ -19,6 +19,11 @@ if [ -z "$settings" ] || [ ! -f "$settings" ]; then
   exit 2
 fi
 
+if [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 22 ]; then
+  echo "Perlukan Node 22 atau lebih baharu. Cuba: nvm install 22" >&2
+  exit 2
+fi
+
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 stage="$root/functions/.own-shops"
 settings="$(cd "$(dirname "$settings")" && pwd)/$(basename "$settings")"
