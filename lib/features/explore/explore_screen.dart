@@ -13,6 +13,7 @@ import '../cms/featured_shop_carousel.dart';
 import '../../core/location/location_display.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/utils/place_display_format.dart';
+import '../../core/utils/shop_labels.dart';
 import '../../core/widgets/place_image.dart';
 import '../../models/place_summary.dart';
 import '../home/home_palette.dart';
@@ -673,7 +674,7 @@ class ExplorePlaceCard extends ConsumerWidget {
                       const SizedBox(height: 3),
                       // Kategori / jenis tempat (autoritatif).
                       Text(
-                        place.cuisine,
+                        shopTypeLabel(AppLocalizations.of(context), place),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

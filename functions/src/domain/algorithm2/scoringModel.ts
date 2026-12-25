@@ -78,8 +78,11 @@ const LATE_TOKENS = ["mamak", "24", "supper", "street", "burger", "fast", "roti 
 const PROTEIN_TOKENS = ["chicken", "ayam", "beef", "daging", "steak", "grill", "seafood", "fish", "egg", "protein", "bbq"];
 const VERIFIED_HALAL_STATES = ["halal_certified", "halal_verified", "verified_halal", "certified"];
 
+function cuisineOf(p: PlaceCandidate): string {
+  return `${p.cuisine} ${p.searchTerms ?? ""}`.toLowerCase();
+}
 function textOf(p: PlaceCandidate): string {
-  return `${p.cuisine} ${p.name}`.toLowerCase();
+  return `${cuisineOf(p)} ${p.name}`.toLowerCase();
 }
 function anyIncludes(text: string, tokens: string[]): boolean {
   return tokens.some((t) => text.includes(t));
@@ -282,7 +285,7 @@ function sportContextScore(text: string, ctx: RecommendationUserContext, level: 
 function moodFitScore(p: PlaceCandidate, ctx: RecommendationUserContext): number {
   const mood = ctx.selectedMood;
   if (!mood) return 0.6;
-  const cuisine = p.cuisine.toLowerCase();
+  const cuisine = cuisineOf(p);
   const text = textOf(p);
   switch (mood) {
     case "moodJimat":
@@ -382,7 +385,7 @@ export function scoreCandidateV2(
   p: PlaceCandidate,
   ctx: RecommendationUserContext,
 ): ScoredCandidate {
-  const cuisine = p.cuisine.toLowerCase();
+  const cuisine = cuisineOf(p);
   const text = textOf(p);
   const radiusKm = ctx.radiusMeters / 1000;
 
@@ -472,7 +475,7 @@ function explain(
   fitLevel: EvidenceLevel,
   sportLevel: EvidenceLevel,
 ): { reasons: string[]; negativeSignals: string[] } {
-  const cuisine = p.cuisine.toLowerCase();
+  const cuisine = cuisineOf(p);
   // Calon sebab (kunci, kekuatan) — pilih 3 terkuat yang benar.
   const cand: Array<{ key: string; strength: number }> = [];
   if (c.distance >= 0.75) cand.push({ key: "nearLocation", strength: c.distance });

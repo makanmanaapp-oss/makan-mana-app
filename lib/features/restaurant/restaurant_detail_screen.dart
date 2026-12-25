@@ -20,12 +20,17 @@ import '../../core/services/restaurant_profile_v2_service.dart';
 import '../../core/utils/map_navigation.dart';
 import '../../core/utils/place_actions.dart';
 import '../../core/utils/place_display_format.dart';
+import '../../core/utils/shop_labels.dart';
 import '../../core/widgets/location_preview_card.dart';
 import '../../core/widgets/place_image.dart';
 import '../../models/place_summary.dart';
+import '../explore/own_data/own_data_map_providers.dart'
+    show ownDataSettingsProvider;
 import '../home/home_palette.dart';
 import '../place_migration/cohort_diagnostics_overlay.dart';
 import '../reviews/rating_page.dart';
+import '../saved_places/saved_places_providers.dart'
+    show savedOutletDetailProvider;
 import '../vouches/place_vouch_panel.dart';
 import 'canonical/canonical_restaurant_detail_screen.dart';
 import 'canonical/restaurant_detail_adapter.dart';
@@ -282,13 +287,41 @@ class _RestaurantDetailScreenState
     // yang tidak dikenali memaparkan keadaan "tidak dijumpai" dan BUKAN
     // restoran rekaan yang dibentangkan sebagai perniagaan sebenar.
     final demoMode = !ref.watch(firebaseReadyProvider);
-    final place = widget.initialPlace ??
-        ((current != null && current.placeId == placeId)
-            ? current
-            : (demoMode
-                    ? ref.read(dummySuggestionServiceProvider).byId(placeId)
-                    : null) ??
-                current);
+    // Dibuka tanpa ringkasan (kegemaran, notifikasi, pautan): baca butiran
+    // semasa daripada Supabase. Jangan sekali-kali paparkan kedai LAIN.
+    final own = ref.watch(ownDataSettingsProvider).configured &&
+        widget.initialPlace == null &&
+        current?.placeId != placeId &&
+        current?.canonicalPlaceId != placeId;
+    final ownDetail = own ? ref.watch(savedOutletDetailProvider(placeId)) : null;
+    if (ownDetail != null && !ownDetail.hasValue) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: ownDetail.isLoading
+              ? const CircularProgressIndicator()
+              : TextButton.icon(
+                  onPressed: () =>
+                      ref.invalidate(savedOutletDetailProvider(placeId)),
+                  icon: const Icon(Icons.refresh),
+                  label: Text(l.t('ownMapUnavailable')),
+                ),
+        ),
+      );
+    }
+    final ownPlace = ownDetail?.value;
+    if (ownDetail != null && ownPlace == null) {
+      return RestaurantDetailNotFound(onBack: () => context.pop());
+    }
+    final place = ownPlace != null
+        ? placeSummaryFromOwnData(ownPlace)
+        : widget.initialPlace ??
+            ((current != null && current.placeId == placeId)
+                ? current
+                : (demoMode
+                        ? ref.read(dummySuggestionServiceProvider).byId(placeId)
+                        : null) ??
+                    current);
 
     // WAVE 2 Restaurant Profile V2: hanya apabila flag canonical ON, cuba baca
     // ACTIVE published canonical profile melalui callable server-only. Flutter
@@ -529,7 +562,7 @@ class _RestaurantDetailScreenState
                   const SizedBox(width: 7),
                   Expanded(
                     child: Text(
-                      place.cuisine,
+                      shopTypeLabel(l, place),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -541,6 +574,15 @@ class _RestaurantDetailScreenState
                   ),
                 ],
               ),
+              if (isUnverifiedShop(place.placeId)) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l.t('ownMapUnverifiedNote'),
+                  key: const Key('detail-unverified'),
+                  style: TextStyle(
+                      color: palette.subtext, fontSize: 12.5, height: 1.35),
+                ),
+              ],
               const SizedBox(height: 16),
               // 6. Kad metrik padat (jujur; tiada 0.0 palsu / "buka" palsu).
               Wrap(

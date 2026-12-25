@@ -11,6 +11,7 @@ import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers.dart';
+import '../../core/utils/shop_labels.dart';
 
 /// 👥 Group Decision: buat sesi undian makan, kongsi kod,
 /// semua orang undi, keputusan live. Buat sesi = Pro; sertai = semua.
@@ -60,7 +61,7 @@ class _GroupDecisionScreenState
                 'placeId': p.placeId,
                 'name': p.name,
                 'emoji': p.emoji,
-                'cuisine': p.cuisine,
+                'cuisine': shopTypeLabel(l, p),
               })
           .toList();
       if (options.length < 2) {

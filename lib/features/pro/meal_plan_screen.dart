@@ -11,6 +11,7 @@ import '../../core/entitlement/plan_tier.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
+import '../../core/utils/shop_labels.dart';
 import 'meal_plan_service.dart';
 
 /// 🗓️ Meal Plan (Pro): pelan makan diperibadikan dari konteks + Food Memory
@@ -271,7 +272,9 @@ class _SlotCard extends StatelessWidget {
     final title = item.isIdea ? l.t(item.ideaKey ?? 'mpIdeaGeneric') : item.place!.name;
     final subtitle = [
       l.t(item.slotKey),
-      if (item.cuisine.isNotEmpty) item.cuisine,
+      if (withShopStatus(l, item.place?.placeId, item.cuisine)
+          case final type when type.isNotEmpty)
+        type,
       if (item.budgetText.isNotEmpty) item.budgetText,
     ].join(' • ');
 

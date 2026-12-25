@@ -23,6 +23,7 @@ import '../cms/featured_shop_card.dart';
 import '../cms/cms_slot.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/utils/place_display_format.dart';
+import '../../core/utils/shop_labels.dart';
 import '../../core/widgets/mm_icons.dart';
 import '../../core/widgets/place_image.dart';
 import 'home_local_hero.dart';
@@ -1390,6 +1391,9 @@ class _HeroPickCard extends StatelessWidget {
                     spacing: 12,
                     runSpacing: 4,
                     children: [
+                      if (isUnverifiedShop(place.placeId))
+                        _meta(Icons.help_outline_rounded,
+                            l.t('ownMapUnverified')),
                       if (showRating)
                         _meta(Icons.star_rounded, '${place.rating}'),
                       if (distance != null)
@@ -1480,6 +1484,7 @@ class _NearbyCard extends StatelessWidget {
     final palette = HomePalette.of(context);
     final showRating = place.rating > 0;
     final showMatch = place.matchScore > 0;
+    final typeLabel = shopTypeLabel(AppLocalizations.of(context), place);
     final metaBits = <String>[
       if (showRating) '★ ${place.rating}',
       if (formatPlaceDistance(place.distanceKm) case final distance?) distance,
@@ -1568,10 +1573,10 @@ class _NearbyCard extends StatelessWidget {
                             TextStyle(fontSize: 11.5, color: palette.subtext),
                       ),
                     ],
-                    if (place.cuisine.trim().isNotEmpty) ...[
+                    if (typeLabel.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
-                        place.cuisine,
+                        typeLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 11, color: palette.subtext),

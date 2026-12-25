@@ -30,9 +30,15 @@ export const ALLERGY_CONFLICT_TOKENS: Record<string, string[]> = {
     "ramen", "wheat", "bakeri"],
 };
 
-/** Bukti bukan-halal yang JELAS (mengeluarkan bila pengguna perlu halal). */
-export const NON_HALAL_TOKENS = ["pork", "bak kut", "babi", "char siu",
-  "siu yuk", "bacon", "ham ", "non-halal", "lard", "char siew"];
+/** Bukti bukan-halal yang JELAS (mengeluarkan bila pengguna perlu halal).
+ * Sempadan perkataan menghalang "Ilham" dan "Al-Sham" dianggap "ham". */
+const NON_HALAL = new RegExp(
+  "\\b(?:non|not)[ -]?halal\\b|\\bpork|\\bba[hk]? ?kut|" +
+  "\\b(?:babi|bacon|ham|lard|pig|hog|char ?sie?w|char ?siu|sie?w ?yoke?|siu ?yuk|sio ?bak|lap ?cheong|" +
+  "beer|wine|winery|brewery|brewing|taproom|liquor|pub)\\b|" +
+  "[猪豬]|肉骨|叉[烧燒]|[烧燒][肉腊臘味]|[腊臘]味|啤酒|酒吧|五花|扣肉");
+/** "No Pork No Lard" menafikan bukti itu, bukan membuktikannya. */
+const PORK_FREE = /\b(?:no|non|tiada|tanpa|without)[ -]?(?:pork|lard|babi)\b|\bpork[ -]?free\b/g;
 
 export type SafetyFilterReason =
   | "invalid"
@@ -64,7 +70,7 @@ export interface HardSafetyOptions {
 }
 
 function textOf(p: PlaceCandidate): string {
-  return `${p.cuisine} ${p.name}`.toLowerCase();
+  return `${p.cuisine} ${p.searchTerms ?? ""} ${p.name}`.toLowerCase();
 }
 
 /** Adakah calon ini bercanggah dengan mana-mana alahan pengguna (bukti jelas)? */
@@ -87,8 +93,7 @@ export function hasAllergyConflict(
 /** Adakah bukti bukan-halal yang JELAS? */
 export function hasExplicitNonHalal(p: PlaceCandidate): boolean {
   if (["non_halal", "not_halal", "non-halal"].includes(p.halalStatus ?? "")) return true;
-  const text = textOf(p);
-  return NON_HALAL_TOKENS.some((t) => text.includes(t));
+  return NON_HALAL.test(textOf(p).replace(PORK_FREE, " "));
 }
 
 /**
@@ -148,7 +153,7 @@ export function applyHardSafety(
     // that meat/unknown restaurants can overcome. Positive evidence comes from
     // an approved dietary tag or an explicit cuisine category, never "healthy".
     const diet = ctx.dietTypes.map((value) => value.toLowerCase());
-    const evidence = [...(p.dietaryReported ?? []), p.cuisine].join(" ").toLowerCase();
+    const evidence = [...(p.dietaryReported ?? []), p.cuisine, p.searchTerms ?? ""].join(" ").toLowerCase();
     if ((diet.includes("vegan") && !/\bvegan\b/.test(evidence)) ||
         (diet.includes("vegetarian") && !/\b(vegetarian|vegan)\b/.test(evidence))) {
       drop(p, "diet_unverified"); continue;

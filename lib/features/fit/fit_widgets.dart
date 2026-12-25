@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/shop_labels.dart';
 import '../../core/widgets/mm_icons.dart';
 import 'fit_charts.dart';
 import 'fit_models.dart';
@@ -403,7 +404,7 @@ class MenuFitCard extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
-                          '${s.placeName}',
+                          withShopStatus(l, s.placeId, '${s.placeName}'),
                           style: TextStyle(
                               fontSize: 11.5,
                               color: mm.onCardMuted,

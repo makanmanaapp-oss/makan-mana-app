@@ -48,5 +48,7 @@ export interface PlaceCandidate {
   halalStatus?: string;
   dietaryReported?: string[];
   allergenReported?: string[];
+  /** Perkataan kategori tambahan untuk padanan sahaja; tidak dipaparkan. */
+  searchTerms?: string;
   menuItems?: Array<{name: string; price: number; available: boolean; section: "makanan" | "minuman"}>;
 }

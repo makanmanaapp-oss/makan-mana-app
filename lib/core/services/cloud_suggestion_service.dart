@@ -107,9 +107,16 @@ class CloudSpinResult {
 /// SpinController cuba servis ini dahulu dan fallback ke logik
 /// tempatan jika Functions belum deploy / tiada rangkaian.
 class CloudSuggestionService {
-  CloudSuggestionService({required this.firebaseReady});
+  CloudSuggestionService({required this.firebaseReady, this.ownData = false});
 
   final bool firebaseReady;
+
+  /// Kedai dibaca terus daripada Supabase MakanMana (fungsi berakhiran `Own`).
+  final bool ownData;
+
+  /// Nama fungsi pelayan untuk membaca kedai.
+  @visibleForTesting
+  String shopFunction(String name) => ownData ? '${name}Own' : name;
 
   static String newRequestId() =>
       '${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(1 << 30)}';
@@ -148,7 +155,7 @@ class CloudSuggestionService {
     try {
       if (!await _flushPendingReject()) return null;
       final callable = _functions.httpsCallable(
-        'getSuggestions',
+        shopFunction('getSuggestions'),
         options: HttpsCallableOptions(timeout: const Duration(seconds: 15)),
       );
       final res = await callable.call<Map<Object?, Object?>>({
@@ -266,7 +273,7 @@ class CloudSuggestionService {
         if (!await outbox.save(pending)) return null;
       }
       final callable = _functions.httpsCallable(
-        'nextSuggestion',
+        shopFunction('nextSuggestion'),
         options: HttpsCallableOptions(timeout: const Duration(seconds: 15)),
       );
       final res = await callable.call<Map<Object?, Object?>>({
@@ -315,7 +322,7 @@ class CloudSuggestionService {
     }
     try {
       final callable = _functions.httpsCallable(
-        'getNearbyPlaces',
+        shopFunction('getNearbyPlaces'),
         options: HttpsCallableOptions(timeout: const Duration(seconds: 15)),
       );
       final res = await callable.call<Map<Object?, Object?>>({
@@ -346,7 +353,7 @@ class CloudSuggestionService {
     if (!firebaseReady) return null;
     try {
       final callable = _functions.httpsCallable(
-        'getNearbyPlaces',
+        shopFunction('getNearbyPlaces'),
         options: HttpsCallableOptions(timeout: const Duration(seconds: 15)),
       );
       final cleanQuery = query?.trim();
@@ -359,6 +366,8 @@ class CloudSuggestionService {
         if (cleanQuery != null && cleanQuery.isNotEmpty) 'query': cleanQuery,
       });
       final data = Map<String, dynamic>.from(res.data);
+      // Gangguan pelayan ialah ralat yang boleh dicuba semula, bukan "tiada kedai".
+      if (data['reason'] == 'provider_error') return null;
       final places = (data['places'] as List? ?? [])
           .map((p) => PlaceSummary.fromMap(Map<String, dynamic>.from(p as Map)))
           .toList();

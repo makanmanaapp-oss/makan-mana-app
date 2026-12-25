@@ -1,6 +1,7 @@
 import {createHash} from "node:crypto";
-import {HttpsError, onCall} from "firebase-functions/v2/https";
+import {HttpsError, onCall, type CallableRequest} from "firebase-functions/v2/https";
 import {db} from "../config/firebase";
+import {requireActiveAuth} from "../utils/requireActiveAuth";
 import {consumeRecommendationQueue, recordRecommendationReject, runRecommendationRequest} from "../services/recommendationDeliveryService";
 import {RECOMMENDATION_POLICY_VERSION} from "../domain/algorithm2/recommendationPolicy";
 
@@ -9,7 +10,7 @@ interface NextInput {
   actionId?: string; reason?: string; suggestionId?: string; sessionId?: string;
 }
 /** Server queue for EVERY account. No legacy-local/rollout fallback. */
-export const nextSuggestion = onCall(async (request) => {
+async function next(request: CallableRequest) {
   const uid = request.auth?.uid;
   if (!uid) throw new HttpsError("unauthenticated", "Sila log masuk dahulu.");
   const input = (request.data ?? {}) as NextInput;
@@ -54,4 +55,12 @@ export const nextSuggestion = onCall(async (request) => {
       alternativesRemaining: delivery?.remainingCount ?? 0, authoritativeRemaining: delivery?.remainingCount ?? 0,
       providerQueryCount: 0, rankingExecuted: true, policyVersion: RECOMMENDATION_POLICY_VERSION};
   });
+}
+export const nextSuggestion = onCall(next);
+
+/** Untuk aplikasi yang membaca kedai daripada Supabase. Nama berasingan supaya
+ * pemasangannya tidak mengubah aplikasi lama. */
+export const nextSuggestionOwn = onCall(async (request) => {
+  await requireActiveAuth(request);
+  return next(request);
 });

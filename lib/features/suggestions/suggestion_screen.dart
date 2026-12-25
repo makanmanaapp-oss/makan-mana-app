@@ -11,6 +11,7 @@ import '../../core/providers.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/utils/place_actions.dart';
 import '../../core/utils/place_display_format.dart';
+import '../../core/utils/shop_labels.dart';
 import '../../core/widgets/location_preview_card.dart';
 import '../../core/widgets/mm_icons.dart';
 import '../../core/widgets/place_image.dart';
@@ -316,6 +317,12 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              if (isUnverifiedShop(place.placeId))
+                _InfoBadge(
+                  key: const Key('suggestion-unverified'),
+                  text: l.t('ownMapUnverified'),
+                  color: context.mm.onCardMuted,
+                ),
               _InfoBadge(
                 text: place.rating > 0
                     ? '★ ${place.rating} (${place.userRatingCount})'
@@ -541,7 +548,7 @@ class _SoftChip extends StatelessWidget {
 }
 
 class _InfoBadge extends StatelessWidget {
-  const _InfoBadge({required this.text, this.color});
+  const _InfoBadge({super.key, required this.text, this.color});
 
   final String text;
   final Color? color;

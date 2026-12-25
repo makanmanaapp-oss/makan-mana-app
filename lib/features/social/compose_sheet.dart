@@ -11,6 +11,9 @@ import '../../app/localization/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
+import '../../core/utils/shop_labels.dart';
+import '../explore/own_data/own_data_map_providers.dart'
+    show ownDataSettingsProvider;
 import '../../core/utils/time_slot_utils.dart';
 import '../../core/widgets/makan_avatar.dart';
 import '../groups/group_polls.dart';
@@ -347,7 +350,9 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     setState(() => _placeSearching = true);
     _placeDebounce = Timer(const Duration(milliseconds: 300), () async {
       try {
-        final places = await CheckinPlaceService().search(
+        final places = await CheckinPlaceService(
+          ownData: ref.read(ownDataSettingsProvider).enabled,
+        ).search(
           query,
           languageCode: ref.read(languageProvider).languageCode,
         );
@@ -1340,7 +1345,9 @@ class _ComposePageState extends ConsumerState<ComposePage> {
           child: Text(
             place.verified
                 ? l.t('checkinPlaceVerified')
-                : l.t('checkinPlaceManual'),
+                : l.t(isUnverifiedShop(place.placeId)
+                    ? 'ownMapUnverified'
+                    : 'checkinPlaceManual'),
             style: TextStyle(
                 color: AppColors.threadsMuted,
                 fontSize: 12,
@@ -1379,12 +1386,17 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                         color: AppColors.threadsText,
                         fontWeight: FontWeight.w700)),
                 subtitle: Text(
-                  place.areaLabel.isNotEmpty ? place.areaLabel : place.address,
+                  withShopStatus(
+                      l,
+                      place.placeId,
+                      place.areaLabel.isNotEmpty
+                          ? place.areaLabel
+                          : place.address),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: AppColors.threadsMuted),
                 ),
-                trailing: place.source == 'makanmana_shared'
+                trailing: place.verified
                     ? Icon(Icons.verified_outlined,
                         color: AppColors.warmYellow, size: 18)
                     : null,

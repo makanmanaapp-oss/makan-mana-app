@@ -21,6 +21,7 @@
 library;
 
 import '../../../core/mood/availability_label.dart';
+import '../../../core/utils/shop_labels.dart';
 import '../../../models/place_summary.dart';
 import 'restaurant_detail_view_model.dart';
 
@@ -95,7 +96,14 @@ CardHoursModel _hours(PlaceSummary p) {
 }
 
 List<CardWarning> _warnings(PlaceSummary p) {
-  final out = <CardWarning>[];
+  final out = <CardWarning>[
+    if (isUnverifiedShop(p.placeId))
+      const CardWarning(
+        id: 'unverified_shop',
+        severity: 'caution',
+        labelKey: 'ownMapUnverified',
+      ),
+  ];
   for (final s in p.negativeSignals) {
     switch (s) {
       case 'possible_allergy_conflict':

@@ -4,9 +4,10 @@ import {REGION} from "./config/constants";
 
 setGlobalOptions({region: REGION, maxInstances: 10});
 
-export {getSuggestions} from "./callable/getSuggestions";
+export {getSuggestions, getSuggestionsOwn} from "./callable/getSuggestions";
 export {getNearbyPlaces} from "./callable/getNearbyPlaces";
-export {searchCheckinPlaces} from "./callable/searchCheckinPlaces";
+export {getNearbyPlacesOwn} from "./callable/getNearbyPlacesOwn";
+export {searchCheckinPlaces, searchCheckinPlacesOwn} from "./callable/searchCheckinPlaces";
 export {setPlaceVouch} from "./callable/placeVouchControl";
 export {submitFeedback} from "./callable/submitFeedback";
 export {seedDefaultAlgoConfig} from "./callable/seedDefaultAlgoConfig";
@@ -102,7 +103,7 @@ export {setNotificationPreferences} from "./callable/notificationPreferences";
 
 // Phase 1.14A — callable pembetulan dipercayai (BELUM DI-DEPLOY; berpagar-pemilik).
 export {submitPlaceCorrection} from "./callable/submitPlaceCorrection";
-export {nextSuggestion} from "./callable/nextSuggestion";
+export {nextSuggestion, nextSuggestionOwn} from "./callable/nextSuggestion";
 export {onLegacyRecommendationSkipped} from "./triggers/onLegacyRecommendationSkipped";
 // Notification V2 - trusted Control Center test bridge.
 export {controlCenterNotificationAdminBridge} from "./triggers/controlCenterNotificationAdminBridge";

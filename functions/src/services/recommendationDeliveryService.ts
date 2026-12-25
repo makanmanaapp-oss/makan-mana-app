@@ -13,6 +13,8 @@ import {
 import {normalizeRejectReason, rejectTtlMs} from "../domain/algorithm2/rejectPolicy";
 import {buildRecCtxFromHydration} from "./recommendationContextBuilder";
 import {RecommendationLocation, RecommendationSource, prepareRecommendationSource} from "./recommendationSourceService";
+import {OWN_SHOP_SOURCE} from "../domain/places/ownShop";
+import {fetchOwnShops} from "./ownShopService";
 
 const key = (v: string): string => createHash("sha256").update(v).digest("hex");
 const safeId = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 200 && !v.includes("/");
@@ -21,6 +23,9 @@ export interface DeliveryContext extends RecommendationLocation {
   languageCode: string;
   contextHash: string;
   source?: string;
+  /** Kedai Supabase sahaja: benih pilihan, supaya giliran boleh dibaca semula. */
+  seed?: string;
+  term?: string;
 }
 export interface RecommendationDelivery {
   primary: PlaceCandidate;
@@ -31,6 +36,16 @@ export interface RecommendationDelivery {
   policyVersion: string;
   source: string;
   remainingCount: number;
+}
+
+/** Setiap calon menelan dua bacaan memori, jadi kolam kedai sendiri dihadkan. */
+const OWN_POOL = 100;
+
+/** Dibaca semula setiap kali: kedai yang disorok atau ditolak hilang serta-merta. */
+export async function ownRecommendationSource(context: DeliveryContext): Promise<RecommendationSource> {
+  const candidates = await fetchOwnShops({lat: context.lat, lng: context.lng, radiusMeters: context.radiusMeters,
+    limit: OWN_POOL, seed: context.seed, term: context.term});
+  return {candidates, aliases: {}};
 }
 
 /** Request retry != a new recommendation or another quota charge. */
@@ -160,7 +175,8 @@ export async function consumeRecommendationQueue(uid: string, contextHash: strin
   const data = snapshot.data();
   if (!data || data.expiresAt <= now || !Array.isArray(data.candidates)) return null;
   const context = data.context as DeliveryContext;
-  const fresh = await prepareRecommendationSource(data.candidates, context, now, false);
+  const fresh = context.source === OWN_SHOP_SOURCE ? await ownRecommendationSource(context) :
+    await prepareRecommendationSource(data.candidates, context, now, false);
   return deliverRecommendation(uid, fresh, context, now);
 }
 
