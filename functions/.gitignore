@@ -10,3 +10,6 @@ lib-test/
 
 # Local QA helper - never commit credentials
 mm_setup.cjs
+
+# Dibina oleh scripts/pasang_kedai_supabase.sh
+.own-shops/
