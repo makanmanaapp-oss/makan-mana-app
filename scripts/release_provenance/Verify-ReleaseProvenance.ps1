@@ -32,6 +32,10 @@ param(
 
     [string]$Target = 'lib/main.dart',
 
+    # Fail JSON tetapan binaan (--dart-define-from-file), contohnya
+    # config/own_data_prod.json. Tanpanya peta data sendiri MATI dalam keluaran.
+    [string]$DefinesFile,
+
     # Langkau binaan dan sahkan artifak yang sudah ada. Gunakan HANYA apabila
     # artifak itu baru sahaja dihasilkan oleh larian bersih.
     [switch]$SkipBuild,
@@ -40,6 +44,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# Selesaikan laluan sebelum Set-Location, supaya laluan relatif pemanggil betul.
+$defineArgs = @()
+if ($DefinesFile) {
+    $DefinesFile = (Resolve-Path $DefinesFile).Path
+    $defineArgs = @("--dart-define-from-file=$DefinesFile")
+}
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $repo
 
@@ -68,9 +78,9 @@ if (-not $SkipBuild) {
 
     Step "flutter build $Artifact --release --flavor $Flavor"
     if ($Artifact -eq 'aab') {
-        flutter build appbundle --release --flavor $Flavor -t $Target
+        flutter build appbundle --release --flavor $Flavor -t $Target @defineArgs
     } else {
-        flutter build apk --release --flavor $Flavor -t $Target
+        flutter build apk --release --flavor $Flavor -t $Target @defineArgs
     }
     if ($LASTEXITCODE -ne 0) { Fail "binaan gagal (kod $LASTEXITCODE)" }
 }
@@ -158,6 +168,7 @@ REKOD PROVENANS KELUARAN
   AOT entri   : $entry
   AOT SHA-256 : $aotSha
   penanda     : $($Markers -join ' | ')
+  tetapan     : $(if ($DefinesFile) { $DefinesFile } else { 'tiada (peta data sendiri MATI)' })
   binaan      : $(if ($SkipBuild) { 'DILANGKAU (artifak sedia ada)' } else { 'bersih (flutter clean + pub get)' })
 "@
 Write-Host ''

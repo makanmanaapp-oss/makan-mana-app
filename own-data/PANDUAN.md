@@ -121,3 +121,10 @@ node --test own-data/test/semak-kedai.test.mjs
 
 `place_import_and_search.sql` dan `open_sources.sql` dalam `own-data/test/` menguji
 pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
+
+## Terbitkan aplikasi dengan peta dihidupkan
+
+Peta ini mati melainkan tetapannya diberi semasa membina aplikasi. Ikut bahagian
+"Keluaran dengan peta data sendiri" dalam `scripts/release_provenance/README.md`.
+Kedai sumber untuk kelima-lima kawasan sudah dimuat dan ditunjukkan dalam pangkalan
+data sebenar sejak 25 Disember 2026.

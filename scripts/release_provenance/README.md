@@ -51,6 +51,21 @@ Skrip itu:
 
 Keluar bukan-sifar jika mana-mana penanda hilang.
 
+## Keluaran dengan peta data sendiri
+
+Peta data sendiri MATI melainkan tetapannya diberi semasa membina. Salin
+`config/own_data_qa.example.json` ke `config/own_data_prod.json` (diabaikan
+oleh git), isikan alamat dan kunci **awam** projek, kemudian tambah dua perkara
+ini. Alamat itu sebagai penanda membuktikan peta benar-benar masuk:
+
+```powershell
+pwsh scripts/release_provenance/Verify-ReleaseProvenance.ps1 `
+     -Flavor prod -Artifact aab `
+     -DefinesFile config/own_data_prod.json `
+     -Markers 'https://ALAMAT-PROJEK.supabase.co' `
+     -OutFile provenans-keluaran.txt
+```
+
 ## Memilih penanda
 
 Gunakan rentetan yang **diperkenalkan oleh perubahan yang sedang

@@ -80,3 +80,7 @@ ios/Flutter/Firebase-*.generated.xcconfig
 !/own-data/templat-kedai.csv
 /own-data/*.sql
 /own-data/sumber/
+
+# Local own-data build settings (public key, but per environment).
+config/own_data_*.json
+!config/own_data_qa.example.json
