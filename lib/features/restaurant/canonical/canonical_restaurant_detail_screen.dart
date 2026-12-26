@@ -82,6 +82,7 @@ class CanonicalRestaurantDetailScreen extends StatelessWidget {
     this.communityReviews,
     this.promotions = const [],
     this.cmsCanonicalPlaceId,
+    this.hoursPanel,
   });
 
   final RestaurantDetailViewModel vm;
@@ -113,6 +114,9 @@ class CanonicalRestaurantDetailScreen extends StatelessWidget {
   /// not wired.
   final String? cmsCanonicalPlaceId;
 
+  /// Waktu daripada Supabase sendiri, menggantikan bahagian waktu dalam [vm].
+  final Widget? hoursPanel;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -127,6 +131,7 @@ class CanonicalRestaurantDetailScreen extends StatelessWidget {
         communityReviews: communityReviews,
         promotions: promotions,
         cmsCanonicalPlaceId: cmsCanonicalPlaceId,
+        hoursPanel: hoursPanel,
       ),
     );
   }
@@ -142,6 +147,7 @@ class CanonicalRestaurantDetailBody extends StatefulWidget {
     this.communityReviews,
     this.promotions = const [],
     this.cmsCanonicalPlaceId,
+    this.hoursPanel,
   });
 
   final RestaurantDetailViewModel vm;
@@ -161,6 +167,9 @@ class CanonicalRestaurantDetailBody extends StatefulWidget {
 
   /// See [CanonicalRestaurantDetailScreen.cmsCanonicalPlaceId].
   final String? cmsCanonicalPlaceId;
+
+  /// See [CanonicalRestaurantDetailScreen.hoursPanel].
+  final Widget? hoursPanel;
 
   @override
   State<CanonicalRestaurantDetailBody> createState() =>
@@ -514,10 +523,16 @@ class _CanonicalRestaurantDetailBodyState
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: PlaceStatusChip(hours: vm.hours.model, business: vm.businessState),
-          ),
+          // Dengan panel waktu sendiri, "waktu belum disahkan" di sini boleh
+          // bercanggah dengannya. Status tutup kekal dipaparkan.
+          if (widget.hoursPanel == null ||
+              vm.hours.model.state != CardHoursState.hoursUnknown) ...[
+            const SizedBox(width: 8),
+            Flexible(
+              child: PlaceStatusChip(
+                  hours: vm.hours.model, business: vm.businessState),
+            ),
+          ],
         ],
       );
 
@@ -599,6 +614,7 @@ class _CanonicalRestaurantDetailBodyState
   }
 
   Widget _hours(AppLocalizations t, MMColors mm) {
+    if (widget.hoursPanel case final panel?) return _plain(panel);
     final h = vm.hours;
     final children = <Widget>[
       Wrap(

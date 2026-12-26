@@ -10,6 +10,7 @@ import 'own_data_strings.dart';
 import 'price_category_strings.dart';
 import 'promotion_strings.dart';
 import 'saved_places_strings.dart';
+import 'shop_hours_strings.dart';
 import 'sport_strings_en.dart';
 import 'sport_strings_ms.dart';
 import 'sport_strings_ta.dart';
@@ -142,6 +143,7 @@ class AppLocalizations {
       'socialTimeWeeks': '{count} minggu',
       ...kSportStringsMs,
       ...OwnDataStrings.ms,
+      ...ShopHoursStrings.ms,
       ...SavedPlacesStrings.ms,
       ...PriceCategoryStrings.ms,
       ...CommunityStrings.ms,
@@ -1571,6 +1573,7 @@ class AppLocalizations {
       'socialTimeWeeks': '{count} weeks',
       ...kSportStringsEn,
       ...OwnDataStrings.en,
+      ...ShopHoursStrings.en,
       ...SavedPlacesStrings.en,
       ...PriceCategoryStrings.en,
       ...CommunityStrings.en,
@@ -2964,6 +2967,7 @@ class AppLocalizations {
       'socialTimeWeeks': '{count}周前',
       ...kSportStringsZh,
       ...OwnDataStrings.zh,
+      ...ShopHoursStrings.zh,
       ...SavedPlacesStrings.zh,
       ...PriceCategoryStrings.zh,
       ...CommunityStrings.zh,
@@ -4284,6 +4288,7 @@ class AppLocalizations {
       'socialTimeWeeks': '{count} வாரம்',
       ...kSportStringsTa,
       ...OwnDataStrings.ta,
+      ...ShopHoursStrings.ta,
       ...SavedPlacesStrings.ta,
       ...PriceCategoryStrings.ta,
       ...CommunityStrings.ta,

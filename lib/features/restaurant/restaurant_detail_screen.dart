@@ -31,6 +31,7 @@ import '../place_migration/cohort_diagnostics_overlay.dart';
 import '../reviews/rating_page.dart';
 import '../saved_places/saved_places_providers.dart'
     show savedOutletDetailProvider;
+import '../shop_hours/shop_hours_panel.dart';
 import '../vouches/place_vouch_panel.dart';
 import 'canonical/canonical_restaurant_detail_screen.dart';
 import 'canonical/restaurant_detail_adapter.dart';
@@ -323,6 +324,8 @@ class _RestaurantDetailScreenState
                         : null) ??
                     current);
 
+    final ownHours = ref.watch(ownDataSettingsProvider).configured;
+
     // WAVE 2 Restaurant Profile V2: hanya apabila flag canonical ON, cuba baca
     // ACTIVE published canonical profile melalui callable server-only. Flutter
     // tidak pernah membaca place_publications / place_publication_heads terus.
@@ -372,6 +375,13 @@ class _RestaurantDetailScreenState
               // WAVE 5 — the same PROVEN canonical identity that gates Follow.
               // Unproven identity means no CMS, exactly as it means no Follow.
               cmsCanonicalPlaceId: canonicalId,
+              hoursPanel: place == null || !ownHours
+                  ? null
+                  : ShopHoursPanel(
+                      placeId: place.placeId,
+                      placeName: place.name,
+                      closedForNow: !place.isOpen,
+                    ),
               engagement: canonicalId == null || canonicalId.isEmpty
                   ? null
                   : Column(
@@ -600,16 +610,18 @@ class _RestaurantDetailScreenState
                       icon: Icons.location_on_outlined,
                       text: distance,
                     ),
-                  _MetricCard(
-                    icon: open
-                        ? Icons.circle
-                        : Icons.schedule_outlined,
-                    iconColor: open
-                        ? AppColors.openGreen
-                        : palette.subtext,
-                    text: l.t(availabilityLabelKey(place)),
-                    textColor: open ? AppColors.openGreen : null,
-                  ),
+                  // Kedai Supabase memaparkan waktunya sendiri di bawah.
+                  if (!ownHours)
+                    _MetricCard(
+                      icon: open
+                          ? Icons.circle
+                          : Icons.schedule_outlined,
+                      iconColor: open
+                          ? AppColors.openGreen
+                          : palette.subtext,
+                      text: l.t(availabilityLabelKey(place)),
+                      textColor: open ? AppColors.openGreen : null,
+                    ),
                   if (priceText != null)
                     _MetricCard(
                       icon: Icons.receipt_long_outlined,
@@ -638,6 +650,15 @@ class _RestaurantDetailScreenState
                 ],
               ),
               const SizedBox(height: 12),
+              if (ownHours) ...[
+                ShopHoursPanel(
+                  key: ValueKey('hours-${place.placeId}'),
+                  placeId: place.placeId,
+                  placeName: place.name,
+                  closedForNow: !place.isOpen,
+                ),
+                const SizedBox(height: 12),
+              ],
               // 6b. Cip konteks mood/radius (autoritatif; sembunyi bila tiada).
               Wrap(
                 spacing: 10,

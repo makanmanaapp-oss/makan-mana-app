@@ -9,6 +9,7 @@ import '../../../core/utils/map_navigation.dart';
 import '../../../core/utils/place_display_format.dart';
 import '../../../core/widgets/place_image.dart';
 import '../../saved_places/save_outlet_button.dart';
+import '../../shop_hours/shop_hours_panel.dart';
 import '../../vouches/place_vouch_panel.dart';
 import 'own_data_map_view.dart';
 
@@ -220,7 +221,12 @@ class OwnPlaceDetailContent extends StatelessWidget {
         ),
         if (place.businessStatus == 'temporarily_closed')
           fact(Icons.block, l.t('ownMapClosed')),
-        fact(Icons.schedule, l.t('ownMapHours')),
+        const SizedBox(height: 8),
+        ShopHoursPanel(
+          placeId: place.canonicalId,
+          placeName: place.name,
+          closedForNow: place.businessStatus == 'temporarily_closed',
+        ),
         const SizedBox(height: 16),
         FilledButton.icon(
           key: const Key('own-place-navigate'),

@@ -113,13 +113,47 @@ Dalam Control Center, buka **Place Data → Sumber Kedai**:
 
 Muat naik keluaran baharu beberapa bulan sekali; keputusan anda dikekalkan.
 
+## Waktu kedai
+
+Data terbuka tidak membawa waktu operasi, jadi pengguna yang mengisinya. Pada halaman
+kedai ada butang **Tambah waktu kedai** (perlu log masuk). Peraturannya:
+
+- Waktu sesuatu hari dipaparkan hanya apabila **dua orang berbeza** memberi jawapan yang
+  sama tepat. Sebelum itu aplikasi hanya menyebut bilangan orang yang sudah menjawab.
+- Jika jawapan berubah, yang paling ramai dipilih; jika seri, yang terbaharu.
+- Satu orang satu undi bagi setiap kedai (boleh diubah), dan paling banyak 30 kedai sehari.
+- Waktu yang ditetapkan oleh admin mengatasi undian. Waktu kedai yang diterbitkan dari
+  Control Center turut dibawa masuk, bersama undian kedai sumber yang digantikannya.
+
+Undian ada dalam `own_data_private.hours_votes` (tidak boleh dibaca umum; akaun disimpan
+sebagai cincangan), dan hasilnya dalam `public.own_data_hours`. Fungsi Supabase
+`waktu-kedai` menyemak log masuk aplikasi, kemudian memanggil pangkalan data. Ia dipasang
+dengan `verify_jwt` dimatikan kerana ia menyemak log masuk sendiri.
+
+Kelulusan admin belum ada halaman dalam Control Center. Buat masa ini, dalam SQL Editor
+Supabase:
+
+```sql
+-- Kedai yang ada jawapan tetapi belum cukup sepadan
+select * from public.own_data_hours_review_v1();
+
+-- Tetapkan waktu: tujuh hari bermula Isnin, minit dari tengah malam.
+-- [] = tutup, [[600,1320]] = 10 pagi hingga 10 malam, null = tidak pasti.
+select public.own_data_hours_set_v1('<ID admin>', '<ID kedai>',
+  '[[],[[600,1320]],[[600,1320]],[[600,1320]],[[600,1320]],[[600,1320]],[[600,1320]]]');
+```
+
+Hantar `null` sebagai waktu untuk kembali kepada undian pengguna.
+
+Pusingan dan cadangan belum menggunakan waktu ini: kedai yang tutup masih boleh dicadangkan.
+
 ## Ujian
 
 ```bash
-node --test own-data/test/semak-kedai.test.mjs
+node --test own-data/test/semak-kedai.test.mjs own-data/test/waktu-kedai.test.mjs
 ```
 
-`place_import_and_search.sql`, `open_sources.sql` dan `nearby.sql` dalam
+`place_import_and_search.sql`, `open_sources.sql`, `nearby.sql` dan `hours.sql` dalam
 `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
 
 ## Terbitkan aplikasi dengan peta dihidupkan

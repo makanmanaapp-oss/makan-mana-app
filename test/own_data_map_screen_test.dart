@@ -14,6 +14,7 @@ import 'package:makan_mana/features/explore/own_data/own_data_explore_entry.dart
 import 'package:makan_mana/features/explore/own_data/own_data_explore_screen.dart';
 import 'package:makan_mana/features/explore/own_data/own_data_map_providers.dart';
 import 'package:makan_mana/features/explore/own_data/own_data_map_view.dart';
+import 'package:makan_mana/features/shop_hours/shop_hours_panel.dart';
 import 'own_data_fixtures.dart';
 
 const mapSettings = OwnDataSettings(
@@ -73,6 +74,7 @@ Future<ProviderContainer> mount(
       currentUidProvider.overrideWith((ref) => ref.watch(testUid)),
       ownDataSettingsProvider.overrideWithValue(settings),
       ownDataRepositoryProvider.overrideWithValue(repo),
+      shopHoursProvider.overrideWith((ref, placeId) async => null),
       ownDataMapBuilderProvider.overrideWithValue(
         (context, view) => FakeMap(probe: probe, view: view),
       ),

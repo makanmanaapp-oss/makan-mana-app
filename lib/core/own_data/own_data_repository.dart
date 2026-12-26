@@ -47,6 +47,66 @@ class OwnDataSettings {
   }
 }
 
+/// One bounded POST to our own Supabase: no redirects, a size limit and one
+/// deadline for the whole exchange. [bearer] is the person's own sign-in, sent
+/// only when they submit something.
+Future<({int status, Object? body})> postOwnData(
+  http.Client client,
+  OwnDataSettings settings,
+  String path,
+  Map<String, Object?> body, {
+  Duration timeout = const Duration(seconds: 8),
+  String? bearer,
+}) async {
+  const maxBytes = HttpOwnDataRepository.maxBytes;
+  final abort = Completer<void>(), watch = Stopwatch()..start();
+  StreamIterator<List<int>>? iterator;
+  try {
+    final request = http.AbortableRequest(
+      'POST',
+      Uri.parse(settings.origin).resolve(path),
+      abortTrigger: abort.future,
+    )
+      ..followRedirects = false
+      ..headers.addAll({
+        'apikey': settings.publishableKey,
+        'Content-Type': 'application/json',
+        if (bearer != null) 'Authorization': 'Bearer $bearer',
+      })
+      ..body = jsonEncode(body);
+    final response = await client.send(request).timeout(timeout);
+    if (response.statusCode != 200) {
+      return (status: response.statusCode, body: null);
+    }
+    if ((response.contentLength ?? 0) > maxBytes) {
+      throw const OwnDataException(OwnDataProblem.invalidResponse);
+    }
+    iterator = StreamIterator(response.stream);
+    final bytes = BytesBuilder(copy: false);
+    while (true) {
+      final remaining = timeout - watch.elapsed;
+      if (remaining <= Duration.zero) {
+        throw TimeoutException('own_data_timeout');
+      }
+      if (!await iterator.moveNext().timeout(remaining)) break;
+      if (bytes.length + iterator.current.length > maxBytes) {
+        throw const OwnDataException(OwnDataProblem.invalidResponse);
+      }
+      bytes.add(iterator.current);
+    }
+    return (status: 200, body: jsonDecode(utf8.decode(bytes.takeBytes())));
+  } on OwnDataException {
+    rethrow;
+  } on FormatException {
+    throw const OwnDataException(OwnDataProblem.invalidResponse);
+  } catch (_) {
+    throw const OwnDataException(OwnDataProblem.unavailable);
+  } finally {
+    if (!abort.isCompleted) abort.complete();
+    await iterator?.cancel();
+  }
+}
+
 /// Public PostgREST reads only. No provider lookup or stale cache fallback.
 class HttpOwnDataRepository implements OwnDataRepository {
   HttpOwnDataRepository(
@@ -63,60 +123,25 @@ class HttpOwnDataRepository implements OwnDataRepository {
   final Duration timeout;
   static const maxBytes = 1024 * 1024;
   Future<List<OwnDataPlace>> _rpc(String name, Map<String, Object> body) async {
-    final abort = Completer<void>(), watch = Stopwatch()..start();
-    StreamIterator<List<int>>? iterator;
-    try {
-      final request = http.AbortableRequest(
-        'POST',
-        Uri.parse(settings.origin).resolve('/rest/v1/rpc/$name'),
-        abortTrigger: abort.future,
-      )
-        ..followRedirects = false
-        ..headers.addAll({
-          'apikey': settings.publishableKey,
-          'Content-Type': 'application/json',
-        })
-        ..body = jsonEncode(body);
-      final response = await client.send(request).timeout(timeout);
-      if (response.statusCode != 200) {
-        throw const OwnDataException(OwnDataProblem.unavailable);
-      }
-      if ((response.contentLength ?? 0) > maxBytes) {
-        throw const OwnDataException(OwnDataProblem.invalidResponse);
-      }
-      iterator = StreamIterator(response.stream);
-      final bytes = BytesBuilder(copy: false);
-      while (true) {
-        final remaining = timeout - watch.elapsed;
-        if (remaining <= Duration.zero) {
-          throw TimeoutException('own_data_timeout');
-        }
-        if (!await iterator.moveNext().timeout(remaining)) break;
-        if (bytes.length + iterator.current.length > maxBytes) {
-          throw const OwnDataException(OwnDataProblem.invalidResponse);
-        }
-        bytes.add(iterator.current);
-      }
-      final value = jsonDecode(utf8.decode(bytes.takeBytes()));
-      if (value is! List || value.length > 100) {
-        throw const OwnDataException(OwnDataProblem.invalidResponse);
-      }
-      return value.map((row) {
-        if (row is! Map<String, dynamic>) {
-          throw const OwnDataException(OwnDataProblem.invalidResponse);
-        }
-        return OwnDataPlace.fromJson(row);
-      }).toList(growable: false);
-    } on OwnDataException {
-      rethrow;
-    } on FormatException {
-      throw const OwnDataException(OwnDataProblem.invalidResponse);
-    } catch (_) {
+    final (:status, body: value) = await postOwnData(
+      client,
+      settings,
+      '/rest/v1/rpc/$name',
+      body,
+      timeout: timeout,
+    );
+    if (status != 200) {
       throw const OwnDataException(OwnDataProblem.unavailable);
-    } finally {
-      if (!abort.isCompleted) abort.complete();
-      await iterator?.cancel();
     }
+    if (value is! List || value.length > 100) {
+      throw const OwnDataException(OwnDataProblem.invalidResponse);
+    }
+    return value.map((row) {
+      if (row is! Map<String, dynamic>) {
+        throw const OwnDataException(OwnDataProblem.invalidResponse);
+      }
+      return OwnDataPlace.fromJson(row);
+    }).toList(growable: false);
   }
 
   @override

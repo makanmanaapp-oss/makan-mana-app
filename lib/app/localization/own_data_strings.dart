@@ -19,7 +19,6 @@ class OwnDataStrings {
     'ownMapZoom': 'Zum masuk untuk kawasan yang lebih kecil.',
     'ownMapDetail': 'Butiran kedai',
     'ownMapWithdrawn': 'Kedai ini tidak lagi tersedia.',
-    'ownMapHours': 'Waktu operasi belum tersedia.',
     'ownMapLocation': 'Lokasi saya',
     'ownMapLocationError':
         'Lokasi tidak tersedia. Anda masih boleh gerakkan peta.',
@@ -49,7 +48,6 @@ class OwnDataStrings {
     'ownMapZoom': 'Zoom in to search a smaller area.',
     'ownMapDetail': 'Place details',
     'ownMapWithdrawn': 'This place is no longer available.',
-    'ownMapHours': 'Opening hours are not available yet.',
     'ownMapLocation': 'My location',
     'ownMapLocationError':
         'Location is unavailable. You can still move the map.',
@@ -79,7 +77,6 @@ class OwnDataStrings {
     'ownMapZoom': '请放大地图以搜索较小区域。',
     'ownMapDetail': '餐厅详情',
     'ownMapWithdrawn': '此餐厅已不可用。',
-    'ownMapHours': '营业时间暂未提供。',
     'ownMapLocation': '我的位置',
     'ownMapLocationError': '无法获取位置，您仍可移动地图。',
     'ownMapLegend': '红色标记：MakanMana 已核实 · 灰色标记：未核实',
@@ -110,7 +107,6 @@ class OwnDataStrings {
     'ownMapZoom': 'சிறிய பகுதியைத் தேட வரைபடத்தைப் பெரிதாக்கவும்.',
     'ownMapDetail': 'உணவக விவரங்கள்',
     'ownMapWithdrawn': 'இந்த உணவகம் இனி கிடைக்காது.',
-    'ownMapHours': 'திறந்திருக்கும் நேரம் இன்னும் கிடைக்கவில்லை.',
     'ownMapLocation': 'என் இருப்பிடம்',
     'ownMapLocationError': 'இருப்பிடம் கிடைக்கவில்லை. வரைபடத்தை நகர்த்தலாம்.',
     'ownMapLegend':
