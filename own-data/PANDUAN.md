@@ -368,7 +368,7 @@ python3 own-data/test/ambil_rekod_test.py    # perlu pyarrow, numpy dan scipy
 Peta ini mati melainkan tetapannya diberi semasa membina aplikasi. Ikut bahagian
 "Keluaran dengan peta data sendiri" dalam `scripts/release_provenance/README.md`.
 Kedai sumber bagi Selangor, Negeri Sembilan, Terengganu dan Kelantan sudah dimuat dan ditunjukkan
-dalam pangkalan data sebenar sejak 26 Disember 2026 (68,978 kedai dipapar, migrasi hingga `20261231100000` dipasang).
+dalam pangkalan data sebenar sejak 26 Disember 2026 (69,309 kedai dipapar, migrasi hingga `20270101100000` dipasang).
 Di negeri lain hanya cawangan ZUS dan McDonald's serta kedai mamak dan tomyam yang ada buat masa ini.
 
 Selain peta, aplikasi itu juga membaca kedai untuk Home, cadangan, pusingan, carian dan
