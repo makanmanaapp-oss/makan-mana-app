@@ -26,7 +26,7 @@ BASE = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/"
 COLUMNS = ["id", "names", "taxonomy", "confidence", "addresses", "sources", "operating_status", "bbox"]
 LICENSES = {"CDLA-Permissive-2.0", "Apache-2.0", "CC0-1.0"}
 NEIGHBOUR = 20_000  # meter
-PENINSULA = (99.55, 1.20, 104.60, 6.80)
+MALAYSIA = [(99.55, 1.20, 104.60, 6.80), (109.50, 0.80, 119.40, 7.50)]  # Semenanjung; Sabah, Sarawak dan Labuan
 MIN_CONFIDENCE = 0.3  # Di bawah ini kebanyakannya kedai yang sudah tiada.
 EVERYTHING = {"Puncak Alam": 0.2}  # Kawasan yang pemilik mahu semua kedainya, termasuk yang kurang pasti.
 
@@ -249,12 +249,12 @@ def main():
     args.add_argument("--keluaran", default="", help="contoh 2026-12-16.0; kosong = terbaru")
     args.add_argument("--keluar", required=True, help="folder hasil")
     args.add_argument("--simpanan", default="", help="fail parquet untuk ulangan tanpa muat turun")
-    args.add_argument("--semenanjung", default="", help="simpan juga semua tempat di Semenanjung ke fail ini (untuk ambil_senarai.py) dan berhenti")
+    args.add_argument("--malaysia", default="", help="simpan semua tempat di seluruh Malaysia ke fail ini (untuk ambil_senarai.py) dan berhenti")
     a = args.parse_args()
     release = a.keluaran or sorted(re.findall(r"<Prefix>release/([^</]+)/", listing(prefix="release/", delimiter="/")))[-1]
-    if a.semenanjung:
-        pq.write_table(download(release, [PENINSULA]).replace_schema_metadata({"release": release}), a.semenanjung)
-        return print(f"Disimpan: {a.semenanjung} ({release})")
+    if a.malaysia:
+        pq.write_table(download(release, MALAYSIA).replace_schema_metadata({"release": release}), a.malaysia)
+        return print(f"Disimpan: {a.malaysia} ({release})")
     # Simpanan daripada keluaran lain tidak boleh dilabel sebagai keluaran ini.
     if a.simpanan and os.path.exists(a.simpanan) and (pq.read_schema(a.simpanan).metadata or {}).get(b"release") == release.encode():
         table = pq.read_table(a.simpanan, columns=COLUMNS)

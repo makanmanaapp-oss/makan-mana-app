@@ -39,6 +39,10 @@ def branch_in(name, ours):
     return len(want) if want <= set(re.findall(r"[a-z0-9]+", ours.lower())) else 0
 
 
+def squash(text):
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
 def metres(a, b):
     return math.hypot((a[0] - b[0]) * 111200, (a[1] - b[1]) * 111000)
 
@@ -60,6 +64,8 @@ def match(ours, theirs):
             both_roads = all(any(ROAD.fullmatch(w) for w in x) for x in (mine, its))
             if t["at"]:
                 d = metres((o["lat"], o["lng"]), t["at"])
+                # Nama cawangan yang serupa tepat, tetapi pin rasminya salah tempat.
+                if d > 1500 and agree and len(o["name"]) >= 15 and squash(o["name"]) == squash(t["name"]): near.append((1, d, same, t)); continue
                 if d <= 120 and (same or not both_roads) or d <= 400 and (exact or same >= 2) or d <= 1500 and exact and same >= 2 and agree:
                     near.append((d / (1 + same), d, same, t))
             elif exact or not both_roads:
@@ -75,7 +81,7 @@ def match(ours, theirs):
 
 def main():
     args = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    args.add_argument("--kedai", required=True, nargs="+", help="sumber-kedai.json, dan cawangan-rasmi.json jika ada")
+    args.add_argument("--kedai", required=True, nargs="+", help="kedai-siap.json, atau senarai yang belum digabungkan")
     args.add_argument("--keluar", required=True, help="folder hasil")
     args.add_argument("--larian", default="", help="larian All The Places; kosong = terbaru")
     args.add_argument("--simpan", default="", help="folder simpanan halaman untuk ulangan")
@@ -87,7 +93,7 @@ def main():
         data = json.load(open(path, encoding="utf-8"))
         shops |= {p["id"]: p for p in data["places"] + data.get("confirmed", [])}
     run = a.larian or rangkaian.latest_run()
-    branches = rangkaian.everything(run)
+    branches = rangkaian.everything(run, everywhere=True)
 
     rows, report = [], []
     for brand, (name, never, site, _, _) in BRANDS.items():

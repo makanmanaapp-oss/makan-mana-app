@@ -152,21 +152,31 @@ select public.own_data_official_load_v1('<ID admin>', '<release>', '<places>');
 select public.own_data_source_load_v1('<ID admin>', '<release sumber-kedai.json>', '<confirmed>');
 ```
 
-### Senarai cawangan sendiri (contoh ZUS)
+### Senarai cawangan sendiri (ZUS dan McDonald's)
 
 Untuk rangkaian yang lamannya tidak boleh dibaca, sediakan CSV sendiri dengan lajur `nama, alamat, negeri, sumber`
-(`official:zuscoffee.com` jika disalin dari laman rasmi, atau kosong). Semua negeri di Semenanjung diterima:
+(`official:zuscoffee.com` jika disalin dari laman rasmi, atau kosong). Semua negeri di Malaysia diterima:
 
 ```bash
-python3 own-data/sources/ambil_overture.py --keluar own-data/sumber --semenanjung own-data/sumber/semenanjung.parquet
+python3 own-data/sources/ambil_overture.py --keluar own-data/sumber --malaysia own-data/sumber/malaysia.parquet
 python3 own-data/sources/ambil_senarai.py --senarai zus.csv --jenama "ZUS Coffee" --corak "^\W*zus\b|\bzus coffee\b" \
-  --kedai own-data/sumber/sumber-kedai.json --tempat own-data/sumber/semenanjung.parquet --jenis Kopi \
+  --kedai own-data/sumber/sumber-kedai.json --tempat own-data/sumber/malaysia.parquet --jenis Kopi \
   --keluar own-data/sumber --keluaran 2026-12-26.0
 ```
 
 Koordinat dalam CSV (lajur `lat`, `lng`) hanya dipakai untuk mengukur ketepatan dan tidak disimpan, kerana koordinat
 begini lazimnya disalin daripada Google Maps. Lokasi datang daripada rekod terbuka cawangan itu, bangunannya, atau nombor
 berjiran di jalan yang sama. Yang tidak pasti disenaraikan sebagai "lokasi tidak pasti".
+
+Jika rangkaian itu sendiri menyiarkan kedudukan cawangannya (contoh direktori rasmi McDonald's), tambah lajur `titik`:
+
+- `rasmi`: pin itu disalin dari laman mereka. Ia disimpan selepas disemak dengan alamatnya.
+- `salah`: pin mereka diketahui salah. Ia tidak dipakai, dan rekod yang menyalinnya dibuang.
+- Lajur `rekod_dipilih` (pilihan): id rekod data terbuka yang dipilih dengan tangan.
+
+Senarai yang ada lajur `titik` dianggap lengkap, jadi beberapa pin bagi satu cawangan dicantum menjadi satu. Tambah
+`cawangan-rasmi.json` selepas `--kedai` jika rangkaian itu turut ada dalam `rangkaian.py`, dan `--bukan kiosk` untuk
+mengecualikan nama tertentu. Selepas `gabung.py`, bina waktu dengan `ambil_waktu.py --kedai own-data/sumber/kedai-siap.json`.
 
 ### Gabung, sasaran dan kedai yang kurang pasti
 
@@ -269,6 +279,7 @@ node --test own-data/test/semak-kedai.test.mjs own-data/test/waktu-kedai.test.mj
 python3 own-data/test/ambil_waktu_test.py
 python3 own-data/test/ambil_cawangan_test.py   # perlu pyarrow, numpy dan scipy
 python3 own-data/test/gerai_test.py
+python3 own-data/test/ambil_senarai_test.py  # perlu pyarrow, numpy dan scipy
 ```
 
 `place_import_and_search.sql`, `open_sources.sql`, `official_branches.sql`, `nearby.sql`,
@@ -279,8 +290,8 @@ python3 own-data/test/gerai_test.py
 Peta ini mati melainkan tetapannya diberi semasa membina aplikasi. Ikut bahagian
 "Keluaran dengan peta data sendiri" dalam `scripts/release_provenance/README.md`.
 Kedai sumber bagi Selangor, Negeri Sembilan, Terengganu dan Kelantan sudah dimuat dan ditunjukkan
-dalam pangkalan data sebenar sejak 26 Disember 2026 (64,776 kedai dipapar, migrasi `20261230100000` dipasang).
-Di negeri lain di Semenanjung hanya cawangan ZUS yang ada buat masa ini.
+dalam pangkalan data sebenar sejak 26 Disember 2026 (65,002 kedai dipapar, migrasi `20261230100000` dipasang).
+Di negeri lain hanya cawangan ZUS dan McDonald's yang ada buat masa ini.
 
 Selain peta, aplikasi itu juga membaca kedai untuk Home, cadangan, pusingan, carian dan
 check-in dari Supabase. Empat fungsi pelayannya mesti dipasang dahulu; lihat

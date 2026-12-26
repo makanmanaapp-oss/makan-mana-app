@@ -360,7 +360,7 @@ def latest_run():
     return max(x["run_id"] for x in json.loads(get("https://data.alltheplaces.xyz/runs/history.json")))
 
 
-def everything(run):
-    """Cawangan rasmi di sekitar empat negeri kita, atau yang kedudukannya belum diketahui."""
+def everything(run, everywhere=False):
+    """Cawangan rasmi di sekitar empat negeri kita (atau di seluruh Malaysia), atau yang kedudukannya belum diketahui."""
     found = [*all_the_places(run), *official()]
-    return [b for b in found if not b["at"] or covered(b["at"])]
+    return [b for b in found if not b["at"] or everywhere or covered(b["at"])]

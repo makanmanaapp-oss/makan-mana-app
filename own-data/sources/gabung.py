@@ -39,7 +39,7 @@ def merge(base, extra):
     chain = [brand(p["name"]) for p in rows]
     mine = [i for i, b in enumerate(chain) if b]
     at = np.array([(rows[i]["lat"] * 111_200, rows[i]["lng"] * 110_900) for i in mine]).reshape(-1, 2)
-    gone = set()
+    gone = {i for more in extra for i in more.get("duplicates", [])}
     for k, near in enumerate(cKDTree(at).query_ball_point(at, SAME_SHOP) if len(at) else []):
         weak = rows[mine[k]]
         # Rekod lemah di sebelah cawangan yang pasti ialah cawangan yang sama.
