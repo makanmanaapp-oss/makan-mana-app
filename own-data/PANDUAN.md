@@ -279,7 +279,8 @@ python3 own-data/test/gerai_test.py
 Peta ini mati melainkan tetapannya diberi semasa membina aplikasi. Ikut bahagian
 "Keluaran dengan peta data sendiri" dalam `scripts/release_provenance/README.md`.
 Kedai sumber bagi Selangor, Negeri Sembilan, Terengganu dan Kelantan sudah dimuat dan ditunjukkan
-dalam pangkalan data sebenar sejak 26 Disember 2026 (52,133 kedai dipapar, migrasi `20261229100000` dipasang).
+dalam pangkalan data sebenar sejak 26 Disember 2026 (64,776 kedai dipapar, migrasi `20261230100000` dipasang).
+Di negeri lain di Semenanjung hanya cawangan ZUS yang ada buat masa ini.
 
 Selain peta, aplikasi itu juga membaca kedai untuk Home, cadangan, pusingan, carian dan
 check-in dari Supabase. Empat fungsi pelayannya mesti dipasang dahulu; lihat
