@@ -115,6 +115,15 @@ select pg_temp.publish(1,'{}'),pg_temp.publish(2,'{"monday":{"closed":false,"all
 select pg_temp.ok((select hours=pg_temp.week('[[1080,1560]]') and origin='community' and answers=5 from public.own_data_hours_v1(array['CCM-000000000001'])),'answers follow the shop');
 select pg_temp.ok((select hours->0='[[0,1440]]' and hours->1='null' and origin='makanmana' and answers=2
   from public.own_data_hours_v1(array['CCM-000000000002'])),'registry hours come along');
+-- OpenStreetMap hours say where they are from, and give way like the website's.
+select pg_temp.ok(public.own_data_hours_load_v1(jsonb_build_array(pg_temp.site(50,pg_temp.week('[[1080,1560]]'),'openstreetmap.org'),pg_temp.site(51,pg_temp.week('[[0,1440]]'),'openstreetmap.org')))
+  ='{"rows":2,"loaded":2,"removed":0}','OpenStreetMap hours load');
+select pg_temp.ok((select count(*)=2 and bool_and(origin='openstreetmap') from public.own_data_hours_v1(array[pg_temp.id(50),pg_temp.id(51)])),'OpenStreetMap hours are not called the website''s');
+select pg_temp.ok((select origin='website' from public.own_data_hours_v1(array[pg_temp.id(98)])),'the website''s still are');
+select pg_temp.vote('osm-a',50,pg_temp.week('[[600,1320]]'));
+select pg_temp.ok((select count(*)=1 from public.own_data_hours_review_v1(true,100) where place_id=pg_temp.id(50)),'admin sees a disagreement with OpenStreetMap');
+select pg_temp.vote('osm-b',50,pg_temp.week('[[600,1320]]'));
+select pg_temp.ok((select hours=pg_temp.week('[[600,1320]]') and origin='community' from public.own_data_hours_v1(array[pg_temp.id(50)])),'two people win over OpenStreetMap');
 select pg_temp.publish(98,'{}');
 select pg_temp.ok((select hours=pg_temp.week('[[660,1320]]') and origin='website' from public.own_data_hours_v1(array['CCM-000000000098'])),'website hours follow the shop');
 select pg_temp.ok(public.own_data_hours_load_v1(jsonb_build_array(pg_temp.site(98,pg_temp.week('[[600,1380]]')),pg_temp.site(40,pg_temp.week('[[660,1320]]'))))->>'loaded'='2'

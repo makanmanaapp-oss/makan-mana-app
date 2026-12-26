@@ -75,6 +75,7 @@ void main() {
     probe.view!.onSelect(['src-A']);
     await t.pumpAndSettle();
     expect(find.byKey(const Key('own-place-unverified')), findsOneWidget);
+    expect(find.byKey(const Key('shop-data-credit')), findsOneWidget);
     expect(find.byType(PlaceVouchPanel), findsNothing);
     expect(find.byType(SaveOutletButton), findsOneWidget);
     await t.tapAt(const Offset(10, 10));
@@ -82,6 +83,7 @@ void main() {
     probe.view!.onSelect(['PLC-A']);
     await t.pumpAndSettle();
     expect(find.byKey(const Key('own-place-unverified')), findsNothing);
+    expect(find.byKey(const Key('shop-data-credit')), findsNothing);
     expect(find.byType(PlaceVouchPanel), findsOneWidget);
   });
 

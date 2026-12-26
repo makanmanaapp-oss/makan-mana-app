@@ -107,7 +107,7 @@ class ShopHours {
 }
 
 /// Daripada siapa: jawapan pengguna, laman rasmi kedai, atau disemak MakanMana.
-enum HoursOrigin { community, website, makanmana }
+enum HoursOrigin { community, website, openstreetmap, makanmana }
 
 enum ShopState { open, closed, unknown }
 

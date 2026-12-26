@@ -11,6 +11,7 @@ import '../explore/own_data/own_data_areas.dart';
 import '../explore/own_data/own_data_map_providers.dart';
 import '../explore/own_data/own_data_map_view.dart';
 import '../explore/own_data/own_place_card.dart';
+import '../explore/own_data/shop_data_credit.dart';
 import '../shop_hours/shop_hours_panel.dart';
 
 final nightPlacesRepositoryProvider =
@@ -209,7 +210,8 @@ class _NightScreenState extends ConsumerState<NightScreen> {
                             ),
                             ChoiceChip(
                               key: const Key('night-area'),
-                              avatar: const Icon(Icons.place_outlined, size: 18),
+                              avatar:
+                                  const Icon(Icons.place_outlined, size: 18),
                               showCheckmark: false,
                               label: Text(_area ?? l.t('nightPickArea')),
                               selected: _area != null,
@@ -316,10 +318,7 @@ class _NightScreenState extends ConsumerState<NightScreen> {
                           const SizedBox(height: 8),
                           Text(l.t('nightHelp'),
                               style: theme.textTheme.bodySmall),
-                          Text(
-                            'Overture Maps',
-                            style: theme.textTheme.bodySmall,
-                          ),
+                          const ShopDataCredit(),
                         ],
                       ],
                     ),

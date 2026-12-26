@@ -199,8 +199,32 @@ update public.own_data_source_places set status = 'visible'
 where status = 'hidden' and source_place_id in ('src-<ID dalam always>');
 ```
 
-Baris yang hanya datang daripada OpenStreetMap tidak dimuatkan. Lesennya (ODbL) meminta pangkalan data gabungan
-dikongsi dengan syarat yang sama, jadi itu keputusan pemilik.
+### Kedai daripada OpenStreetMap
+
+Lajur `rekod` boleh juga `node/123` atau `way/123` jika rekod OpenStreetMap diberi dengan `--osm`:
+
+```bash
+curl -A "open-data-check/1.0" -o osm.json "https://api.openstreetmap.org/api/0.6/nodes.json?nodes=123,456"
+python3 own-data/sources/ambil_rekod.py --senarai osm.csv --osm osm.json --nama osm-mamak-tomyam ...
+```
+
+Waktu operasinya ditulis ke `waktu-osm-mamak-tomyam.json`, untuk `own_data_hours_load_v1`. Kedai yang sudah ada dalam
+sumber lain tidak ditambah, dan waktu OpenStreetMap tidak dilekatkan pada kedai daripada sumber lain.
+
+Lesennya ODbL 1.0. Pemilik menerima syaratnya pada 26 Disember 2026:
+
+- **Kredit** "© OpenStreetMap contributors" mesti kekal pada peta, butiran kedai, "Tengah malam" dan halaman Privasi.
+- **Perkongsian:** senarai kedai yang mencampurkan data ini mesti diberi di bawah ODbL kepada sesiapa yang memintanya.
+  Ini tentang nama, alamat, lokasi dan waktu kedai sahaja, bukan akaun, undian atau kiriman pengguna.
+- Setiap kedai menyimpan nombor rekodnya, contohnya `openstreetmap:node/123`, dan lesen `ODbL-1.0`.
+
+Untuk berhenti memakai data ini, sorokkan kedainya dan buang waktunya:
+
+```sql
+update public.own_data_source_places set status = 'hidden' where license = 'ODbL-1.0' and status = 'visible';
+with gone as (delete from own_data_private.hours_sources where source = 'openstreetmap.org' returning place_id)
+select own_data_private.hours_recount(place_id) from gone;
+```
 
 ### Gabung, sasaran dan kedai yang kurang pasti
 

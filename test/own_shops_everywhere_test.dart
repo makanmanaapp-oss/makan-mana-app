@@ -207,12 +207,14 @@ void main() {
       expect(find.text('Kedai Lain'), findsNothing);
       expect(find.text('$_label · cafe'), findsOneWidget);
       expect(find.byKey(const Key('detail-unverified')), findsOneWidget);
+      expect(find.byKey(const Key('shop-data-credit')), findsOneWidget);
       expect(t.takeException(), isNull);
     });
 
     testWidgets('a reviewed shop has no unverified label', (t) async {
       await open(t, 'PLC-A');
       expect(find.byKey(const Key('detail-unverified')), findsNothing);
+      expect(find.byKey(const Key('shop-data-credit')), findsNothing);
       expect(find.textContaining(_label), findsNothing);
     });
 

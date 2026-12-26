@@ -84,7 +84,7 @@ def day_list(text):
     return out
 
 
-def tidy(week):
+def tidy(week, late=None):
     """Gabungkan waktu lepas tengah malam ke hari ia bermula, dan buang yang mustahil."""
     week = [None if d is None else sorted(list(s) for s in d) for d in week]
     whole = [d == [[0, DAY]] for d in week]
@@ -97,30 +97,35 @@ def tidy(week):
         last = 0
         for a, b in d:
             if not last <= a < DAY or not a < b <= a + DAY: return None
+            if DAY + 600 < b < a + DAY: return None  # "17:00-12:30" bermaksud 00:30, bukan tengah hari esok.
             last = b
-        if len(d) > 2 or d and (d[0][0] >= LATE or sum(b - a for a, b in d) < MIN_OPEN): return None
+        if len(d) > 2 or d and (d[0][0] >= (late or LATE) or sum(b - a for a, b in d) < MIN_OPEN): return None
     return week if any(d for d in week) else None
 
 
-def from_osm(text):
-    """opening_hours yang mudah sahaja: '24/7', 'Mo-Th 10:00-22:00; Fr 10:00-12:30,14:30-22:00'."""
+def from_osm(text, late=None):
+    """opening_hours yang mudah sahaja: '24/7', 'Mo-Th 10:00-22:00; Fr 10:00-12:30,14:30-22:00'. `late`: buka selepas minit ini dianggap silap."""
     text = (text or "").strip().lower()
     if text == "24/7": return [[[0, DAY]] for _ in range(7)]
     week = [None] * 7
     for rule in filter(None, (r.strip() for r in text.split(";"))):
+        # Cuti umum tidak disimpan. Waktu tanpa hari bermaksud setiap hari.
+        rule = re.sub(r"^ph,|,ph(?= )", "", re.sub(r",\s+", ",", rule))
+        if rule.startswith("ph "): continue
+        if re.match(r"\d", rule): rule = "mo-su " + rule
         m = re.fullmatch(r"([a-z,\-]+) (off|closed|[\d:,\-]+)", rule)
         days = m and day_list(m[1])
         if not days: return None
         spans = []
         if m[2] not in ("off", "closed"):
             for s in m[2].split(","):
-                t = re.fullmatch(r"(\d\d):(\d\d)-(\d\d):(\d\d)", s)
+                t = re.fullmatch(r"(\d\d?):(\d\d)-(\d\d?):(\d\d)", s)
                 if not t: return None
                 a, b = int(t[1]) * 60 + int(t[2]), int(t[3]) * 60 + int(t[4])
                 if b >= DAY - 5: b = DAY  # 23:55 dan 23:59 bermaksud tengah malam.
                 spans.append([a, b if b > a else b + DAY])
         for d in days: week[d] = [list(s) for s in spans]
-    return tidy(week)
+    return tidy(week, late)
 
 
 CLOCK = r"(\d{1,2})(?:[:.](\d\d))? ?([ap])m"

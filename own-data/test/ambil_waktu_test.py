@@ -19,6 +19,12 @@ class Hours(unittest.TestCase):
     def test_osm(self):
         self.assertEqual(w.from_osm("Mo-Su 10:00-22:00"), every((600, 1320)))
         self.assertEqual(w.from_osm("24/7"), every((0, 1440)))
+        self.assertEqual(w.from_osm("10:00-15:00, 17:00-22:00"), every((600, 900), (1020, 1320)))
+        self.assertEqual(w.from_osm("Mo-Su,PH 09:00-22:00; PH off"), every((540, 1320)))
+        self.assertEqual(w.from_osm("Mo-Fr 07:00-00:00; Sa, Su 07:00-1:00")[4:], [[[420, 1440]], [[420, 1500]], [[420, 1500]]])
+        self.assertIsNone(w.from_osm("Mo-Su 17:00-12:30", 1320))
+        self.assertIsNone(w.from_osm("20:00-03:00"))
+        self.assertEqual(w.from_osm("20:00-03:00", 1320), every((1200, 1620)))
         self.assertEqual(w.from_osm("Mo-Su 00:00-02:00,08:00-24:00"), every((480, 1560)))
         self.assertEqual(w.from_osm("Mo-Th 10:30-23:00; Fr-Su 10:30-24:00")[3:5], [[[630, 1380]], [[630, 1440]]])
 

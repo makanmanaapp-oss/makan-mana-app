@@ -80,6 +80,20 @@ update public.place_registry_master set business_status='permanently_closed' whe
 set local role service_role;
 select pg_temp.ok(public.own_data_source_show_v1('00000000-0000-4000-8000-000000000001','Ujian',true)=1,'closed shop leaves the map');
 select pg_temp.ok(public.own_data_source_show_v1('00000000-0000-4000-8000-000000000001','Ujian',false)=0,'hide an area');
+-- OpenStreetMap rows must name their object, and a draft keeps the credit.
+create function pg_temp.osm(n integer,ds text,lic text) returns jsonb language sql as $$ select public.own_data_source_load_v1('00000000-0000-4000-8000-000000000001','2026-12-26.0',jsonb_build_array(
+  jsonb_build_object('id','00000000-0000-5000-8000-'||lpad(n::text,12,'0'),'name','Mamak OSM '||n,'address','','area','Ujian OSM','state','Perak','postcode','','lat',4.6+n*0.01,'lng',101.1,
+    'category','Mamak','terms','mamak','confidence',0.6,'dataset',ds,'license',lic,'night','type'))) $$;
+select pg_temp.osm(1,'openstreetmap:node/123','ODbL-1.0'),pg_temp.osm(2,'openstreetmap:way/9','ODbL-1.0');
+do $$ declare c text[]; begin
+  foreach c slice 1 in array array[['openstreetmap','ODbL-1.0'],['openstreetmap:node/0','ODbL-1.0'],['meta','ODbL-1.0'],['openstreetmap:node/5','CC-BY-SA-4.0'],['meta','ODbL-1.0 AND CC0-1.0']] loop
+    begin perform pg_temp.osm(3,c[1],c[2]); raise exception 'FAILED: allowed %',c; exception when check_violation then raise notice 'ok: refused %',c; end;
+  end loop; end $$;
+select pg_temp.ok(public.own_data_source_show_v1('00000000-0000-4000-8000-000000000001','Ujian OSM',true)=2,'OpenStreetMap shops can be shown');
+create temp table t4 as select public.own_data_source_promote_v1('00000000-0000-4000-8000-000000000001','src-00000000-0000-5000-8000-000000000001') id;
+reset role;
+select pg_temp.ok((select source_snapshot->>'rights_reference'='© OpenStreetMap contributors 2026-12-26.0 (node/123, ODbL-1.0)' and state='Perak' from public.place_registry_master where id=(select id from t4)),'a draft from OpenStreetMap keeps the credit');
+set local role service_role;
 select pg_temp.ok((select count(*)>=8 from public.audit_logs where action like 'own_data_source.%'),'every change is in the audit log');
 reset role;
 rollback;

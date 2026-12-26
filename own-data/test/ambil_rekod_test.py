@@ -12,17 +12,20 @@ FAR = [place(800 + n, f"Kedai Utara {n}", f"{n} Jalan Utara", lat=5.4100 + n / 9
 
 
 class Records(unittest.TestCase):
-    def run_list(self, rows, places=(), base=()):
+    def run_list(self, rows, places=(), base=(), osm=None):
         """Jalankan skrip dan gabung.py; pulangkan (hasil, status mengikut ID, fail siap)."""
         with tempfile.TemporaryDirectory() as d:
             at = lambda f: os.path.join(d, f)
             pq.write_table(pa.Table.from_pylist(STREET + FAR + list(places)), at("t.parquet"))
             with open(at("sumber-kedai.json"), "w") as f: json.dump(o.build(STREET + list(base), "2026-12-16.0")[0], f)
             with open(at("s.csv"), "w", newline="") as f: csv.writer(f).writerows([["rekod", "negeri", "jenis", "tanda"], *rows])
-            for command in ([s.__file__, "--senarai", at("s.csv"), "--nama", "mamak", "--tempat", at("t.parquet"), "--kedai", at("sumber-kedai.json"), "--keluaran", "2026-12-26.0", "--keluar", d],
+            with open(at("osm.json"), "w") as f: json.dump({"elements": osm or []}, f)
+            for command in ([s.__file__, "--senarai", at("s.csv"), "--nama", "mamak", "--tempat", at("t.parquet"), "--kedai", at("sumber-kedai.json"), "--keluaran", "2026-12-26.0", "--keluar", d, "--osm", at("osm.json") if osm else ""],
                             [gabung.__file__, "--folder", d]):
                 with mock.patch.object(sys, "argv", command), contextlib.redirect_stdout(io.StringIO()): (s if command[0] == s.__file__ else gabung).main()
             with open(at("senarai-mamak.json")) as f: got = json.load(f)
+            if osm:
+                with open(at("waktu-mamak.json")) as f: self.hours = json.load(f)["places"]
             with open(at("senarai-mamak.csv"), encoding="utf-8-sig") as f: status = {r["id"]: r["status"] for r in csv.DictReader(f)}
             with open(at("kedai-siap.json")) as f: return got, status, json.load(f)
 
@@ -59,6 +62,37 @@ class Records(unittest.TestCase):
         got, status, _ = self.run_list([[two["id"], "Pulau Pinang", "Mamak", ""], [one["id"], "Pulau Pinang", "Mamak", ""], [f"{both['id']} {one['id']}", "Pulau Pinang", "Mamak", ""]], [one, two, both])
         self.assertEqual(len(got["places"]), 2)
         self.assertEqual(sorted(status.values()), ["baharu", "baharu", "sudah ada di bawah rekod lain"])
+
+    def test_same_shop_with_its_words_in_another_order(self):
+        at = lambda n: dict(lat=5.4100 + n / 111_200, lng=100.3400, locality="George Town", postcode="10050")
+        first = place(920, "Nasi Kandar Subaidah", "1 Jalan Utara", confidence=0.95, **at(0))
+        for n, (name, metres, copy) in enumerate([("Subaidah Nasi Kandar", 180, True), ("Restorant Subaidah Bistro", 90, True), ("Subaidah Maju Seksyen Tiga", 50, True), ("Subaidah Maju Seksyen Tiga", 90, False),
+                                                  ("Nasi Kandar Subaidah", 230, False), ("Nasi Kandar Khulafa", 10, False), ("Nasi Kandar", 10, True), ("Nasi Kandar George Town", 10, False)]):
+            other = place(930 + n, name, "3 Jalan Utara", confidence=0.8, **at(metres))
+            _, status, _ = self.run_list([[first["id"], "Pulau Pinang", "Mamak", ""], [other["id"], "Pulau Pinang", "Mamak", ""]], [first, other])
+            self.assertEqual("sudah ada di bawah rekod lain" in status.values(), copy, (name, metres))
+
+    def test_openstreetmap_record_keeps_its_number_licence_and_hours(self):
+        tags = {"name": "Nasi Kandar Utara", "amenity": "restaurant", "addr:housenumber": "5", "addr:street": "Jalan Utara", "addr:postcode": "10050", "opening_hours": "18:00-02:00"}
+        node = {"type": "node", "id": 77, "lat": 5.4120, "lon": 100.3310, "tags": tags}
+        way = {"type": "way", "id": 78, "nodes": [1, 2, 1], "tags": {"name": "Tomyam Siang", "amenity": "restaurant", "opening_hours": "pagi sahaja"}}
+        corners = [{"type": "node", "id": n, "lat": 5.4130 + n / 5000, "lon": 100.3310} for n in (1, 2)]
+        gone = {"type": "node", "id": 79, "lat": 5.4140, "lon": 100.3310, "tags": {"name": "Mamak Dulu", "disused:amenity": "restaurant"}}
+        bus = {"type": "node", "id": 81, "lat": 5.4150, "lon": 100.3310, "tags": {"name": "Rest. Nasi Kandar", "public_transport": "stop_position"}}
+        got, status, done = self.run_list([["node/77", "Pulau Pinang", "Mamak", "mamak"], ["way/78", "Pulau Pinang", "Thai", "tomyam"], ["node/79", "Pulau Pinang", "Mamak", ""],
+                                           ["node/80", "Pulau Pinang", "Mamak", ""], ["node/81", "Pulau Pinang", "Mamak", ""]], osm=[node, way, *corners, gone, bus])
+        a, b = sorted(got["places"], key=lambda p: p["name"])
+        self.assertEqual((a["dataset"], a["license"], a["address"], a["postcode"], a["confidence"], a["night"]), ("openstreetmap:node/77", "ODbL-1.0", "5, Jalan Utara", "10050", 0.6, "type"))
+        self.assertEqual((b["dataset"], b["lat"]), ("openstreetmap:way/78", 5.4133))
+        self.assertEqual(self.hours, [{"id": "src-" + a["id"], "hours": [[[1080, 1560]]] * 7, "source": "openstreetmap.org"}])
+        self.assertEqual(sorted(status.values()), ["baharu", "baharu", "bukan kedai yang dibuka", "bukan kedai yang dibuka", "rekod tiada dalam keluaran ini"])
+        self.assertLessEqual({a["id"], b["id"]}, {p["id"] for p in done["places"]})
+
+    def test_openstreetmap_licence_is_refused_without_the_option(self):
+        shop = place(911, "Mamak Terbuka", "5 Jalan Utara", lat=5.4120, lng=100.3310, locality="George Town", postcode="10050")
+        shop["sources"] = [{"dataset": "OpenStreetMap", "license": "ODbL-1.0"}]
+        got, status, _ = self.run_list([[shop["id"], "Pulau Pinang", "Mamak", ""]], [shop])
+        self.assertEqual((got["places"], status[shop["id"]]), ([], "lesen tidak dikenali"))
 
     def test_listed_shop_that_was_too_weak_for_its_area_is_shown(self):
         weak, other = place(908, "Restoran Khulafa", "9, Jalan Kenari 5", confidence=0.45), place(909, "Restoran Entah", "11, Jalan Kenari 5", confidence=0.45)

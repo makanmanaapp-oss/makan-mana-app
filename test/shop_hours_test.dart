@@ -322,6 +322,26 @@ void main() {
       }
     });
 
+    testWidgets('hours from OpenStreetMap never claim to be the shop’s own',
+        (t) async {
+      for (final language in ['ms', 'en', 'zh', 'ta']) {
+        final s = _Server(rows: [
+          _row(
+              _week([
+                [600, 1320]
+              ]),
+              origin: 'openstreetmap',
+              answers: 0)
+        ]);
+        await pump(
+            t,
+            host(KeyedSubtree(key: ValueKey(language), child: panel()), s,
+                language: language));
+        expect(find.textContaining('OpenStreetMap'), findsOneWidget,
+            reason: language);
+      }
+    });
+
     testWidgets('a temporarily closed shop is never called open', (t) async {
       final s = _Server(rows: [
         _row(_week([

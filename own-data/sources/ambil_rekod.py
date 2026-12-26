@@ -9,8 +9,12 @@ CSV: rekod (satu atau lebih ID, yang utama dahulu), negeri, jenis (kosong = ikut
 Nama, alamat, lokasi, keyakinan dan lesen diambil daripada rekod asal, bukan daripada senarai itu. Peraturan membuang
 rekod sama seperti ambil_overture.py. Kedai dalam senarai yang sudah ada tetapi tersorok kerana keyakinan 0.3 hingga 0.6
 dipapar juga (`shown`), dengan keyakinan asalnya, jadi ia masih di bawah kedai yang lebih pasti.
+
+Dengan `--osm rekod.json` (jawapan API OpenStreetMap), `rekod` boleh juga `node/123` atau `way/123`. Kedai itu berlesen
+ODbL-1.0 dan menyimpan nombor rekodnya, dan waktunya ditulis ke `waktu-<nama>.json`. OpenStreetMap tidak memberi
+keyakinan; 0.6 dipakai, iaitu paling rendah yang masih dianggap pasti.
 """
-import argparse, collections, csv, json, os, re
+import argparse, collections, csv, json, os, re, uuid
 import numpy as np, pyarrow as pa, pyarrow.compute as pc, pyarrow.parquet as pq
 from scipy.spatial import cKDTree
 from ambil_overture import BRAND_WORDS, BY_NAME, EVERYTHING, LABEL, LICENSES, MIN_CONFIDENCE, NOT_A_SHOP, clean, key
@@ -19,12 +23,41 @@ from gabung import merge, thresholds
 from gerai import without_side_job
 from kawasan import AREA, STATE
 from malam import night
+from rangkaian import from_osm
 
 PREFIX = re.compile(r"^(restoran|restaurant|kedaimakan|kedaimakanan|warung|cafe|kafe)|(restoran|restaurant|cafe|kafe|malaysia)$")
+# Perkataan yang tidak membezakan satu kedai mamak atau tomyam daripada yang lain.
+GENERIC = set("""restoran restorant restaurant rest kedai makan makanan minuman warung gerai cafe café kafe bistro corner kitchen station food house curry nasi kandar mamak mammak
+tomyam tom yam tomyum yum thai seafood western steamboat steambot ikan bakar masakan melayu islam muslim india penang pulau pinang utara selatan original asli signature
+authentic maju enterprise sdn bhd the and dan of cawangan branch dengan kedah kelantan perlis johor melaka selangor perak pahang terengganu sabah sarawak""".split())
+SHARED = 4          # Perkataan dalam nama empat kedai atau lebih sekitar 1 km ialah nama tempat, bukan nama kedai.
 TOWN = 20           # Nama pekan yang ditulis oleh kurang daripada 20 tempat lazimnya salah eja atau nama taman.
 FAR_TOWN = 15_000   # meter
 # Facebook meletakkan banyak kedai Kuala Rompin (Pahang) di Rompin, Negeri Sembilan.
 MISPLACED = {"26800": "Negeri Sembilan", "26810": "Negeri Sembilan", "26820": "Negeri Sembilan"}
+
+
+OSM_LICENSE, OSM_CONFIDENCE = "ODbL-1.0", 0.6
+LATEST = 22 * 60  # Gerai dan kedai tomyam biasa mula buka pada waktu malam, tidak seperti cawangan rangkaian.
+
+
+def osm_records(elements):
+    """Rekod OpenStreetMap dalam bentuk rekod Overture, mengikut 'node/123'."""
+    nodes, out = {e["id"]: (e["lat"], e["lon"]) for e in elements if e["type"] == "node"}, {}
+    for e in elements:
+        tags, name = e.get("tags") or {}, f"{e['type']}/{e['id']}"
+        if not tags.get("name"): continue
+        spots = [nodes[n] for n in dict.fromkeys(e.get("nodes", [])) if n in nodes]
+        at = (e["lat"], e["lon"]) if "lat" in e else (e["center"]["lat"], e["center"]["lon"]) if "center" in e else np.mean(spots, axis=0) if spots else None
+        if at is None: continue
+        address = ", ".join(tags[k] for k in ("addr:housenumber", "addr:street") if tags.get(k)) if tags.get("addr:street") else tags.get("addr:full", "")
+        out[name] = {"id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"https://www.openstreetmap.org/{name}")), "names": {"primary": tags["name"]}, "confidence": OSM_CONFIDENCE,
+                     "addresses": [{"freeform": address, "postcode": tags.get("addr:postcode"), "locality": tags.get("addr:city")}],
+                     "taxonomy": {"primary": tags.get("amenity") or "restaurant"}, "sources": [{"dataset": f"openstreetmap:{name}", "license": OSM_LICENSE}],
+                     # Kedai yang tutup kehilangan tag amenity; hentian bas pula menyalin nama kedai di sebelahnya.
+                     "operating_status": "open" if tags.get("amenity") or tags.get("shop") else "closed",
+                     "bbox": {"ymin": at[0], "xmin": at[1]}, "osm": True, "week": from_osm(tags.get("opening_hours"), LATEST)}
+    return out
 
 
 class Groups:
@@ -44,22 +77,41 @@ class Groups:
 class Shops:
     """Kedai yang dipapar, untuk mencari kedai yang sama di bawah rekod lain."""
     def __init__(self, shops):
-        self.rows, self.keys, self.new = list(shops), [self.short(p["name"]) for p in shops], []
+        self.rows, self.keys, self.new = list(shops), [self.marks(p) for p in shops], []
         self.tree = cKDTree(flat([(p["lat"], p["lng"]) for p in self.rows]))
 
     @staticmethod
     def short(name): return PREFIX.sub("", key(name)) or key(name)
 
-    def same(self, name, at):
-        """Nama sama dalam 200 m, atau satu nama sambungan nama lain dalam 60 m."""
-        mine, near = self.short(name), [(self.rows[i], self.keys[i]) for i in self.tree.query_ball_point(flat(at), 200)] + self.new
-        for p, k in near:
-            d = np.hypot(*(flat(at) - flat((p["lat"], p["lng"]))))
-            a, b = sorted((mine, k), key=len)
-            if d <= 200 and mine == k or d <= 60 and len(a) >= 5 and b.startswith(a): return p
+    @classmethod
+    def marks(cls, p):
+        """(nama ringkas, perkataan tersusun, perkataan yang membezakan kedai itu daripada kedai lain di pekannya)."""
+        words = re.findall(r"[^\W_]+", re.sub(r"\btom ?y[au]m\b", "tom yam", re.sub(r"['’`]", "", p["name"].lower())))
+        town = set(re.findall(r"[^\W_]+", p["area"].lower()))
+        return cls.short(p["name"]), sorted(w for w in words if not PREFIX.fullmatch(w)), {w for w in words if len(w) > 2 and w not in GENERIC and w not in town}
+
+    def local(self, at):
+        """Perkataan yang dikongsi banyak nama berlainan di sekeliling: 'besi' di Sungai Besi, 'town' di Up Town."""
+        names = {self.keys[i][0]: self.keys[i][2] for i in self.tree.query_ball_point(flat(at), 1000)}
+        return {w for w, n in collections.Counter(w for words in names.values() for w in words).items() if n >= SHARED}
+
+    def same(self, p, at):
+        """Nama sama (susunan perkataan apa pun) dalam 200 m, atau nama yang hampir sama dalam 60 hingga 120 m."""
+        mine, local, near = self.marks(p), None, [(self.rows[i], self.keys[i]) for i in self.tree.query_ball_point(flat(at), 200)] + self.new
+        for q, k in near:
+            d = np.hypot(*(flat(at) - flat((q["lat"], q["lng"]))))
+            if d > 200: continue
+            if mine[0] == k[0] or mine[1] == k[1]: return q
+            a, b = sorted((mine[0], k[0]), key=len)
+            if d <= 60 and len(a) >= 5 and b.startswith(a): return q
+            if not mine[2] & k[2]: continue
+            local = self.local(at) if local is None else local
+            few, many = sorted((mine[2] - local, k[2] - local), key=len)
+            # "Nasi Kandar Subaidah" dan "Restoran Subaidah": hanya nama pemiliknya yang penting.
+            if few and few <= many and d <= (120 if few == many else 60 if max(map(len, few)) > 3 else 20): return q
         return None
 
-    def add(self, p): self.new.append((p, self.short(p["name"])))
+    def add(self, p): self.new.append((p, self.marks(p)))
 
 
 def main():
@@ -68,6 +120,7 @@ def main():
                        "keluaran": "tarikh senarai, contoh 2026-12-26.0", "keluar": "folder hasil"}.items():
         args.add_argument(f"--{name}", required=True, help=text)
     args.add_argument("--kedai", required=True, nargs="+", help="sumber-kedai.json dahulu, kemudian hasil skrip lain")
+    args.add_argument("--osm", default="", help="rekod OpenStreetMap (JSON), jika senarai merujuk node/ atau way/")
     a = args.parse_args()
     rows = list(csv.DictReader(open(a.senarai, encoding="utf-8-sig")))
     first, *more = [json.load(open(f, encoding="utf-8")) for f in a.kedai]
@@ -79,6 +132,7 @@ def main():
     places, table = Places(a.tempat, re.compile("$^")), pq.read_table(a.tempat)
     wanted = {i for r in rows for i in r["rekod"].split()}
     record = {r["id"]: r for r in table.filter(pc.is_in(table["id"], pa.array(sorted(wanted), pa.string()))).to_pylist()}
+    if a.osm: record |= osm_records(json.load(open(a.osm, encoding="utf-8"))["elements"])
     spots = collections.Counter(map(tuple, np.round(places.at, 5)))
     by_town, by_code = collections.defaultdict(list), collections.defaultdict(list)
     for i in places.known: by_town[ALIAS.get(places.town[i].lower(), places.town[i]).lower()].append(i)
@@ -105,8 +159,8 @@ def main():
         elif r["negeri"] in CITY: area = r["negeri"]
         else: area = town if town.lower() in towns.trees and not UNCLEAR.search(town) else places.around(at)
         if x["confidence"] < EVERYTHING.get(area, MIN_CONFIDENCE): return "keyakinan terlalu rendah", out
-        if x["operating_status"] not in (None, "open"): return "ditanda tutup", out
-        if not licenses or not set(licenses) <= LICENSES: return "lesen tidak dikenali", out
+        if x["operating_status"] not in (None, "open"): return "bukan kedai yang dibuka" if x.get("osm") else "ditanda tutup", out
+        if not licenses or not set(licenses) <= ({OSM_LICENSE} if x.get("osm") else LICENSES): return "lesen tidak dikenali", out
         if len(key(name)) < 2 or len(name) > 120 or not re.search(r"[^\W\d_]", name): return "nama tidak sah", out
         if NOT_A_SHOP.search(without_side_job(BRAND_WORDS.sub(" ", name), True)): return "katering/pembekal/bukan kedai", out
         # Pin di satu negeri dengan alamat di negeri lain: salah satunya silap, dan kita tidak tahu yang mana.
@@ -130,14 +184,14 @@ def main():
         mine = max((have[i] for i in r["rekod"].split() if i in have), key=lambda p: p["confidence"], default=None)
         if mine:
             hidden = mine["confidence"] < least[mine["area"]] - 1e-9
-            twin = hidden and seen.same(mine["name"], (mine["lat"], mine["lng"]))
+            twin = hidden and seen.same(mine, (mine["lat"], mine["lng"]))
             reason, p = ("sudah ada di bawah rekod lain", twin) if twin else ("tersorok, kini dipapar" if hidden else "sudah ada", mine)
             if not twin:
                 p = confirmed[p["id"]] = tagged(p | ({"category": r["jenis"], "night": p["night"] or night(f"{p['name']} {r['tanda']}", p["address"])} if r["jenis"] else {}), r)
                 if hidden: seen.add(p); shown.add(p["id"])
         else:
             reason, p = judge(r)
-            twin = not reason and seen.same(p["name"], (p["lat"], p["lng"]))
+            twin = not reason and seen.same(p, (p["lat"], p["lng"]))
             if twin: reason = "sudah ada di bawah rekod lain"
             if not reason: reason, p = "baharu", tagged(p, r); fresh.append(p); seen.add(p); shown.add(p["id"])
         why[reason] += 1
@@ -151,6 +205,11 @@ def main():
         safe = lambda v: "'" + v if str(v)[:1] in tuple("=+-@") else v
         for reason, r, p in sorted(status, key=lambda s: s[0]):
             w.writerow([reason, safe(p.get("name", "")), p.get("state", r["negeri"]), p.get("area", ""), p.get("category", ""), safe(p.get("address", "")), p.get("lat", ""), p.get("lng", ""), p.get("confidence", ""), p.get("id", r["rekod"])])
+    if a.osm:
+        weeks = {x["id"]: x["week"] for x in record.values() if x.get("week")}
+        hours = [{"id": "src-" + p["id"], "hours": weeks[p["id"]], "source": "openstreetmap.org"} for p in sorted(fresh, key=lambda p: p["id"]) if p["id"] in weeks]
+        with open(os.path.join(a.keluar, f"waktu-{a.nama}.json"), "w", encoding="utf-8") as f: json.dump({"release": a.keluaran, "places": hours}, f, separators=(",", ":"))
+        print(f"{len(hours)} waktu operasi")
     print(f"{len(rows)} lokasi:")
     for reason, n in why.most_common(): print(f"{n:>7}  {reason}")
     for state, n in collections.Counter(p["state"] for p in fresh).most_common(): print(f"{n:>7}  baharu di {state}")

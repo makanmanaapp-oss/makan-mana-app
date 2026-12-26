@@ -62,7 +62,11 @@ class PrivacyScreen extends StatelessWidget {
     ),
     (
       '6. Pihak ketiga',
-      '• OpenFreeMap / OpenStreetMap: lukisan peta latar sahaja.\n'
+      '• OpenFreeMap / OpenStreetMap: lukisan peta latar, dan sebahagian '
+          'kedai serta waktu operasi. © OpenStreetMap contributors, di bawah '
+          'lesen ODbL 1.0 (openstreetmap.org/copyright). Senarai kedai yang '
+          'menggabungkan data ini boleh diminta daripada kami di bawah lesen '
+          'yang sama. Tiada data anda dihantar kepada mereka.\n'
       '• Overture Maps Foundation (termasuk data Meta, Microsoft dan '
           'Foursquare Open Source Places): senarai kedai bertanda "Belum '
           'disahkan", di bawah lesen CDLA-Permissive-2.0 dan Apache-2.0. '

@@ -12,6 +12,7 @@ import '../../saved_places/save_outlet_button.dart';
 import '../../shop_hours/shop_hours_panel.dart';
 import '../../vouches/place_vouch_panel.dart';
 import 'own_data_map_view.dart';
+import 'shop_data_credit.dart';
 
 /// Hanya nilai yang diterbitkan; status tidak diketahui tidak pernah diteka.
 String halalLabelKey(String status) => switch (status) {
@@ -210,6 +211,7 @@ class OwnPlaceDetailContent extends StatelessWidget {
               '${l.t('ownMapUnverified')}. ${l.t('ownMapUnverifiedNote')}',
             ),
           ),
+        if (!place.reviewed) const ShopDataCredit(),
         if (place.address != null) fact(Icons.place_outlined, place.address!),
         if (place.category != null)
           fact(Icons.restaurant_outlined, place.category!),

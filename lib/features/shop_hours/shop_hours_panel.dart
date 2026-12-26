@@ -170,6 +170,7 @@ class _ShopHoursPanelState extends ConsumerState<ShopHoursPanel> {
               l.t(switch (hours.origin) {
                 HoursOrigin.community => 'hoursFromPeople',
                 HoursOrigin.website => 'hoursFromSite',
+                HoursOrigin.openstreetmap => 'hoursFromOsm',
                 HoursOrigin.makanmana => 'hoursFromTeam',
               }),
               style: small,

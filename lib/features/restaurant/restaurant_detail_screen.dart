@@ -26,6 +26,7 @@ import '../../core/widgets/place_image.dart';
 import '../../models/place_summary.dart';
 import '../explore/own_data/own_data_map_providers.dart'
     show ownDataSettingsProvider;
+import '../explore/own_data/shop_data_credit.dart';
 import '../home/home_palette.dart';
 import '../place_migration/cohort_diagnostics_overlay.dart';
 import '../reviews/rating_page.dart';
@@ -592,6 +593,7 @@ class _RestaurantDetailScreenState
                   style: TextStyle(
                       color: palette.subtext, fontSize: 12.5, height: 1.35),
                 ),
+                const ShopDataCredit(),
               ],
               const SizedBox(height: 16),
               // 6. Kad metrik padat (jujur; tiada 0.0 palsu / "buka" palsu).
