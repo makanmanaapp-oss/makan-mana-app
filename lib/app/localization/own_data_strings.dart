@@ -25,7 +25,7 @@ class OwnDataStrings {
     'ownMapLegend': 'Pin merah: disemak MakanMana · Pin kelabu: belum disahkan',
     'ownMapUnverified': 'Belum disahkan',
     'ownMapUnverifiedNote':
-        'Maklumat ini daripada data terbuka Overture Maps dan belum disemak MakanMana. Kedai mungkin sudah tutup atau berpindah.',
+        'Maklumat ini daripada data terbuka atau laman rasmi rangkaian, dan belum disemak MakanMana. Kedai mungkin sudah tutup atau berpindah.',
     'ownMapClosed': 'Ditutup sementara',
     'ownMapLoading': 'Memuatkan kedai…',
   };
@@ -54,7 +54,7 @@ class OwnDataStrings {
     'ownMapLegend': 'Red pins: checked by MakanMana · Grey pins: not verified',
     'ownMapUnverified': 'Not verified',
     'ownMapUnverifiedNote':
-        'This comes from Overture Maps open data and MakanMana has not checked it. The place may have closed or moved.',
+        'This comes from open data or the chain\'s own website, and MakanMana has not checked it. The place may have closed or moved.',
     'ownMapClosed': 'Temporarily closed',
     'ownMapLoading': 'Loading places…',
   };
@@ -82,7 +82,7 @@ class OwnDataStrings {
     'ownMapLegend': '红色标记：MakanMana 已核实 · 灰色标记：未核实',
     'ownMapUnverified': '未核实',
     'ownMapUnverifiedNote':
-        '此信息来自 Overture Maps 开放数据，MakanMana 尚未核实。餐厅可能已关闭或搬迁。',
+        '此信息来自开放数据或连锁店官网，MakanMana 尚未核实。餐厅可能已关闭或搬迁。',
     'ownMapClosed': '暂时关闭',
     'ownMapLoading': '正在加载餐厅…',
   };
@@ -113,7 +113,7 @@ class OwnDataStrings {
         'சிவப்பு குறிகள்: MakanMana சரிபார்த்தவை · சாம்பல் குறிகள்: சரிபார்க்கப்படாதவை',
     'ownMapUnverified': 'சரிபார்க்கப்படவில்லை',
     'ownMapUnverifiedNote':
-        'இத்தகவல் Overture Maps திறந்த தரவிலிருந்து வந்தது; MakanMana இன்னும் சரிபார்க்கவில்லை. உணவகம் மூடப்பட்டிருக்கலாம் அல்லது இடம் மாறியிருக்கலாம்.',
+        'இத்தகவல் திறந்த தரவு அல்லது உணவக நிறுவனத்தின் இணையதளத்திலிருந்து வந்தது; MakanMana இன்னும் சரிபார்க்கவில்லை. உணவகம் மூடப்பட்டிருக்கலாம் அல்லது இடம் மாறியிருக்கலாம்.',
     'ownMapClosed': 'தற்காலிகமாக மூடப்பட்டுள்ளது',
     'ownMapLoading': 'உணவகங்கள் ஏற்றப்படுகின்றன…',
   };

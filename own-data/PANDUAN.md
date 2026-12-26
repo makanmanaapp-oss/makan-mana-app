@@ -94,7 +94,7 @@ menandanya "Belum disahkan", dan status halal serta harga tidak pernah diteka.
 
 ```bash
 pip install pyarrow requests numpy scipy
-python3 own-data/sources/ambil_overture.py --keluar own-data/sumber
+python3 own-data/sources/ambil_overture.py --keluar own-data/sumber --simpanan own-data/sumber/places.parquet
 ```
 
 Hasilnya `sumber-kedai.json` untuk dimuat naik dan `sumber-kedai.csv` untuk dibaca.
@@ -112,6 +112,37 @@ Dalam Control Center, buka **Place Data → Sumber Kedai**:
    diterbitkan ke peta, rekod sumbernya diganti secara automatik.
 
 Muat naik keluaran baharu beberapa bulan sekali; keputusan anda dikekalkan.
+
+### Cawangan francais dari laman rasmi
+
+Data terbuka tertinggal sebahagian cawangan francais. Skrip ini membandingkan senarai cawangan
+rasmi 27 rangkaian dengan senarai kita dan mengeluarkan yang belum ada:
+
+```bash
+python3 own-data/sources/ambil_cawangan.py --kedai own-data/sumber/sumber-kedai.json \
+  --tempat own-data/sumber/places.parquet --keluar own-data/sumber
+```
+
+`places.parquet` ialah data Overture yang disimpan oleh `ambil_overture.py --simpanan`. Rangkaian dan
+lamannya ada dalam `own-data/sources/rangkaian.py`. Peraturannya:
+
+- Hanya nama, alamat dan kedudukan yang diterbitkan oleh rangkaian itu sendiri, atau oleh All The
+  Places (CC0). Kedudukan daripada pautan Google Maps atau Waze di laman mereka tidak digunakan.
+- Jika laman tidak memberi kedudukan, cawangan diletakkan berdasarkan bangunan atau nombor kedai
+  berjiran dalam data terbuka (biasanya dalam 100 m). Yang tidak pasti ditinggalkan dan disenaraikan
+  sebagai "lokasi tidak pasti" dalam CSV.
+- Laman yang menolak robot tidak dibaca: ZUS, Gigi, Starbucks, Domino's, Kenny Rogers dan HWC.
+  Cawangan mereka datang daripada data terbuka sahaja.
+
+`cawangan-rasmi.json` ada dua senarai. Muatkan selepas `sumber-kedai.json`, mengikut susunan ini,
+kemudian tunjukkan semula setiap kawasan:
+
+```sql
+-- "places": cawangan baharu. Hantar senarai penuh; cawangan yang laman itu tidak lagi senaraikan disembunyikan.
+select public.own_data_official_load_v1('<ID admin>', '<release>', '<places>');
+-- "confirmed": kedai lama yang disahkan oleh laman rasmi, dengan keyakinan yang dinaikkan.
+select public.own_data_source_load_v1('<ID admin>', '<release sumber-kedai.json>', '<confirmed>');
+```
 
 ## Waktu kedai
 
@@ -153,13 +184,13 @@ Pusingan dan cadangan belum menggunakan waktu ini: kedai yang tutup masih boleh 
 ### Waktu dari laman rasmi rangkaian
 
 ```bash
-python3 own-data/sources/ambil_waktu.py --kedai own-data/sumber/sumber-kedai.json --keluar own-data/sumber
+python3 own-data/sources/ambil_waktu.py --keluar own-data/sumber \
+  --kedai own-data/sumber/sumber-kedai.json own-data/sumber/cawangan-rasmi.json
 ```
 
-Skrip ini membaca waktu KFC, McDonald's, Burger King, Nando's, Pizza Hut, 4Fingers dan Five
-Guys daripada All The Places (CC0, dikumpul dari laman rasmi rangkaian), serta terus dari
-laman Tealive dan Coffee Bean. Tiada data Google. Ia hanya membaca halaman yang dibenarkan
-oleh `robots.txt`; laman yang menolak bot (Starbucks, Domino's) tidak dibaca.
+Skrip ini membaca waktu daripada senarai rangkaian yang sama (`rangkaian.py`). Tiada data Google.
+Ia hanya membaca halaman yang dibenarkan oleh `robots.txt`. Sesetengah rangkaian tidak menerbitkan
+waktu: CHAGEE, Bask Bear, Big Apple, Sushi King, Dunkin', Richiamo, FamilyMart dan Gong Cha.
 
 Hasilnya `waktu-kedai.json` untuk dimuat dan `waktu-kedai.csv` untuk disemak dengan mata:
 setiap baris menunjukkan kedai kita di sebelah cawangan rasmi yang dipadankan. Padanan yang
@@ -179,10 +210,11 @@ Waktu berubah dari semasa ke semasa, jadi ulang langkah ini setiap beberapa bula
 ```bash
 node --test own-data/test/semak-kedai.test.mjs own-data/test/waktu-kedai.test.mjs
 python3 own-data/test/ambil_waktu_test.py
+python3 own-data/test/ambil_cawangan_test.py   # perlu pyarrow, numpy dan scipy
 ```
 
-`place_import_and_search.sql`, `open_sources.sql`, `nearby.sql` dan `hours.sql` dalam
-`own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
+`place_import_and_search.sql`, `open_sources.sql`, `official_branches.sql`, `nearby.sql` dan
+`hours.sql` dalam `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
 
 ## Terbitkan aplikasi dengan peta dihidupkan
 
