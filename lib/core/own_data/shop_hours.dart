@@ -11,14 +11,13 @@ const dayMinutes = 1440;
 class ShopHours {
   const ShopHours({
     required this.days,
-    required this.confirmed,
+    required this.origin,
     required this.answers,
   });
 
   final List<List<OpenSpan>?> days;
 
-  /// Ditetapkan oleh MakanMana, bukan daripada jawapan pengguna.
-  final bool confirmed;
+  final HoursOrigin origin;
 
   /// Berapa orang sudah menjawab, termasuk yang belum sepadan.
   final int answers;
@@ -29,16 +28,16 @@ class ShopHours {
     Never invalid() =>
         throw const OwnDataException(OwnDataProblem.invalidResponse);
     final hours = row['hours'],
-        origin = row['origin'],
+        origin = HoursOrigin.values.asNameMap()[row['origin']],
         answers = row['answers'];
     if (hours is! List ||
         hours.length != 7 ||
-        !['community', 'makanmana'].contains(origin) ||
+        origin == null ||
         answers is! int) {
       invalid();
     }
     return ShopHours(
-      confirmed: origin == 'makanmana',
+      origin: origin,
       answers: answers,
       days: [
         for (final day in hours)
@@ -105,6 +104,9 @@ class ShopHours {
     return (state: ShopState.closed, time: null, day: null);
   }
 }
+
+/// Daripada siapa: jawapan pengguna, laman rasmi kedai, atau disemak MakanMana.
+enum HoursOrigin { community, website, makanmana }
 
 enum ShopState { open, closed, unknown }
 

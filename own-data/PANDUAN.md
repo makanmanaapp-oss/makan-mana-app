@@ -115,14 +115,17 @@ Muat naik keluaran baharu beberapa bulan sekali; keputusan anda dikekalkan.
 
 ## Waktu kedai
 
-Data terbuka tidak membawa waktu operasi, jadi pengguna yang mengisinya. Pada halaman
+Data terbuka tidak membawa waktu operasi. Waktu awal bagi beberapa rangkaian besar diambil
+dari laman rasmi mereka (lihat bawah), dan pengguna mengisi yang lain. Pada halaman
 kedai ada butang **Tambah waktu kedai** (perlu log masuk). Peraturannya:
 
 - Waktu sesuatu hari dipaparkan hanya apabila **dua orang berbeza** memberi jawapan yang
   sama tepat. Sebelum itu aplikasi hanya menyebut bilangan orang yang sudah menjawab.
 - Jika jawapan berubah, yang paling ramai dipilih; jika seri, yang terbaharu.
 - Satu orang satu undi bagi setiap kedai (boleh diubah), dan paling banyak 30 kedai sehari.
-- Waktu yang ditetapkan oleh admin mengatasi undian. Waktu kedai yang diterbitkan dari
+- Waktu dari laman rasmi mengisi hari yang belum dipersetujui pengguna. Jika dua orang
+  memberi jawapan lain yang sama, jawapan mereka menggantikannya.
+- Waktu yang ditetapkan oleh admin mengatasi kedua-duanya. Waktu kedai yang diterbitkan dari
   Control Center turut dibawa masuk, bersama undian kedai sumber yang digantikannya.
 
 Undian ada dalam `own_data_private.hours_votes` (tidak boleh dibaca umum; akaun disimpan
@@ -134,7 +137,7 @@ Kelulusan admin belum ada halaman dalam Control Center. Buat masa ini, dalam SQL
 Supabase:
 
 ```sql
--- Kedai yang ada jawapan tetapi belum cukup sepadan
+-- Kedai yang ada jawapan tetapi belum cukup sepadan, atau berbeza daripada laman rasmi
 select * from public.own_data_hours_review_v1();
 
 -- Tetapkan waktu: tujuh hari bermula Isnin, minit dari tengah malam.
@@ -147,10 +150,35 @@ Hantar `null` sebagai waktu untuk kembali kepada undian pengguna.
 
 Pusingan dan cadangan belum menggunakan waktu ini: kedai yang tutup masih boleh dicadangkan.
 
+### Waktu dari laman rasmi rangkaian
+
+```bash
+python3 own-data/sources/ambil_waktu.py --kedai own-data/sumber/sumber-kedai.json --keluar own-data/sumber
+```
+
+Skrip ini membaca waktu KFC, McDonald's, Burger King, Nando's, Pizza Hut, 4Fingers dan Five
+Guys daripada All The Places (CC0, dikumpul dari laman rasmi rangkaian), serta terus dari
+laman Tealive dan Coffee Bean. Tiada data Google. Ia hanya membaca halaman yang dibenarkan
+oleh `robots.txt`; laman yang menolak bot (Starbucks, Domino's) tidak dibaca.
+
+Hasilnya `waktu-kedai.json` untuk dimuat dan `waktu-kedai.csv` untuk disemak dengan mata:
+setiap baris menunjukkan kedai kita di sebelah cawangan rasmi yang dipadankan. Padanan yang
+meragukan dan waktu yang pelik (buka kurang enam jam, atau mulai tengah hari) ditinggalkan.
+
+Untuk memuatkannya, hantar senarai `places` kepada fungsi ini dengan akaun `service_role`
+atau dalam SQL Editor. Fail baharu menggantikan waktu lama dari laman yang sama:
+
+```sql
+select public.own_data_hours_load_v1('[{"id":"src-...","hours":[...],"source":"kfc.com.my"}]');
+```
+
+Waktu berubah dari semasa ke semasa, jadi ulang langkah ini setiap beberapa bulan.
+
 ## Ujian
 
 ```bash
 node --test own-data/test/semak-kedai.test.mjs own-data/test/waktu-kedai.test.mjs
+python3 own-data/test/ambil_waktu_test.py
 ```
 
 `place_import_and_search.sql`, `open_sources.sql`, `nearby.sql` dan `hours.sql` dalam

@@ -170,7 +170,11 @@ class _ShopHoursPanelState extends ConsumerState<ShopHoursPanel> {
           Padding(
             padding: const EdgeInsets.only(left: 30),
             child: Text(
-              l.t(hours.confirmed ? 'hoursFromTeam' : 'hoursFromPeople'),
+              l.t(switch (hours.origin) {
+                HoursOrigin.community => 'hoursFromPeople',
+                HoursOrigin.website => 'hoursFromSite',
+                HoursOrigin.makanmana => 'hoursFromTeam',
+              }),
               style: small,
             ),
           ),

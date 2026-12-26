@@ -19,6 +19,7 @@ class ShopHoursStrings {
     'hoursDayAll': '24 jam',
     'hoursDayUnknown': 'Tidak pasti',
     'hoursFromPeople': 'Menurut pengguna MakanMana. Cuti umum mungkin berbeza.',
+    'hoursFromSite': 'Dari laman rasmi kedai. Cuti umum mungkin berbeza.',
     'hoursFromTeam': 'Disemak oleh MakanMana. Cuti umum mungkin berbeza.',
     'hoursAdd': 'Tambah waktu kedai',
     'hoursFix': 'Betulkan waktu',
@@ -67,6 +68,8 @@ class ShopHoursStrings {
     'hoursDayAll': '24 hours',
     'hoursDayUnknown': 'Not known',
     'hoursFromPeople': 'From MakanMana users. Public holidays may differ.',
+    'hoursFromSite':
+        'From the shop’s official website. Public holidays may differ.',
     'hoursFromTeam': 'Checked by MakanMana. Public holidays may differ.',
     'hoursAdd': 'Add opening hours',
     'hoursFix': 'Correct the hours',
@@ -113,6 +116,7 @@ class ShopHoursStrings {
     'hoursDayAll': '24 小时',
     'hoursDayUnknown': '不确定',
     'hoursFromPeople': '来自 MakanMana 用户。公共假期可能不同。',
+    'hoursFromSite': '来自店家官网。公共假期可能不同。',
     'hoursFromTeam': '由 MakanMana 核实。公共假期可能不同。',
     'hoursAdd': '添加营业时间',
     'hoursFix': '更正时间',
@@ -160,6 +164,8 @@ class ShopHoursStrings {
     'hoursDayUnknown': 'தெரியவில்லை',
     'hoursFromPeople':
         'MakanMana பயனர்களிடமிருந்து. பொது விடுமுறைகளில் மாறலாம்.',
+    'hoursFromSite':
+        'கடையின் அதிகாரப்பூர்வ தளத்திலிருந்து. பொது விடுமுறைகளில் மாறலாம்.',
     'hoursFromTeam': 'MakanMana சரிபார்த்தது. பொது விடுமுறைகளில் மாறலாம்.',
     'hoursAdd': 'நேரத்தைச் சேர்',
     'hoursFix': 'நேரத்தைத் திருத்து',

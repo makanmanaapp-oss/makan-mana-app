@@ -326,7 +326,7 @@ void main() {
     //   merentas 4 bahasa.
     // Waktu kedai: +43 kunci (panel, borang, nama hari dan mesej ralat), dan
     //   -1 (ownMapHours, diganti oleh panel itu) merentas 4 bahasa.
-    expect(msKeys, hasLength(2018));
+    expect(msKeys, hasLength(2019));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {

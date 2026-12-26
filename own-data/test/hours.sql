@@ -60,8 +60,35 @@ select pg_temp.ok((select hours=pg_temp.week('[]') and origin='community' from p
 select pg_temp.fails($q$select public.own_data_hours_set_v1('00000000-0000-4000-8000-000000000009',pg_temp.id(2),null)$q$,'admin');
 select pg_temp.ok((select count(*)=2 from public.audit_logs where action='own_data_hours.set'),'audited');
 
+-- Hours from a chain's own website.
+create function pg_temp.site(n integer,h jsonb,src text default 'kfc.com.my') returns jsonb language sql as $$ select jsonb_build_object('id',pg_temp.id(n),'hours',h,'source',src) $$;
+select pg_temp.ok(public.own_data_hours_load_v1(jsonb_build_array(pg_temp.site(40,pg_temp.week('[[600,1320]]')),pg_temp.site(41,pg_temp.week('[[600,1320]]','null')),
+  pg_temp.site(42,pg_temp.week('[[0,1440]]'),'mcdonalds.com.my'),pg_temp.site(3,pg_temp.week('[[540,1380]]')),pg_temp.site(1,pg_temp.week('[[540,1380]]')),
+  jsonb_build_object('id','src-tiada','hours',pg_temp.week('[]'),'source','kfc.com.my')))='{"rows":6,"loaded":5,"removed":0}','website hours load, unknown shops do not');
+select pg_temp.ok((select hours=pg_temp.week('[[600,1320]]') and origin='website' and answers=0 from public.own_data_hours_v1(array[pg_temp.id(40)])),'shown at once, and says so');
+select pg_temp.ok((select hours=pg_temp.week('[[1080,1560]]') and origin='community' and answers=5 from public.own_data_hours_v1(array[pg_temp.id(1)])),'people who agree win over the website');
+select pg_temp.ok((select hours=pg_temp.week('[[540,1380]]') and origin='website' and answers=1 from public.own_data_hours_v1(array[pg_temp.id(3)])),'one person alone does not');
+select pg_temp.vote('a',40,pg_temp.week('null','[]'));
+select pg_temp.ok((select count(*)=1 from public.own_data_hours_review_v1(true,100) where place_id=pg_temp.id(40)),'admin sees a disagreement with the website');
+select pg_temp.vote('b',40,pg_temp.week('[[600,1320]]','[]'));
+select pg_temp.ok((select hours=pg_temp.week('[[600,1320]]','[]') and origin='community' and answers=2 from public.own_data_hours_v1(array[pg_temp.id(40)])),'two people correct one day, the rest stays');
+select public.own_data_hours_set_v1('00000000-0000-4000-8000-000000000001',pg_temp.id(42),pg_temp.week('[]'));
+select pg_temp.ok(public.own_data_hours_load_v1(jsonb_build_array(pg_temp.site(42,pg_temp.week('[[480,960]]'),'mcdonalds.com.my')))='{"rows":1,"loaded":1,"removed":0}','another website is left alone');
+select pg_temp.ok((select hours=pg_temp.week('[]') and origin='makanmana' from public.own_data_hours_v1(array[pg_temp.id(42)])),'an admin answer stays over the website');
+select public.own_data_hours_set_v1('00000000-0000-4000-8000-000000000001',pg_temp.id(42),null);
+select pg_temp.ok((select hours=pg_temp.week('[[480,960]]') and origin='website' from public.own_data_hours_v1(array[pg_temp.id(42)])),'and can be handed back to the website');
+select pg_temp.ok(public.own_data_hours_load_v1(jsonb_build_array(pg_temp.site(40,pg_temp.week('[[660,1320]]')),pg_temp.site(1,pg_temp.week('[[540,1380]]')),pg_temp.site(98,pg_temp.week('[[660,1320]]'))))
+  ='{"rows":3,"loaded":3,"removed":2}','a newer file replaces the old one');
+select pg_temp.ok(pg_temp.shown(pg_temp.id(41)) is null and pg_temp.shown(pg_temp.id(3))=pg_temp.week('null')
+  and pg_temp.shown(pg_temp.id(40))=pg_temp.week('[[660,1320]]','[]'),'gone from the website, gone here; answers remain');
+select pg_temp.fails(format('select public.own_data_hours_load_v1(%L)',x),'hours_invalid') from unnest(array['{}','[]','[1]','[{"id":"src-x","source":"kfc.com.my"}]',
+  '[{"id":"src-x","source":"kfc.com.my","hours":[null,null,null,null,null,null,null]}]','[{"id":1,"source":"kfc.com.my","hours":[[],[],[],[],[],[],[]]}]']) x;
+
 set local role anon;
-select pg_temp.ok((select count(*)=2 from public.own_data_hours_v1(array[pg_temp.id(1),pg_temp.id(2),pg_temp.id(98)])),'the public reads the result');
+select pg_temp.fails('select count(*) from own_data_private.hours_sources','permission denied');
+select pg_temp.fails($q$select public.own_data_hours_load_v1('[]')$q$,'permission denied');
+select pg_temp.fails($q$select own_data_private.hours_place('x')$q$,'permission denied');
+select pg_temp.ok((select count(*)=2 from public.own_data_hours_v1(array[pg_temp.id(1),pg_temp.id(2),pg_temp.id(97)])),'the public reads the result');
 select pg_temp.fails('select count(*) from own_data_private.hours_votes','permission denied');
 select pg_temp.fails('insert into public.own_data_hours values(''x'',''[[],[],[],[],[],[],[]]'',''makanmana'',1,now())','permission denied');
 select pg_temp.fails($q$select public.own_data_hours_submit_v1('a','x','[]')$q$,'permission denied');
@@ -88,4 +115,8 @@ select pg_temp.publish(1,'{}'),pg_temp.publish(2,'{"monday":{"closed":false,"all
 select pg_temp.ok((select hours=pg_temp.week('[[1080,1560]]') and origin='community' and answers=5 from public.own_data_hours_v1(array['CCM-000000000001'])),'answers follow the shop');
 select pg_temp.ok((select hours->0='[[0,1440]]' and hours->1='null' and origin='makanmana' and answers=2
   from public.own_data_hours_v1(array['CCM-000000000002'])),'registry hours come along');
+select pg_temp.publish(98,'{}');
+select pg_temp.ok((select hours=pg_temp.week('[[660,1320]]') and origin='website' from public.own_data_hours_v1(array['CCM-000000000098'])),'website hours follow the shop');
+select pg_temp.ok(public.own_data_hours_load_v1(jsonb_build_array(pg_temp.site(98,pg_temp.week('[[600,1380]]')),pg_temp.site(40,pg_temp.week('[[660,1320]]'))))->>'loaded'='2'
+  and pg_temp.shown('CCM-000000000098')=pg_temp.week('[[600,1380]]') and pg_temp.shown('CCM-000000000001')=pg_temp.week('[[1080,1560]]'),'and a later file reaches the reviewed shop');
 rollback;

@@ -110,16 +110,35 @@ void main() {
       expect(h.at(_my(30, 23)), (state: ShopState.open, time: 120, day: 2));
       // Khamis 01:59 masih buka dari malam Rabu; 02:00 tutup, Jumaat tidak pasti.
       expect(h.at(_my(31, 1, 59)), (state: ShopState.open, time: 120, day: 3));
-      expect(h.at(_my(31, 2)), (state: ShopState.closed, time: null, day: null));
+      expect(
+          h.at(_my(31, 2)), (state: ShopState.closed, time: null, day: null));
       expect(h.at(_my(25, 12)).state, ShopState.unknown);
       expect(h.at(_my(26, 12)), (state: ShopState.open, time: null, day: 5));
     });
 
     test('odd rows are refused', () {
       for (final days in [
-        [], _week('x'), _week([1]), _week([[600]]), _week([[600, 600]]),
-        _week([[-1, 5]]), _week([[1440, 1500]]), _week([[0, 1441]]),
-        _week([['a', 'b']]),
+        [],
+        _week('x'),
+        _week([1]),
+        _week([
+          [600]
+        ]),
+        _week([
+          [600, 600]
+        ]),
+        _week([
+          [-1, 5]
+        ]),
+        _week([
+          [1440, 1500]
+        ]),
+        _week([
+          [0, 1441]
+        ]),
+        _week([
+          ['a', 'b']
+        ]),
       ]) {
         expect(() => _hours(days), throwsA(isA<OwnDataException>()),
             reason: '$days');
@@ -169,8 +188,8 @@ void main() {
 
     test('guests send nothing; server refusals are told apart', () async {
       final s = _Server();
-      Future<void> fails(Future<String?> Function() token,
-              ShopHoursProblem problem) =>
+      Future<void> fails(
+              Future<String?> Function() token, ShopHoursProblem problem) =>
           expectLater(
               ShopHoursRepository(_on, s.client, token)
                   .submit('src-A', List.filled(7, const [])),
@@ -278,6 +297,31 @@ void main() {
       expect(find.text('Closed'), findsNWidgets(6));
     });
 
+    testWidgets('hours from the shop’s website say so, in every language',
+        (t) async {
+      for (final (language, text) in [
+        ('ms', 'Dari laman rasmi kedai'),
+        ('en', 'From the shop’s official website'),
+        ('zh', '来自店家官网'),
+        ('ta', 'அதிகாரப்பூர்வ தளத்திலிருந்து'),
+      ]) {
+        final s = _Server(rows: [
+          _row(
+              _week([
+                [600, 1320]
+              ]),
+              origin: 'website',
+              answers: 0)
+        ]);
+        await pump(
+            t,
+            host(KeyedSubtree(key: ValueKey(language), child: panel()), s,
+                language: language));
+        expect(find.textContaining(text), findsOneWidget, reason: language);
+        expect(find.byKey(const Key('shop-hours-fill')), findsOneWidget);
+      }
+    });
+
     testWidgets('a temporarily closed shop is never called open', (t) async {
       final s = _Server(rows: [
         _row(_week([
@@ -320,8 +364,7 @@ void main() {
 
     Future<void> choose(WidgetTester t, String field, String text) async {
       final f = find.byWidgetPredicate((w) =>
-          w is DropdownButtonFormField<int> &&
-          '${w.key}'.contains(field));
+          w is DropdownButtonFormField<int> && '${w.key}'.contains(field));
       await t.ensureVisible(f);
       await t.tap(f);
       await _settle(t);
@@ -432,11 +475,12 @@ void main() {
           const RestaurantDetailScreen(placeId: 'src-A'),
           server,
           more: [
-            ownDataRepositoryProvider.overrideWithValue(
-                FakeOwnDataRepository()..onDetail = (id) async => ownSource(id)),
+            ownDataRepositoryProvider.overrideWithValue(FakeOwnDataRepository()
+              ..onDetail = (id) async => ownSource(id)),
           ],
         );
-    tearDown(() => RestaurantDetailFlags.canonicalRestaurantDetailEnabled = false);
+    tearDown(
+        () => RestaurantDetailFlags.canonicalRestaurantDetailEnabled = false);
 
     testWidgets('map details', (t) async {
       await pump(
