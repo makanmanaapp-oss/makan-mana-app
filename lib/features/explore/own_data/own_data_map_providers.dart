@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import '../../../core/own_data/own_data_place.dart';
@@ -10,6 +11,14 @@ import 'own_data_native_map.dart';
 
 final ownDataSettingsProvider = Provider<OwnDataSettings>(
   (ref) => const OwnDataSettings.environment(),
+);
+
+/// Bukti log masuk semasa, dihantar hanya apabila pengguna mengisi sesuatu.
+/// Null jika tetamu.
+final ownDataIdTokenProvider = Provider<Future<String?> Function()>(
+  (ref) => () async => ref.read(firebaseReadyProvider)
+      ? FirebaseAuth.instance.currentUser?.getIdToken()
+      : null,
 );
 final ownDataRepositoryProvider = Provider.autoDispose<OwnDataRepository>((
   ref,

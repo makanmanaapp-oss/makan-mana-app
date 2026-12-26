@@ -6,6 +6,8 @@ import '../../../app/localization/app_localizations.dart';
 import '../../../core/own_data/own_data_place.dart';
 import '../../../core/providers.dart';
 import '../../../core/utils/place_display_format.dart';
+import '../../add_shop/add_shop_screen.dart';
+import '../../add_shop/shop_pin_map.dart' show ShopPinMap;
 import '../../saved_places/saved_places_screen.dart';
 import 'own_data_areas.dart';
 import 'own_data_map_providers.dart';
@@ -94,6 +96,29 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
             (lng + .05).clamp(-180.0, 180.0).toDouble(),
           ),
         );
+  }
+
+  /// Bermula di tempat yang sedang dilihat jika peta sudah cukup dekat.
+  void _addShop() {
+    final b = ref.read(ownDataMapControllerProvider).viewport;
+    final close = !_mapFailed &&
+        b != null &&
+        b.valid &&
+        b.north - b.south <= ShopPinMap.tightest * 2;
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => AddShopScreen(
+            start: close
+                ? (
+                    latitude: (b.north + b.south) / 2,
+                    longitude: (b.east + b.west) / 2,
+                  )
+                : null,
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _tapped(List<String> ids) async {
@@ -409,6 +434,12 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                                 _gpsBusy ? null : () => unawaited(_locate()),
                             icon: const Icon(Icons.my_location),
                             label: Text(l.t('ownMapLocation')),
+                          ),
+                          OutlinedButton.icon(
+                            key: const Key('own-data-add'),
+                            onPressed: _addShop,
+                            icon: const Icon(Icons.add_business_outlined),
+                            label: Text(l.t('addShopTitle')),
                           ),
                         ],
                       ),

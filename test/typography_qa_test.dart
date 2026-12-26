@@ -328,7 +328,9 @@ void main() {
     //   -1 (ownMapHours, diganti oleh panel itu) merentas 4 bahasa.
     // Tengah malam: +12 kunci (tajuk, pengenalan, bukti waktu, kiraan, kosong,
     //   lokasi, bantuan dan nota peta) merentas 4 bahasa.
-    expect(msKeys, hasLength(2031));
+    // Tambah kedai: +52 kunci (borang, kiriman saya dan kelulusan) merentas
+    //   4 bahasa.
+    expect(msKeys, hasLength(2083));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {

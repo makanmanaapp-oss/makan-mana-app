@@ -17,7 +17,11 @@ class ShopHoursForm extends ConsumerStatefulWidget {
     required this.placeName,
     this.current,
   });
-  final String placeId, placeName;
+
+  /// Null untuk kedai yang belum ada: tiada apa dihantar, jawapan dipulangkan
+  /// kepada pemanggil.
+  final String? placeId;
+  final String placeName;
   final ShopHours? current;
 
   @override
@@ -52,13 +56,18 @@ class _ShopHoursFormState extends ConsumerState<ShopHoursForm> {
   }
 
   Future<void> _send() async {
+    final placeId = widget.placeId;
+    if (placeId == null) {
+      _apply();
+      return Navigator.of(context).pop(_days);
+    }
     setState(() {
       _apply();
       _busy = true;
       _problem = null;
     });
     try {
-      await ref.read(shopHoursRepositoryProvider).submit(widget.placeId, _days);
+      await ref.read(shopHoursRepositoryProvider).submit(placeId, _days);
       if (mounted) Navigator.of(context).pop(true);
     } on ShopHoursException catch (e) {
       if (mounted) setState(() => _problem = e.problem);
@@ -110,7 +119,8 @@ class _ShopHoursFormState extends ConsumerState<ShopHoursForm> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(l.t('hoursPanelTitle'), style: theme.textTheme.titleLarge),
-          Text(widget.placeName, style: theme.textTheme.titleMedium),
+          if (widget.placeName.isNotEmpty)
+            Text(widget.placeName, style: theme.textTheme.titleMedium),
           const SizedBox(height: 4),
           Text(l.t('hoursFormHint'), style: theme.textTheme.bodySmall),
           const SizedBox(height: 16),
@@ -237,7 +247,8 @@ class _ShopHoursFormState extends ConsumerState<ShopHoursForm> {
                     dimension: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(l.t('hoursSend')),
+                : Text(l.t(
+                    widget.placeId == null ? 'addShopUseHours' : 'hoursSend')),
           ),
         ],
       ),

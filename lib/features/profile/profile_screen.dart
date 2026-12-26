@@ -7,6 +7,8 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/makan_avatar.dart';
+import '../explore/own_data/own_data_map_providers.dart'
+    show ownDataSettingsProvider;
 import '../home/home_palette.dart';
 import '../paywall/coupon_status.dart';
 import '../place_corrections/place_correction_flags.dart';
@@ -115,6 +117,10 @@ class ProfileScreen extends ConsumerWidget {
           () => context.push(RoutePaths.settings)),
       _MenuItem(Icons.help_outline, l.t('helpLabel'),
           () => context.push('/help')),
+      // Hanya apabila kedai datang dari pangkalan data sendiri.
+      if (ref.watch(ownDataSettingsProvider).configured)
+        _MenuItem(Icons.add_business_outlined, l.t('addShopTitle'),
+            () => context.push(RoutePaths.addShop)),
       // PART 1 Phase 1.11: sejarah laporan (flag OFF = tiada tile).
       if (PlaceCorrectionFlags.placeCorrectionEnabled)
         _MenuItem(Icons.flag_outlined, l.t('reportMySubmissions'),

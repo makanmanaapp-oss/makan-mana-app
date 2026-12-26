@@ -272,10 +272,39 @@ select public.own_data_hours_load_v1('[{"id":"src-...","hours":[...],"source":"k
 
 Waktu berubah dari semasa ke semasa, jadi ulang langkah ini setiap beberapa bulan.
 
+## Tambah kedai
+
+Pengguna dan runner menghantar gerai atau kedai yang belum ada, dan anda meluluskannya sebelum
+ia dipaparkan. Butangnya ada di peta, di skrin **Tengah malam** dan dalam **Profil** (perlu log masuk).
+Pengguna menggerakkan peta hingga pin tepat, kemudian mengisi nama dan jenis kedai. Alamat dan
+waktu tidak wajib.
+
+**Siapa yang meluluskan:** akaun `owner` atau `admin` yang aktif dalam `admin_profiles`. Log masuk ke
+aplikasi dengan **e-mel yang sama** seperti Control Center, dan e-mel itu mesti sudah disahkan (log masuk
+Google memang begitu). Di skrin **Tambah kedai** akan muncul baris "kedai menunggu kelulusan anda".
+
+- **Luluskan**: kedai terus dipaparkan, dilabel "Belum disahkan". Waktu yang dihantar bersamanya
+  turut diterima sebagai waktu yang ditetapkan admin.
+- **Tolak** dengan sebab: sudah ada, tidak dijumpai, atau maklumat salah. Penghantar nampak sebabnya.
+- **Buat asal** mengembalikan kedai ke senarai menunggu.
+- Kedai yang dihantar oleh admin sendiri terus dipaparkan.
+- Kedai dengan nama sama dalam jarak 300 m dianggap sudah ada. Satu orang paling banyak 60 kedai
+  sehari, dan akaun yang digantung tidak boleh menghantar.
+
+Kiriman ada dalam `own_data_private.shop_submissions` (tidak boleh dibaca umum; akaun disimpan
+sebagai cincangan). Kedai yang lulus masuk ke `own_data_source_places` dengan ID `src-<ID kiriman>`,
+set data `pengguna` dan lesen `User-Submission`. Muatan data terbuka yang kemudian tidak akan
+menambah salinan kedua kedai itu.
+
+Untuk memasangnya pada projek lain: jalankan migrasi `20261231100000_own_data_add_shop.sql`,
+kemudian pasang fungsi Supabase `tambah-kedai` dengan `verify_jwt` dimatikan, kerana ia menyemak
+log masuk sendiri.
+
 ## Ujian
 
 ```bash
-node --test own-data/test/semak-kedai.test.mjs own-data/test/waktu-kedai.test.mjs
+node --test own-data/test/semak-kedai.test.mjs own-data/test/waktu-kedai.test.mjs \
+  own-data/test/tambah-kedai.test.mjs
 python3 own-data/test/ambil_waktu_test.py
 python3 own-data/test/ambil_cawangan_test.py   # perlu pyarrow, numpy dan scipy
 python3 own-data/test/gerai_test.py
@@ -283,14 +312,14 @@ python3 own-data/test/ambil_senarai_test.py  # perlu pyarrow, numpy dan scipy
 ```
 
 `place_import_and_search.sql`, `open_sources.sql`, `official_branches.sql`, `nearby.sql`,
-`hours.sql` dan `midnight.sql` dalam `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
+`hours.sql`, `midnight.sql` dan `add_shop.sql` dalam `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
 
 ## Terbitkan aplikasi dengan peta dihidupkan
 
 Peta ini mati melainkan tetapannya diberi semasa membina aplikasi. Ikut bahagian
 "Keluaran dengan peta data sendiri" dalam `scripts/release_provenance/README.md`.
 Kedai sumber bagi Selangor, Negeri Sembilan, Terengganu dan Kelantan sudah dimuat dan ditunjukkan
-dalam pangkalan data sebenar sejak 26 Disember 2026 (64,955 kedai dipapar, migrasi `20261230100000` dipasang).
+dalam pangkalan data sebenar sejak 26 Disember 2026 (64,955 kedai dipapar, migrasi hingga `20261231100000` dipasang).
 Di negeri lain hanya cawangan ZUS dan McDonald's yang ada buat masa ini.
 
 Selain peta, aplikasi itu juga membaca kedai untuk Home, cadangan, pusingan, carian dan

@@ -6,6 +6,7 @@ import '../models/place_summary.dart';
 import '../core/constants/app_constants.dart';
 import '../core/entitlement/entitlement.dart';
 import '../core/events/event_types.dart';
+import '../features/add_shop/add_shop_screen.dart';
 import '../features/admin/admin_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/phone_login_screen.dart';
@@ -124,6 +125,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.night,
         builder: (context, state) => const NightScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.addShop,
+        builder: (context, state) => const AddShopScreen(),
       ),
       GoRoute(
         path: RoutePaths.suggestion,

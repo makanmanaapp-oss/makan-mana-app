@@ -20,8 +20,13 @@ const ownDataAreas = <(String, double, double)>[
 ];
 
 class OwnDataFocus {
-  const OwnDataFocus(this.latitude, this.longitude, this.revision);
-  final double latitude, longitude;
+  const OwnDataFocus(
+    this.latitude,
+    this.longitude,
+    this.revision, {
+    this.zoom = 14,
+  });
+  final double latitude, longitude, zoom;
   final int revision;
 }
 

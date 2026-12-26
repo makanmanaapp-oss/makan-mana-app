@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../../app/localization/app_localizations.dart';
 import '../../core/own_data/night_places.dart';
+import '../add_shop/add_shop_screen.dart';
 import '../explore/own_data/own_data_areas.dart';
 import '../explore/own_data/own_data_map_providers.dart';
 import '../explore/own_data/own_data_map_view.dart';
@@ -299,6 +300,18 @@ class _NightScreenState extends ConsumerState<NightScreen> {
                                 : () => unawaited(_load(more: true)),
                             child: Text(l.t('ownMapMore')),
                           ),
+                        TextButton.icon(
+                          key: const Key('night-add'),
+                          onPressed: () => unawaited(
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const AddShopScreen(),
+                              ),
+                            ),
+                          ),
+                          icon: const Icon(Icons.add_business_outlined),
+                          label: Text(l.t('addShopNight')),
+                        ),
                         if (_places.isNotEmpty) ...[
                           const SizedBox(height: 8),
                           Text(l.t('nightHelp'),

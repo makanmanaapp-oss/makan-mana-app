@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'place_card_strings.dart';
 import 'community_strings.dart';
 import 'correction_strings.dart';
+import 'add_shop_strings.dart';
 import 'app_check_error_strings.dart';
 import 'correction_error_strings.dart';
 import 'restaurant_detail_strings.dart';
@@ -144,6 +145,7 @@ class AppLocalizations {
       ...kSportStringsMs,
       ...OwnDataStrings.ms,
       ...ShopHoursStrings.ms,
+      ...AddShopStrings.ms,
       ...SavedPlacesStrings.ms,
       ...PriceCategoryStrings.ms,
       ...CommunityStrings.ms,
@@ -1574,6 +1576,7 @@ class AppLocalizations {
       ...kSportStringsEn,
       ...OwnDataStrings.en,
       ...ShopHoursStrings.en,
+      ...AddShopStrings.en,
       ...SavedPlacesStrings.en,
       ...PriceCategoryStrings.en,
       ...CommunityStrings.en,
@@ -2968,6 +2971,7 @@ class AppLocalizations {
       ...kSportStringsZh,
       ...OwnDataStrings.zh,
       ...ShopHoursStrings.zh,
+      ...AddShopStrings.zh,
       ...SavedPlacesStrings.zh,
       ...PriceCategoryStrings.zh,
       ...CommunityStrings.zh,
@@ -4289,6 +4293,7 @@ class AppLocalizations {
       ...kSportStringsTa,
       ...OwnDataStrings.ta,
       ...ShopHoursStrings.ta,
+      ...AddShopStrings.ta,
       ...SavedPlacesStrings.ta,
       ...PriceCategoryStrings.ta,
       ...CommunityStrings.ta,

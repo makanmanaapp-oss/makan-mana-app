@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -8,7 +7,7 @@ import '../../core/own_data/shop_hours.dart';
 import '../../core/own_data/shop_hours_repository.dart';
 import '../../core/providers.dart';
 import '../explore/own_data/own_data_map_providers.dart'
-    show ownDataSettingsProvider;
+    show ownDataIdTokenProvider, ownDataSettingsProvider;
 import 'shop_hours_form.dart';
 
 final shopHoursRepositoryProvider =
@@ -18,9 +17,7 @@ final shopHoursRepositoryProvider =
   return ShopHoursRepository(
     ref.watch(ownDataSettingsProvider),
     client,
-    () async => ref.read(firebaseReadyProvider)
-        ? FirebaseAuth.instance.currentUser?.getIdToken()
-        : null,
+    ref.watch(ownDataIdTokenProvider),
   );
 });
 

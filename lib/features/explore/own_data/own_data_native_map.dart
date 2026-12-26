@@ -53,7 +53,7 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
     if (map == null || p == null || !mounted || map.isDisposed) return;
     try {
       await map.animateCamera(
-        CameraUpdate.newLatLngZoom(LatLng(p.latitude, p.longitude), 14),
+        CameraUpdate.newLatLngZoom(LatLng(p.latitude, p.longitude), p.zoom),
       );
     } catch (_) {
       if (mounted && map == _map && p.revision == widget.view.focus?.revision) {
