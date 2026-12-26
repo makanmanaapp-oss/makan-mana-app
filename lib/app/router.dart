@@ -67,6 +67,7 @@ import '../features/wallet/wallet_screens.dart';
 import '../features/splash/splash_screen.dart';
 import '../features/suggestions/suggestion_screen.dart';
 import '../features/theme_picker/theme_picker_screen.dart';
+import '../features/night/night_screen.dart';
 import '../features/notifications/notification_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -119,6 +120,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ]),
         ],
+      ),
+      GoRoute(
+        path: RoutePaths.night,
+        builder: (context, state) => const NightScreen(),
       ),
       GoRoute(
         path: RoutePaths.suggestion,

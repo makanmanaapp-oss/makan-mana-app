@@ -7,6 +7,7 @@ import '../../../core/own_data/own_data_place.dart';
 import '../../../core/providers.dart';
 import '../../../core/utils/place_display_format.dart';
 import '../../saved_places/saved_places_screen.dart';
+import 'own_data_areas.dart';
 import 'own_data_map_providers.dart';
 import 'own_data_map_controller.dart';
 import 'own_data_map_view.dart';
@@ -316,11 +317,7 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                           border: const OutlineInputBorder(),
                         ),
                         onChanged: (value) => c.filtersChanged(
-                          OwnDataAreaFilters(
-                            term: value.trim(),
-                            priceRange: state.filters.priceRange,
-                            verifiedHalal: state.filters.verifiedHalal,
-                          ),
+                          state.filters.copyWith(term: value.trim()),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -354,11 +351,7 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                                 ),
                             ],
                             onChanged: (value) => c.filtersChanged(
-                              OwnDataAreaFilters(
-                                term: state.filters.term,
-                                priceRange: value,
-                                verifiedHalal: state.filters.verifiedHalal,
-                              ),
+                              state.filters.copyWith(priceRange: () => value),
                             ),
                           ),
                           FilterChip(
@@ -366,15 +359,24 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                             label: Text(l.t('ownMapVerifiedHalal')),
                             selected: state.filters.verifiedHalal,
                             onSelected: (value) => c.filtersChanged(
-                              OwnDataAreaFilters(
-                                term: state.filters.term,
-                                priceRange: state.filters.priceRange,
-                                verifiedHalal: value,
-                              ),
+                              state.filters.copyWith(verifiedHalal: value),
+                            ),
+                          ),
+                          FilterChip(
+                            key: const Key('own-data-night-filter'),
+                            label: Text(l.t('nightTitle')),
+                            selected: state.filters.night,
+                            onSelected: (value) => c.filtersChanged(
+                              state.filters.copyWith(night: value),
                             ),
                           ),
                         ],
                       ),
+                      if (state.filters.night)
+                        Text(
+                          l.t('nightMapNote'),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
@@ -415,6 +417,21 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ActionChip(
+                                key: const Key('own-data-area-all'),
+                                avatar:
+                                    const Icon(Icons.place_outlined, size: 18),
+                                label: Text(l.t('nightPickArea')),
+                                onPressed: () async {
+                                  final area = await pickOwnDataArea(context);
+                                  if (area != null && mounted) {
+                                    _goTo(area.$2, area.$3);
+                                  }
+                                },
+                              ),
+                            ),
                             for (final (name, lat, lng) in ownDataAreas)
                               Padding(
                                 padding: const EdgeInsets.only(right: 8),

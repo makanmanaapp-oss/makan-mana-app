@@ -31,6 +31,8 @@ import 'home_palette.dart';
 import '../notifications/notification_providers.dart';
 import '../../models/meal.dart';
 import '../../models/place_summary.dart';
+import '../explore/own_data/own_data_map_providers.dart'
+    show ownDataSettingsProvider;
 import '../fit/fit_widgets.dart';
 import '../reviews/rating_page.dart';
 import '../suggestions/suggestion_repository.dart';
@@ -975,6 +977,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
+                        // Kategori, bukan mood: buka senarai kedai malam.
+                        if (ref.watch(ownDataSettingsProvider)
+                            case final own when own.enabled && own.configured)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 10),
+                            child: _MoodTile(
+                              key: const Key('home-night'),
+                              label: l.t('nightTitle'),
+                              icon: MmIconType.midnight,
+                              selected: false,
+                              palette: palette,
+                              onTap: () => context.push(RoutePaths.night),
+                            ),
+                          ),
                         ...basicMoods.map((m) => Padding(
                               padding: const EdgeInsets.only(right: 10),
                               child: _MoodTile(
@@ -1621,6 +1637,7 @@ class _NearbyCard extends StatelessWidget {
 /// gelap + sempadan/bayang halus. Sasaran sentuh ≥48dp; label boleh 2 baris.
 class _MoodTile extends StatelessWidget {
   const _MoodTile({
+    super.key,
     required this.label,
     required this.icon,
     required this.selected,

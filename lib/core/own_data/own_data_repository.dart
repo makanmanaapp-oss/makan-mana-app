@@ -175,6 +175,7 @@ class HttpOwnDataRepository implements OwnDataRepository {
           if (filters.priceRange case final priceRange?)
             'p_price_range': priceRange.name,
           'p_verified_halal': filters.verifiedHalal,
+          if (filters.night) 'p_night': true,
         },
       },
     );

@@ -161,16 +161,34 @@ class OwnDataAreaFilters {
     this.term = '',
     this.priceRange,
     this.verifiedHalal = false,
+    this.night = false,
   });
 
   final String term;
   final OwnDataPriceRange? priceRange;
   final bool verifiedHalal;
 
+  /// Buka lepas tengah malam malam ini, atau biasanya begitu. Pelayan yang
+  /// menentukan; baris peta tidak menyebut sebabnya.
+  final bool night;
+
+  OwnDataAreaFilters copyWith({
+    String? term,
+    OwnDataPriceRange? Function()? priceRange,
+    bool? verifiedHalal,
+    bool? night,
+  }) =>
+      OwnDataAreaFilters(
+        term: term ?? this.term,
+        priceRange: priceRange == null ? this.priceRange : priceRange(),
+        verifiedHalal: verifiedHalal ?? this.verifiedHalal,
+        night: night ?? this.night,
+      );
+
   static const maxTermLength = 80;
   bool get validTerm => term.trim().runes.length <= maxTermLength;
   bool get active =>
-      term.trim().isNotEmpty || priceRange != null || verifiedHalal;
+      term.trim().isNotEmpty || priceRange != null || verifiedHalal || night;
 
   bool acceptsPublishedFlags(OwnDataPlace place) =>
       (priceRange == null || place.priceRange == priceRange!.name) &&
@@ -181,10 +199,11 @@ class OwnDataAreaFilters {
       other is OwnDataAreaFilters &&
       term == other.term &&
       priceRange == other.priceRange &&
-      verifiedHalal == other.verifiedHalal;
+      verifiedHalal == other.verifiedHalal &&
+      night == other.night;
 
   @override
-  int get hashCode => Object.hash(term, priceRange, verifiedHalal);
+  int get hashCode => Object.hash(term, priceRange, verifiedHalal, night);
 }
 
 abstract interface class OwnDataRepository {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ambil kedai makan daripada data terbuka Overture Maps bagi lima kawasan Selangor.
+"""Ambil kedai makan daripada data terbuka Overture Maps bagi Selangor, Negeri Sembilan, Terengganu dan Kelantan.
 
     pip install pyarrow requests numpy scipy
     python3 own-data/sources/ambil_overture.py --keluar own-data/sumber
@@ -8,7 +8,7 @@ Menghasilkan sumber-kedai.json (untuk dimuat naik di Control Center) dan
 sumber-kedai.csv (untuk dibaca). Tiada data Google. Lesen setiap rekod disimpan.
 Telefon dan e-mel sengaja tidak diambil: ramai peniaga kecil memakai nombor peribadi.
 """
-import argparse, collections, concurrent.futures, csv, io, json, os, re, sys, unicodedata
+import argparse, collections, concurrent.futures, csv, functools, io, json, os, re, sys, unicodedata
 
 import numpy as np
 import pyarrow as pa
@@ -17,27 +17,16 @@ import pyarrow.parquet as pq
 import requests
 from scipy.spatial import cKDTree
 
+from kawasan import BOX, OTHER, SAYS, STATE, outside, own_area, towns
+from malam import night
+from rangkaian import BRANDS
+
 BASE = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/"
-WEST, SOUTH, EAST, NORTH = 101.33, 2.90, 101.72, 3.33
 COLUMNS = ["id", "names", "taxonomy", "confidence", "addresses", "sources", "operating_status", "bbox"]
 LICENSES = {"CDLA-Permissive-2.0", "Apache-2.0", "CC0-1.0"}
+NEIGHBOUR = 20_000  # meter
 MIN_CONFIDENCE = 0.3  # Di bawah ini kebanyakannya kedai yang sudah tiada.
 
-AREA = {str(p): "Shah Alam" for p in range(40000, 41000)}
-AREA |= {"40170": "Setia Alam", "42300": "Puncak Alam", "42310": "Puncak Alam"}
-AREA |= {str(p): "Puchong" for p in range(47100, 47200)}
-AREA |= {str(p): "Petaling Jaya" for p in [*range(46000, 47000), 47300, 47301, 47307, 47308, 47400, 47410, 47800, 47810, 47820, 47830]}
-OTHER = "-"
-# Alamat yang menyebut tempat lain bermaksud lokasinya salah.
-ELSEWHERE = re.compile(r"\b(kuala lumpur|cheras|kajang|bangi|nilai|seremban|klang|kapar|rawang|gombak|ampang|setapak|kepong|"
-                       r"seri kembangan|serdang|cyberjaya|putrajaya|sepang|banting|johor|penang|pulau pinang|ipoh|perak|melaka|"
-                       r"kuantan|pahang|kelantan|terengganu|kedah|sabah|sarawak|kuching|singapore|batu caves|sungai buloh|"
-                       r"subang jaya|bandar sunway|usj)\b", re.I)
-SAME = re.compile(r"\b(shah alam|setia alam|puncak alam|puchong|petaling jaya|\bpj\b)\b", re.I)
-# Alamat yang menyebut kawasannya sendiri dipercayai walaupun poskodnya silap taip.
-SAYS = {"Shah Alam": re.compile(r"\bshah alam\b", re.I), "Setia Alam": re.compile(r"\bsetia (alam|city)\b", re.I),
-        "Puncak Alam": re.compile(r"\bpuncak alam\b", re.I), "Puchong": re.compile(r"\bpuchong\b", re.I),
-        "Petaling Jaya": re.compile(r"\b(petaling jaya|sunway pyramid|bandar sunway|pj[us] ?\d+)\b", re.I)}
 # Rangkaian makanan yang kadang-kadang dilabel "kedai runcit" atau tiada jenis dalam data asal.
 CHAIN = [(re.compile(rf"(the )?({p})\b(?! mart\b)", re.I), c) for p, c in [
     (r"zus coffee|(kopi )?kenangan( coffee)?|gigi coffee|richiamo( coffee)?|bask bear( coffee)?|luckin coffee|starbucks|coffee bean", "Kopi"),
@@ -51,8 +40,8 @@ DRINKS_ONLY = {"bar", "pub", "lounge", "wine_bar", "cocktail_bar", "beer_bar", "
                "champagne_bar", "tiki_bar", "piano_bar", "karaoke_bar", "internet_cafe", "candy_store"}
 NOT_A_SHOP = re.compile(r"\b(cater\w*|katering|kenduri|dropship\w*|sto[ck]kis\w*|supplier|pembekal|pemborong|wholesale\w*|distributor|"
                         r"frozen|sejuk ?beku|home ?made|home ?based|home ?baker|online|delivery|runner|agent|ejen|academy|akademi|"
-                        r"recipe|resepi|jobs?|jawatan|closed|tutup|moved|pindah|test|rental|sewa|equipment|machine|franchise|packaging|"
-                        r"food ?panda|grab ?food|hq|headquarters?|central kitchen|office|pejabat|warehouse|factory|kilang|perunding|consultant)\b", re.I)
+                        r"recipe|resepi|jobs?|jawatan|closed|tutup|moved|pindah|test|rental|sewa|equipment|machine|franchise|packaging|bazaa?r ramad\w*|"
+                        r"food ?panda|grab ?food|hq|headquarters?|central kitchen|office|pejabat|warehouse|factory|kilang|perunding|consultant|liquor)\b", re.I)
 BRAND_WORDS = re.compile(r"\b(secret recipe|pizza hut delivery)\b", re.I)  # Nama jenama, bukan tanda "bukan kedai".
 LABEL = {
     "restaurant": "Restoran", "malaysian_restaurant": "Masakan Malaysia", "chinese_restaurant": "Cina", "cantonese_restaurant": "Cina",
@@ -76,12 +65,12 @@ LABEL = {
 }
 # Nama lebih tepat daripada kategori asal bagi masakan tempatan.
 BY_NAME = [(re.compile(p, re.I), c) for p, c in [
-    (r"\b(tom ?yam|tomyum|siam)\b", "Thai"), (r"\b(mamak|nasi kandar|bistro maju)\b", "Mamak"), (r"\bkopitiam\b", "Kopitiam"),
+    (r"\b(tom ?yam|tomyum|siam)\b", "Thai"), (r"mamak|\bnasi kandar\b|\bmaju\b(?! jaya)", "Mamak"), (r"\bkopitiam\b", "Kopitiam"),
     (r"\b(roti canai|capati|tosai)\b", "Mamak"), (r"\b(penyet|geprek|gepuk|padang|bakso|lamongan)\b", "Indonesia"),
     (r"\b(mandy|mandi|arab|arabic|yemen|kabsah)\b", "Arab"), (r"\b(banana leaf|daun pisang|briyani|biryani)\b", "India"),
     (r"\b(char kue?y teow|kuey teow|mee|laksa|bihun|noodles?|pan ?mee|ban mian)\b", "Mi"),
     (r"\b(warung|warong|nasi lemak|nasi campur|nasi kukus|nasi kerabu|nasi berlauk|nasi ayam|asam pedas|ikan bakar|satay|sate|masakan melayu|"
-     r"masakan kampung|lauk|cendol|rojak|beriani)\b", "Masakan Malaysia")]]
+     r"masakan kampung|lauk|cendol|rojak|beriani)\b", "Masakan Malaysia"), (r"burger(?! king)", "Burger"), (r"\blok[ -]?lok\b|碌碌", "Lok-lok")]]
 
 
 class Remote(io.RawIOBase):
@@ -130,12 +119,12 @@ def part(key):
     wanted = []
     for g in range(f.metadata.num_row_groups):
         s = {n: f.metadata.row_group(g).column(index["bbox." + n]).statistics for n in ("xmin", "xmax", "ymin", "ymax")}
-        if s["xmax"].max >= WEST and s["xmin"].min <= EAST and s["ymax"].max >= SOUTH and s["ymin"].min <= NORTH: wanted.append(g)
+        if any(s["xmax"].max >= w and s["xmin"].min <= e and s["ymax"].max >= b and s["ymin"].min <= n for w, b, e, n in BOX.values()): wanted.append(g)
     if not wanted: return None
     t = f.read_row_groups(wanted, columns=COLUMNS)
     x, y = (pc.struct_field(t["bbox"], n) for n in ("xmin", "ymin"))
-    inside = [pc.greater_equal(x, WEST), pc.less_equal(x, EAST), pc.greater_equal(y, SOUTH), pc.less_equal(y, NORTH)]
-    return t.filter(pc.and_(pc.and_(inside[0], inside[1]), pc.and_(inside[2], inside[3])))
+    inside = [pc.and_(pc.and_(pc.greater_equal(x, w), pc.less_equal(x, e)), pc.and_(pc.greater_equal(y, b), pc.less_equal(y, n))) for w, b, e, n in BOX.values()]
+    return t.filter(functools.reduce(pc.or_, inside))
 
 
 def download(release):
@@ -158,7 +147,7 @@ def build(rows, release):
     """Kembalikan (kedai, kiraan sebab dibuang)."""
     why = collections.Counter()
     xy = np.array([(r["bbox"]["xmin"], r["bbox"]["ymin"]) for r in rows])
-    flat = xy * [111.0, 111.2] * 1000  # meter; kawasan ini hampir di Khatulistiwa
+    flat = xy * [111.0, 111.2] * 1000  # meter; keempat-empat negeri hampir di Khatulistiwa
 
     def postcode(r):
         a = (r["addresses"] or [{}])[0]
@@ -166,11 +155,17 @@ def build(rows, release):
         return m and m[0]
 
     codes = [postcode(r) for r in rows]
-    known = [i for i, c in enumerate(codes) if c]
-    label = [AREA.get(codes[i], OTHER) for i in known]
+    own = [own_area((r["addresses"] or [{}])[0], c) for r, c in zip(rows, codes)]
+    known = [i for i, o in enumerate(own) if o]
+    label = [own[i] for i in known]
     # Kawasan ditentukan oleh poskod 15 tempat berdekatan, bukan satu alamat yang mungkin silap.
     _, near = cKDTree(flat[known]).query(flat, k=15)
     spots = collections.Counter(map(tuple, np.round(xy, 5)))
+    members = collections.defaultdict(list)
+    for i, t in zip(known, label): members[t].append(i)
+    middle = {t: np.median(flat[members[t]], axis=0) if t in members else np.array([np.inf, np.inf]) for t in STATE}
+
+    away = lambda i, town: np.hypot(*(flat[i] - middle[town]))
 
     kept = []
     for i, r in enumerate(rows):
@@ -178,12 +173,14 @@ def build(rows, release):
         kind = ((r["taxonomy"] or {}).get("hierarchy") or [""])[0]
         chain = next((c for p, c in CHAIN if p.match(clean(r["names"]["primary"]))), None) if kind in ("", "shopping") else None
         if kind != "food_and_drink" and not chain: continue
-        area, votes = collections.Counter(label[n] for n in near[i]).most_common(1)[0]
+        if ((r["addresses"] or [{}])[0].get("country") or "MY") != "MY": continue
+        around = collections.Counter(label[n] for n in near[i])
+        area = around.most_common(1)[0][0]
         if area == OTHER: continue
         why["dalam kawasan"] += 1
         a = (r["addresses"] or [{}])[0]
         name, address = clean(r["names"]["primary"]), clean(a.get("freeform"))
-        text = f"{address} {a.get('locality') or ''}"
+        text = f"{address}, {a.get('locality') or ''}"  # Koma: jangan baca pekan sebagai sambungan nama jalan.
         licenses = sorted({s["license"] for s in r["sources"] if s.get("license")})
         if tax in DRINKS_ONLY: why["bar/bukan tempat makan"] += 1; continue
         if r["confidence"] < MIN_CONFIDENCE: why["keyakinan terlalu rendah"] += 1; continue
@@ -191,27 +188,36 @@ def build(rows, release):
         if not licenses or not set(licenses) <= LICENSES: why["lesen tidak dikenali"] += 1; continue
         if len(key(name)) < 2 or len(name) > 120 or not re.search(r"[^\W\d_]", name): why["nama tidak sah"] += 1; continue
         if NOT_A_SHOP.search(BRAND_WORDS.sub(" ", name)): why["katering/pembekal/bukan kedai"] += 1; continue
-        inside = codes[i] and AREA.get(codes[i], OTHER) != OTHER
-        if codes[i] and not inside and not SAYS[area].search(f"{name} {address}"): why["alamat di kawasan lain"] += 1; continue
+        inside = codes[i] and own[i] != OTHER
+        # Poskod luar, atau poskod pekan kita yang jauh dari pin ini (alamat Kota Bharu, pin di Puchong).
+        lost = codes[i] and (not inside or around[own[i]] < 3 and away(i, own[i]) > NEIGHBOUR)
+        if lost and not SAYS[area].search(f"{name} {address}"): why["alamat di kawasan lain"] += 1; continue
+        inside = inside and not lost
         # Poskod sendiri yang betul lebih kuat daripada nama tempat ("Bandar Sunway" 46150 ialah Petaling Jaya).
-        if not inside and ELSEWHERE.search(text) and not SAME.search(text): why["alamat di kawasan lain"] += 1; continue
+        if not inside and not SAYS[area].search(text):
+            said = towns(text)
+            here = [t for t, _ in around.most_common() if t in said]
+            # Pekan jiran diterima (Setia Alam sering ditulis "Shah Alam"); pekan yang jauh bermaksud pinnya salah.
+            if outside(text) or said and min(away(i, t) for t in said) > NEIGHBOUR: why["alamat di kawasan lain"] += 1; continue
+            if here: area = here[0]
         # Tanpa alamat dan berkongsi titik dengan ramai: pin tengah bandar, bukan lokasi kedai.
         if len(key(address)) < 6 and spots[tuple(np.round(xy[i], 5))] >= 4: why["lokasi umum sahaja"] += 1; continue
-        # Poskod sendiri menang di sempadan antara lima kawasan.
-        if inside and AREA[codes[i]] in {label[n] for n in near[i]}: area = AREA[codes[i]]
+        # Poskod sendiri menang di sempadan antara dua kawasan, jika jirannya pun ada yang sama (kiraan ini termasuk dirinya).
+        if inside and around[own[i]] >= 3: area = own[i]
         category = chain or next((c for p, c in BY_NAME if p.search(name)), LABEL.get(tax, "Restoran" if "restaurant" in tax else "Makanan & minuman"))
         origin = next((s["dataset"] for s in r["sources"] if s["dataset"] != "Overture"), "Overture")
-        kept.append({"i": i, "id": r["id"], "name": name, "address": address[:300], "area": area, "postcode": codes[i] if inside else "",
+        kept.append({"i": i, "id": r["id"], "name": name, "address": address[:300], "area": area, "state": STATE[area], "postcode": codes[i] if inside else "",
                      "lat": round(float(xy[i][1]), 6), "lng": round(float(xy[i][0]), 6), "category": category,
                      "terms": "" if chain else tax.replace("_", " "), "confidence": round(float(r["confidence"]), 3), "dataset": origin,
-                     "license": " AND ".join(licenses)})
+                     "license": " AND ".join(licenses), "night": "" if chain else night(name, address)})
 
-    # Rekod berganda: nama sama dalam 200 m, atau satu nama sambungan nama lain dalam 60 m.
+    # Rekod berganda: nama sama dalam 200 m, atau satu nama sambungan nama lain atau rangkaian yang sama dalam 60 m.
     kept.sort(key=lambda p: (-(len(key(p["address"])) >= 6), -p["confidence"], p["id"]))
     points = flat[[p["i"] for p in kept]]
     names = [key(p["name"]) for p in kept]
-    short = [re.sub(r"^(restoran|restaurant|kedaimakan|kedaimakanan|warung|cafe|kafe)|(restoran|restaurant|cafe|kafe|shahalam|setiaalam|"
-                    r"puncakalam|puchong|petalingjaya|pj|malaysia)$", "", n) or n for n in names]
+    short = [re.sub(r"^(restoran|restaurant|kedaimakan|kedaimakanan|warung|cafe|kafe)|(restoran|restaurant|cafe|kafe|pj|malaysia|"
+                    + "|".join(key(t) for t in STATE if len(t) > 5) + r")$", "", n) or n for n in names]
+    brand = [next((b for b, (yes, no, *_) in BRANDS.items() if re.search(yes, p["name"], re.I) and not re.search(no, p["name"], re.I)), None) for p in kept]
     tree, gone = cKDTree(points), set()
     for i, found in enumerate(tree.query_ball_point(points, 200)):
         if i in gone: continue
@@ -219,7 +225,8 @@ def build(rows, release):
             if j <= i or j in gone: continue
             same = names[i] == names[j] or short[i] == short[j]
             a, b = sorted((short[i], short[j]), key=len)
-            if same or (len(a) >= 5 and b.startswith(a) and np.hypot(*(points[i] - points[j])) <= 60): gone.add(j)
+            close = (len(a) >= 5 and b.startswith(a)) or (brand[i] and brand[i] == brand[j])
+            if same or close and np.hypot(*(points[i] - points[j])) <= 60: gone.add(j)
     why["rekod berganda"] = len(gone)
     out = [{k: v for k, v in p.items() if k != "i"} for n, p in enumerate(kept) if n not in gone]
     out.sort(key=lambda p: (p["area"], -p["confidence"], p["id"]))
@@ -245,11 +252,11 @@ def main():
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(a.keluar, "sumber-kedai.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["kawasan", "nama_kedai", "jenis_makanan", "alamat", "poskod", "latitude", "longitude", "keyakinan", "sumber", "lesen", "id"])
+        w.writerow(["kawasan", "nama_kedai", "jenis_makanan", "alamat", "poskod", "latitude", "longitude", "keyakinan", "sumber", "lesen", "id", "negeri", "bukti_malam"])
         for p in data["places"]:
             # Awalan = + - @ akan dibaca sebagai formula oleh Excel.
             safe = [("'" + v if v[:1] in "=+-@" else v) for v in (p["name"], p["category"], p["address"])]
-            w.writerow([p["area"], *safe, p["postcode"], p["lat"], p["lng"], p["confidence"], p["dataset"], p["license"], p["id"]])
+            w.writerow([p["area"], *safe, p["postcode"], p["lat"], p["lng"], p["confidence"], p["dataset"], p["license"], p["id"], p["state"], p["night"]])
     for reason, n in why.items(): print(f"{n:>7}  {reason}")
     print(f"{len(data['places']):>7}  KEDAI DISIMPAN  ({release})")
     for area, n in collections.Counter(p["area"] for p in data["places"]).most_common(): print(f"{n:>7}    {area}")

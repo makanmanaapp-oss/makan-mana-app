@@ -27,38 +27,39 @@ class ShopHours {
   factory ShopHours.fromJson(Map<String, dynamic> row) {
     Never invalid() =>
         throw const OwnDataException(OwnDataProblem.invalidResponse);
-    final hours = row['hours'],
-        origin = HoursOrigin.values.asNameMap()[row['origin']],
+    final origin = HoursOrigin.values.asNameMap()[row['origin']],
         answers = row['answers'];
-    if (hours is! List ||
-        hours.length != 7 ||
-        origin == null ||
-        answers is! int) {
-      invalid();
-    }
+    if (origin == null || answers is! int) invalid();
     return ShopHours(
       origin: origin,
       answers: answers,
-      days: [
-        for (final day in hours)
-          if (day == null)
-            null
-          else if (day is List)
-            [
-              for (final span in day)
-                if (span case [final int open, final int close]
-                    when open >= 0 &&
-                        open < dayMinutes &&
-                        close > open &&
-                        close - open <= dayMinutes)
-                  (open: open, close: close)
-                else
-                  invalid(),
-            ]
-          else
-            invalid(),
-      ],
+      days: parseDays(row['hours']),
     );
+  }
+
+  static List<List<OpenSpan>?> parseDays(Object? hours) {
+    Never invalid() =>
+        throw const OwnDataException(OwnDataProblem.invalidResponse);
+    if (hours is! List || hours.length != 7) invalid();
+    return [
+      for (final day in hours)
+        if (day == null)
+          null
+        else if (day is List)
+          [
+            for (final span in day)
+              if (span case [final int open, final int close]
+                  when open >= 0 &&
+                      open < dayMinutes &&
+                      close > open &&
+                      close - open <= dayMinutes)
+                (open: open, close: close)
+              else
+                invalid(),
+          ]
+        else
+          invalid(),
+    ];
   }
 
   static List<Object?> daysToJson(List<List<OpenSpan>?> days) => [

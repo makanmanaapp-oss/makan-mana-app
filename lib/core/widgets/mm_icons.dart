@@ -32,6 +32,7 @@ enum MmIconType {
   cafe,
   hujan,
   supper,
+  midnight,
   highRating,
   // Ciri.
   fitCoach,
@@ -164,6 +165,8 @@ class _MmIconPainter extends CustomPainter {
         _hujan(canvas, stroke);
       case MmIconType.supper:
         _supper(canvas, stroke);
+      case MmIconType.midnight:
+        _midnight(canvas, stroke, accentStroke);
       case MmIconType.highRating:
         _star(canvas, stroke, fill);
       case MmIconType.fitCoach:
@@ -420,6 +423,18 @@ class _MmIconPainter extends CustomPainter {
       ..arcToPoint(const Offset(14, 4.5),
           radius: const Radius.circular(10.4));
     c.drawPath(moon, p);
+  }
+
+  /// Tengah malam: jam menunjuk 12, dengan bulan sabit kecil.
+  void _midnight(Canvas c, Paint p, Paint a) {
+    c.drawCircle(const Offset(10.5, 13.5), 7, p);
+    c.drawLine(const Offset(10.5, 13.5), const Offset(10.5, 9), p);
+    final moon = Path()
+      ..moveTo(18.6, 2.8)
+      ..arcToPoint(const Offset(21.6, 7.6),
+          radius: const Radius.circular(3.2), clockwise: false)
+      ..arcToPoint(const Offset(18.6, 2.8), radius: const Radius.circular(3.8));
+    c.drawPath(moon, a);
   }
 
   /// High rating: bintang outline (universal, keluarga stroke sama).

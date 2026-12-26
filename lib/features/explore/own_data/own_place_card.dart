@@ -60,12 +60,16 @@ class OwnPlaceCard extends StatelessWidget {
     this.selected = false,
     this.origin,
     this.compact = false,
+    this.note,
   });
 
   final OwnDataPlace place;
   final VoidCallback onTap;
   final bool selected, compact;
   final OwnDataFocus? origin;
+
+  /// Satu baris tambahan di bawah fakta kedai.
+  final Widget? note;
 
   @override
   Widget build(BuildContext context) {
@@ -134,6 +138,7 @@ class OwnPlaceCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall,
                       ),
+                    if (note != null) note!,
                     if (!place.reviewed)
                       Text(
                         l.t('ownMapUnverified'),

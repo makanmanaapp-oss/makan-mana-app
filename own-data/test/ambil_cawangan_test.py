@@ -3,7 +3,7 @@ import os, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sources"))
 import pyarrow as pa, pyarrow.parquet as pq
-import ambil_cawangan as c, ambil_overture as o, rangkaian as r
+import ambil_cawangan as c, ambil_overture as o, kawasan, malam, rangkaian as r
 
 FOOD, SHOPPING = ["food_and_drink"], ["shopping"]
 
@@ -40,6 +40,36 @@ class Filter(unittest.TestCase):
                         place(32, "Sempadan", "2, Jalan B", locality="Seri Kembangan"), place(33, "Jauh", "3, Jalan C", postcode=None, locality="Kuala Lumpur"))
         self.assertEqual(set(got), {"Betul", "Sempadan"})
         self.assertEqual(got["Betul"]["postcode"], "")
+
+
+    def test_town_and_state(self):
+        far = lambda n, name, address, **k: place(n, name, address, lat=6.12 + n * 0.0001, lng=102.24, **k)
+        kota = [far(100 + n, f"Kedai KB {n}", f"{n}, Jalan Temenggong", postcode="15000") for n in range(20)]
+        got = self.kept(*kota, far(30, "Burger Abe", "Jalan Hamzah", postcode="15050"), far(31, "Salah Pin", "9, Jalan Merdeka", postcode=None, locality="Shah Alam"),
+                        far(32, "Kedai Golok", "Jalan Pracha", postcode="16800") | {"addresses": [{"country": "TH", "freeform": "Sungai Kolok", "postcode": None, "locality": None}]},
+                        place(33, "Alamat Kelantan", "1, Jalan A", postcode="15000"), place(34, "Salah Taip", "1, Jalan A, Puchong", postcode="15000"))
+        self.assertEqual({k: (v["area"], v["state"], v["night"]) for k, v in got.items()},
+                         {"Burger Abe": ("Kota Bharu", "Kelantan", "type"), "Salah Taip": ("Puchong", "Selangor", "")})
+        self.assertEqual(got["Salah Taip"]["postcode"], "")
+
+
+    def test_one_chain_branch_once(self):
+        got = self.kept(place(30, "KFC", "G115, Ground Floor"), place(31, "KFC CENTRE POINT", "G115, Ground Floor Centre Point", lat=3.0451), place(32, "KFC Lain", "9, Jalan Z", lat=3.05))
+        self.assertEqual(set(got), {"KFC", "KFC Lain"})
+
+
+class Night(unittest.TestCase):
+    def test_names(self):
+        for name, want in [("Restoran Al-Haj 24 Jam", "name"), ("Mamak 24/7", "name"), ("Burger Larut Malam", "name"), ("Pasar Malam Batu 8", ""), ("Stall Burger Abe", "type"),
+                           ("Restoran Pelita Nasi Kandar", "type"), ("Awe Tomyam & Seafood", "type"), ("Burger King", ""), ("Taman Maju Jaya Cafe", ""), ("Warung Pak Din", ""),
+                           ("Restoran Tomyam Sup Gearbox", "type"), ("Kopitiam 24", "")]:
+            self.assertEqual(malam.night(name), want, name)
+        self.assertEqual(malam.night("Burger Bakar", "Lot 5, AEON Mall Klebang"), "")
+
+    def test_postcodes_do_not_overlap(self):
+        codes = [c for towns in kawasan.TOWNS.values() for t in towns.values() for c in t.split()]
+        self.assertEqual(len(codes), len(set(codes)))
+        self.assertEqual({kawasan.STATE[a] for a in kawasan.AREA.values()}, set(kawasan.TOWNS))
 
 
 class Reading(unittest.TestCase):

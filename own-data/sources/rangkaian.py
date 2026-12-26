@@ -6,9 +6,10 @@ ZUS, Gigi, Starbucks, Domino's, Kenny Rogers dan HWC tidak dibaca di sini.
 """
 import concurrent.futures, hashlib, html, json, os, re, time, urllib.request
 
+from kawasan import covered
+
 AGENT = "MakanBot/1.0 (opening hours)"
 ATP = "https://alltheplaces-data.openaddresses.io/runs/{}/output/{}.geojson"
-WEST, SOUTH, EAST, NORTH = 101.30, 2.87, 101.75, 3.36
 DAY = 1440
 DAYS = ["mo", "tu", "we", "th", "fr", "sa", "su"]
 # Rangkaian yang buka kurang enam jam, atau hanya mulai tengah hari: hampir pasti silap taip.
@@ -175,7 +176,7 @@ def all_the_places(run):
 
 
 def tealive():
-    for state in ("selangor", "kuala-lumpur"):
+    for state in ("selangor", "kuala-lumpur", "putrajaya", "negeri-sembilan", "terengganu", "kelantan"):
         page = re.sub(r"<(script|style).*?</\1>", " ", get(f"https://www.tealive.com.my/outlets/{state}/"), flags=re.S)
         lines = [x for x in (html.unescape(t).strip() for t in re.split(r"<[^>]+>", page)) if x]
         for i, x in enumerate(lines):
@@ -264,7 +265,7 @@ def marrybrown():
 def bask_bear():
     x = lines(get("https://www.baskbear.com/locations"))
     for i, t in enumerate(x[:-1]):
-        if t.startswith("Bask Bear Coffee ") and re.search(r"\d{5}|selangor|kuala lumpur", x[i + 1], re.I): yield shop("Bask Bear", t, x[i + 1])
+        if t.startswith("Bask Bear Coffee ") and re.search(r"\d{5}|selangor|kuala lumpur|negeri sembilan|terengganu|kelantan", x[i + 1], re.I): yield shop("Bask Bear", t, x[i + 1])
 
 
 def big_apple():
@@ -304,7 +305,8 @@ def boat_noodle():
 
 
 def sushi_zanmai():
-    for page in ("Elmina-lakeside-mall", "QuaysideMall", "tropicanamall", "central-i", "cittamall", "sunway", "1u", "paradigm", "setiacity", "starlingmall"):
+    for page in ("Elmina-lakeside-mall", "QuaysideMall", "tropicanamall", "central-i", "cittamall", "sunway", "1u", "paradigm", "setiacity", "starlingmall",
+                 "aeon-bukit-tinggi", "KLEastMall", "mainplace", "dpulze", "ioicitymall"):
         x = lines(get(f"https://www.supersushi.com.my/{page}.php"))
         i, j, h = x.index("Outlets -"), x.index("TEL :"), x.index("BUSINESS HOURS")
         yield shop("Sushi Zanmai", "Sushi Zanmai " + x[i + 1], " ".join(x[i + 3:j]), x[h + 1])
@@ -332,12 +334,14 @@ def richiamo():
 
 def sushi_king():
     """Nama cawangan sahaja, kecuali 12 yang terbaru: senarai beralamat mereka terbuka melalui laluan yang dilarang robots.txt."""
+    state = {11: "Selangor", 6: "Kelantan", 9: "Terengganu", 12: "Negeri Sembilan", 96: "Negeri Sembilan"}
     x = lines(get("https://sushi-king.com/locate-us/"))
     address = {a: b for a, b, c in zip(x, x[1:], x[2:]) if a.startswith("Sushi King ") and c.startswith("Contact")}
     for n in (1, 2):
         for x in json.loads(get(f"https://sushi-king.com/wp-json/wp/v2/location?per_page=100&page={n}")):
             name = html.unescape(x["title"]["rendered"])
-            if 11 in x["state"]: yield shop("Sushi King", name, address.get(name, "Selangor"))
+            here = next((state[s] for s in x["state"] if s in state), None)
+            if here: yield shop("Sushi King", name, address.get(name, here))
 
 
 def official():
@@ -357,6 +361,6 @@ def latest_run():
 
 
 def everything(run):
-    """Cawangan rasmi di sekitar lima kawasan kita, atau yang kedudukannya belum diketahui."""
+    """Cawangan rasmi di sekitar empat negeri kita, atau yang kedudukannya belum diketahui."""
     found = [*all_the_places(run), *official()]
-    return [b for b in found if not b["at"] or WEST <= b["at"][1] <= EAST and SOUTH <= b["at"][0] <= NORTH]
+    return [b for b in found if not b["at"] or covered(b["at"])]

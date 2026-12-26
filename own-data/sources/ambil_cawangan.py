@@ -12,8 +12,9 @@ import argparse, collections, csv, html, json, os, re, sys, unicodedata, uuid
 import numpy as np, pyarrow.parquet as pq
 from scipy.spatial import cKDTree
 import rangkaian
-from ambil_overture import AREA, COLUMNS, OTHER, SAYS, clean
+from ambil_overture import COLUMNS, clean
 from ambil_waktu import match, metres
+from kawasan import AREA, OTHER, SAYS, STATE, own_area
 
 SAME_SHOP = 250     # Jenama sama sedekat ini (meter) ialah cawangan yang sama.
 SHOWN = 0.6         # Kedai di bawah keyakinan ini tidak dipapar pada peta.
@@ -55,7 +56,7 @@ def title(brand, name, pattern):
     brand = {"Coffee Bean": "The Coffee Bean & Tea Leaf"}.get(brand, brand)
     rest = re.sub(rf"^(the )?({pattern}|{re.escape(brand)})\S*( &)?( coffee)?( donuts & coffee)?", "", clean(name).replace("’", "'"), flags=re.I).strip(" -–,&")
     if sum(c.isupper() for c in rest) > 0.7 * sum(c.isalpha() for c in rest): rest = rest.title().replace("'S", "'s")
-    rest = re.sub(r"[A-Za-z0-9]+", lambda m: m[0].upper() if m[0].lower() in KEEP else m[0], re.sub(r",? selangor$", "", rest, flags=re.I))
+    rest = re.sub(r"[A-Za-z0-9]+", lambda m: m[0].upper() if m[0].lower() in KEEP else m[0], re.sub(r",? (selangor|negeri sembilan|terengganu|kelantan)$", "", rest, flags=re.I))
     return f"{ {'Big Apple': 'Big Apple Donuts & Coffee', 'Bask Bear': 'Bask Bear Coffee'}.get(brand, brand)} {rest}".strip()[:120]
 
 
@@ -86,18 +87,18 @@ class Map:
                   "addresses": [{"freeform": b["address"]}], "of": b["brand"]} for b in branches if b["at"]]
         self.of = [r.get("of") for r in rows]
         self.xy = np.array([(r["bbox"]["ymin"], r["bbox"]["xmin"]) for r in rows])
-        self.road, self.text, codes, malls = collections.defaultdict(list), [], [], collections.defaultdict(list)
+        self.road, self.text, own, malls = collections.defaultdict(list), [], [], collections.defaultdict(list)
         for i, r in enumerate(rows):
             a, name = (r["addresses"] or [{}])[0], (r["names"] or {}).get("primary") or ""
             free = a.get("freeform") or ""
-            codes.append(a.get("postcode") if re.fullmatch(r"\d{5}", a.get("postcode") or "") else code(free))
+            own.append(own_area(a, a.get("postcode") if re.fullmatch(r"\d{5}", a.get("postcode") or "") else code(free)))
             self.text.append(fold(f"{name} | {free}"))
             if r["confidence"] < 0.5: continue
             for s in streets(free): self.road[s].append((i, number(free)))
             if (r["taxonomy"] or {}).get("primary") in ("shopping_mall", "shopping_center", "department_store", "hypermarket", "supermarket"):
                 malls[fold(clean(name))].append(i)
-        known = [i for i, c in enumerate(codes) if c]
-        self.label, self.near = [AREA.get(codes[i], OTHER) for i in known], cKDTree(self.xy[known])
+        known = [i for i, o in enumerate(own) if o]
+        self.label, self.near = [own[i] for i in known], cKDTree(self.xy[known])
         self.around = [collections.Counter(self.label[n] for n in five).most_common(1)[0][0] for five in self.near.query(self.xy, k=5)[1]]
         self.whole, self.homes = "\n".join(self.text), {}
         self.starts = np.cumsum([0] + [len(t) + 1 for t in self.text])
@@ -123,7 +124,7 @@ class Map:
         """(titik, cara) daripada nombor rumah berdekatan di jalan sama, bangunan sama, atau jalan yang pendek."""
         own, self.asking = code(address), brand
         text, no = fold(f"{name} {address}"), number(address)
-        named = [m for m in self.malls if re.search(rf"\b{re.escape(m)}\b", text)][:3]  # Nama terpanjang dahulu.
+        named = [m for m in self.malls if m in text and re.search(rf"\b{re.escape(m)}\b", text)][:3]  # Nama terpanjang dahulu.
         for building in named + buildings(name, address):
             if (building, brand) not in self.homes:
                 spots = [m.start() for m in re.finditer(re.escape(building), self.whole)]
@@ -180,10 +181,10 @@ def find(shops, branches, where):
                 continue
             if any(f["_"][0] == brand and metres((f["lat"], f["lng"]), at) <= 60 for f in fresh): continue
             address = clean(html.unescape(t["address"]))
-            if address == "Selangor": address = title("", t["name"], name)
+            if address in STATE.values(): address = title("", t["name"], name)
             elif address.lower().startswith(t["name"].lower() + " "): address = address[len(t["name"]):].strip(" ,")
             fresh.append({"id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"https://{site}/{fold(t['name'])}|{fold(t['address'])}")), "name": called,
-                          "address": address[:300], "area": area, "postcode": own,
+                          "address": address[:300], "area": area, "state": STATE[area], "postcode": own,
                           "lat": round(at[0], 6), "lng": round(at[1], 6), "category": kind, "terms": brand.lower(), "confidence": OFFICIAL,
                           "dataset": f"official:{site}", "license": "CC0-1.0" if rangkaian.BRANDS[brand][3] else "Official-Site", "_": (brand, how, t["name"])})
     return fresh, sure, lost, error
@@ -211,7 +212,7 @@ def main():
         address = clean(sure[s["id"]][1]["address"])[:300]
         own = code(address) if code(address) in AREA else ""
         raised.append(s | {"confidence": 0.9, "address": address, "postcode": own, "area": where.area((s["lat"], s["lng"]), own)})
-    raised = [r for r in raised if r["area"] != OTHER]
+    raised = [r | {"state": STATE[r["area"]]} for r in raised if r["area"] != OTHER]
 
     os.makedirs(a.keluar, exist_ok=True)
     fresh.sort(key=lambda f: (f["_"][0], f["area"], f["id"]))

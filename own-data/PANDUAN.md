@@ -98,8 +98,11 @@ python3 own-data/sources/ambil_overture.py --keluar own-data/sumber --simpanan o
 ```
 
 Hasilnya `sumber-kedai.json` untuk dimuat naik dan `sumber-kedai.csv` untuk dibaca.
-Folder itu tidak masuk ke Git. Kawasan: Puncak Alam, Setia Alam, Shah Alam, Puchong
-dan Petaling Jaya; ubah `AREA` dalam skrip untuk menambah kawasan.
+Folder itu tidak masuk ke Git. Liputannya seluruh Selangor, Negeri Sembilan, Terengganu dan
+Kelantan (91 pekan). Pekan ditentukan oleh poskod; untuk menambah negeri, tambah poskod dan
+kotak koordinatnya dalam `own-data/sources/kawasan.py`. Kuala Lumpur dan Putrajaya tidak termasuk.
+
+Kedai yang alamatnya menyebut tempat lain, atau yang poskodnya lebih 20 km dari pinnya, ditolak.
 
 Dalam Control Center, buka **Place Data → Sumber Kedai**:
 
@@ -143,6 +146,27 @@ select public.own_data_official_load_v1('<ID admin>', '<release>', '<places>');
 -- "confirmed": kedai lama yang disahkan oleh laman rasmi, dengan keyakinan yang dinaikkan.
 select public.own_data_source_load_v1('<ID admin>', '<release sumber-kedai.json>', '<confirmed>');
 ```
+
+## Kategori "Tengah malam"
+
+Jubin **Tengah malam** di Home dan penapis di peta menyenaraikan kedai yang buka lepas 12 malam.
+Ada tiga jenis bukti, dan aplikasi sentiasa menyatakan yang mana satu:
+
+| Bukti | Maksud | Apa yang pengguna nampak |
+| --- | --- | --- |
+| `hours` | Waktu operasinya diketahui dan melepasi tengah malam ini | Waktu sebenar malam ini |
+| `name` | Namanya menyebutnya, contoh "24 Jam", "Larut Malam" | "Waktu sebenar belum diketahui" |
+| `type` | Gerai burger, mamak, nasi kandar, tomyam, lok-lok, sup gearbox | "Biasanya buka malam. Waktu sebenar belum diketahui" |
+
+- Waktu yang diketahui sentiasa menang. Gerai burger yang waktunya menunjukkan tutup jam 10
+  malam tidak disenaraikan pada malam itu.
+- "Malam ini" bertukar pada jam 6 pagi, bukan 12 tengah malam, mengikut waktu Malaysia.
+- `name` dan `type` ialah tekaan, ditetapkan oleh `own-data/sources/malam.py` semasa fail dibina.
+  Ubah peraturan di situ, bina semula dan muat naik semula.
+- Cara terbaik menukar tekaan kepada fakta ialah **Tambah waktu kedai** pada halaman kedai.
+
+Pangkalan data menjawabnya melalui `own_data_night_v1` (senarai, terdekat dahulu) dan
+`own_data_area_v2` dengan `p_night` (peta), dalam migrasi `20261229100000`.
 
 ## Waktu kedai
 
@@ -213,15 +237,15 @@ python3 own-data/test/ambil_waktu_test.py
 python3 own-data/test/ambil_cawangan_test.py   # perlu pyarrow, numpy dan scipy
 ```
 
-`place_import_and_search.sql`, `open_sources.sql`, `official_branches.sql`, `nearby.sql` dan
-`hours.sql` dalam `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
+`place_import_and_search.sql`, `open_sources.sql`, `official_branches.sql`, `nearby.sql`,
+`hours.sql` dan `midnight.sql` dalam `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
 
 ## Terbitkan aplikasi dengan peta dihidupkan
 
 Peta ini mati melainkan tetapannya diberi semasa membina aplikasi. Ikut bahagian
 "Keluaran dengan peta data sendiri" dalam `scripts/release_provenance/README.md`.
-Kedai sumber untuk kelima-lima kawasan sudah dimuat dan ditunjukkan dalam pangkalan
-data sebenar sejak 25 Disember 2026.
+Kedai sumber bagi Selangor, Negeri Sembilan, Terengganu dan Kelantan sudah dimuat dan ditunjukkan
+dalam pangkalan data sebenar sejak 26 Disember 2026 (52,133 kedai dipapar, migrasi `20261229100000` dipasang).
 
 Selain peta, aplikasi itu juga membaca kedai untuk Home, cadangan, pusingan, carian dan
 check-in dari Supabase. Empat fungsi pelayannya mesti dipasang dahulu; lihat
