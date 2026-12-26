@@ -12,21 +12,29 @@ FAR = [place(800 + n, f"Kedai Utara {n}", f"{n} Jalan Utara", lat=5.4100 + n / 9
 
 
 class Records(unittest.TestCase):
-    def run_list(self, rows, places=(), base=(), osm=None):
+    @staticmethod
+    def loaded(n, name, address, lat, lng, area):
+        """Kedai yang sudah dimuat daripada senarai terdahulu."""
+        return {"id": place(n, name, address)["id"], "name": name, "address": address, "lat": lat, "lng": lng, "confidence": 0.9, "postcode": "", "area": area, "state": "Lain", "terms": "", "category": "Restoran",
+                "night": "", "dataset": "meta", "license": "CDLA-Permissive-2.0"}
+
+    def run_list(self, rows, places=(), base=(), osm=None, hours=(), loaded=()):
         """Jalankan skrip dan gabung.py; pulangkan (hasil, status mengikut ID, fail siap)."""
         with tempfile.TemporaryDirectory() as d:
             at = lambda f: os.path.join(d, f)
             pq.write_table(pa.Table.from_pylist(STREET + FAR + list(places)), at("t.parquet"))
             with open(at("sumber-kedai.json"), "w") as f: json.dump(o.build(STREET + list(base), "2026-12-16.0")[0], f)
-            with open(at("s.csv"), "w", newline="") as f: csv.writer(f).writerows([["rekod", "negeri", "jenis", "tanda"], *rows])
+            with open(at("s.csv"), "w", newline="") as f: csv.writer(f).writerows([["rekod", "negeri", "jenis", "tanda", "semak"], *rows])
+            with open(at("waktu-kedai.json"), "w") as f: json.dump({"places": list(hours)}, f)
+            with open(at("senarai-lama.json"), "w") as f: json.dump({"release": "2026-12-26.0", "confirmed": [], "duplicates": [], "shown": [], "places": list(loaded)}, f)
             with open(at("osm.json"), "w") as f: json.dump({"elements": osm or []}, f)
-            for command in ([s.__file__, "--senarai", at("s.csv"), "--nama", "mamak", "--tempat", at("t.parquet"), "--kedai", at("sumber-kedai.json"), "--keluaran", "2026-12-26.0", "--keluar", d, "--osm", at("osm.json") if osm else ""],
+            for command in ([s.__file__, "--senarai", at("s.csv"), "--nama", "mamak", "--tempat", at("t.parquet"), "--kedai", at("sumber-kedai.json"), at("senarai-lama.json"), "--waktu", at("waktu-kedai.json"), "--keluaran", "2026-12-26.0", "--keluar", d, "--osm", at("osm.json") if osm else ""],
                             [gabung.__file__, "--folder", d]):
                 with mock.patch.object(sys, "argv", command), contextlib.redirect_stdout(io.StringIO()): (s if command[0] == s.__file__ else gabung).main()
             with open(at("senarai-mamak.json")) as f: got = json.load(f)
             if osm:
                 with open(at("waktu-mamak.json")) as f: self.hours = json.load(f)["places"]
-            with open(at("senarai-mamak.csv"), encoding="utf-8-sig") as f: status = {r["id"]: r["status"] for r in csv.DictReader(f)}
+            with open(at("senarai-mamak.csv"), encoding="utf-8-sig") as f: status = {r["rekod"]: r["status"] for r in csv.DictReader(f)}
             with open(at("kedai-siap.json")) as f: return got, status, json.load(f)
 
     def test_new_shop_takes_everything_from_its_own_record(self):
@@ -87,6 +95,50 @@ class Records(unittest.TestCase):
         self.assertEqual(self.hours, [{"id": "src-" + a["id"], "hours": [[[1080, 1560]]] * 7, "source": "openstreetmap.org"}])
         self.assertEqual(sorted(status.values()), ["baharu", "baharu", "bukan kedai yang dibuka", "bukan kedai yang dibuka", "rekod tiada dalam keluaran ini"])
         self.assertLessEqual({a["id"], b["id"]}, {p["id"] for p in done["places"]})
+
+    def test_place_words_and_chains_do_not_make_two_shops_one(self):
+        at = lambda n: dict(lat=5.4100 + n / 111_200, lng=100.3400, locality="George Town", postcode="10050")
+        road = [self.loaded(950 + n, f"Kedai Kain {n}", f"{n} Jalan Klebang", 5.4130, 100.3400, "George Town") for n in range(5)]
+        twins = lambda one, two: "sudah ada di bawah rekod lain" in self.run_list([[x["id"], "Pulau Pinang", "", ""] for x in (one, two)], [one, two], loaded=road)[1].values()
+        shop = lambda n, name, metres: place(960 + n, name, "3 Jalan Utara", **at(metres))
+        self.assertFalse(twins(shop(0, "Asam Pedas Klebang", 0), shop(1, "Nasi Lemak Berlauk Klebang", 20)))  # Empat alamat berdekatan menulis Klebang.
+        self.assertTrue(twins(shop(0, "Asam Pedas Rahmah", 0), shop(1, "Nasi Lemak Berlauk Rahmah", 20)))
+        self.assertFalse(twins(shop(0, "KFC Rahmah", 0), shop(1, "Asam Pedas Rahmah", 20)))
+        self.assertTrue(twins(shop(0, "KFC", 0), shop(1, "KFC Drive-Thru Jitra", 140)))
+        self.assertFalse(twins(shop(0, "KFC", 0), shop(1, "KFC Drive-Thru Jitra", 160)))
+
+    def test_pair_already_checked_by_hand_stays_two_shops(self):
+        at = dict(lng=100.3310, locality="George Town", postcode="10050")
+        one, two = place(970, "Asam Pedas Rahmah", "1 Jalan Utara", lat=5.4120, confidence=0.9, **at), place(971, "Rahmah Kari", "2 Jalan Utara", lat=5.4121, confidence=0.8, **at)
+        for checked, n in (("", 1), ("beza", 2)):
+            got, *_ = self.run_list([[one["id"], "Pulau Pinang", "", "", ""], [two["id"], "Pulau Pinang", "", "", checked]], [one, two])
+            self.assertEqual(len(got["places"]), n, checked)
+
+    def test_openstreetmap_hours_reach_the_same_shop_but_never_replace_its_website(self):
+        at = dict(lng=100.3310, locality="George Town", postcode="10050")
+        one, two, near = (place(980 + n, name, f"{n} Jalan Utara", lat=lat, **at) for n, name, lat in ((0, "Restoran Subaidah", 5.4120), (1, "Line Clear", 5.4140), (2, "Hameediyah Lama", 5.4160)))
+        node = lambda n, name, lat: {"type": "node", "id": n, "lat": lat, "lon": 100.3310, "tags": {"name": name, "amenity": "restaurant", "opening_hours": "08:00-20:00"}}
+        week = lambda a, b: [[[a, b]]] * 7
+        old = [{"id": "src-" + two["id"], "hours": week(600, 700), "source": "lineclear.my"}, {"id": "src-lama", "hours": week(60, 900), "source": "openstreetmap.org"}]
+        _, status, _ = self.run_list([[x["id"], "Pulau Pinang", "Mamak", ""] for x in (one, two, near)], [one, two, near])
+        self.assertEqual(set(status.values()), {"baharu"})
+        got, status, _ = self.run_list([*([x["id"], "Pulau Pinang", "Mamak", ""] for x in (one, two, near)), *([f"node/{n}", "Pulau Pinang", "", ""] for n in (1, 2, 3))], [one, two, near],
+                                       osm=[node(1, "Subaidah", 5.4121), node(2, "Line Clear", 5.4141), node(3, "Hameediyah", 5.4161)], hours=old)
+        self.assertEqual([status[f"node/{n}"] for n in (1, 2, 3)], ["sudah ada di bawah rekod lain"] * 3)
+        self.assertEqual({h["id"]: h["hours"] for h in self.hours}, {"src-" + one["id"]: week(480, 1200), "src-lama": week(60, 900)})  # "Hameediyah" hanya mirip.
+
+    def test_openstreetmap_kind_and_name_come_from_its_tags(self):
+        self.assertEqual([s.osm_kind(t) for t in ({"amenity": "restaurant", "cuisine": "Chinese;noodle"}, {"amenity": "restaurant", "cuisine": "noodle"}, {"amenity": "fast_food"}, {"shop": "bakery"})],
+                         ["chinese_restaurant", "restaurant", "fast_food_restaurant", "bakery"])
+        node = {"type": "node", "id": 5, "lat": 5.4120, "lon": 100.3310, "tags": {"name:ms": "Dapur Homemade Recipe", "name:zh": "家", "amenity": "restaurant", "cuisine": "malay"}}
+        got, *_ = self.run_list([["node/5", "Pulau Pinang", "", ""]], osm=[node])
+        self.assertEqual([(p["name"], p["category"]) for p in got["places"]], [("Dapur Homemade Recipe", "Masakan Malaysia")])
+
+    def test_shop_at_the_border_joins_an_area_of_a_known_state(self):
+        perak = [self.loaded(1000 + n, f"Kedai Perak {n}", "", 3.0500 + n / 90000, 101.6200, "Tanjung Malim") for n in range(20)]
+        shop = place(1050, "Nasi Ayam Sempadan", "", lat=3.0501, lng=101.6201, locality="Puchong", postcode=None)
+        got, *_ = self.run_list([[shop["id"], "Selangor", "", ""]], [shop], loaded=perak)
+        self.assertEqual([(p["area"], p["state"]) for p in got["places"]], [("Puchong", "Selangor")])
 
     def test_openstreetmap_licence_is_refused_without_the_option(self):
         shop = place(911, "Mamak Terbuka", "5 Jalan Utara", lat=5.4120, lng=100.3310, locality="George Town", postcode="10050")

@@ -209,7 +209,18 @@ python3 own-data/sources/ambil_rekod.py --senarai osm.csv --osm osm.json --nama 
 ```
 
 Waktu operasinya ditulis ke `waktu-osm-mamak-tomyam.json`, untuk `own_data_hours_load_v1`. Kedai yang sudah ada dalam
-sumber lain tidak ditambah, dan waktu OpenStreetMap tidak dilekatkan pada kedai daripada sumber lain.
+sumber lain tidak ditambah, tetapi waktu OpenStreetMap diberi kepadanya jika namanya sama tepat (atau rangkaiannya sama).
+
+Sentiasa beri `--waktu waktu-kedai.json` dan semua fail `waktu-osm-*.json` yang sudah dimuat. Waktu laman rasmi tidak
+ditindih, dan waktu OpenStreetMap yang lama disalin ke fail baharu. Tanpa itu, `own_data_hours_load_v1` membuangnya, kerana
+ia menganggap satu fail sebagai senarai penuh bagi sumber itu.
+
+### Semak pendua dengan mata
+
+Nama hidangan ("Nasi Ayam") dan nama tempat ("Klebang") tidak dikira sebagai nama kedai. Peraturan itu masih boleh silap, jadi
+semak `senarai-<nama>.csv`: lajur `nama_rekod` ialah kedai dalam senarai, dan `nama` ialah kedai yang dianggap sama. Untuk
+kedai yang sebenarnya berlainan, tambah lajur `semak` dalam CSV asal dan tulis `beza`. Untuk pendua yang terlepas (biasanya
+kerana ejaan), buang barisnya.
 
 Lesennya ODbL 1.0. Pemilik menerima syaratnya pada 26 Disember 2026:
 
@@ -368,8 +379,9 @@ python3 own-data/test/ambil_rekod_test.py    # perlu pyarrow, numpy dan scipy
 Peta ini mati melainkan tetapannya diberi semasa membina aplikasi. Ikut bahagian
 "Keluaran dengan peta data sendiri" dalam `scripts/release_provenance/README.md`.
 Kedai sumber bagi Selangor, Negeri Sembilan, Terengganu dan Kelantan sudah dimuat dan ditunjukkan
-dalam pangkalan data sebenar sejak 26 Disember 2026 (69,309 kedai dipapar, migrasi hingga `20270101100000` dipasang).
-Di negeri lain hanya cawangan ZUS dan McDonald's serta kedai mamak dan tomyam yang ada buat masa ini.
+dalam pangkalan data sebenar sejak 26 Disember 2026 (83,500 kedai dipapar, migrasi hingga `20270101100000` dipasang).
+Di negeri lain hanya cawangan ZUS dan McDonald's serta kedai dalam senarai pemilik (mamak, tomyam, makan tengah hari,
+sarapan dan warung) yang ada buat masa ini.
 
 Selain peta, aplikasi itu juga membaca kedai untuk Home, cadangan, pusingan, carian dan
 check-in dari Supabase. Empat fungsi pelayannya mesti dipasang dahulu; lihat
