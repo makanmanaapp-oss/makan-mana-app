@@ -421,7 +421,11 @@ Peta ini mati melainkan tetapannya diberi semasa membina aplikasi. Ikut bahagian
 Kedai sumber bagi Selangor, Negeri Sembilan, Terengganu dan Kelantan sudah dimuat dan ditunjukkan
 dalam pangkalan data sebenar sejak 26 Disember 2026 (83,500 kedai dipapar, migrasi hingga `20270103100000` dipasang).
 Di negeri lain hanya cawangan ZUS dan McDonald's serta kedai dalam senarai pemilik (mamak, tomyam, makan tengah hari,
-sarapan dan warung) yang ada buat masa ini.
+sarapan dan warung) yang ada buat masa ini, kira-kira 17,300 kedai. Jadi di sana kafe, burger dan kedai minuman masih sedikit.
+
+"Pilih kawasan" menyenaraikan 213 pekan di 15 negeri dan wilayah. Labuan dan pekan kecil yang belum ada 30 kedai dalam 5 km
+tidak disenaraikan. Selepas memuat lebih banyak kedai, jalankan `own-data/sources/titik_pekan.sql` (baca sahaja) dan salin
+barisnya ke `lib/features/explore/own_data/own_data_areas.dart`.
 
 Selain peta, aplikasi itu juga membaca kedai untuk Home, cadangan dan pusingan terus dari
 Supabase, jadi migrasi `20270103100000` mesti dipasang dahulu. Hanya carian kedai semasa check-in

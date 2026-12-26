@@ -2,6 +2,7 @@
 // pilihan kawasan, jubin di Home dan penapis di peta.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -248,8 +249,7 @@ void main() {
     expect(s.asked.last['p_radius_m'], 25000);
   });
 
-  testWidgets('no location: choose a town in any of the four states',
-      (t) async {
+  testWidgets('no location: choose a town in any state', (t) async {
     final s = _Server((_) => [_row('src-A', 'type')]);
     await t.pumpWidget(app(const MealPlacesScreen(meal: MealTime.night),
         night(s, locate: () async => null)));
@@ -258,11 +258,21 @@ void main() {
     expect(s.asked, isEmpty);
     await t.tap(find.byKey(const Key('meal-area')));
     await t.pumpAndSettle();
-    final town = find.byKey(const ValueKey('own-area-pick-Kota Bharu'));
-    await t.scrollUntilVisible(town, 300,
-        scrollable: find.descendant(
+    // Tiada kunci teks yang terlepas ("nightPickArea" pernah dipaparkan begitu).
+    expect(find.text('Pilih kawasan'), findsWidgets);
+    final state = find.byKey(const ValueKey('own-area-state-Kelantan'));
+    final list = find
+        .descendant(
             of: find.byKey(const Key('own-area-sheet')),
-            matching: find.byType(Scrollable)));
+            matching: find.byType(Scrollable))
+        .first;
+    await t.scrollUntilVisible(state, 200, scrollable: list);
+    await t.pumpAndSettle();
+    await t.tap(state);
+    await t.pumpAndSettle();
+    final town = find.byKey(const ValueKey('own-area-pick-Kota Bharu'));
+    await t.scrollUntilVisible(town, 100, scrollable: list);
+    await t.pumpAndSettle();
     await t.tap(town);
     await _settle(t);
     expect(s.asked.single['p_lat'], closeTo(6.12, .05));
@@ -341,14 +351,126 @@ void main() {
   });
 
   test('towns are listed once, inside their states', () {
-    expect(ownDataAreasByState.keys,
-        ['Selangor', 'Negeri Sembilan', 'Terengganu', 'Kelantan']);
+    // (selatan, utara, barat, timur) setiap negeri, dibundarkan ke luar.
+    const inside = {
+      'Kuala Lumpur': (3.0, 3.3, 101.6, 101.8),
+      'Selangor': (2.6, 3.9, 100.8, 102.0),
+      'Putrajaya': (2.85, 3.0, 101.6, 101.8),
+      'Negeri Sembilan': (2.4, 3.3, 101.7, 102.8),
+      'Melaka': (2.0, 2.6, 101.9, 102.6),
+      'Johor': (1.2, 2.9, 102.4, 104.4),
+      'Pahang': (2.4, 4.8, 101.3, 103.7),
+      'Terengganu': (3.9, 5.95, 102.4, 103.7),
+      'Kelantan': (4.5, 6.3, 101.3, 102.7),
+      'Perak': (3.6, 5.95, 100.3, 101.8),
+      'Pulau Pinang': (5.1, 5.6, 100.1, 100.6),
+      'Kedah': (5.05, 6.6, 99.6, 101.2),
+      'Perlis': (6.2, 6.8, 100.1, 100.4),
+      'Sabah': (4.0, 7.4, 115.2, 119.4),
+      'Sarawak': (0.8, 5.1, 109.5, 115.7),
+    };
+    expect(ownDataAreasByState.keys, inside.keys);
     final all = ownDataAreasByState.values.expand((a) => a).toList();
+    expect(all.length, greaterThan(200));
     expect(all.map((a) => a.$1).toSet(), hasLength(all.length));
-    for (final a in all) {
-      expect(a.$2, inInclusiveRange(2.3, 6.3), reason: a.$1);
-      expect(a.$3, inInclusiveRange(100.7, 103.7), reason: a.$1);
+    for (final MapEntry(key: state, value: areas)
+        in ownDataAreasByState.entries) {
+      final (south, north, west, east) = inside[state]!;
+      expect(areas, isNotEmpty);
+      for (final a in areas) {
+        expect(a.$2, inInclusiveRange(south, north), reason: '$state ${a.$1}');
+        expect(a.$3, inInclusiveRange(west, east), reason: '$state ${a.$1}');
+      }
     }
+  });
+
+  test('a town is found the way people type it', () {
+    List<String> names(String typed) =>
+        [for (final (_, a) in searchOwnDataAreas(typed)) a.$1];
+    for (final (typed, first) in const [
+      ('johor bahru', 'Johor Bahru'),
+      ('JB', 'Johor Bahru'),
+      ('georgetown', 'George Town'),
+      ('sg petani', 'Sungai Petani'),
+      ('air keroh', 'Ayer Keroh'),
+      ('tanjong tokong', 'Tanjung Tokong'),
+      ('tanjung karang', 'Tanjong Karang'),
+      ('taman tun', 'TTDI'),
+      ('bukit bin', 'Bukit Bintang'),
+      ('kk', 'Kota Kinabalu'),
+      ('manjung', 'Sitiawan / Seri Manjung'),
+    ]) {
+      expect(names(typed).first, first, reason: typed);
+    }
+    expect(names('cheras'), ['Cheras (KL)', 'Cheras (Selangor)']);
+    expect(names('langkawi'), ['Kuah (Langkawi)', 'Pantai Cenang (Langkawi)']);
+    expect(names('penang').length, ownDataAreasByState['Pulau Pinang']!.length);
+    expect(names('pinang'), names('penang'));
+    expect(names('kl').length,
+        greaterThanOrEqualTo(ownDataAreasByState['Kuala Lumpur']!.length));
+    expect(names('zzz'), isEmpty);
+    expect(names('  '), isEmpty);
+    expect(ownDataStateNear(5.41, 100.33), 'Pulau Pinang');
+    expect(ownDataStateNear(1.49, 103.74), 'Johor');
+    expect(ownDataStateNear(1.55, 110.34), 'Sarawak');
+    expect(ownDataStateNear(3.15, 101.71), 'Kuala Lumpur');
+  });
+
+  for (final (size, scale) in const [
+    (Size(320, 568), 1.4),
+    (Size(412, 892), 1.0),
+  ]) {
+    testWidgets('typing finds a town, at ${size.width} x$scale', (t) async {
+      t.view.physicalSize = size;
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      OwnDataArea? got;
+      await t.pumpWidget(app(
+          Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () async =>
+                    got = await pickOwnDataArea(context, near: (5.41, 100.33)),
+                child: const Text('buka'),
+              ),
+            ),
+          ),
+          const [],
+          scale: scale));
+      await t.pumpAndSettle();
+      await t.tap(find.text('buka'));
+      await t.pumpAndSettle();
+      // Negeri di sekitar anda di atas dan sudah terbuka.
+      expect(find.byKey(const ValueKey('own-area-pick-George Town')),
+          findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('own-area-pick-Shah Alam')), findsNothing);
+      await t.enterText(find.byKey(const Key('own-area-search')), 'zzz');
+      await t.pumpAndSettle();
+      expect(find.text('Tiada dalam senarai. Cuba pekan yang berdekatan.'),
+          findsOneWidget);
+      await t.enterText(find.byKey(const Key('own-area-search')), 'skudai');
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      expect(find.text('Johor'), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('own-area-found-Skudai')));
+      await t.pumpAndSettle();
+      expect(got!.$1, 'Skudai');
+    });
+  }
+
+  test('every text the app asks for by name exists', () {
+    final asked = RegExp(r"\bt\(\s*'([A-Za-z][A-Za-z0-9_]+)'\s*\)");
+    final missing = {
+      for (final f in Directory('lib').listSync(recursive: true))
+        // app_localizations.dart hanya menyebut t('kunci') dalam ulasannya.
+        if (f is File &&
+            f.path.endsWith('.dart') &&
+            !f.path.endsWith('app_localizations.dart'))
+          for (final m in asked.allMatches(f.readAsStringSync()))
+            if (!AppLocalizations.hasKey(m[1]!)) '${m[1]} (${f.path})',
+    };
+    expect(missing, isEmpty);
   });
 
   group('Home', () {

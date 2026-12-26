@@ -79,6 +79,8 @@ class OwnDataStrings {
     'tasteMemoryLikes': 'Nampaknya anda suka',
     'tasteMemoryLess': 'Kurang berminat',
     'tasteMemoryNote': 'Dipelajari daripada kad yang anda leret dan tempat anda makan. Disimpan dalam telefon ini sahaja.',
+    'areaSearch': 'Cari pekan atau negeri',
+    'areaNone': 'Tiada dalam senarai. Cuba pekan yang berdekatan.',
   };
   static const en = <String, String>{
     'ownMapListMode': 'List mode. Search for places in the selected area.',
@@ -159,6 +161,8 @@ class OwnDataStrings {
     'tasteMemoryLikes': 'You seem to like',
     'tasteMemoryLess': 'Less interested in',
     'tasteMemoryNote': 'Learned from the cards you swipe and the places you eat at. Kept on this phone only.',
+    'areaSearch': 'Search a town or state',
+    'areaNone': 'Not in the list. Try a town nearby.',
   };
   static const zh = <String, String>{
     'ownMapListMode': '列表模式。搜索所选区域内的餐厅。',
@@ -238,6 +242,8 @@ class OwnDataStrings {
     'tasteMemoryLikes': '你似乎喜欢',
     'tasteMemoryLess': '不太感兴趣',
     'tasteMemoryNote': '根据你滑动的卡片和用餐地点学习，只保存在这部手机上。',
+    'areaSearch': '搜索城镇或州属',
+    'areaNone': '列表中没有。请试试附近的城镇。',
   };
   static const ta = <String, String>{
     'ownMapListMode':
@@ -320,5 +326,7 @@ class OwnDataStrings {
     'tasteMemoryLikes': 'உங்களுக்குப் பிடித்தவை போலத் தெரிகிறது',
     'tasteMemoryLess': 'ஆர்வம் குறைவு',
     'tasteMemoryNote': 'நீங்கள் நகர்த்தும் அட்டைகள் மற்றும் சாப்பிடும் இடங்களிலிருந்து கற்றது. இந்தத் தொலைபேசியில் மட்டுமே சேமிக்கப்படும்.',
+    'areaSearch': 'ஊர் அல்லது மாநிலத்தைத் தேடு',
+    'areaNone': 'பட்டியலில் இல்லை. அருகிலுள்ள ஊரை முயலுங்கள்.',
   };
 }

@@ -458,7 +458,16 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                                     const Icon(Icons.place_outlined, size: 18),
                                 label: Text(l.t('mealPickArea')),
                                 onPressed: () async {
-                                  final area = await pickOwnDataArea(context);
+                                  final b = state.viewport;
+                                  final area = await pickOwnDataArea(
+                                    context,
+                                    near: b != null && b.valid
+                                        ? (
+                                            (b.north + b.south) / 2,
+                                            (b.east + b.west) / 2,
+                                          )
+                                        : null,
+                                  );
                                   if (area != null && mounted) {
                                     _goTo(area.$2, area.$3);
                                   }

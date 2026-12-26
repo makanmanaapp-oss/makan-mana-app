@@ -335,7 +335,8 @@ void main() {
     //   4 bahasa.
     // Kad leret dan enjin selera: +27 kunci (leret, sebab padanan, tiada kad dan
     //   apa yang dipelajari) merentas 4 bahasa.
-    expect(msKeys, hasLength(2123));
+    // Pilih kawasan seluruh negara: +2 kunci (carian pekan) merentas 4 bahasa.
+    expect(msKeys, hasLength(2125));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {

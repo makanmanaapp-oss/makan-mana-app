@@ -81,7 +81,9 @@ class _MealPlacesScreenState extends ConsumerState<MealPlacesScreen> {
   }
 
   Future<void> _pickArea() async {
-    final area = await pickOwnDataArea(context);
+    final at = _origin;
+    final area = await pickOwnDataArea(context,
+        near: at == null ? null : (at.latitude, at.longitude));
     if (area == null || !mounted) return;
     _area = area.$1;
     _origin = OwnDataFocus(area.$2, area.$3, 0);
