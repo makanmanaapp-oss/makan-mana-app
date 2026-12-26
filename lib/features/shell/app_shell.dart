@@ -61,9 +61,10 @@ class AppShell extends ConsumerWidget {
     if (outcome.hasNoSuggestion) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(outcome.emptyArea
-              ? l.t('placesEmptyAreaTitle')
-              : l.t('placesUnavailableTitle')),
+          content: Text(l.t(outcome.problem?.textKey ??
+              (outcome.emptyArea
+                  ? 'placesEmptyAreaTitle'
+                  : 'placesUnavailableTitle'))),
           action: SnackBarAction(
             label: l.t('retryAction'),
             onPressed: () => _startSpin(context, ref),
@@ -112,6 +113,7 @@ class AppShell extends ConsumerWidget {
               radiusMeters:
                   ref.read(makanManaUserContextProvider).effectiveRadiusMeters,
               contextHash: controller.contextHash,
+              deck: controller.deck,
             );
       }
       context.push(RoutePaths.suggestion);

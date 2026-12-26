@@ -53,6 +53,24 @@ class AppPrefs {
   Future<void> setDevSpinUsedFor(String dateKey, int value) =>
       _prefs.setInt('devSpinUsed_$dateKey', value);
 
+  /// Kiraan spin setiap akaun pada telefon ini. Hari lama dibuang.
+  int spinUsedFor(String uid, String dateKey) =>
+      _prefs.getInt('spinUsed_${uid}_$dateKey') ?? 0;
+  Future<void> setSpinUsedFor(String uid, String dateKey, int value) async {
+    for (final key in _prefs.getKeys().toList()) {
+      if (key.startsWith('spinUsed_${uid}_') && !key.endsWith(dateKey)) {
+        await _prefs.remove(key);
+      }
+    }
+    await _prefs.setInt('spinUsed_${uid}_$dateKey', value);
+  }
+
+  /// Ingatan selera (TasteMemory) setiap akaun, dalam telefon sahaja.
+  String? tasteMemoryFor(String uid) => _prefs.getString('tasteMemory_$uid');
+  Future<void> setTasteMemoryFor(String uid, String? json) => json == null
+      ? _prefs.remove('tasteMemory_$uid')
+      : _prefs.setString('tasteMemory_$uid', json);
+
   // Check-in kedai (bukti dine-in untuk rating walk-in).
   Future<void> setCheckin(String placeId, DateTime time) =>
       _prefs.setString('checkin_$placeId', time.toIso8601String());

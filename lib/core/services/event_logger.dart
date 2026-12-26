@@ -173,6 +173,28 @@ class EventLogger {
         },
       );
 
+  /// Kad kedai sendiri yang ditolak. Kad daripada pelayan TIDAK menggunakan
+  /// ini: `nextSuggestion` sudah merekod penolakannya sendiri.
+  void logOwnShopRejected({
+    required String placeId,
+    required String placeNameSnapshot,
+    required String reason,
+    required String origin,
+    String? sessionId,
+    String? sourceMode,
+    String? resultSource,
+  }) =>
+      logEvent(
+        EventType.suggestionReject,
+        placeId: placeId,
+        placeNameSnapshot: placeNameSnapshot,
+        sessionId: sessionId,
+        sourceScreen: SourceScreen.suggestion,
+        sourceMode: sourceMode,
+        resultSource: resultSource,
+        metadata: {'reason': reason, 'origin': origin},
+      );
+
   void logNoMoreSuggestions({String? sessionId, String? sourceMode}) =>
       logEvent(
         EventType.noMoreSuggestions,

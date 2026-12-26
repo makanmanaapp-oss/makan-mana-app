@@ -4,6 +4,7 @@ import '../../core/providers.dart';
 import '../../core/providers/location_context_provider.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../models/place_summary.dart';
+import 'taste_engine.dart';
 
 /// Hasil cadangan untuk Home AI Pick (Prompt 6).
 /// Satu model stabil dengan keadaan loading/error/empty/sample.
@@ -19,9 +20,13 @@ class HomeSuggestion {
     this.isEmpty = false,
     this.isUnavailable = false,
     this.retryable = true,
+    this.problem,
   });
 
   final PlaceSummary? primary;
+
+  /// Kedai sendiri: kenapa tiada pilihan.
+  final TasteProblem? problem;
   final List<PlaceSummary> alternatives;
   final String? source;
   final String? sessionId;
@@ -77,6 +82,25 @@ final homeSuggestionProvider =
   // restoran sekitar Kuala Lumpur.
   if (!loc.hasLocation) {
     return const HomeSuggestion(isEmpty: true, source: 'location_unavailable');
+  }
+
+  if (ref.watch(ownTasteProvider)) {
+    try {
+      final deck =
+          await ref.read(tasteEngineProvider).open(cards: 1);
+      final place = deck.draw();
+      return place == null
+          ? const HomeSuggestion(isEmpty: true, problem: TasteProblem.allSeen)
+          : HomeSuggestion(primary: place, source: place.source);
+    } on TasteUnavailable catch (e) {
+      final down = e.problem == TasteProblem.unavailable;
+      return HomeSuggestion(
+        isUnavailable: down,
+        isEmpty: !down,
+        source: down ? 'unavailable' : null,
+        problem: e.problem,
+      );
+    }
   }
 
   // Tiada Firebase (mod demo eksplisit): tunjuk CONTOH berlabel, bukan "live".

@@ -18,6 +18,7 @@ import '../../core/widgets/place_image.dart';
 import '../../core/widgets/primary_cta_button.dart';
 import '../../models/place_summary.dart';
 import 'suggestion_action_controller.dart';
+import 'swipe_card.dart';
 
 /// Sebab reject kanonik (id) -> kunci l10n untuk label chip (Prompt 7).
 const List<(String, String)> _rejectReasons = [
@@ -134,7 +135,27 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
     }
   }
 
-  void _openRejectSheet() {
+  final _card = GlobalKey<SwipeCardState>();
+
+  Future<void> _swipedLeft() async {
+    await ref
+        .read(suggestionActionControllerProvider.notifier)
+        .rejectWithReason('swipe');
+    if (!mounted) return;
+    final s = ref.read(suggestionActionControllerProvider);
+    if (!s.noMore && s.place != null) {
+      logSuggestionViewed(ref, s.place!,
+          source: 'suggestion_card_next', sessionId: s.sessionId);
+    }
+  }
+
+  /// Berminat: terus ke profil kedai. Kad yang sama menunggu apabila kembali.
+  Future<void> _swipedRight(PlaceSummary place) async {
+    ref.read(suggestionActionControllerProvider.notifier).like();
+    await context.push('/restaurant/${place.placeId}');
+  }
+
+  void _openRejectSheet({bool explain = false}) {
     final l = AppLocalizations.of(context);
     final isSample = ref.read(suggestionActionControllerProvider).isSample;
     showModalBottomSheet<void>(
@@ -143,8 +164,11 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
+      // Skrin kecil atau tulisan besar: helaian boleh ditatal.
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (sheetContext) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -172,14 +196,25 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
                         backgroundColor: sheetContext.mm.softFill,
                         onPressed: () {
                           Navigator.pop(sheetContext);
+                          if (explain) {
+                            ref
+                                .read(suggestionActionControllerProvider
+                                    .notifier)
+                                .explainReject(r.$1);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(l.t('rejectThanks'))),
+                            );
+                            return;
+                          }
                           _doReject(r.$1);
                         },
                       ),
                     )
                     .toList(),
               ),
-              const SizedBox(height: 16),
-              SizedBox(
+              if (!explain) const SizedBox(height: 16),
+              if (!explain)
+                SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
@@ -255,8 +290,151 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
               },
               onSpinAgain: () => context.pop(),
               onBackHome: () => context.pop(),
+              onUndo: s.swipe && s.previous != null
+                  ? ref
+                      .read(suggestionActionControllerProvider.notifier)
+                      .undoReject
+                  : null,
             )
-          : _buildResult(context, l, s, place),
+          : s.swipe && s.place != null
+              ? _buildSwipe(context, l, s, place)
+              : _buildResult(context, l, s, place),
+    );
+  }
+
+  Widget _buildSwipe(BuildContext context, AppLocalizations l,
+      SuggestionActionState s, PlaceSummary place) {
+    final haptics =
+        ref.watch(makanManaUserContextProvider.select((c) => c.hapticEnabled));
+    final busy = s.processing || s.accepted;
+    final next = s.upNext;
+    // Butang di atas latar gelap perlukan warna lebih cerah.
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final no = dark ? const Color(0xFFF87171) : AppColors.deepSambalRed;
+    final yes = dark ? const Color(0xFF4ADE80) : const Color(0xFF15803D);
+    final deck = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      child: SwipeCard(
+        key: _card,
+        cardId: place.placeId,
+        enabled: !busy,
+        haptics: haptics,
+        leftLabel: l.t('swipeNo'),
+        rightLabel: l.t('swipeYes'),
+        leftColor: AppColors.deepSambalRed,
+        rightColor: const Color(0xFF15803D),
+        onLeft: _swipedLeft,
+        onRight: () => _swipedRight(place),
+        front: _TasteCard(
+            place: place, isDisplayable: (k) => _isDisplayable(l, k)),
+        back: next == null
+            ? null
+            : _TasteCard(
+                place: next, isDisplayable: (k) => _isDisplayable(l, k)),
+      ),
+    );
+    final controls = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 36,
+            child: s.previous == null
+                ? Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        l.t('swipeHint'),
+                        style: TextStyle(
+                            fontSize: 13, color: context.mm.onCardMuted),
+                      ),
+                    ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          l.t('swipeRejected').replaceAll(
+                              '{name}', s.previous!.name),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 13, color: context.mm.onCardMuted),
+                        ),
+                      ),
+                      TextButton(
+                        key: const Key('swipe-why'),
+                        onPressed: () => _openRejectSheet(explain: true),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 36),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
+                        child: Text(l.t('swipeWhy'), maxLines: 1),
+                      ),
+                    ],
+                  ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _RoundAction(
+                key: const Key('swipe-no'),
+                icon: Icons.close_rounded,
+                label: l.t('swipeNo'),
+                color: no,
+                onPressed: busy ? null : () => _card.currentState?.swipeLeft(),
+              ),
+              const SizedBox(width: 20),
+              _RoundAction(
+                key: const Key('swipe-undo'),
+                icon: Icons.undo_rounded,
+                label: l.t('swipeUndo'),
+                color: context.mm.onCardMuted,
+                small: true,
+                onPressed: busy || s.previous == null
+                    ? null
+                    : ref
+                        .read(suggestionActionControllerProvider.notifier)
+                        .undoReject,
+              ),
+              const SizedBox(width: 20),
+              _RoundAction(
+                key: const Key('swipe-yes'),
+                icon: Icons.favorite_rounded,
+                label: l.t('swipeSeeShop'),
+                color: yes,
+                onPressed: busy ? null : () => _card.currentState?.swipeRight(),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: PrimaryCtaButton(
+              label: l.t('letsEatHere'),
+              onPressed: busy ? null : _accept,
+            ),
+          ),
+        ],
+      ),
+    );
+    return SafeArea(
+      top: false,
+      child: LayoutBuilder(builder: (context, box) {
+        // Skrin rendah (telefon melintang): kad kekal boleh dibaca.
+        if (box.maxHeight < 480) {
+          return SingleChildScrollView(
+            child: Column(children: [
+              SizedBox(height: 340, child: deck),
+              controls,
+            ]),
+          );
+        }
+        return Column(children: [Expanded(child: deck), controls]);
+      }),
     );
   }
 
@@ -422,6 +600,211 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
   }
 }
 
+/// Isi satu kad leret. Ringkas: butiran penuh ada dalam profil kedai.
+class _TasteCard extends StatelessWidget {
+  const _TasteCard({required this.place, required this.isDisplayable});
+  final PlaceSummary place;
+  final bool Function(String key) isDisplayable;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context), mm = context.mm;
+    final reasons = place.matchReasonKeys.where(isDisplayable).take(3);
+    final cautions = place.negativeSignals
+        .where((k) => k != 'hours_unverified')
+        .map((k) => _negativeSignalKeys[k])
+        .nonNulls
+        .take(2);
+    final distance = formatPlaceDistance(place.distanceKm);
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: mm.card,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: mm.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.10),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: LayoutBuilder(
+        builder: (context, box) => ListView(
+          padding: EdgeInsets.zero,
+          physics: const ClampingScrollPhysics(),
+          children: [
+            PlaceImage(
+              name: place.name,
+              photoUrl: place.photoUrl,
+              height: (box.maxHeight * (box.maxHeight > 560 ? 0.42 : 0.32))
+                  .clamp(84.0, 340.0),
+              width: double.infinity,
+              borderRadius: 0,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          place.name,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 22,
+                            height: 1.2,
+                            fontWeight: FontWeight.w800,
+                            color: mm.onCard,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      _MatchBadge(score: place.matchScore, isSample: false),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    [
+                      if (place.cuisine.isNotEmpty) place.cuisine,
+                      if (distance != null) distance,
+                    ].join(' · '),
+                    style: TextStyle(fontSize: 14, color: mm.onCardMuted),
+                  ),
+                  if (place.address.trim().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        place.address,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 13, color: mm.onCardMuted),
+                      ),
+                    ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      if (isUnverifiedShop(place.placeId))
+                        _InfoBadge(
+                          key: const Key('suggestion-unverified'),
+                          text: l.t('ownMapUnverified'),
+                          color: mm.onCardMuted,
+                        ),
+                      _InfoBadge(
+                        text: l.t(availabilityLabelKey(place)),
+                        color: showsOpenNow(place)
+                            ? AppColors.openGreen
+                            : mm.onCardMuted,
+                      ),
+                      if (place.priceLevel > 0)
+                        _InfoBadge(
+                          text: placePriceText(
+                                priceEstimate: place.priceEstimate,
+                                priceLevel: place.priceLevel,
+                                t: l.t,
+                              ) ??
+                              l.t('priceRangeUnknown'),
+                        ),
+                    ],
+                  ),
+                  if (reasons.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    for (final key in reasons)
+                      _CardLine(
+                        icon: Icons.check_circle,
+                        color: AppColors.healthyGreen,
+                        text: l.t(key),
+                        style: TextStyle(fontSize: 14.5, color: mm.onCard),
+                      ),
+                  ],
+                  if (cautions.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    for (final key in cautions)
+                      _CardLine(
+                        icon: Icons.info_outline,
+                        color: mm.onCardMuted,
+                        text: l.t(key),
+                        style: TextStyle(fontSize: 13, color: mm.onCardMuted),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CardLine extends StatelessWidget {
+  const _CardLine(
+      {required this.icon,
+      required this.color,
+      required this.text,
+      required this.style});
+  final IconData icon;
+  final Color color;
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 18, color: color),
+            const SizedBox(width: 8),
+            Expanded(child: Text(text, style: style)),
+          ],
+        ),
+      );
+}
+
+class _RoundAction extends StatelessWidget {
+  const _RoundAction(
+      {super.key,
+      required this.icon,
+      required this.label,
+      required this.color,
+      required this.onPressed,
+      this.small = false});
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback? onPressed;
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = small ? 48.0 : 62.0;
+    return IconButton.outlined(
+      tooltip: label,
+      onPressed: onPressed,
+      icon: Icon(icon, size: small ? 22 : 32),
+      style: IconButton.styleFrom(
+        fixedSize: Size(size, size),
+        foregroundColor: color,
+        disabledForegroundColor: context.mm.onCardFaint,
+        backgroundColor: context.mm.card,
+        side: BorderSide(
+            color: onPressed == null
+                ? context.mm.border
+                : color.withValues(alpha: 0.6),
+            width: small ? 1 : 2),
+      ),
+    );
+  }
+}
+
 class _SampleBanner extends StatelessWidget {
   const _SampleBanner({required this.l, this.offline = false});
   final AppLocalizations l;
@@ -582,12 +965,16 @@ class _NoMoreState extends StatelessWidget {
     required this.onChangeMood,
     required this.onSpinAgain,
     required this.onBackHome,
+    this.onUndo,
   });
 
   final VoidCallback onIncreaseRadius;
   final VoidCallback onChangeMood;
   final VoidCallback onSpinAgain;
   final VoidCallback onBackHome;
+
+  /// Kembalikan kad terakhir yang dileret ke kiri.
+  final VoidCallback? onUndo;
 
   @override
   Widget build(BuildContext context) {
@@ -638,6 +1025,12 @@ class _NoMoreState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
+            if (onUndo != null)
+              TextButton(
+                key: const Key('swipe-undo-last'),
+                onPressed: onUndo,
+                child: Text(l.t('swipeUndo')),
+              ),
             TextButton(
               onPressed: onBackHome,
               child: Text(l.t('backHome')),

@@ -16,10 +16,14 @@ Status 25 Disember 2026: **belum sedia dipasang**. Tiada apa-apa dipasang ke Fir
 
 ## Empat fungsi kedai Supabase
 
-Home, cadangan, pusingan, "Seterusnya", carian dan check-in membaca kedai terus dari
-Supabase melalui `getSuggestionsOwn`, `nextSuggestionOwn`, `getNearbyPlacesOwn` dan
-`searchCheckinPlacesOwn`. Aplikasi memanggilnya hanya jika dibina dengan
-`own_data_prod.json`. Aplikasi lama terus memanggil fungsi lama dan tidak berubah.
+Sejak migrasi `20270103100000_own_data_taste.sql`, Home, senarai berdekatan, pusingan dan kad
+seterusnya membaca Supabase terus dari telefon dan **tidak lagi** menggunakan fungsi ini.
+Migrasi itu mesti dipasang sebelum aplikasi baharu diterbitkan (sudah dipasang pada pangkalan data
+sebenar pada 26 Disember 2026).
+
+Yang masih memanggil fungsi ialah carian kedai semasa check-in (`searchCheckinPlacesOwn`).
+`getSuggestionsOwn`, `nextSuggestionOwn` dan `getNearbyPlacesOwn` kekal untuk APK ujian yang lama.
+Aplikasi tanpa `own_data_prod.json` terus memanggil fungsi lama dan tidak berubah.
 
 Pasang dengan skrip ini sahaja. Ia menggunakan codebase Firebase berasingan
 (`own-shops`), jadi ia tidak boleh mengubah atau memadam fungsi lain, dan tidak
@@ -34,8 +38,8 @@ Jangan ganti dengan `firebase deploy --only functions:getSuggestionsOwn`. Cara i
 memuatkan `functions/src/index.ts`, dan CLI meminta nilai bagi setiap rahsia yang belum
 wujud walaupun fungsinya tidak dipasang.
 
-Fungsi ini mesti dipasang **sebelum** aplikasi baharu diterbitkan. Tanpanya, Home dan
-pusingan dalam aplikasi baharu akan gagal.
+Pasang fungsi ini **sebelum** aplikasi baharu diterbitkan. Tanpanya, carian kedai semasa
+check-in akan gagal; Home dan pusingan tetap berfungsi.
 
 Untuk berpatah balik: `firebase functions:delete` bagi empat nama itu, selepas tiada lagi
 aplikasi yang menggunakannya.

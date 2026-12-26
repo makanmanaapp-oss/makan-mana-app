@@ -333,7 +333,9 @@ void main() {
     // Kedai OpenStreetMap: +1 kunci (hoursFromOsm) merentas 4 bahasa.
     // WAKTU MAKAN: +12 kunci (Sarapan, Tengah hari, hari ini/esok) merentas
     //   4 bahasa.
-    expect(msKeys, hasLength(2096));
+    // Kad leret dan enjin selera: +27 kunci (leret, sebab padanan, tiada kad dan
+    //   apa yang dipelajari) merentas 4 bahasa.
+    expect(msKeys, hasLength(2123));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {

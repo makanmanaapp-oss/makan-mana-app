@@ -36,6 +36,7 @@ import '../explore/own_data/own_data_map_providers.dart'
 import '../fit/fit_widgets.dart';
 import '../reviews/rating_page.dart';
 import '../suggestions/suggestion_repository.dart';
+import '../suggestions/taste_engine.dart' show TasteProblem;
 
 /// Jam dinding yang menentukan sapaan Home.
 ///
@@ -332,7 +333,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       );
 
-  Widget _aiPickEmpty(AppLocalizations l, int r) {
+  Widget _aiPickEmpty(AppLocalizations l, int r, [TasteProblem? why]) {
     final notifier = ref.read(makanManaUserContextProvider.notifier);
     final bigger = [5, 10, 15].where((v) => v > r).take(2).toList();
     return _aiPickShell(
@@ -342,7 +343,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const Icon(Icons.search_off_rounded,
               size: 34, color: AppColors.mutedText),
           const SizedBox(height: 8),
-          Text('${l.t('noNearbyTitle')} (${r}km)',
+          Text(
+              why == null || why == TasteProblem.empty
+                  ? '${l.t('noNearbyTitle')} (${r}km)'
+                  : l.t(why.textKey),
               textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
@@ -1074,7 +1078,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         // dan tiada satu pun ditutup dengan tempat rekaan.
                         if (s.isUnavailable) return _aiPickError(l);
                         if (s.isEmpty || s.primary == null) {
-                          return _aiPickEmpty(l, radiusKm);
+                          return _aiPickEmpty(l, radiusKm, s.problem);
                         }
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,

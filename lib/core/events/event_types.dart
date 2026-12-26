@@ -35,6 +35,7 @@ class EventType {
   static const suggestionSkipped = 'suggestion_skipped';
   static const suggestionAccept = 'suggestion_accept';
   static const suggestionReject = 'suggestion_reject';
+  static const suggestionLiked = 'suggestion_liked';
   static const noMoreSuggestions = 'no_more_suggestions';
 
   // D. Meal / sejarah

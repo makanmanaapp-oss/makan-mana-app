@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,6 +10,8 @@ import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/utils/time_slot_utils.dart';
 import '../../models/meal.dart';
 import '../../models/place_summary.dart';
+import '../../core/taste/taste_memory.dart';
+import 'taste_engine.dart';
 
 /// Asal cadangan yang sedang dipapar (menentukan tingkah laku accept/reject).
 /// spin    = sesi spin sebenar (had spin, sessionId + suggestionId pelayan).
@@ -41,6 +45,9 @@ class SuggestionActionState {
     this.rankPosition,
     this.candidateCount,
     this.contextHash,
+    this.swipe = false,
+    this.upNext,
+    this.previous,
   });
 
   final PlaceSummary? place;
@@ -76,6 +83,15 @@ class SuggestionActionState {
   /// Phase 2.2D — contextHash opaque untuk Reject/Next authoritative (server).
   final String? contextHash;
 
+  /// Kad daripada kedai sendiri: boleh dileret, dan disusun dalam telefon.
+  final bool swipe;
+
+  /// Kad di belakang kad semasa.
+  final PlaceSummary? upNext;
+
+  /// Kad terakhir yang ditolak, selagi ia boleh dikembalikan.
+  final PlaceSummary? previous;
+
   bool get isSpin => origin == SuggestionOrigin.spin;
 
   SuggestionActionState copyWith({
@@ -98,6 +114,8 @@ class SuggestionActionState {
     int? rankPosition,
     int? candidateCount,
     Object? contextHash = _sentinel,
+    Object? upNext = _sentinel,
+    Object? previous = _sentinel,
   }) {
     return SuggestionActionState(
       place: place ?? this.place,
@@ -123,6 +141,10 @@ class SuggestionActionState {
       candidateCount: candidateCount ?? this.candidateCount,
       contextHash:
           contextHash == _sentinel ? this.contextHash : contextHash as String?,
+      swipe: swipe,
+      upNext: upNext == _sentinel ? this.upNext : upNext as PlaceSummary?,
+      previous:
+          previous == _sentinel ? this.previous : previous as PlaceSummary?,
     );
   }
 
@@ -140,6 +162,185 @@ class SuggestionActionController extends StateNotifier<SuggestionActionState> {
 
   String get _uid => _ref.read(authRepositoryProvider).currentUser?.uid ?? '';
 
+  // ---------- Kad kedai sendiri (leret) ----------
+
+  TasteEngine get _taste => _ref.read(tasteEngineProvider);
+  TasteDeck? _deck;
+  Future<void>? _opening;
+  TasteMemory? _beforeReject;
+  final Set<String> _liked = {};
+
+  /// Mula menyusun kad di belakang [place]. [deck] sudah sedia untuk spin.
+  void _startDeck(PlaceSummary place, TasteDeck? deck) {
+    _deck = null;
+    _beforeReject = null;
+    _liked.clear();
+    if (!state.swipe) {
+      _opening = null;
+      return;
+    }
+    _taste.shown(place);
+    if (deck != null) {
+      _deck = deck;
+      _opening = null;
+      state = state.copyWith(upNext: deck.draw());
+      return;
+    }
+    _opening = () async {
+      try {
+        final opened =
+            await _taste.open(cards: TasteEngine.homeCards, first: place);
+        if (!mounted || state.place?.placeId != place.placeId) return;
+        _deck = opened;
+        state = state.copyWith(upNext: opened.draw());
+      } on TasteUnavailable {
+        // Kad ini masih boleh dibuka; cuma tiada kad seterusnya.
+      }
+    }();
+  }
+
+  bool _canSwipe(PlaceSummary place) =>
+      !place.isSample && _ref.read(ownTasteProvider);
+
+  /// Berminat dengan kad semasa. Skrin membuka profil kedai selepas ini.
+  void like() {
+    final s = state, place = s.place;
+    if (place == null || !s.swipe) return;
+    _settle();
+    if (!_liked.add(place.placeId)) return;
+    _taste.like(place);
+    _ref.read(eventLoggerProvider).logEvent(
+          EventType.suggestionLiked,
+          placeId: place.placeId,
+          placeNameSnapshot: place.name,
+          sessionId: s.sessionId,
+          sourceScreen: SourceScreen.suggestion,
+          sourceMode: _mode(s),
+          resultSource: s.source,
+        );
+  }
+
+  /// Penolakan sebelum ini muktamad sebaik sahaja kad ini dipilih.
+  void _settle() {
+    _beforeReject = null;
+    if (state.previous != null) state = state.copyWith(previous: null);
+  }
+
+  /// Kembalikan kad yang baru ditolak, dan lupakan penolakan itu.
+  void undoReject() {
+    final s = state, back = s.previous, before = _beforeReject;
+    if (back == null || before == null || s.processing || s.accepted) return;
+    final waiting = s.upNext;
+    if (!s.noMore && waiting != null) _deck?.putBack(waiting);
+    _taste.restore(before);
+    _beforeReject = null;
+    state = s.copyWith(
+      place: back,
+      upNext: s.noMore ? null : s.place,
+      previous: null,
+      noMore: false,
+      rejectedPlaceIds: [
+        for (final id in s.rejectedPlaceIds)
+          if (id != back.placeId) id
+      ],
+    );
+    _ref.read(currentSuggestionProvider.notifier).state = back;
+  }
+
+  /// Sebab bagi kad yang sudah dileret ke kiri: ganti kesan penolakan biasa.
+  void explainReject(String reasonId) {
+    final back = state.previous, before = _beforeReject, now = state.place;
+    if (back == null || before == null) return;
+    _taste.restore(before);
+    _taste.reject(back, reasonId);
+    if (now != null && !state.noMore) _taste.shown(now);
+    state = state.copyWith(previous: null);
+    _beforeReject = null;
+    _logReject(state, back, reasonId);
+  }
+
+  Future<void> _rejectOwn(String reasonId) async {
+    var s = state;
+    final place = s.place!;
+    if (_deck == null && _opening != null) {
+      state = s.copyWith(processing: true);
+      await _opening;
+      if (!mounted || state.place?.placeId != place.placeId) return;
+      s = state;
+    }
+    _beforeReject = _taste.reject(place, reasonId);
+    if (reasonId != 'swipe') _logReject(s, place, reasonId);
+    final next = s.upNext ?? _deck?.draw();
+    final rejected = [...s.rejectedPlaceIds, place.placeId];
+    if (next == null) {
+      state = s.copyWith(
+          processing: false,
+          rejectedPlaceIds: rejected,
+          previous: place,
+          noMore: true);
+      _ref.read(eventLoggerProvider).logNoMoreSuggestions(
+          sessionId: s.sessionId, sourceMode: _mode(s));
+      return;
+    }
+    _taste.shown(next);
+    state = s.copyWith(
+      place: next,
+      upNext: _deck?.draw(),
+      previous: place,
+      processing: false,
+      rejectedPlaceIds: rejected,
+      shownPlaceIds: [...s.shownPlaceIds, next.placeId],
+      rankPosition: (s.rankPosition ?? 1) + 1,
+      noMore: false,
+      rejectError: false,
+    );
+    if (reasonId == 'swipe') _logReject(s, place, reasonId);
+    _ref.read(currentSuggestionProvider.notifier).state = next;
+  }
+
+  void _logReject(SuggestionActionState s, PlaceSummary place, String reason) =>
+      _ref.read(eventLoggerProvider).logOwnShopRejected(
+            placeId: place.placeId,
+            placeNameSnapshot: place.name,
+            reason: reason,
+            origin: s.origin.name,
+            sessionId: s.sessionId,
+            sourceMode: _mode(s),
+            resultSource: s.source,
+          );
+
+  static String _mode(SuggestionActionState s) => switch (s.origin) {
+        SuggestionOrigin.spin => SourceMode.spin,
+        SuggestionOrigin.preview => SourceMode.preview,
+        SuggestionOrigin.sample => SourceMode.sample,
+        SuggestionOrigin.nearby => SourceMode.manual,
+      };
+
+  Future<bool> _acceptOwn(SuggestionActionState s, PlaceSummary place) async {
+    await _addLocalMeal(place, source: 'suggestion');
+    _settle();
+    _taste.ate(place);
+    final logger = _ref.read(eventLoggerProvider);
+    logger.logEvent(
+      EventType.suggestionAccept,
+      placeId: place.placeId,
+      placeNameSnapshot: place.name,
+      sessionId: s.sessionId,
+      sourceScreen: SourceScreen.suggestion,
+      sourceMode: _mode(s),
+      resultSource: s.source,
+      matchScore: place.matchScore.toDouble(),
+    );
+    logger.logMealLogged(
+      source: 'suggestion',
+      placeId: place.placeId,
+      placeNameSnapshot: place.name,
+      sourceMode: _mode(s),
+      fromSuggestion: true,
+    );
+    return true;
+  }
+
   // ---------- Titik masuk ----------
 
   /// Dari Spin: sesi pelayan sebenar (sessionId + suggestionId).
@@ -152,9 +353,11 @@ class SuggestionActionController extends StateNotifier<SuggestionActionState> {
     String? mood,
     int? radiusMeters,
     String? contextHash,
+    TasteDeck? deck,
   }) {
     final ctx = _ref.read(makanManaUserContextProvider);
     state = SuggestionActionState(
+      swipe: _canSwipe(place),
       place: place,
       origin: SuggestionOrigin.spin,
       suggestionId: suggestionId,
@@ -170,6 +373,7 @@ class SuggestionActionController extends StateNotifier<SuggestionActionState> {
       contextHash: contextHash,
     );
     _ref.read(currentSuggestionProvider.notifier).state = place;
+    _startDeck(place, deck);
   }
 
   /// Dari Home AI Pick (mode preview). Mungkin tiada suggestionId/sessionId.
@@ -187,6 +391,7 @@ class SuggestionActionController extends StateNotifier<SuggestionActionState> {
     final ctx = _ref.read(makanManaUserContextProvider);
     final sample = isSample || place.isSample;
     state = SuggestionActionState(
+      swipe: !sample && _canSwipe(place),
       place: place,
       origin: sample ? SuggestionOrigin.sample : SuggestionOrigin.preview,
       source: source ?? place.source,
@@ -202,6 +407,7 @@ class SuggestionActionController extends StateNotifier<SuggestionActionState> {
       candidateCount: alternatives.length + 1,
     );
     _ref.read(currentSuggestionProvider.notifier).state = place;
+    _startDeck(place, null);
   }
 
   /// Laluan generik (nearby / explore / meal plan) — tempat tunggal tanpa sesi.
@@ -209,6 +415,7 @@ class SuggestionActionController extends StateNotifier<SuggestionActionState> {
   void beginFromPlace(PlaceSummary place, {String? source}) {
     final ctx = _ref.read(makanManaUserContextProvider);
     state = SuggestionActionState(
+      swipe: _canSwipe(place),
       place: place,
       origin: place.isSample ? SuggestionOrigin.sample : SuggestionOrigin.nearby,
       source: source ?? place.source,
@@ -220,6 +427,7 @@ class SuggestionActionController extends StateNotifier<SuggestionActionState> {
       candidateCount: 1,
     );
     _ref.read(currentSuggestionProvider.notifier).state = place;
+    _startDeck(place, null);
   }
 
   // ---------- Accept ----------
@@ -233,7 +441,7 @@ class SuggestionActionController extends StateNotifier<SuggestionActionState> {
     if (s.isSample) return false; // dikendali secara manual sahaja
     state = s.copyWith(processing: true);
     try {
-        final ok = await _ref.read(cloudSuggestionServiceProvider).submitFeedback(
+        final ok = s.swipe ? await _acceptOwn(s, place) : await _ref.read(cloudSuggestionServiceProvider).submitFeedback(
               action: 'accept',
               suggestionId: s.suggestionId,
               placeId: place.placeId,
@@ -263,7 +471,7 @@ class SuggestionActionController extends StateNotifier<SuggestionActionState> {
         acceptedPlaceId: place.placeId,
       );
       // Prompt 9: kemas kini Food Memory (throttled, fire-and-forget).
-      _ref.read(userBrainServiceProvider).recalculate();
+      if (!s.swipe) _ref.read(userBrainServiceProvider).recalculate();
       return true;
     } catch (e) {
       debugPrint('MakanMana: accept gagal: $e');
@@ -323,6 +531,7 @@ class SuggestionActionController extends StateNotifier<SuggestionActionState> {
     final s = state;
     final place = s.place;
     if (place == null || s.processing || s.accepted || s.noMore) return;
+    if (s.swipe) return _rejectOwn(reasonId);
 
     // Phase 2.2D — jejak runtime (debug sahaja) untuk bukti peranti sebenar:
     // dedah SAMA ADA laluan authoritative pelayan atau fallback tempatan diambil.

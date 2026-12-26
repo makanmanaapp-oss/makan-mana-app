@@ -315,7 +315,8 @@ select public.own_data_hours_set_v1('<ID admin>', '<ID kedai>',
 
 Hantar `null` sebagai waktu untuk kembali kepada undian pengguna.
 
-Pusingan dan cadangan belum menggunakan waktu ini: kedai yang tutup masih boleh dicadangkan.
+Pusingan, cadangan dan Home menggunakan waktu ini: kedai yang diketahui tutup tidak dicadangkan.
+Kedai yang waktunya tidak diketahui masih boleh keluar, dengan label "Waktu tidak disahkan".
 
 ### Waktu dari laman rasmi rangkaian
 
@@ -340,6 +341,35 @@ select public.own_data_hours_load_v1('[{"id":"src-...","hours":[...],"source":"k
 ```
 
 Waktu berubah dari semasa ke semasa, jadi ulang langkah ini setiap beberapa bulan.
+
+## Cadangan ikut selera
+
+Home, senarai berdekatan dan pusingan (spin) dalam aplikasi dengan peta data sendiri membaca kedai
+terus dari Supabase melalui `own_data_taste_v1`, dan **telefon** yang menyusunnya. Tiada Firebase
+Function dan tiada data Google.
+
+1. **Tag kedai.** Setiap kedai mendapat tag daripada nama, jenis dan kata carian, contohnya `thai`,
+   `spicy`, `soupy`, `cheap`, `has_nuts`, `nonhalal`. Senarainya dalam migrasi
+   `20270103100000_own_data_taste.sql`. Tag dikira sendiri apabila kedai dimuat atau diubah.
+2. **Bacaan.** Aplikasi menghantar lokasi yang dibundarkan (lebih kurang 100 m), jarak, waktu makan dan jenis
+   makanan yang dicari. Alahan, tetapan halal, kad yang dileret dan akaun **tidak** dihantar.
+3. **Tapisan.** Kedai yang bercanggah dengan alahan, halal, diet, "elakkan" atau yang diketahui
+   tutup tidak keluar langsung.
+4. **Susunan.** Masakan kegemaran, mood, tahap pedas, bajet, waktu, jarak dan apa yang dipelajari.
+   Sekali-sekala satu kad lain daripada biasa keluar supaya pilihan tidak asyik sama.
+
+| Leret | Kesan |
+| --- | --- |
+| Kiri (tak nak) | Kad seterusnya keluar terus. Jenis itu turun sedikit. "Kenapa?" menerima sebab. |
+| Kanan (minat) | Profil kedai dibuka. Jenis itu naik. |
+| **Jom makan sini** | Direkod dalam sejarah makan. Kesan paling kuat. |
+
+Kedai yang sudah ditunjuk berehat 26 jam. Satu spin membawa sehingga 15 kad, dan leretan tidak
+menggunakan had spin harian. Apa yang dipelajari disimpan dalam telefon sahaja; ia boleh dilihat dan
+dipadam di **Profil → Memori Makanan**, dan hilang jika aplikasi dibuang atau telefon bertukar.
+
+Tag datang daripada perkataan sahaja. Kedai tanpa `has_nuts` **bukan** bermaksud bebas kacang, dan kedai
+tanpa `nonhalal` **bukan** bermaksud halal. Sebab itu kad sentiasa menunjukkan amaran.
 
 ## Tambah kedai
 
@@ -382,17 +412,17 @@ python3 own-data/test/ambil_rekod_test.py    # perlu pyarrow, numpy dan scipy
 ```
 
 `place_import_and_search.sql`, `open_sources.sql`, `official_branches.sql`, `nearby.sql`,
-`hours.sql`, `midnight.sql`, `meals.sql` dan `add_shop.sql` dalam `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
+`hours.sql`, `midnight.sql`, `meals.sql`, `taste.sql` dan `add_shop.sql` dalam `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
 
 ## Terbitkan aplikasi dengan peta dihidupkan
 
 Peta ini mati melainkan tetapannya diberi semasa membina aplikasi. Ikut bahagian
 "Keluaran dengan peta data sendiri" dalam `scripts/release_provenance/README.md`.
 Kedai sumber bagi Selangor, Negeri Sembilan, Terengganu dan Kelantan sudah dimuat dan ditunjukkan
-dalam pangkalan data sebenar sejak 26 Disember 2026 (83,500 kedai dipapar, migrasi hingga `20270102100000` dipasang).
+dalam pangkalan data sebenar sejak 26 Disember 2026 (83,500 kedai dipapar, migrasi hingga `20270103100000` dipasang).
 Di negeri lain hanya cawangan ZUS dan McDonald's serta kedai dalam senarai pemilik (mamak, tomyam, makan tengah hari,
 sarapan dan warung) yang ada buat masa ini.
 
-Selain peta, aplikasi itu juga membaca kedai untuk Home, cadangan, pusingan, carian dan
-check-in dari Supabase. Empat fungsi pelayannya mesti dipasang dahulu; lihat
-`docs/KELUARAN_PETA_DATA_SENDIRI.md`.
+Selain peta, aplikasi itu juga membaca kedai untuk Home, cadangan dan pusingan terus dari
+Supabase, jadi migrasi `20270103100000` mesti dipasang dahulu. Hanya carian kedai semasa check-in
+masih melalui fungsi pelayan; lihat `docs/KELUARAN_PETA_DATA_SENDIRI.md`.

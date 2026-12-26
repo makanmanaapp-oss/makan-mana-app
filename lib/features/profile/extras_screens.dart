@@ -11,6 +11,7 @@ import '../../core/providers.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/widgets/mm_icons.dart';
 import '../../core/widgets/place_image.dart';
+import '../suggestions/taste_engine.dart';
 import '../taste/taste_taxonomy.dart';
 import '../taste/taste_compat.dart';
 import '../taste/taste_profile_sync.dart';
@@ -397,6 +398,44 @@ class FoodMemoryScreen extends ConsumerWidget {
     return const [];
   }
 
+  /// Kedai sendiri: apa yang dipelajari ada dalam telefon, bukan di pelayan.
+  Widget _ownBody(BuildContext context, AppLocalizations l, WidgetRef ref) {
+    final memory = ref.watch(tasteEngineProvider).memory;
+    final now = DateTime.now();
+    final lang = Localizations.localeOf(context).languageCode;
+    List<String> names(List<String> tags) => [
+          for (final tag in tags)
+            for (final o in [...kAllCuisines, ...kTastePreferences])
+              if (o.id ==
+                  const {'light': 'fresh_light', 'heavy': 'rich_heavy'}[tag] ||
+                  o.id == tag)
+                o.label(lang)
+        ];
+    final likes = names(memory.liked(now, limit: 12));
+    final less = names(memory.disliked(now, limit: 12));
+    if (likes.isEmpty && less.isEmpty) return _LearningState(l: l);
+    Widget group(String title, List<String> items) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _sectionTitle(title),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final name in items) Chip(label: Text(name)),
+            ]),
+            const SizedBox(height: 16),
+          ],
+        );
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Text(l.t('tasteMemoryNote'),
+            style: TextStyle(color: context.mm.onCardMuted)),
+        const SizedBox(height: 16),
+        if (likes.isNotEmpty) group(l.t('tasteMemoryLikes'), likes),
+        if (less.isNotEmpty) group(l.t('tasteMemoryLess'), less),
+      ],
+    );
+  }
+
   Future<void> _refresh(BuildContext context, WidgetRef ref) async {
     final l = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
@@ -434,6 +473,16 @@ class FoodMemoryScreen extends ConsumerWidget {
       ),
     );
     if (confirmed != true) return;
+    if (ref.read(ownTasteProvider)) {
+      await ref.read(tasteEngineProvider).forget();
+      ref.invalidate(tasteEngineProvider);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l.t('fmResetDone'))),
+        );
+      }
+      return;
+    }
     final res = await ref.read(userBrainServiceProvider).resetFoodMemory();
     if (res != null) {
       await ref.read(makanManaUserContextProvider.notifier).refresh();
@@ -451,12 +500,13 @@ class FoodMemoryScreen extends ConsumerWidget {
     final ctx = ref.watch(makanManaUserContextProvider);
     final brain = ctx.foodMemorySummary;
     final confidence = _confidence(brain);
+    final own = ref.watch(ownTasteProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l.t('foodMemory')),
         actions: [
-          IconButton(
+          if (!own) IconButton(
             tooltip: l.t('fmRecalculate'),
             icon: const Icon(Icons.refresh),
             onPressed: () => _refresh(context, ref),
@@ -468,7 +518,9 @@ class FoodMemoryScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: (brain == null || confidence < 0.15)
+      body: own
+          ? _ownBody(context, l, ref)
+          : (brain == null || confidence < 0.15)
           ? _LearningState(l: l)
           : _brainBody(context, l, ctx, brain, confidence),
     );

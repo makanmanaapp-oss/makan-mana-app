@@ -8,6 +8,7 @@ import '../features/explore/own_data/own_data_map_providers.dart'
     show ownDataSettingsProvider;
 import '../features/social/social_providers.dart';
 import '../features/suggestions/spin_controller.dart';
+import '../features/suggestions/taste_engine.dart';
 import '../features/suggestions/suggestion_action_controller.dart';
 import '../models/daily_usage.dart';
 import '../models/meal.dart';
@@ -295,6 +296,23 @@ final nearbyPlacesProvider =
       reason: PlacesUnavailableReason.location,
       retryable: true,
     );
+  }
+  if (ref.watch(ownTasteProvider)) {
+    // Susun semula apabila profil citarasa berubah.
+    ref.watch(makanManaUserContextProvider.select((c) => (
+          c.favoriteCuisines.join(','),
+          c.allergies.join(','),
+          c.halalPreference,
+          c.dietType,
+        )));
+    try {
+      return PlacesOutcome.ok(await ref.read(tasteEngineProvider).nearby());
+    } on TasteUnavailable catch (e) {
+      return e.problem == TasteProblem.unavailable
+          ? const PlacesOutcome.unavailable(
+              reason: PlacesUnavailableReason.network)
+          : const PlacesOutcome.emptyArea();
+    }
   }
   final outcome =
       await ref.watch(cloudSuggestionServiceProvider).getNearbyPlaces(

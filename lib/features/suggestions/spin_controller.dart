@@ -8,27 +8,40 @@ import '../../core/providers.dart';
 import '../../core/providers/location_context_provider.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/utils/time_slot_utils.dart';
+import '../../models/daily_usage.dart';
 import '../../models/event_log.dart';
 import '../../models/meal.dart';
 import '../../models/place_summary.dart';
 import '../../models/suggestion_record.dart';
+import '../../repositories/usage_repository.dart';
+import 'taste_engine.dart';
 
 /// Hasil satu percubaan spin.
 class SpinOutcome {
+  /// Kedai sendiri: tiada kad, dengan sebab yang tepat.
+  const SpinOutcome.none(TasteProblem this.problem)
+      : blocked = false,
+        place = null,
+        emptyArea = problem == TasteProblem.empty,
+        unavailable = problem != TasteProblem.empty;
+
   const SpinOutcome.blocked()
       : blocked = true,
+        problem = null,
         place = null,
         emptyArea = false,
         unavailable = false;
 
   const SpinOutcome.success(this.place)
       : blocked = false,
+        problem = null,
         emptyArea = false,
         unavailable = false;
 
   /// WAVE 4A — kawasan ini benar-benar tiada restoran yang ngam.
   const SpinOutcome.emptyArea()
       : blocked = false,
+        problem = null,
         place = null,
         emptyArea = true,
         unavailable = false;
@@ -37,11 +50,13 @@ class SpinOutcome {
   /// memutar sepuluh restoran REKAAN dan merekodkannya sebagai cadangan.
   const SpinOutcome.unavailable()
       : blocked = false,
+        problem = null,
         place = null,
         emptyArea = false,
         unavailable = true;
 
   final bool blocked;
+  final TasteProblem? problem;
   final PlaceSummary? place;
   final bool emptyArea;
   final bool unavailable;
@@ -81,6 +96,10 @@ class SpinController {
   List<PlaceSummary> get remoteCandidates =>
       List<PlaceSummary>.unmodifiable(_remoteCandidates);
 
+  /// Susunan kad bagi spin terakhir (kedai sendiri sahaja).
+  TasteDeck? get deck => _deck;
+  TasteDeck? _deck;
+
   String get _uid =>
       _ref.read(authRepositoryProvider).currentUser?.uid ?? '';
   String get _plan => _ref.read(userPlanProvider).valueOrNull ?? 'free';
@@ -113,6 +132,8 @@ class SpinController {
   /// Cuba Cloud Function dahulu (pelayan = penguat kuasa sebenar);
   /// fallback ke logik tempatan jika Functions belum sedia.
   Future<SpinOutcome> spin({String? mood}) async {
+    _deck = null;
+    if (_ref.read(ownTasteProvider)) return _spinOwn(mood);
     // LOCATION CONSISTENCY HOTFIX — lokasi dari konteks AUTHORITATIF yang SAMA
     // dengan Home & Explore (provider menyelesaikan GPS + kemas kini Core Spine).
     // Menggantikan getPosition langsung supaya Spin, Home & Explore konsisten.
@@ -172,6 +193,51 @@ class SpinController {
     final events = _ref.read(eventRepositoryProvider);
     await events.log(_event('spin_started', mood: mood));
     return const SpinOutcome.unavailable();
+  }
+
+  /// Spin daripada kedai sendiri. Had harian hanya digunakan apabila ada kad
+  /// untuk ditunjuk; meleret dalam satu susunan tidak menggunakannya.
+  Future<SpinOutcome> _spinOwn(String? mood) async {
+    _remoteSession = false;
+    _remoteCandidates = const [];
+    _contextHash = null;
+    _currentSuggestionId = null;
+    final usage = _ref.read(usageRepositoryProvider);
+    try {
+      // Serentak: `_dailyUsage` tidak pernah gagal, jadi selamat ditunggu lepas.
+      final usedToday = _dailyUsage(usage);
+      final deck = await _ref
+          .read(tasteEngineProvider)
+          .open(cards: TasteEngine.spinCards, mood: mood, fresh: true);
+      final used = await usedToday;
+      if (used.spinLimit >= 0 && used.spinUsed >= used.spinLimit) {
+        return const SpinOutcome.blocked();
+      }
+      final place = deck.draw();
+      if (place == null) return const SpinOutcome.none(TasteProblem.allSeen);
+      _deck = deck;
+      _sessionId = 'own_${DateTime.now().millisecondsSinceEpoch}';
+      _ref.read(currentSuggestionProvider.notifier).state = place;
+      await usage.incrementSpin(_uid, _plan);
+      unawaited(_ref
+          .read(eventRepositoryProvider)
+          .log(_event('suggestion_shown', place: place, mood: mood)));
+      return SpinOutcome.success(place);
+    } on TasteUnavailable catch (e) {
+      return SpinOutcome.none(e.problem);
+    } catch (e) {
+      // Dialog pusingan menunggu jawapan ini; ia tidak boleh tergantung.
+      debugPrint('MakanMana: spin gagal: $e');
+      return const SpinOutcome.none(TasteProblem.unavailable);
+    }
+  }
+
+  Future<DailyUsage> _dailyUsage(UsageRepository usage) async {
+    try {
+      return await usage.getToday(_uid, _plan);
+    } catch (_) {
+      return usage.today(_uid, _plan);
+    }
   }
 
   /// Terima cadangan: rekod meal + kemas kini status + event.

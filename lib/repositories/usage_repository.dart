@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -20,6 +21,20 @@ class UsageRepository {
   DocumentReference<Map<String, dynamic>> _doc(String uid) =>
       FirebaseFirestore.instance.collection('daily_usage').doc(_docId(uid));
 
+  /// Kiraan telefon ini sahaja, apabila pelayan tidak dapat dibaca.
+  DailyUsage today(String uid, String plan) {
+    final date = TimeSlotUtils.dateKey(DateTime.now());
+    return DailyUsage(
+      userId: uid,
+      date: date,
+      plan: plan,
+      spinUsed: firebaseReady && uid.isNotEmpty
+          ? prefs.spinUsedFor(uid, date)
+          : prefs.devSpinUsedFor(date),
+      spinLimit: plan == 'free' ? PlanConstants.effectiveFreeSpinLimit : -1,
+    );
+  }
+
   Future<DailyUsage> getToday(String uid, String plan) async {
     // Debug build: had longgar untuk testing; release kekal 3 (Free).
     final limit =
@@ -27,6 +42,8 @@ class UsageRepository {
     final date = TimeSlotUtils.dateKey(DateTime.now());
 
     if (firebaseReady && uid.isNotEmpty) {
+      // Kiraan telefon ini juga dikira: tulisan ke pelayan mungkin tertangguh.
+      final here = prefs.spinUsedFor(uid, date);
       try {
         final snap = await _doc(uid).get().timeout(const Duration(seconds: 8));
         if (snap.exists && snap.data() != null) {
@@ -37,7 +54,7 @@ class UsageRepository {
             userId: stored.userId,
             date: stored.date,
             plan: plan,
-            spinUsed: stored.spinUsed,
+            spinUsed: max(stored.spinUsed, here),
             spinLimit: limit,
             paywallShownCount: stored.paywallShownCount,
           );
@@ -45,18 +62,9 @@ class UsageRepository {
       } on TimeoutException {
         debugPrint('MakanMana: bacaan daily_usage timeout.');
       }
-      return DailyUsage(userId: uid, date: date, plan: plan, spinLimit: limit);
     }
-
-    // Mod dev: kira guna prefs.
-    final used = prefs.devSpinUsedFor(date);
-    return DailyUsage(
-      userId: uid,
-      date: date,
-      plan: plan,
-      spinUsed: used,
-      spinLimit: limit,
-    );
+    // Tiada rekod pelayan, pelayan tidak menjawab, atau mod dev.
+    return today(uid, plan);
   }
 
   Future<void> incrementSpin(String uid, String plan) async {
@@ -65,6 +73,7 @@ class UsageRepository {
         plan == 'free' ? PlanConstants.effectiveFreeSpinLimit : -1;
 
     if (firebaseReady && uid.isNotEmpty) {
+      await prefs.setSpinUsedFor(uid, date, prefs.spinUsedFor(uid, date) + 1);
       // Jangan tunggu ack pelayan - SDK queue dan sync sendiri.
       unawaited(_doc(uid).set({
         'userId': uid,
