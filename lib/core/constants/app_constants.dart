@@ -27,6 +27,8 @@ class RoutePaths {
   static const restaurant = '/restaurant/:placeId';
   static const history = '/history';
   static const explore = '/explore';
+  static const breakfast = '/breakfast';
+  static const lunch = '/lunch';
   static const night = '/night';
   static const addShop = '/add-shop';
   static const profile = '/profile';

@@ -6,6 +6,7 @@ import '../models/place_summary.dart';
 import '../core/constants/app_constants.dart';
 import '../core/entitlement/entitlement.dart';
 import '../core/events/event_types.dart';
+import '../core/own_data/own_data_place.dart' show MealTime;
 import '../features/add_shop/add_shop_screen.dart';
 import '../features/admin/admin_screen.dart';
 import '../features/auth/login_screen.dart';
@@ -24,6 +25,7 @@ import '../features/history/history_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/language/language_screen.dart';
 import '../features/legal/legal_screens.dart';
+import '../features/meal_time/meal_places_screen.dart';
 import '../features/merchant/merchant_center_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/paywall/coupon_screen.dart';
@@ -68,7 +70,6 @@ import '../features/wallet/wallet_screens.dart';
 import '../features/splash/splash_screen.dart';
 import '../features/suggestions/suggestion_screen.dart';
 import '../features/theme_picker/theme_picker_screen.dart';
-import '../features/night/night_screen.dart';
 import '../features/notifications/notification_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -123,8 +124,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(
+        path: RoutePaths.breakfast,
+        builder: (context, state) =>
+            const MealPlacesScreen(meal: MealTime.breakfast),
+      ),
+      GoRoute(
+        path: RoutePaths.lunch,
+        builder: (context, state) => const MealPlacesScreen(meal: MealTime.lunch),
+      ),
+      GoRoute(
         path: RoutePaths.night,
-        builder: (context, state) => const NightScreen(),
+        builder: (context, state) => const MealPlacesScreen(meal: MealTime.night),
       ),
       GoRoute(
         path: RoutePaths.addShop,

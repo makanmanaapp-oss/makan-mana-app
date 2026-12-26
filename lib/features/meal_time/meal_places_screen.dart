@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../../app/localization/app_localizations.dart';
-import '../../core/own_data/night_places.dart';
+import '../../core/own_data/meal_places.dart';
+import '../../core/own_data/own_data_place.dart';
 import '../add_shop/add_shop_screen.dart';
 import '../explore/own_data/own_data_areas.dart';
 import '../explore/own_data/own_data_map_providers.dart';
@@ -14,23 +15,24 @@ import '../explore/own_data/own_place_card.dart';
 import '../explore/own_data/shop_data_credit.dart';
 import '../shop_hours/shop_hours_panel.dart';
 
-final nightPlacesRepositoryProvider =
-    Provider.autoDispose<NightPlacesRepository>((ref) {
+final mealPlacesRepositoryProvider =
+    Provider.autoDispose<MealPlacesRepository>((ref) {
   final client = http.Client();
   ref.onDispose(client.close);
-  return NightPlacesRepository(ref.watch(ownDataSettingsProvider), client);
+  return MealPlacesRepository(ref.watch(ownDataSettingsProvider), client);
 });
 
-/// Kedai yang buka lepas tengah malam, terdekat dahulu. Kedai yang waktunya
-/// belum diketahui tetap disenaraikan jika nama atau jenisnya menunjukkan ia
-/// buka malam, dan dilabel sebagai belum diketahui.
-class NightScreen extends ConsumerStatefulWidget {
-  const NightScreen({super.key});
+/// Kedai yang buka untuk [meal], terdekat dahulu. Kedai yang waktunya belum
+/// diketahui tetap disenaraikan jika nama atau jenisnya menunjukkan ia buka
+/// ketika itu, dan dilabel sebagai belum diketahui.
+class MealPlacesScreen extends ConsumerStatefulWidget {
+  const MealPlacesScreen({super.key, required this.meal});
+  final MealTime meal;
   @override
-  ConsumerState<NightScreen> createState() => _NightScreenState();
+  ConsumerState<MealPlacesScreen> createState() => _MealPlacesScreenState();
 }
 
-class _NightScreenState extends ConsumerState<NightScreen> {
+class _MealPlacesScreenState extends ConsumerState<MealPlacesScreen> {
   static const _distances = [5, 10, 25, 50];
   OwnDataFocus? _origin;
 
@@ -39,7 +41,10 @@ class _NightScreenState extends ConsumerState<NightScreen> {
   int _radius = 10, _query = 0, _total = 0;
   bool _confirmed = false, _locating = false, _loading = false;
   bool _failed = false, _noLocation = false;
-  List<NightPlace> _places = const [];
+  List<MealPlace> _places = const [];
+
+  /// Awalan teks bagi waktu ini, contohnya 'breakfastTitle'.
+  String get _meal => widget.meal.name;
 
   @override
   void initState() {
@@ -97,7 +102,8 @@ class _NightScreenState extends ConsumerState<NightScreen> {
       }
     });
     try {
-      final page = await ref.read(nightPlacesRepositoryProvider).near(
+      final page = await ref.read(mealPlacesRepositoryProvider).near(
+            widget.meal,
             origin.latitude,
             origin.longitude,
             radiusKm: _radius,
@@ -123,7 +129,7 @@ class _NightScreenState extends ConsumerState<NightScreen> {
     }
   }
 
-  void _details(NightPlace p) => showModalBottomSheet<void>(
+  void _details(MealPlace p) => showModalBottomSheet<void>(
         context: context,
         showDragHandle: true,
         isScrollControlled: true,
@@ -134,19 +140,26 @@ class _NightScreenState extends ConsumerState<NightScreen> {
         ),
       );
 
-  Widget _evidence(AppLocalizations l, NightPlace p) {
+  Widget _evidence(AppLocalizations l, MealPlace p) {
     final theme = Theme.of(context);
-    final known = p.evidence == NightEvidence.hours;
+    final known = p.evidence == MealEvidence.hours;
+    // Hari ini di Malaysia (0 = Isnin).
+    final today = ref
+            .read(shopHoursClockProvider)()
+            .toUtc()
+            .add(const Duration(hours: 8))
+            .weekday -
+        1;
     final text = switch (p.evidence) {
-      NightEvidence.hours => l.t('nightTonight').replaceAll(
-            '{time}',
-            shopDayText(
-              context,
-              p.days![nightDay(ref.read(shopHoursClockProvider)())],
-            ),
-          ),
-      NightEvidence.name => l.t('nightByName'),
-      NightEvidence.type => l.t('nightByType'),
+      MealEvidence.hours => l
+          .t(widget.meal == MealTime.night
+              ? 'nightTonight'
+              : p.day == today
+                  ? 'mealToday'
+                  : 'mealTomorrow')
+          .replaceAll('{time}', shopDayText(context, p.days![p.day])),
+      MealEvidence.name => l.t('${_meal}ByName'),
+      MealEvidence.type => l.t('${_meal}ByType'),
     };
     final color =
         known ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant;
@@ -182,11 +195,11 @@ class _NightScreenState extends ConsumerState<NightScreen> {
         .replaceAll('{area}', _area ?? l.t('ownMapLocation').toLowerCase());
     final ready = ref.watch(ownDataSettingsProvider).configured;
     return Scaffold(
-      appBar: AppBar(title: Text(l.t('nightTitle'))),
+      appBar: AppBar(title: Text(l.t('${_meal}Title'))),
       body: !ready
           ? Center(child: Text(l.t('ownMapUnavailable')))
           : CustomScrollView(
-              key: const Key('night-list'),
+              key: const Key('meal-list'),
               slivers: [
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -194,14 +207,14 @@ class _NightScreenState extends ConsumerState<NightScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(l.t('nightIntro')),
+                        Text(l.t('${_meal}Intro')),
                         const SizedBox(height: 12),
                         Wrap(
                           spacing: 8,
                           runSpacing: 4,
                           children: [
                             ChoiceChip(
-                              key: const Key('night-here'),
+                              key: const Key('meal-here'),
                               avatar: const Icon(Icons.my_location, size: 18),
                               showCheckmark: false,
                               label: Text(l.t('ownMapLocation')),
@@ -209,17 +222,17 @@ class _NightScreenState extends ConsumerState<NightScreen> {
                               onSelected: (_) => unawaited(_locate()),
                             ),
                             ChoiceChip(
-                              key: const Key('night-area'),
+                              key: const Key('meal-area'),
                               avatar:
                                   const Icon(Icons.place_outlined, size: 18),
                               showCheckmark: false,
-                              label: Text(_area ?? l.t('nightPickArea')),
+                              label: Text(_area ?? l.t('mealPickArea')),
                               selected: _area != null,
                               onSelected: (_) => unawaited(_pickArea()),
                             ),
                             FilterChip(
-                              key: const Key('night-confirmed'),
-                              label: Text(l.t('nightKnownOnly')),
+                              key: const Key('meal-confirmed'),
+                              label: Text(l.t('mealKnownOnly')),
                               selected: _confirmed,
                               onSelected: (value) {
                                 _confirmed = value;
@@ -235,7 +248,7 @@ class _NightScreenState extends ConsumerState<NightScreen> {
                           children: [
                             for (final km in _distances)
                               ChoiceChip(
-                                key: ValueKey('night-radius-$km'),
+                                key: ValueKey('meal-radius-$km'),
                                 label: Text('$km km'),
                                 selected: _radius == km,
                                 onSelected: (_) {
@@ -248,17 +261,17 @@ class _NightScreenState extends ConsumerState<NightScreen> {
                         const SizedBox(height: 8),
                         if (_locating || _loading)
                           const LinearProgressIndicator(
-                            key: Key('night-loading'),
+                            key: Key('meal-loading'),
                           ),
                         if (_noLocation)
                           Text(
-                            l.t('nightNoLocation'),
-                            key: const Key('night-no-location'),
+                            l.t('mealNoLocation'),
+                            key: const Key('meal-no-location'),
                           )
                         else if (_origin != null && !_loading && !_failed)
                           Text(
-                            fill(_places.isEmpty ? 'nightEmpty' : 'nightCount'),
-                            key: const Key('night-count'),
+                            fill(_places.isEmpty ? 'mealEmpty' : 'mealCount'),
+                            key: const Key('meal-count'),
                             style: theme.textTheme.titleMedium,
                           ),
                       ],
@@ -272,7 +285,7 @@ class _NightScreenState extends ConsumerState<NightScreen> {
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (_, i) => OwnPlaceCard(
                       key: ValueKey(
-                          'night-place-${_places[i].place.canonicalId}'),
+                          'meal-place-${_places[i].place.canonicalId}'),
                       place: _places[i].place,
                       origin: _origin,
                       note: _evidence(l, _places[i]),
@@ -289,21 +302,21 @@ class _NightScreenState extends ConsumerState<NightScreen> {
                         if (_failed) ...[
                           Text(l.t('ownMapUnavailable')),
                           TextButton(
-                            key: const Key('night-retry'),
+                            key: const Key('meal-retry'),
                             onPressed: () =>
                                 unawaited(_load(more: _places.isNotEmpty)),
                             child: Text(l.t('ownMapRetry')),
                           ),
                         ] else if (_places.length < _total)
                           OutlinedButton(
-                            key: const Key('night-more'),
+                            key: const Key('meal-more'),
                             onPressed: _loading
                                 ? null
                                 : () => unawaited(_load(more: true)),
                             child: Text(l.t('ownMapMore')),
                           ),
                         TextButton.icon(
-                          key: const Key('night-add'),
+                          key: const Key('meal-add'),
                           onPressed: () => unawaited(
                             Navigator.of(context).push(
                               MaterialPageRoute<void>(
@@ -316,7 +329,7 @@ class _NightScreenState extends ConsumerState<NightScreen> {
                         ),
                         if (_places.isNotEmpty) ...[
                           const SizedBox(height: 8),
-                          Text(l.t('nightHelp'),
+                          Text(l.t('mealHelp'),
                               style: theme.textTheme.bodySmall),
                           const ShopDataCredit(),
                         ],

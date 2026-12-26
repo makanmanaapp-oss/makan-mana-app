@@ -224,7 +224,7 @@ kerana ejaan), buang barisnya.
 
 Lesennya ODbL 1.0. Pemilik menerima syaratnya pada 26 Disember 2026:
 
-- **Kredit** "© OpenStreetMap contributors" mesti kekal pada peta, butiran kedai, "Tengah malam" dan halaman Privasi.
+- **Kredit** "© OpenStreetMap contributors" mesti kekal pada peta, butiran kedai, senarai waktu makan dan halaman Privasi.
 - **Perkongsian:** senarai kedai yang mencampurkan data ini mesti diberi di bawah ODbL kepada sesiapa yang memintanya.
   Ini tentang nama, alamat, lokasi dan waktu kedai sahaja, bukan akaun, undian atau kiriman pengguna.
 - Setiap kedai menyimpan nombor rekodnya, contohnya `openstreetmap:node/123`, dan lesen `ODbL-1.0`.
@@ -249,26 +249,36 @@ memaparkan rekod berkeyakinan 0.6 ke atas; yang belum cukup turut memaparkan 0.3
 had bagi setiap kawasan, untuk argumen terakhir `own_data_source_show_v1`. Kedai di bawah 0.6 sentiasa diletakkan selepas
 kedai yang lebih pasti dalam cadangan (migrasi `20261230100000`), tetapi masih ada pada peta dan dalam carian.
 
-## Kategori "Tengah malam"
+## Kategori "Sarapan", "Tengah hari" dan "Tengah malam"
 
-Jubin **Tengah malam** di Home dan penapis di peta menyenaraikan kedai yang buka lepas 12 malam.
+Tiga jubin di Home dan tiga penapis di peta menyenaraikan kedai mengikut waktu makan. Hanya satu penapis boleh dipilih
+pada satu masa. Waktu di bawah ialah waktu Malaysia.
+
+| Kategori | Dikira buka jika | Hari yang disemak |
+| --- | --- | --- |
+| Sarapan | Buka sekurang-kurangnya 30 minit antara 6 hingga 10 pagi | Esok, mulai jam 11 pagi |
+| Tengah hari | Buka sekurang-kurangnya 30 minit antara 12 hingga 2 petang | Esok, mulai jam 3 petang |
+| Tengah malam | Buka lepas 12 malam | Malam semalam, sehingga jam 6 pagi |
+
 Ada tiga jenis bukti, dan aplikasi sentiasa menyatakan yang mana satu:
 
 | Bukti | Maksud | Apa yang pengguna nampak |
 | --- | --- | --- |
-| `hours` | Waktu operasinya diketahui dan melepasi tengah malam ini | Waktu sebenar malam ini |
-| `name` | Namanya menyebutnya, contoh "24 Jam", "Larut Malam" | "Waktu sebenar belum diketahui" |
-| `type` | Gerai burger, mamak, nasi kandar, tomyam, lok-lok, sup gearbox | "Biasanya buka malam. Waktu sebenar belum diketahui" |
+| `hours` | Waktu operasinya diketahui | Waktu sebenar pada hari itu |
+| `name` | Namanya menyebutnya, contoh "Sarapan Pagi", "24 Jam", "Larut Malam" | "Waktu sebenar belum diketahui" |
+| `type` | Jenis kedai atau hidangannya, contoh roti canai (sarapan), nasi campur (tengah hari), gerai burger (malam) | "Biasanya buka. Waktu sebenar belum diketahui" |
 
-- Waktu yang diketahui sentiasa menang. Gerai burger yang waktunya menunjukkan tutup jam 10
-  malam tidak disenaraikan pada malam itu.
-- "Malam ini" bertukar pada jam 6 pagi, bukan 12 tengah malam, mengikut waktu Malaysia.
-- `name` dan `type` ialah tekaan, ditetapkan oleh `own-data/sources/malam.py` semasa fail dibina.
-  Ubah peraturan di situ, bina semula dan muat naik semula.
+- Waktu yang diketahui sentiasa menang. Kedai roti canai yang waktunya bermula jam 12 tidak disenaraikan untuk sarapan.
+- `name` dan `type` ialah tekaan. Untuk malam, `own-data/sources/malam.py` menetapkannya semasa fail dibina, jadi ubah
+  peraturan di situ, bina semula dan muat naik semula. Untuk sarapan dan tengah hari, pangkalan data mengiranya sendiri
+  dalam lajur `breakfast` dan `lunch` melalui `own_data_meal_guess_v1`, termasuk bagi kedai yang ditambah kemudian.
+  Mengubah fungsi itu tidak mengira semula baris lama; tetapkan semula ungkapan lajurnya dalam migrasi baharu.
+- Tekaan sarapan diuji dengan kedai yang waktunya diketahui: 94% memang buka pagi, berbanding 47% bagi kedai lain.
+  Kedai tomyam tidak diteka untuk tengah hari kerana kebanyakannya buka petang.
 - Cara terbaik menukar tekaan kepada fakta ialah **Tambah waktu kedai** pada halaman kedai.
 
-Pangkalan data menjawabnya melalui `own_data_night_v1` (senarai, terdekat dahulu) dan
-`own_data_area_v2` dengan `p_night` (peta), dalam migrasi `20261229100000`.
+Pangkalan data menjawabnya melalui `own_data_meal_v1` (senarai, terdekat dahulu) dan `own_data_area_v2` dengan `p_meal`
+(peta), dalam migrasi `20270102100000`. `own_data_night_v1` dan `p_night` kekal untuk aplikasi yang sudah dipasang.
 
 ## Waktu kedai
 
@@ -334,7 +344,7 @@ Waktu berubah dari semasa ke semasa, jadi ulang langkah ini setiap beberapa bula
 ## Tambah kedai
 
 Pengguna dan runner menghantar gerai atau kedai yang belum ada, dan anda meluluskannya sebelum
-ia dipaparkan. Butangnya ada di peta, di skrin **Tengah malam** dan dalam **Profil** (perlu log masuk).
+ia dipaparkan. Butangnya ada di peta, di skrin **Sarapan**, **Tengah hari** dan **Tengah malam**, dan dalam **Profil** (perlu log masuk).
 Pengguna menggerakkan peta hingga pin tepat, kemudian mengisi nama dan jenis kedai. Alamat dan
 waktu tidak wajib.
 
@@ -372,14 +382,14 @@ python3 own-data/test/ambil_rekod_test.py    # perlu pyarrow, numpy dan scipy
 ```
 
 `place_import_and_search.sql`, `open_sources.sql`, `official_branches.sql`, `nearby.sql`,
-`hours.sql`, `midnight.sql` dan `add_shop.sql` dalam `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
+`hours.sql`, `midnight.sql`, `meals.sql` dan `add_shop.sql` dalam `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
 
 ## Terbitkan aplikasi dengan peta dihidupkan
 
 Peta ini mati melainkan tetapannya diberi semasa membina aplikasi. Ikut bahagian
 "Keluaran dengan peta data sendiri" dalam `scripts/release_provenance/README.md`.
 Kedai sumber bagi Selangor, Negeri Sembilan, Terengganu dan Kelantan sudah dimuat dan ditunjukkan
-dalam pangkalan data sebenar sejak 26 Disember 2026 (83,500 kedai dipapar, migrasi hingga `20270101100000` dipasang).
+dalam pangkalan data sebenar sejak 26 Disember 2026 (83,500 kedai dipapar, migrasi hingga `20270102100000` dipasang).
 Di negeri lain hanya cawangan ZUS dan McDonald's serta kedai dalam senarai pemilik (mamak, tomyam, makan tengah hari,
 sarapan dan warung) yang ada buat masa ini.
 

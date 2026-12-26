@@ -6,46 +6,57 @@ import 'shop_hours.dart';
 
 /// Kenapa kedai ini disenaraikan. Hanya [hours] ialah fakta; dua yang lain
 /// ialah tekaan daripada nama atau jenis kedai, dan mesti dipaparkan begitu.
-enum NightEvidence { hours, name, type }
+enum MealEvidence { hours, name, type }
 
-class NightPlace {
-  const NightPlace({required this.place, required this.evidence, this.days});
+class MealPlace {
+  const MealPlace({
+    required this.place,
+    required this.evidence,
+    required this.day,
+    this.days,
+  });
   final OwnDataPlace place;
-  final NightEvidence evidence;
+  final MealEvidence evidence;
+
+  /// Hari yang disemak pelayan (0 = Isnin): esok jika waktunya hari ini sudah
+  /// lepas, dan malam semalam sebelum 6 pagi.
+  final int day;
 
   /// Waktu seminggu, jika diketahui.
   final List<List<OpenSpan>?>? days;
 
-  factory NightPlace.fromJson(Map<String, dynamic> row) {
-    final evidence = NightEvidence.values.asNameMap()[row['night_evidence']];
+  factory MealPlace.fromJson(Map<String, dynamic> row) {
+    final evidence = MealEvidence.values.asNameMap()[row['evidence']];
+    final day = row['day'], hours = row['hours'];
+    final days = hours == null ? null : ShopHours.parseDays(hours);
     if (evidence == null ||
-        (evidence == NightEvidence.hours && row['hours'] == null)) {
+        day is! int ||
+        day < 0 ||
+        day > 6 ||
+        (evidence == MealEvidence.hours && days?[day] == null)) {
       throw const OwnDataException(OwnDataProblem.invalidResponse);
     }
-    return NightPlace(
+    return MealPlace(
       place: OwnDataPlace.fromJson(row),
       evidence: evidence,
-      days: row['hours'] == null ? null : ShopHours.parseDays(row['hours']),
+      day: day,
+      days: days,
     );
   }
 }
 
 /// [total] ialah jumlah semua kedai yang sepadan, bukan halaman ini sahaja.
-typedef NightPage = ({List<NightPlace> places, int total});
+typedef MealPage = ({List<MealPlace> places, int total});
 
-/// Malam ini milik hari apa (0 = Isnin): sebelum 6 pagi masih malam semalam,
-/// waktu Malaysia. Sama seperti own_data_night_day_v1.
-int nightDay(DateTime now) =>
-    now.toUtc().add(const Duration(hours: 2)).weekday - 1;
-
-class NightPlacesRepository {
-  NightPlacesRepository(this.settings, this.client);
+class MealPlacesRepository {
+  MealPlacesRepository(this.settings, this.client);
   final OwnDataSettings settings;
   final http.Client client;
   static const pageSize = 50;
 
-  /// Kedai malam sekitar satu titik, terdekat dahulu.
-  Future<NightPage> near(
+  /// Kedai untuk [meal] sekitar satu titik, terdekat dahulu.
+  Future<MealPage> near(
+    MealTime meal,
     double latitude,
     double longitude, {
     required int radiusKm,
@@ -58,8 +69,9 @@ class NightPlacesRepository {
     final (:status, :body) = await postOwnData(
       client,
       settings,
-      '/rest/v1/rpc/own_data_night_v1',
+      '/rest/v1/rpc/own_data_meal_v1',
       {
+        'p_meal': meal.name,
         // Kira-kira 100 m: cukup untuk mencari, tanpa menghantar lokasi tepat.
         'p_lat': _round(latitude),
         'p_lng': _round(longitude),
@@ -81,7 +93,7 @@ class NightPlacesRepository {
         if (row case {'total': final int count})
           () {
             total = count;
-            return NightPlace.fromJson(row.cast<String, dynamic>());
+            return MealPlace.fromJson(row.cast<String, dynamic>());
           }()
         else
           throw const OwnDataException(OwnDataProblem.invalidResponse),

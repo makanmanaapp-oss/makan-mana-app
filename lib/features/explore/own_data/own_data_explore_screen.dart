@@ -387,19 +387,21 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                               state.filters.copyWith(verifiedHalal: value),
                             ),
                           ),
-                          FilterChip(
-                            key: const Key('own-data-night-filter'),
-                            label: Text(l.t('nightTitle')),
-                            selected: state.filters.night,
-                            onSelected: (value) => c.filtersChanged(
-                              state.filters.copyWith(night: value),
+                          for (final meal in MealTime.values)
+                            FilterChip(
+                              key: Key('own-data-${meal.name}-filter'),
+                              label: Text(l.t('${meal.name}Title')),
+                              selected: state.filters.meal == meal,
+                              onSelected: (value) => c.filtersChanged(
+                                state.filters
+                                    .copyWith(meal: () => value ? meal : null),
+                              ),
                             ),
-                          ),
                         ],
                       ),
-                      if (state.filters.night)
+                      if (state.filters.meal case final meal?)
                         Text(
-                          l.t('nightMapNote'),
+                          l.t('${meal.name}MapNote'),
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       const SizedBox(height: 8),
@@ -454,7 +456,7 @@ class _OwnDataExploreScreenState extends ConsumerState<OwnDataExploreScreen> {
                                 key: const Key('own-data-area-all'),
                                 avatar:
                                     const Icon(Icons.place_outlined, size: 18),
-                                label: Text(l.t('nightPickArea')),
+                                label: Text(l.t('mealPickArea')),
                                 onPressed: () async {
                                   final area = await pickOwnDataArea(context);
                                   if (area != null && mounted) {

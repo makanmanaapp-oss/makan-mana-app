@@ -977,20 +977,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        // Kategori, bukan mood: buka senarai kedai malam.
+                        // Kategori, bukan mood: buka senarai kedai.
                         if (ref.watch(ownDataSettingsProvider)
                             case final own when own.enabled && own.configured)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 10),
-                            child: _MoodTile(
-                              key: const Key('home-night'),
-                              label: l.t('nightTitle'),
-                              icon: MmIconType.midnight,
-                              selected: false,
-                              palette: palette,
-                              onTap: () => context.push(RoutePaths.night),
+                          for (final (name, icon, path) in const [
+                            (
+                              'breakfast',
+                              MmIconType.sunrise,
+                              RoutePaths.breakfast
                             ),
-                          ),
+                            ('lunch', MmIconType.midday, RoutePaths.lunch),
+                            ('night', MmIconType.midnight, RoutePaths.night),
+                          ])
+                            Padding(
+                              padding: const EdgeInsets.only(right: 10),
+                              child: _MoodTile(
+                                key: Key('home-$name'),
+                                label: l.t('${name}Title'),
+                                icon: icon,
+                                selected: false,
+                                palette: palette,
+                                onTap: () => context.push(path),
+                              ),
+                            ),
                         ...basicMoods.map((m) => Padding(
                               padding: const EdgeInsets.only(right: 10),
                               child: _MoodTile(

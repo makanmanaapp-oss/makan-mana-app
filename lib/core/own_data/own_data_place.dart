@@ -156,39 +156,45 @@ class OwnDataPage {
 
 enum OwnDataPriceRange { budget, mid, premium, luxury }
 
+/// Bila kedai itu dibuka untuk makan. Namanya dihantar terus ke pelayan.
+enum MealTime { breakfast, lunch, night }
+
 class OwnDataAreaFilters {
   const OwnDataAreaFilters({
     this.term = '',
     this.priceRange,
     this.verifiedHalal = false,
-    this.night = false,
+    this.meal,
   });
 
   final String term;
   final OwnDataPriceRange? priceRange;
   final bool verifiedHalal;
 
-  /// Buka lepas tengah malam malam ini, atau biasanya begitu. Pelayan yang
-  /// menentukan; baris peta tidak menyebut sebabnya.
-  final bool night;
+  /// Buka pada waktu itu, atau biasanya begitu. Pelayan yang menentukan; baris
+  /// peta tidak menyebut sebabnya.
+  final MealTime? meal;
 
   OwnDataAreaFilters copyWith({
     String? term,
     OwnDataPriceRange? Function()? priceRange,
     bool? verifiedHalal,
-    bool? night,
+    MealTime? Function()? meal,
   }) =>
       OwnDataAreaFilters(
         term: term ?? this.term,
         priceRange: priceRange == null ? this.priceRange : priceRange(),
         verifiedHalal: verifiedHalal ?? this.verifiedHalal,
-        night: night ?? this.night,
+        meal: meal == null ? this.meal : meal(),
       );
 
   static const maxTermLength = 80;
   bool get validTerm => term.trim().runes.length <= maxTermLength;
   bool get active =>
-      term.trim().isNotEmpty || priceRange != null || verifiedHalal || night;
+      term.trim().isNotEmpty ||
+      priceRange != null ||
+      verifiedHalal ||
+      meal != null;
 
   bool acceptsPublishedFlags(OwnDataPlace place) =>
       (priceRange == null || place.priceRange == priceRange!.name) &&
@@ -200,10 +206,10 @@ class OwnDataAreaFilters {
       term == other.term &&
       priceRange == other.priceRange &&
       verifiedHalal == other.verifiedHalal &&
-      night == other.night;
+      meal == other.meal;
 
   @override
-  int get hashCode => Object.hash(term, priceRange, verifiedHalal, night);
+  int get hashCode => Object.hash(term, priceRange, verifiedHalal, meal);
 }
 
 abstract interface class OwnDataRepository {

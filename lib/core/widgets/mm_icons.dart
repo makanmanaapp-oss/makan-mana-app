@@ -32,6 +32,8 @@ enum MmIconType {
   cafe,
   hujan,
   supper,
+  sunrise,
+  midday,
   midnight,
   highRating,
   // Ciri.
@@ -165,6 +167,10 @@ class _MmIconPainter extends CustomPainter {
         _hujan(canvas, stroke);
       case MmIconType.supper:
         _supper(canvas, stroke);
+      case MmIconType.sunrise:
+        _sunrise(canvas, stroke, accentStroke);
+      case MmIconType.midday:
+        _midday(canvas, stroke, accentStroke);
       case MmIconType.midnight:
         _midnight(canvas, stroke, accentStroke);
       case MmIconType.highRating:
@@ -423,6 +429,30 @@ class _MmIconPainter extends CustomPainter {
       ..arcToPoint(const Offset(14, 4.5),
           radius: const Radius.circular(10.4));
     c.drawPath(moon, p);
+  }
+
+  /// Sarapan: matahari separuh terbit di atas garis ufuk.
+  void _sunrise(Canvas c, Paint p, Paint a) {
+    c.drawLine(const Offset(3, 17.5), const Offset(21, 17.5), p);
+    c.drawArc(Rect.fromCircle(center: const Offset(12, 17.5), radius: 4.6),
+        math.pi, math.pi, false, p);
+    _rays(c, a, const Offset(12, 17.5), 7.4, 10,
+        const [-150, -120, -90, -60, -30]);
+  }
+
+  /// Tengah hari: matahari penuh.
+  void _midday(Canvas c, Paint p, Paint a) {
+    c.drawCircle(const Offset(12, 12), 4.2, p);
+    _rays(c, a, const Offset(12, 12), 7, 9.4,
+        const [0, 45, 90, 135, 180, 225, 270, 315]);
+  }
+
+  void _rays(Canvas c, Paint p, Offset o, double from, double to,
+      List<int> degrees) {
+    for (final d in degrees) {
+      final ray = Offset.fromDirection(d * math.pi / 180);
+      c.drawLine(o + ray * from, o + ray * to, p);
+    }
   }
 
   /// Tengah malam: jam menunjuk 12, dengan bulan sabit kecil.
