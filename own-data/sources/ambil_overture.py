@@ -17,6 +17,7 @@ import pyarrow.parquet as pq
 import requests
 from scipy.spatial import cKDTree
 
+from gerai import LATE, market, mislabelled, without_side_job
 from kawasan import BOX, OTHER, SAYS, STATE, outside, own_area, towns
 from malam import night
 from rangkaian import BRANDS
@@ -25,7 +26,9 @@ BASE = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/"
 COLUMNS = ["id", "names", "taxonomy", "confidence", "addresses", "sources", "operating_status", "bbox"]
 LICENSES = {"CDLA-Permissive-2.0", "Apache-2.0", "CC0-1.0"}
 NEIGHBOUR = 20_000  # meter
+PENINSULA = (99.55, 1.20, 104.60, 6.80)
 MIN_CONFIDENCE = 0.3  # Di bawah ini kebanyakannya kedai yang sudah tiada.
+EVERYTHING = {"Puncak Alam": 0.2}  # Kawasan yang pemilik mahu semua kedainya, termasuk yang kurang pasti.
 
 # Rangkaian makanan yang kadang-kadang dilabel "kedai runcit" atau tiada jenis dalam data asal.
 CHAIN = [(re.compile(rf"(the )?({p})\b(?! mart\b)", re.I), c) for p, c in [
@@ -41,7 +44,7 @@ DRINKS_ONLY = {"bar", "pub", "lounge", "wine_bar", "cocktail_bar", "beer_bar", "
 NOT_A_SHOP = re.compile(r"\b(cater\w*|katering|kenduri|dropship\w*|sto[ck]kis\w*|supplier|pembekal|pemborong|wholesale\w*|distributor|"
                         r"frozen|sejuk ?beku|home ?made|home ?based|home ?baker|online|delivery|runner|agent|ejen|academy|akademi|"
                         r"recipe|resepi|jobs?|jawatan|closed|tutup|moved|pindah|test|rental|sewa|equipment|machine|franchise|packaging|bazaa?r ramad\w*|"
-                        r"food ?panda|grab ?food|hq|headquarters?|central kitchen|office|pejabat|warehouse|factory|kilang|perunding|consultant|liquor)\b", re.I)
+                        r"food ?panda|grab ?food|hq|headquarters?|central kitchen|office|pejabat|warehouse|factory|kilang|oem|biotech|perunding|consultant|liquor)\b", re.I)
 BRAND_WORDS = re.compile(r"\b(secret recipe|pizza hut delivery)\b", re.I)  # Nama jenama, bukan tanda "bukan kedai".
 LABEL = {
     "restaurant": "Restoran", "malaysian_restaurant": "Masakan Malaysia", "chinese_restaurant": "Cina", "cantonese_restaurant": "Cina",
@@ -113,25 +116,25 @@ def listing(**params):
     return r.text
 
 
-def part(key):
+def part(key, boxes=tuple(BOX.values())):
     f = pq.ParquetFile(Remote(BASE + key))
     index = {f.metadata.schema.column(i).path: i for i in range(f.metadata.num_columns)}
     wanted = []
     for g in range(f.metadata.num_row_groups):
         s = {n: f.metadata.row_group(g).column(index["bbox." + n]).statistics for n in ("xmin", "xmax", "ymin", "ymax")}
-        if any(s["xmax"].max >= w and s["xmin"].min <= e and s["ymax"].max >= b and s["ymin"].min <= n for w, b, e, n in BOX.values()): wanted.append(g)
+        if any(s["xmax"].max >= w and s["xmin"].min <= e and s["ymax"].max >= b and s["ymin"].min <= n for w, b, e, n in boxes): wanted.append(g)
     if not wanted: return None
     t = f.read_row_groups(wanted, columns=COLUMNS)
     x, y = (pc.struct_field(t["bbox"], n) for n in ("xmin", "ymin"))
-    inside = [pc.and_(pc.and_(pc.greater_equal(x, w), pc.less_equal(x, e)), pc.and_(pc.greater_equal(y, b), pc.less_equal(y, n))) for w, b, e, n in BOX.values()]
+    inside = [pc.and_(pc.and_(pc.greater_equal(x, w), pc.less_equal(x, e)), pc.and_(pc.greater_equal(y, b), pc.less_equal(y, n))) for w, b, e, n in boxes]
     return t.filter(functools.reduce(pc.or_, inside))
 
 
-def download(release):
+def download(release, boxes=tuple(BOX.values())):
     keys = re.findall(r"<Key>([^<]+)", listing(prefix=f"release/{release}/theme=places/type=place/"))
     if not keys: sys.exit(f"Keluaran {release} tidak dijumpai.")
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
-        return pa.concat_tables(t for t in pool.map(part, keys) if t is not None)
+        return pa.concat_tables(t for t in pool.map(functools.partial(part, boxes=boxes), keys) if t is not None)
 
 
 def key(name):
@@ -172,7 +175,8 @@ def build(rows, release):
         tax = (r["taxonomy"] or {}).get("primary") or ""
         kind = ((r["taxonomy"] or {}).get("hierarchy") or [""])[0]
         chain = next((c for p, c in CHAIN if p.match(clean(r["names"]["primary"]))), None) if kind in ("", "shopping") else None
-        if kind != "food_and_drink" and not chain: continue
+        found = "" if kind == "food_and_drink" or chain else mislabelled(clean(r["names"]["primary"]), tax)
+        if kind != "food_and_drink" and not chain and not found: continue
         if ((r["addresses"] or [{}])[0].get("country") or "MY") != "MY": continue
         around = collections.Counter(label[n] for n in near[i])
         area = around.most_common(1)[0][0]
@@ -183,11 +187,11 @@ def build(rows, release):
         text = f"{address}, {a.get('locality') or ''}"  # Koma: jangan baca pekan sebagai sambungan nama jalan.
         licenses = sorted({s["license"] for s in r["sources"] if s.get("license")})
         if tax in DRINKS_ONLY: why["bar/bukan tempat makan"] += 1; continue
-        if r["confidence"] < MIN_CONFIDENCE: why["keyakinan terlalu rendah"] += 1; continue
+        if r["confidence"] < EVERYTHING.get(area, MIN_CONFIDENCE): why["keyakinan terlalu rendah"] += 1; continue
         if r["operating_status"] not in (None, "open"): why["ditanda tutup"] += 1; continue
         if not licenses or not set(licenses) <= LICENSES: why["lesen tidak dikenali"] += 1; continue
         if len(key(name)) < 2 or len(name) > 120 or not re.search(r"[^\W\d_]", name): why["nama tidak sah"] += 1; continue
-        if NOT_A_SHOP.search(BRAND_WORDS.sub(" ", name)): why["katering/pembekal/bukan kedai"] += 1; continue
+        if NOT_A_SHOP.search(without_side_job(BRAND_WORDS.sub(" ", name), kind == "food_and_drink")): why["katering/pembekal/bukan kedai"] += 1; continue
         inside = codes[i] and own[i] != OTHER
         # Poskod luar, atau poskod pekan kita yang jauh dari pin ini (alamat Kota Bharu, pin di Puchong).
         lost = codes[i] and (not inside or around[own[i]] < 3 and away(i, own[i]) > NEIGHBOUR)
@@ -204,15 +208,18 @@ def build(rows, release):
         if len(key(address)) < 6 and spots[tuple(np.round(xy[i], 5))] >= 4: why["lokasi umum sahaja"] += 1; continue
         # Poskod sendiri menang di sempadan antara dua kawasan, jika jirannya pun ada yang sama (kiraan ini termasuk dirinya).
         if inside and around[own[i]] >= 3: area = own[i]
-        category = chain or next((c for p, c in BY_NAME if p.search(name)), LABEL.get(tax, "Restoran" if "restaurant" in tax else "Makanan & minuman"))
+        fair = None if chain else market(name, not found)
+        other = "Kafe" if re.search(r"\b(cafe|café|kafe|coffee)\b", name, re.I) else "Bakeri" if found and re.search(r"\bbakery\b", name, re.I) \
+            else "Restoran" if re.search(r"\b(restoran|restaurant|kedai makan\w*)\b", name, re.I) else "Gerai" if found else "Restoran" if "restaurant" in tax else "Makanan & minuman"
+        category = chain or fair or next((c for p, c in BY_NAME if p.search(name)), LABEL.get(tax, other))
         origin = next((s["dataset"] for s in r["sources"] if s["dataset"] != "Overture"), "Overture")
         kept.append({"i": i, "id": r["id"], "name": name, "address": address[:300], "area": area, "state": STATE[area], "postcode": codes[i] if inside else "",
                      "lat": round(float(xy[i][1]), 6), "lng": round(float(xy[i][0]), 6), "category": category,
-                     "terms": "" if chain else tax.replace("_", " "), "confidence": round(float(r["confidence"]), 3), "dataset": origin,
-                     "license": " AND ".join(licenses), "night": "" if chain else night(name, address)})
+                     "terms": "" if chain else "pasar gerai night market food stalls" if fair else "gerai stall" if found else tax.replace("_", " "), "confidence": round(float(r["confidence"]), 3), "dataset": origin,
+                     "license": " AND ".join(licenses), "night": "" if chain else night(name, address) or ("type" if fair and LATE.search(name) else ""), "found": found, "fair": fair})
 
     # Rekod berganda: nama sama dalam 200 m, atau satu nama sambungan nama lain atau rangkaian yang sama dalam 60 m.
-    kept.sort(key=lambda p: (-(len(key(p["address"])) >= 6), -p["confidence"], p["id"]))
+    kept.sort(key=lambda p: (p["found"] != "", -(len(key(p["address"])) >= 6), -p["confidence"], p["id"]))
     points = flat[[p["i"] for p in kept]]
     names = [key(p["name"]) for p in kept]
     short = [re.sub(r"^(restoran|restaurant|kedaimakan|kedaimakanan|warung|cafe|kafe)|(restoran|restaurant|cafe|kafe|pj|malaysia|"
@@ -226,9 +233,13 @@ def build(rows, release):
             same = names[i] == names[j] or short[i] == short[j]
             a, b = sorted((short[i], short[j]), key=len)
             close = (len(a) >= 5 and b.startswith(a)) or (brand[i] and brand[i] == brand[j])
-            if same or close and np.hypot(*(points[i] - points[j])) <= 60: gone.add(j)
+            apart = np.hypot(*(points[i] - points[j]))
+            # Satu pasar malam sering ada beberapa halaman dengan nama yang berlainan.
+            fair = kept[j]["found"] and kept[j]["fair"] and kept[i]["fair"] == kept[j]["fair"] and (apart <= 100 or kept[j]["fair"] != "Medan selera")
+            if same or fair or close and apart <= 60: gone.add(j)
     why["rekod berganda"] = len(gone)
-    out = [{k: v for k, v in p.items() if k != "i"} for n, p in enumerate(kept) if n not in gone]
+    why["pasar dan gerai yang tersalah label"] = sum(p["found"] != "" for n, p in enumerate(kept) if n not in gone)
+    out = [{k: v for k, v in p.items() if k not in ("i", "found", "fair")} for n, p in enumerate(kept) if n not in gone]
     out.sort(key=lambda p: (p["area"], -p["confidence"], p["id"]))
     return {"release": release, "source": "Overture Maps Foundation", "places": out}, why
 
@@ -238,8 +249,12 @@ def main():
     args.add_argument("--keluaran", default="", help="contoh 2026-12-16.0; kosong = terbaru")
     args.add_argument("--keluar", required=True, help="folder hasil")
     args.add_argument("--simpanan", default="", help="fail parquet untuk ulangan tanpa muat turun")
+    args.add_argument("--semenanjung", default="", help="simpan juga semua tempat di Semenanjung ke fail ini (untuk ambil_senarai.py) dan berhenti")
     a = args.parse_args()
     release = a.keluaran or sorted(re.findall(r"<Prefix>release/([^</]+)/", listing(prefix="release/", delimiter="/")))[-1]
+    if a.semenanjung:
+        pq.write_table(download(release, [PENINSULA]).replace_schema_metadata({"release": release}), a.semenanjung)
+        return print(f"Disimpan: {a.semenanjung} ({release})")
     # Simpanan daripada keluaran lain tidak boleh dilabel sebagai keluaran ini.
     if a.simpanan and os.path.exists(a.simpanan) and (pq.read_schema(a.simpanan).metadata or {}).get(b"release") == release.encode():
         table = pq.read_table(a.simpanan, columns=COLUMNS)

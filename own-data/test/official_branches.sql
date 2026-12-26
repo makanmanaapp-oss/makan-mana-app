@@ -36,6 +36,9 @@ select pg_temp.fails($q$select public.own_data_official_load_v1('00000000-0000-4
 select pg_temp.fails($q$select pg_temp.load('2026-12-19.0',pg_temp.br(9,'{"dataset":"meta"}'))$q$,'own_data_source_invalid');
 select pg_temp.fails($q$select pg_temp.load('2026-12-19.0',pg_temp.br(9,'{"dataset":null}'))$q$,'own_data_source_invalid');
 select pg_temp.fails($q$select pg_temp.load('2026-12-19.0',pg_temp.br(9,'{"license":"Google"}'))$q$,'license');
+select pg_temp.fails($q$select public.own_data_source_load_v1('00000000-0000-4000-8000-000000000001','2026-12-19.0',jsonb_build_array(pg_temp.br(9,'{"license":"Owner-List"}')))$q$,'license');
+select pg_temp.ok((public.own_data_source_load_v1('00000000-0000-4000-8000-000000000001','2026-12-19.0',
+  jsonb_build_array(pg_temp.br(99,'{"license":"Owner-List","dataset":"list:zus-coffee","area":"Lain","state":"Johor"}')))->>'new')::integer=1,'a list from the owner is accepted under its own label');
 select pg_temp.fails($q$select public.own_data_source_load_v1('00000000-0000-4000-8000-000000000001','2026-12-19.0',jsonb_build_array(pg_temp.br(9,'{"dataset":"meta"}')))$q$,'license');
 select pg_temp.fails($q$select public.own_data_official_load_v1('00000000-0000-4000-8000-000000000001','2026-12-19.0','[]')$q$,'own_data_source_invalid');
 

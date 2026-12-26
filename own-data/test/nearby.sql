@@ -46,6 +46,15 @@ select pg_temp.fails('select public.own_data_nearby_v1(''NaN'',101.6)','invalid_
 select pg_temp.fails('select public.own_data_nearby_v1(null,null,null,20,'' '')','invalid_filter');
 reset role;
 
+-- Shop 5 is a weak record (0.3). Once its area is shown that low, it comes after every surer shop.
+set local role service_role;
+select public.own_data_source_show_v1('00000000-0000-4000-8000-000000000001','Ujian',true,0.3);
+set local role anon;
+select pg_temp.ok(pg_temp.ids(1000)='1,2,3,4,6,7,8,9,10,5' and pg_temp.ids(1000,9)='1,2,3,4,6,7,8,9,10','a weak record goes last');
+select pg_temp.ok(pg_temp.ids(1000,120,'kafe')='1,2,3,4,6,8,9,10,5' and pg_temp.ids(1000,120,'kedai 5')='5','but a search still finds it');
+select pg_temp.ok(pg_temp.ids(5200,60,'','a') like '%,5','also when the far half is picked by the seed');
+reset role;
+
 -- A reviewed shop replaces its source and always comes first.
 set local role service_role;
 create temp table t as select public.own_data_source_promote_v1('00000000-0000-4000-8000-000000000001','src-00000000-0000-4000-8000-000000000020') id;

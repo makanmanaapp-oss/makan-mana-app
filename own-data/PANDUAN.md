@@ -104,6 +104,11 @@ kotak koordinatnya dalam `own-data/sources/kawasan.py`. Kuala Lumpur dan Putraja
 
 Kedai yang alamatnya menyebut tempat lain, atau yang poskodnya lebih 20 km dari pinnya, ditolak.
 
+Peniaga kecil sering tersalah pilih jenis di Facebook ("kedai runcit", "arked", "taman"). `own-data/sources/gerai.py`
+menyelamatkan warung, gerai, pasar malam, pasar tani, pasar pagi dan medan selera berdasarkan namanya. Bazar Ramadan,
+dobi, pembekal, hotel dan perabot tidak pernah diterima. `EVERYTHING` dalam `ambil_overture.py` menyenaraikan kawasan
+yang mahu semua kedainya, termasuk yang kurang pasti (sekarang Puncak Alam).
+
 Dalam Control Center, buka **Place Data → Sumber Kedai**:
 
 1. Muat naik fail JSON. Semua kedai masuk dalam keadaan tersembunyi. Jika sambungan
@@ -146,6 +151,34 @@ select public.own_data_official_load_v1('<ID admin>', '<release>', '<places>');
 -- "confirmed": kedai lama yang disahkan oleh laman rasmi, dengan keyakinan yang dinaikkan.
 select public.own_data_source_load_v1('<ID admin>', '<release sumber-kedai.json>', '<confirmed>');
 ```
+
+### Senarai cawangan sendiri (contoh ZUS)
+
+Untuk rangkaian yang lamannya tidak boleh dibaca, sediakan CSV sendiri dengan lajur `nama, alamat, negeri, sumber`
+(`official:zuscoffee.com` jika disalin dari laman rasmi, atau kosong). Semua negeri di Semenanjung diterima:
+
+```bash
+python3 own-data/sources/ambil_overture.py --keluar own-data/sumber --semenanjung own-data/sumber/semenanjung.parquet
+python3 own-data/sources/ambil_senarai.py --senarai zus.csv --jenama "ZUS Coffee" --corak "^\W*zus\b|\bzus coffee\b" \
+  --kedai own-data/sumber/sumber-kedai.json --tempat own-data/sumber/semenanjung.parquet --jenis Kopi \
+  --keluar own-data/sumber --keluaran 2026-12-26.0
+```
+
+Koordinat dalam CSV (lajur `lat`, `lng`) hanya dipakai untuk mengukur ketepatan dan tidak disimpan, kerana koordinat
+begini lazimnya disalin daripada Google Maps. Lokasi datang daripada rekod terbuka cawangan itu, bangunannya, atau nombor
+berjiran di jalan yang sama. Yang tidak pasti disenaraikan sebagai "lokasi tidak pasti".
+
+### Gabung, sasaran dan kedai yang kurang pasti
+
+```bash
+python3 own-data/sources/gabung.py --folder own-data/sumber
+```
+
+Skrip ini menggabungkan semua senarai menjadi `kedai-siap.json` dan `kedai-siap.csv`, dan mencetak jumlah setiap negeri
+dan daerah. Sasarannya 5,000 bagi setiap daerah di Selangor dan 10,000 bagi negeri lain. Kawasan yang sudah cukup hanya
+memaparkan rekod berkeyakinan 0.6 ke atas; yang belum cukup turut memaparkan 0.3 hingga 0.6. `least` dalam fail itu ialah
+had bagi setiap kawasan, untuk argumen terakhir `own_data_source_show_v1`. Kedai di bawah 0.6 sentiasa diletakkan selepas
+kedai yang lebih pasti dalam cadangan (migrasi `20261230100000`), tetapi masih ada pada peta dan dalam carian.
 
 ## Kategori "Tengah malam"
 
@@ -235,6 +268,7 @@ Waktu berubah dari semasa ke semasa, jadi ulang langkah ini setiap beberapa bula
 node --test own-data/test/semak-kedai.test.mjs own-data/test/waktu-kedai.test.mjs
 python3 own-data/test/ambil_waktu_test.py
 python3 own-data/test/ambil_cawangan_test.py   # perlu pyarrow, numpy dan scipy
+python3 own-data/test/gerai_test.py
 ```
 
 `place_import_and_search.sql`, `open_sources.sql`, `official_branches.sql`, `nearby.sql`,

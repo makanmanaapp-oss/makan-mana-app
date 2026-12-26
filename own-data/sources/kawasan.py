@@ -56,6 +56,14 @@ ALIAS = {
 SHARED = {"petaling jaya": "Petaling Jaya", "subang jaya": "Subang Jaya", "sungai buloh": "Sungai Buloh", "shah alam": "Shah Alam", "ampang": "Ampang",
           "ampang jaya": "Ampang", "pandan indah": "Ampang", "hulu kelang": "Ampang", "melawati": "Ampang", "gombak": "Batu Caves"}
 
+# Daerah di Selangor bagi setiap kawasan poskod (anggaran: poskod kadang-kadang merentas sempadan daerah).
+DISTRICT = {town: district for district, names in {
+    "Petaling": "Shah Alam|Setia Alam|Petaling Jaya|Subang|Subang Jaya|Puchong|Seri Kembangan|Sungai Buloh", "Klang": "Klang|Kapar|Pulau Indah",
+    "Kuala Selangor": "Puncak Alam|Kuala Selangor|Tanjong Karang|Bestari Jaya", "Kuala Langat": "Telok Panglima Garang|Jenjarom|Banting|Tanjong Sepat",
+    "Hulu Langat": "Kajang|Hulu Langat|Cheras (Selangor)|Semenyih|Bangi|Beranang|Ampang", "Sepang": "Dengkil|Sepang|Cyberjaya",
+    "Hulu Selangor": "Kuala Kubu Bharu|Batang Kali|Serendah", "Sabak Bernam": "Sabak Bernam|Sungai Besar|Sekinchan", "Gombak": "Rawang|Batu Arang|Batu Caves",
+}.items() for town in names.split("|")}
+
 AREA, STATE = {}, {}  # poskod -> kawasan, kawasan -> negeri
 for _state, _towns in TOWNS.items():
     for _town, _codes in _towns.items():
