@@ -178,6 +178,30 @@ Senarai yang ada lajur `titik` dianggap lengkap, jadi beberapa pin bagi satu caw
 `cawangan-rasmi.json` selepas `--kedai` jika rangkaian itu turut ada dalam `rangkaian.py`, dan `--bukan kiosk` untuk
 mengecualikan nama tertentu. Selepas `gabung.py`, bina waktu dengan `ambil_waktu.py --kedai own-data/sumber/kedai-siap.json`.
 
+### Senarai yang merujuk rekod data terbuka (mamak dan tomyam)
+
+Senarai yang sudah membawa ID Overture tidak perlu dicari lokasinya. Sediakan CSV dengan lajur `rekod` (satu atau
+lebih ID, dipisah ruang), `negeri`, `jenis` (kosong = ikut nama) dan `tanda` (kata carian tambahan), kemudian:
+
+```bash
+python3 own-data/sources/ambil_rekod.py --senarai mamak-tomyam.csv --nama mamak-tomyam \
+  --tempat own-data/sumber/malaysia.parquet --keluar own-data/sumber --keluaran 2026-12-26.0 \
+  --kedai own-data/sumber/sumber-kedai.json own-data/sumber/cawangan-rasmi.json own-data/sumber/senarai-zus-coffee.json
+```
+
+Nama, alamat, lokasi dan lesen diambil daripada rekod asal, bukan daripada senarai itu. Ditolak: keyakinan di bawah 0.3,
+kedai yang ditanda tutup, katering, pin yang jauh daripada poskod atau pekannya sendiri, dan salinan kedai yang sudah ada.
+Semua keputusan ada dalam `senarai-mamak-tomyam.csv`. Kedai dalam senarai yang keyakinannya 0.3 hingga 0.6 dipapar juga,
+walaupun kawasannya sudah penuh. `gabung.py` menyenaraikannya sebagai `always`; jalankan ini selepas `own_data_source_show_v1`:
+
+```sql
+update public.own_data_source_places set status = 'visible'
+where status = 'hidden' and source_place_id in ('src-<ID dalam always>');
+```
+
+Baris yang hanya datang daripada OpenStreetMap tidak dimuatkan. Lesennya (ODbL) meminta pangkalan data gabungan
+dikongsi dengan syarat yang sama, jadi itu keputusan pemilik.
+
 ### Gabung, sasaran dan kedai yang kurang pasti
 
 ```bash
@@ -309,6 +333,7 @@ python3 own-data/test/ambil_waktu_test.py
 python3 own-data/test/ambil_cawangan_test.py   # perlu pyarrow, numpy dan scipy
 python3 own-data/test/gerai_test.py
 python3 own-data/test/ambil_senarai_test.py  # perlu pyarrow, numpy dan scipy
+python3 own-data/test/ambil_rekod_test.py    # perlu pyarrow, numpy dan scipy
 ```
 
 `place_import_and_search.sql`, `open_sources.sql`, `official_branches.sql`, `nearby.sql`,
@@ -319,8 +344,8 @@ python3 own-data/test/ambil_senarai_test.py  # perlu pyarrow, numpy dan scipy
 Peta ini mati melainkan tetapannya diberi semasa membina aplikasi. Ikut bahagian
 "Keluaran dengan peta data sendiri" dalam `scripts/release_provenance/README.md`.
 Kedai sumber bagi Selangor, Negeri Sembilan, Terengganu dan Kelantan sudah dimuat dan ditunjukkan
-dalam pangkalan data sebenar sejak 26 Disember 2026 (64,955 kedai dipapar, migrasi hingga `20261231100000` dipasang).
-Di negeri lain hanya cawangan ZUS dan McDonald's yang ada buat masa ini.
+dalam pangkalan data sebenar sejak 26 Disember 2026 (68,978 kedai dipapar, migrasi hingga `20261231100000` dipasang).
+Di negeri lain hanya cawangan ZUS dan McDonald's serta kedai mamak dan tomyam yang ada buat masa ini.
 
 Selain peta, aplikasi itu juga membaca kedai untuk Home, cadangan, pusingan, carian dan
 check-in dari Supabase. Empat fungsi pelayannya mesti dipasang dahulu; lihat

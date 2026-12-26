@@ -38,7 +38,8 @@ VAGUE = re.compile(r"^(zus|coffee|the|at|no|lot|unit|ground|floor|kedai|jalan|jl
 UNCLEAR = re.compile(r"\b(jalan|jln|mukim|daerah|taman|tmn|lorong|lebuh|lebuh ?raya|kampung|persiaran|lot|km|malaysia|darul|district|bandar diraja)\b|\d|"
                      r"^(johor|kedah|kelantan|melaka|malacca|negeri sembilan|pahang|perak|perlis|pulau pinang|penang|sabah|sarawak|selangor|terengganu|w\.?p\.?.*|wilayah.*)$", re.I)
 ALIAS = {"malacca": "Melaka", "malacca town": "Melaka", "penang": "Pulau Pinang", "georgetown": "George Town", "kulai jaya": "Kulai", "bandar alor setar": "Alor Setar",
-         "bandar sungai petani": "Sungai Petani", "air keroh": "Ayer Keroh", "perai": "Prai", "genting highland": "Genting Highlands", "air hitam": "Ayer Itam"}
+         "bandar sungai petani": "Sungai Petani", "air keroh": "Ayer Keroh", "perai": "Prai", "genting highland": "Genting Highlands", "air hitam": "Ayer Itam",
+         "alor star": "Alor Setar", "kota setar": "Alor Setar", "bandar melaka": "Melaka", "bentung": "Bentong", "bidur": "Bidor", "kulaijaya": "Kulai", "mentekab": "Mentakab", "pontian kechil": "Pontian"}
 CITY = {"Kuala Lumpur", "Putrajaya", "Labuan"}
 
 

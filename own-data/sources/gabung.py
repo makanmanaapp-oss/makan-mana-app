@@ -8,6 +8,7 @@ Membaca sumber-kedai.json, cawangan-rasmi.json dan senarai-*.json; menulis kedai
 Berapa rekod yang dipapar bergantung pada kawasan. Di mana kedai sudah banyak, hanya rekod berkeyakinan 0.6 ke atas
 dipapar. Di daerah atau negeri yang belum cukup sasaran, rekod 0.3 hingga 0.6 turut dipapar: kebanyakannya gerai kecil
 yang benar, tetapi ada yang sudah tutup, jadi pangkalan data meletakkannya di bawah kedai yang lebih pasti.
+Kedai dalam `shown` (senarai pemilik daripada ambil_rekod.py) dipapar walaupun di bawah had kawasannya.
 """
 import argparse, collections, csv, glob, json, os, re
 import numpy as np
@@ -61,11 +62,13 @@ def main():
     extra = [read(f) for f in [os.path.join(a.folder, "cawangan-rasmi.json"), *sorted(glob.glob(os.path.join(a.folder, "senarai-*.json")))] if os.path.exists(f)]
     rows, gone = merge(base["places"], extra)
     least = thresholds(rows)
+    weak = lambda p: p["confidence"] < least[p["area"]] - 1e-9
+    always = {i for e in extra for i in e.get("shown", [])} & {p["id"] for p in rows if weak(p)}
     rows.sort(key=lambda p: (p["state"], p["area"], -p["confidence"], p["id"]))
     with open(os.path.join(a.folder, "kedai-siap.json"), "w", encoding="utf-8") as f:
-        json.dump({"release": base["release"], "official": max([e["release"] for e in extra], default=base["release"]), "least": least, "dropped": sorted(gone), "places": rows},
+        json.dump({"release": base["release"], "official": max([e["release"] for e in extra], default=base["release"]), "least": least, "always": sorted(always), "dropped": sorted(gone), "places": rows},
                   f, ensure_ascii=False, separators=(",", ":"))
-    shown = [p for p in rows if p["confidence"] >= least[p["area"]] - 1e-9]
+    shown = [p for p in rows if not weak(p) or p["id"] in always]
     with open(os.path.join(a.folder, "kedai-siap.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(["negeri", "daerah", "kawasan", "nama_kedai", "jenis", "alamat", "poskod", "latitude", "longitude", "tahap"])
@@ -74,10 +77,10 @@ def main():
             w.writerow([p["state"], DISTRICT.get(p["area"], ""), p["area"], safe(p["name"]), safe(p["category"]), safe(p["address"]), p["postcode"], p["lat"], p["lng"],
                         "lebih pasti" if p["confidence"] >= SHOWN else "kurang pasti"])
     for title, key in (("NEGERI", lambda p: p["state"]), ("DAERAH (SELANGOR)", lambda p: DISTRICT.get(p["area"]))):
-        every, weak = collections.Counter(map(key, shown)), collections.Counter(key(p) for p in shown if p["confidence"] < SHOWN)
+        every, unsure = collections.Counter(map(key, shown)), collections.Counter(key(p) for p in shown if p["confidence"] < SHOWN)
         print(f"{title:<20}{'DIPAPAR':>9}{'kurang pasti':>14}")
         for k, n in every.most_common():
-            if k: print(f"  {k:<18}{n:>9}{weak[k]:>14}")
+            if k: print(f"  {k:<18}{n:>9}{unsure[k]:>14}")
     print(f"{len(shown)} dipapar daripada {len(rows)}; {len(gone)} rekod berganda rangkaian dibuang")
 
 
