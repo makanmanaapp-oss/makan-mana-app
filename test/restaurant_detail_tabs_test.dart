@@ -88,7 +88,7 @@ void main() {
   }
 
   group('three-tab structure', () {
-    testWidgets('1. exactly three tabs exist: Profil, Ulasan, Menu',
+    testWidgets('1. exactly three tabs exist: Info, Menu, Komen',
         (tester) async {
       await pump(tester, CanonicalRestaurantDetailScreen(vm: vm()));
       expect(find.byKey(const Key('restaurant-detail-tabs')), findsOneWidget);
@@ -98,7 +98,7 @@ void main() {
       expect(find.text(ms('menuTab')), findsOneWidget);
     });
 
-    testWidgets('2. default selected tab is Profil', (tester) async {
+    testWidgets('2. default selected tab is Info', (tester) async {
       await pump(tester, CanonicalRestaurantDetailScreen(vm: vm()));
       final controller = DefaultTabController.of(
           tester.element(find.byKey(const Key('restaurant-detail-tabs'))));
@@ -106,13 +106,13 @@ void main() {
       expect(find.byKey(const Key('restaurant-profile-tab')), findsOneWidget);
     });
 
-    testWidgets('3. tapping Ulasan opens the reviews tab', (tester) async {
+    testWidgets('3. tapping Komen opens the reviews tab', (tester) async {
       await pump(tester, CanonicalRestaurantDetailScreen(vm: vm()));
       await tester.tap(find.text(ms('reviewsTab')));
       await tester.pumpAndSettle();
       final controller = DefaultTabController.of(
           tester.element(find.byKey(const Key('restaurant-detail-tabs'))));
-      expect(controller.index, 1);
+      expect(controller.index, CanonicalRestaurantDetailBody.commentsTabIndex);
       expect(find.byKey(const Key('restaurant-reviews-tab')), findsOneWidget);
     });
 
@@ -122,11 +122,11 @@ void main() {
       await tester.pumpAndSettle();
       final controller = DefaultTabController.of(
           tester.element(find.byKey(const Key('restaurant-detail-tabs'))));
-      expect(controller.index, 2);
+      expect(controller.index, CanonicalRestaurantDetailBody.menuTabIndex);
       expect(find.byKey(const Key('restaurant-menu-tab')), findsOneWidget);
     });
 
-    testWidgets('5. swipe walks Profil -> Ulasan -> Menu and back in sync',
+    testWidgets('5. swipe walks Info -> Menu -> Komen and back in sync',
         (tester) async {
       await pump(tester, CanonicalRestaurantDetailScreen(vm: vm()));
       final views = find.byKey(const Key('restaurant-detail-tabviews'));
@@ -135,21 +135,21 @@ void main() {
 
       await tester.fling(views, const Offset(-400, 0), 1200);
       await tester.pumpAndSettle();
-      expect(controller.index, 1, reason: 'Profil -> Ulasan');
-      expect(find.byKey(const Key('restaurant-reviews-tab')), findsOneWidget);
+      expect(controller.index, 1, reason: 'Info -> Menu');
+      expect(find.byKey(const Key('restaurant-menu-tab')), findsOneWidget);
 
       await tester.fling(views, const Offset(-400, 0), 1200);
       await tester.pumpAndSettle();
-      expect(controller.index, 2, reason: 'Ulasan -> Menu');
-      expect(find.byKey(const Key('restaurant-menu-tab')), findsOneWidget);
+      expect(controller.index, 2, reason: 'Menu -> Komen');
+      expect(find.byKey(const Key('restaurant-reviews-tab')), findsOneWidget);
 
       await tester.fling(views, const Offset(400, 0), 1200);
       await tester.pumpAndSettle();
-      expect(controller.index, 1, reason: 'Menu -> Ulasan');
+      expect(controller.index, 1, reason: 'Komen -> Menu');
 
       await tester.fling(views, const Offset(400, 0), 1200);
       await tester.pumpAndSettle();
-      expect(controller.index, 0, reason: 'Ulasan -> Profil');
+      expect(controller.index, 0, reason: 'Menu -> Info');
     });
   });
 

@@ -108,8 +108,10 @@ void main() {
     expect(t.takeException(), isNull);
     expect(find.text('Nasi Kandar Pelita'), findsWidgets); // appbar + title
     expect(find.byType(PlaceImage), findsOneWidget); // hero (honest image)
-    expect(find.text(_en('reviewsTitle')), findsOneWidget);
     expect(find.byType(LocationPreviewCard), findsOneWidget);
+    await t.tap(find.byKey(const Key('tab-reviews')));
+    await t.pumpAndSettle();
+    expect(find.text(_en('communityReviewsTitle')), findsOneWidget);
   });
 
   testWidgets('placeholder hero renders when no photo (honest fallback)',

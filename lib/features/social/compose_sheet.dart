@@ -11,6 +11,7 @@ import '../../app/localization/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
+import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/utils/shop_labels.dart';
 import '../explore/own_data/own_data_map_providers.dart'
     show ownDataSettingsProvider;
@@ -350,11 +351,14 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     setState(() => _placeSearching = true);
     _placeDebounce = Timer(const Duration(milliseconds: 300), () async {
       try {
-        final places = await CheckinPlaceService(
-          ownData: ref.read(ownDataSettingsProvider).enabled,
-        ).search(
+        final here = ref.read(makanManaUserContextProvider);
+        final places =
+            await CheckinPlaceService(ref.read(ownDataSettingsProvider)).search(
           query,
           languageCode: ref.read(languageProvider).languageCode,
+          near: here.currentLat == null || here.currentLng == null
+              ? null
+              : (latitude: here.currentLat!, longitude: here.currentLng!),
         );
         if (!mounted || token != _placeRequestToken) return;
         setState(() {

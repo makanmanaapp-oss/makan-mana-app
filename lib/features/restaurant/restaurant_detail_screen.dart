@@ -12,6 +12,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/mood/availability_label.dart';
 import '../../core/entitlement/entitlement.dart';
+import '../../core/own_data/own_data_place.dart' show OwnDataPlace;
 import '../../core/entitlement/plan_tier.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
@@ -124,6 +125,8 @@ class _RestaurantDetailScreenState
   /// publication lost its Follow button.
   Future<RestaurantDetailViewModel?> _loadCanonicalProfile(
       String requestedPlaceId) async {
+    // Kedai yang belum disemak tidak mungkin ada profil terbitan peniaga.
+    if (isUnverifiedShop(requestedPlaceId)) return null;
     final lookup = await RestaurantProfileV2Service().lookup(requestedPlaceId);
     _resolvedCanonicalPlaceId =
         lookup.hasCanonicalIdentity ? lookup.canonicalPlaceId : null;
@@ -429,13 +432,15 @@ class _RestaurantDetailScreenState
                   place == null ? null : _communityReviews(ref, place.placeId),
               callbacks: RestaurantDetailCallbacks(
                 onBack: () => context.pop(),
-                // WAVE 6 — index 2 is the Menu tab. Fired from the customer's
-                // tap, never from a build, so an eagerly-constructed TabBarView
+                // WAVE 6 — the Menu tab. Fired from the customer's tap, never from a build, so an eagerly-constructed TabBarView
                 // child cannot be mistaken for menu interest.
                 onMenuTabOpened: canonicalId == null || canonicalId.isEmpty
                     ? null
                     : (index) {
-                        if (index != 2) return;
+                        if (index !=
+                            CanonicalRestaurantDetailBody.menuTabIndex) {
+                          return;
+                        }
                         ref.read(eventLoggerProvider).logEvent(
                               EventType.menuOpened,
                               placeId: canonicalId,
@@ -490,7 +495,7 @@ class _RestaurantDetailScreenState
     }
 
     // WAVE 6 HOTFIX — the LEGACY path is what PRODUCTION renders: the canonical
-    // flag is debug+QA only, so a release build never enters the branch above.
+    // flag is QA only, so a release build never enters the branch above.
     // Emitting the view only there would have made the fix invisible in every
     // build that matters. Both paths call the same once-guarded helper, so a
     // page cannot be counted twice, and this sits AFTER the not-found guard so
@@ -498,20 +503,8 @@ class _RestaurantDetailScreenState
     _logDetailViewOnce(_resolvedCanonicalPlaceId);
 
     // ================= REDESIGN (Image 3) — laluan LEGASI (produksi) =========
-    // Presentation-only: susunan hero → nama+badge → metrik → cip → aksi
-    // ikon-sahaja → sebab → ulasan → lokasi. Semua callback & data kekal.
+    // Hero → nama → metrik → waktu → aksi, kemudian tab Info | Menu | Komen.
     final palette = HomePalette.of(context);
-    final bool showMatch = place.matchScore > 0; // badge hanya bila autoritatif
-    final bool hasRating = place.rating > 0 && place.userRatingCount > 0;
-    final bool open = showsOpenNow(place);
-    final String moodId = ref.watch(selectedMoodProvider);
-    final int radiusKm =
-        ref.watch(makanManaUserContextProvider).effectiveRadiusKm.round();
-    final String? priceText = placePriceText(
-      priceEstimate: place.priceEstimate,
-      priceLevel: place.priceLevel,
-      t: l.t,
-    );
 
     // Check-in dinamik (semantik sama: check-in → tunggu 5 min → rate).
     final checkinAt =
@@ -529,298 +522,333 @@ class _RestaurantDetailScreenState
           scrolledUnderElevation: 0,
           foregroundColor: palette.text,
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 2. Hero — foto sebenar / monogram jujur. BoxFit.cover
-              //    dikendali oleh PlaceImage; peraturan fallback kanonikal kekal.
-              PlaceImage(
-                name: place.name,
-                photoUrl: place.photoUrl,
-                width: double.infinity,
-                height: 200,
-                borderRadius: 26,
+        body: FutureBuilder<RestaurantDetailViewModel?>(
+          // Menu dan maklumat yang diterbitkan oleh kedai, jika ada.
+          future: demoMode ? null : _canonicalFuture(),
+          builder: (context, snapshot) {
+            final canonicalId =
+                snapshot.connectionState == ConnectionState.done
+                    ? _resolvedCanonicalPlaceId
+                    : null;
+            return CanonicalRestaurantDetailBody(
+              vm: snapshot.data ?? restaurantDetailFromSummary(place),
+              header: _legacyHeader(l, place, checkinMinutes),
+              infoTop: _infoTop(l, place),
+              locationCard:
+                  LocationPreviewCard(place: place, source: 'restaurant_detail'),
+              showProfileActions: false,
+              omitHoursWithoutSchedule: true,
+              communityReviews: _communityReviews(ref, place.placeId),
+              onOpenMenuItemComments: canonicalId == null
+                  ? null
+                  : (item) => showMenuCommentSheet(
+                        context,
+                        canonicalPlaceId: canonicalId,
+                        menuItemId: item.id,
+                        menuItemName: item.name,
+                      ),
+              callbacks: RestaurantDetailCallbacks(
+                // Pelayan menolak ulasan sebelum 5 minit selepas check-in.
+                onRate: checkinMinutes != null && checkinMinutes >= 5
+                    ? () => _rate(place, 'checkin')
+                    : null,
               ),
-              const SizedBox(height: 16),
-              // 3–4. Nama penuh + badge padanan. Nama restoran ialah
-              // identiti utama dan tidak boleh dipotong hanya untuk memuatkan badge.
-              Text(
-                place.name,
-                softWrap: true,
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
-                  color: palette.text,
-                ),
-              ),
-              if (showMatch) ...[
-                const SizedBox(height: 10),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: _MatchBadge(
-                    label: '${place.matchScore}% ${l.t('matchLabel')}',
-                  ),
-                ),
-              ],
-              const SizedBox(height: 6),
-              // 5. Baris kategori (masakan) — tidak diulang di tempat lain.
-              Row(
+            );
+          },
+        ),
+      ),
+      'detail:${place.dataSource ?? "legacy"} (backend)',
+    );
+  }
+
+  /// Sebab dipilih, konteks pencarian, kemudian syor komuniti untuk kedai dalam
+  /// rekod MakanMana.
+  Widget _infoTop(AppLocalizations l, PlaceSummary place) {
+    final palette = HomePalette.of(context);
+    final String moodId = ref.watch(selectedMoodProvider);
+    final int radiusKm =
+        ref.watch(makanManaUserContextProvider).effectiveRadiusKm.round();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (place.matchReasonKeys.isNotEmpty) ...[
+          Text(
+            l.t('whyFits'),
+            key: const Key('restaurant-why-fits'),
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: palette.text,
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (final key in place.matchReasonKeys)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
                 children: [
-                  Icon(Icons.circle, size: 8, color: palette.primary),
-                  const SizedBox(width: 7),
+                  const Icon(Icons.check_circle,
+                      color: AppColors.primaryRed, size: 20),
+                  const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      shopTypeLabel(l, place),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: palette.subtext,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13.5,
-                      ),
-                    ),
+                    child:
+                        Text(l.t(key), style: TextStyle(color: palette.text)),
                   ),
                 ],
               ),
-              if (isUnverifiedShop(place.placeId)) ...[
-                const SizedBox(height: 12),
-                Text(
-                  l.t('ownMapUnverifiedNote'),
-                  key: const Key('detail-unverified'),
+            ),
+          const SizedBox(height: 6),
+        ],
+        // Konteks pencarian: mood dan radius.
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          children: [
+            if (moodId.isNotEmpty)
+              _SoftChip(
+                icon: Icons.mood,
+                label: '${l.t('moodLabel')}: ${l.t(moodId)}',
+              ),
+            if (radiusKm > 0)
+              _SoftChip(
+                icon: Icons.my_location,
+                label: '${l.t('withinRadius')} ${radiusKm}km',
+              ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        if (_vouchId(place) case final id?) ...[
+          PlaceVouchPanel(canonicalId: id),
+          const SizedBox(height: 22),
+        ],
+      ],
+    );
+  }
+
+  /// Kedai yang boleh disyorkan: ada rekod MakanMana, atau ada pada peta kita.
+  String? _vouchId(PlaceSummary place) {
+    final canonical = place.canonicalPlaceId ?? '';
+    if (canonical.isNotEmpty) return canonical;
+    return place.placeId.startsWith(OwnDataPlace.sourceIdPrefix) &&
+            canVouch(ref, hasMakanManaRecord: false)
+        ? place.placeId
+        : null;
+  }
+
+  /// Hero, nama, fakta ringkas, waktu dan butang tindakan di atas tab.
+  Widget _legacyHeader(
+      AppLocalizations l, PlaceSummary place, int? checkinMinutes) {
+    final palette = HomePalette.of(context);
+    final bool ownHours = ref.watch(ownDataSettingsProvider).configured;
+    final bool showMatch = place.matchScore > 0; // badge hanya bila autoritatif
+    final bool hasRating = place.rating > 0 && place.userRatingCount > 0;
+    final bool open = showsOpenNow(place);
+    final String? priceText = placePriceText(
+      priceEstimate: place.priceEstimate,
+      priceLevel: place.priceLevel,
+      t: l.t,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 2. Hero — foto sebenar / monogram jujur. BoxFit.cover
+          //    dikendali oleh PlaceImage; peraturan fallback kanonikal kekal.
+          PlaceImage(
+            name: place.name,
+            photoUrl: place.photoUrl,
+            width: double.infinity,
+            height: 160,
+            borderRadius: 26,
+          ),
+          const SizedBox(height: 16),
+          // 3–4. Nama penuh + badge padanan. Nama restoran ialah
+          // identiti utama dan tidak boleh dipotong hanya untuk memuatkan badge.
+          Text(
+            place.name,
+            softWrap: true,
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
+              color: palette.text,
+            ),
+          ),
+          if (showMatch) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: _MatchBadge(
+                label: '${place.matchScore}% ${l.t('matchLabel')}',
+              ),
+            ),
+          ],
+          const SizedBox(height: 6),
+          // 5. Baris kategori (masakan) — tidak diulang di tempat lain.
+          Row(
+            children: [
+              Icon(Icons.circle, size: 8, color: palette.primary),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  shopTypeLabel(l, place),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      color: palette.subtext, fontSize: 12.5, height: 1.35),
-                ),
-                const ShopDataCredit(),
-              ],
-              const SizedBox(height: 16),
-              // 6. Kad metrik padat (jujur; tiada 0.0 palsu / "buka" palsu).
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  if (hasRating)
-                    _MetricCard(
-                      icon: Icons.star_rounded,
-                      iconColor: AppColors.warmYellow,
-                      text: '${place.rating} (${place.userRatingCount})',
-                    ),
-                  if (formatPlaceDistance(place.distanceKm) case final distance?)
-                    _MetricCard(
-                      icon: Icons.location_on_outlined,
-                      text: distance,
-                    ),
-                  // Kedai Supabase memaparkan waktunya sendiri di bawah.
-                  if (!ownHours)
-                    _MetricCard(
-                      icon: open
-                          ? Icons.circle
-                          : Icons.schedule_outlined,
-                      iconColor: open
-                          ? AppColors.openGreen
-                          : palette.subtext,
-                      text: l.t(availabilityLabelKey(place)),
-                      textColor: open ? AppColors.openGreen : null,
-                    ),
-                  if (priceText != null)
-                    _MetricCard(
-                      icon: Icons.receipt_long_outlined,
-                      text: priceText,
-                    ),
-                  // Rating komuniti MakanMana (verified) — jika autoritatif.
-                  ref
-                      .watch(placeCommunityProvider(place.placeId))
-                      .maybeWhen(
-                        data: (details) {
-                          final rating =
-                              details?['communityRating'] as num?;
-                          final count = details?['communityCount'] as num?;
-                          if (rating == null) return const SizedBox.shrink();
-                          return _MetricCard(
-                            icon: Icons.verified_outlined,
-                            iconColor: AppColors.openGreen,
-                            text: '★ $rating '
-                                '${l.t('communityRatingLabel')} '
-                                '(${count ?? 0})',
-                            textColor: AppColors.openGreen,
-                          );
-                        },
-                        orElse: () => const SizedBox.shrink(),
-                      ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (ownHours) ...[
-                ShopHoursPanel(
-                  key: ValueKey('hours-${place.placeId}'),
-                  placeId: place.placeId,
-                  placeName: place.name,
-                  closedForNow: !place.isOpen,
-                ),
-                const SizedBox(height: 12),
-              ],
-              // 6b. Cip konteks mood/radius (autoritatif; sembunyi bila tiada).
-              Wrap(
-                spacing: 10,
-                runSpacing: 8,
-                children: [
-                  if (moodId.isNotEmpty)
-                    _SoftChip(
-                      icon: Icons.mood,
-                      label: '${l.t('moodLabel')}: ${l.t(moodId)}',
-                    ),
-                  if (radiusKm > 0)
-                    _SoftChip(
-                      icon: Icons.my_location,
-                      label: '${l.t('withinRadius')} ${radiusKm}km',
-                    ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              // 7. Baris aksi IKON-SAHAJA — semua callback kekal; Tooltip +
-              //    semantik + sasaran sentuh >= 48dp; Wrap 6→3+3 bila sempit.
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  _IconAction(
-                    icon: Icons.directions_outlined,
-                    tooltip: l.t('openMap'),
-                    filled: true,
-                    onTap: () => openPlaceInMaps(ref, place,
-                        source: 'restaurant_detail'),
+                    color: palette.subtext,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.5,
                   ),
-                  ref.watch(isFavoriteProvider(place.placeId)).maybeWhen(
-                        data: (isFav) => _IconAction(
-                          icon: isFav
-                              ? Icons.bookmark
-                              : Icons.bookmark_border,
-                          tooltip: l.t('save'),
-                          onTap: () => _toggleFavorite(place, isFav),
-                        ),
-                        orElse: () => _IconAction(
-                          icon: Icons.bookmark_border,
-                          tooltip: l.t('save'),
-                          onTap: () => _toggleFavorite(place, false),
-                        ),
-                      ),
-                  _IconAction(
-                    icon: Icons.share_outlined,
-                    tooltip: l.t('share'),
-                    onTap: () => _share(context, place),
-                  ),
-                  // Check-in dinamik dlm bentuk ikon (semantik dikekalkan).
-                  if (checkinMinutes == null)
-                    _IconAction(
-                      icon: Icons.where_to_vote_outlined,
-                      tooltip: l.t('checkinAction'),
-                      onTap: () => _checkIn(place),
-                    )
-                  else if (checkinMinutes < 5)
-                    _IconAction(
-                      icon: Icons.hourglass_top,
-                      tooltip: '${l.t('rateWaitPrefix')} '
-                          '${5 - checkinMinutes} min',
-                      onTap: null, // masih tunggu (disabled)
-                    )
-                  else
-                    _IconAction(
-                      icon: Icons.star_rounded,
-                      tooltip: l.t('rateAction'),
-                      onTap: () => _rate(place, 'checkin'),
-                    ),
-                  // Ordered / rate penghantaran.
-                  _IconAction(
-                    icon: Icons.receipt_long_outlined,
-                    tooltip: l.t('deliveryRate'),
-                    onTap: () => _rate(place, 'delivery'),
-                  ),
-                  // Log belanja ke Meal Wallet.
-                  _IconAction(
-                    icon: Icons.account_balance_wallet_outlined,
-                    tooltip: l.t('logSpendToWallet'),
-                    onTap: () => _logMeal(place),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 22),
-              // 8. "Why MakanMana picked this" — hanya sebab autoritatif.
-              if (place.matchReasonKeys.isNotEmpty) ...[
-                Text(
-                  l.t('whyFits'),
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: palette.text,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                ...place.matchReasonKeys.map(
-                  (key) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.check_circle,
-                            color: AppColors.primaryRed, size: 20),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            l.t(key),
-                            style: TextStyle(color: palette.text),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 22),
-              ],
-              // 9. Syor komuniti — hanya untuk kedai dalam data MakanMana.
-              if ((place.canonicalPlaceId ?? '').isNotEmpty) ...[
-                PlaceVouchPanel(canonicalId: place.canonicalPlaceId!),
-                const SizedBox(height: 22),
-              ],
-              // 10. Ulasan komuniti (data/callback kekal).
-              Text(
-                l.t('reviewsTitle'),
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  color: palette.text,
                 ),
               ),
-              const SizedBox(height: 10),
-              ref.watch(placeReviewsProvider(place.placeId)).maybeWhen(
-                    data: (reviews) {
-                      if (reviews.isEmpty) {
-                        return Text(
-                          l.t('noReviews'),
-                          style: TextStyle(
-                            color: palette.subtext,
-                            fontSize: 13.5,
-                          ),
-                        );
-                      }
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: reviews
-                            .map((r) => _ReviewTile(review: r))
-                            .toList(),
+            ],
+          ),
+          if (isUnverifiedShop(place.placeId)) ...[
+            const SizedBox(height: 12),
+            Text(
+              l.t('ownMapUnverifiedNote'),
+              key: const Key('detail-unverified'),
+              style: TextStyle(
+                  color: palette.subtext, fontSize: 12.5, height: 1.35),
+            ),
+            const ShopDataCredit(),
+          ],
+          const SizedBox(height: 16),
+          // 6. Kad metrik padat (jujur; tiada 0.0 palsu / "buka" palsu).
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              if (hasRating)
+                _MetricCard(
+                  icon: Icons.star_rounded,
+                  iconColor: AppColors.warmYellow,
+                  text: '${place.rating} (${place.userRatingCount})',
+                ),
+              if (formatPlaceDistance(place.distanceKm) case final distance?)
+                _MetricCard(
+                  icon: Icons.location_on_outlined,
+                  text: distance,
+                ),
+              // Kedai Supabase memaparkan waktunya sendiri di bawah.
+              if (!ownHours)
+                _MetricCard(
+                  icon: open
+                      ? Icons.circle
+                      : Icons.schedule_outlined,
+                  iconColor: open
+                      ? AppColors.openGreen
+                      : palette.subtext,
+                  text: l.t(availabilityLabelKey(place)),
+                  textColor: open ? AppColors.openGreen : null,
+                ),
+              if (priceText != null)
+                _MetricCard(
+                  icon: Icons.receipt_long_outlined,
+                  text: priceText,
+                ),
+              // Rating komuniti MakanMana (verified) — jika autoritatif.
+              ref
+                  .watch(placeCommunityProvider(place.placeId))
+                  .maybeWhen(
+                    data: (details) {
+                      final rating =
+                          details?['communityRating'] as num?;
+                      final count = details?['communityCount'] as num?;
+                      if (rating == null) return const SizedBox.shrink();
+                      return _MetricCard(
+                        icon: Icons.verified_outlined,
+                        iconColor: AppColors.openGreen,
+                        text: '★ $rating '
+                            '${l.t('communityRatingLabel')} '
+                            '(${count ?? 0})',
+                        textColor: AppColors.openGreen,
                       );
                     },
                     orElse: () => const SizedBox.shrink(),
                   ),
-              const SizedBox(height: 18),
-              // 11. Kad lokasi premium (jujur; guna callback Open Maps sedia
-              //     ada; alamat penuh dipapar SEKALI di sini).
-              LocationPreviewCard(place: place, source: 'restaurant_detail'),
             ],
           ),
-        ),
+          const SizedBox(height: 12),
+          if (ownHours) ...[
+            ShopHoursPanel(
+              key: ValueKey('hours-${place.placeId}'),
+              placeId: place.placeId,
+              placeName: place.name,
+              closedForNow: !place.isOpen,
+            ),
+            const SizedBox(height: 12),
+          ],
+          const SizedBox(height: 6),
+          // 7. Baris aksi IKON-SAHAJA — semua callback kekal; Tooltip +
+          //    semantik + sasaran sentuh >= 48dp; Wrap 6→3+3 bila sempit.
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              _IconAction(
+                icon: Icons.directions_outlined,
+                tooltip: l.t('openMap'),
+                filled: true,
+                onTap: () => openPlaceInMaps(ref, place,
+                    source: 'restaurant_detail'),
+              ),
+              ref.watch(isFavoriteProvider(place.placeId)).maybeWhen(
+                    data: (isFav) => _IconAction(
+                      icon: isFav
+                          ? Icons.bookmark
+                          : Icons.bookmark_border,
+                      tooltip: l.t('save'),
+                      onTap: () => _toggleFavorite(place, isFav),
+                    ),
+                    orElse: () => _IconAction(
+                      icon: Icons.bookmark_border,
+                      tooltip: l.t('save'),
+                      onTap: () => _toggleFavorite(place, false),
+                    ),
+                  ),
+              _IconAction(
+                icon: Icons.share_outlined,
+                tooltip: l.t('share'),
+                onTap: () => _share(context, place),
+              ),
+              // Check-in dinamik dlm bentuk ikon (semantik dikekalkan).
+              if (checkinMinutes == null)
+                _IconAction(
+                  icon: Icons.where_to_vote_outlined,
+                  tooltip: l.t('checkinAction'),
+                  onTap: () => _checkIn(place),
+                )
+              else if (checkinMinutes < 5)
+                _IconAction(
+                  icon: Icons.hourglass_top,
+                  tooltip: '${l.t('rateWaitPrefix')} '
+                      '${5 - checkinMinutes} min',
+                  onTap: null, // masih tunggu (disabled)
+                )
+              else
+                _IconAction(
+                  icon: Icons.star_rounded,
+                  tooltip: l.t('rateAction'),
+                  onTap: () => _rate(place, 'checkin'),
+                ),
+              // Ordered / rate penghantaran.
+              _IconAction(
+                icon: Icons.receipt_long_outlined,
+                tooltip: l.t('deliveryRate'),
+                onTap: () => _rate(place, 'delivery'),
+              ),
+              // Log belanja ke Meal Wallet.
+              _IconAction(
+                icon: Icons.account_balance_wallet_outlined,
+                tooltip: l.t('logSpendToWallet'),
+                onTap: () => _logMeal(place),
+              ),
+            ],
+          ),
+        ],
       ),
-      'detail:${place.dataSource ?? "legacy"} (backend)',
     );
   }
 }

@@ -216,8 +216,8 @@ void main() {
       expect(find.text('Kopi O'), findsOneWidget);
       expect(find.text('Tidak tersedia'), findsOneWidget);
 
-      // Weekly hours belong to the Profile tab.
-      await tester.tap(find.text('Profil'));
+      // Weekly hours belong to the Info tab.
+      await tester.tap(find.text('Info'));
       await tester.pumpAndSettle();
 
       final weekly = find.text('Jadual mingguan');

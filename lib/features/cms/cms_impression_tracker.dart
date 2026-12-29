@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/events/b5_analytics.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import 'cms_impression_policy.dart';
@@ -243,6 +244,7 @@ class _CmsImpressionTrackerState extends ConsumerState<CmsImpressionTracker>
   }
 
   void _logImpression() {
+    if (!ref.read(b5AnalyticsEnabledProvider)) return;
     // Fire-and-forget through the one existing client contract. EventLogger
     // swallows its own failures, so a logging problem can never disturb the
     // screen the customer is looking at.

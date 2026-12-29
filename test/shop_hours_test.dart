@@ -520,7 +520,7 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
-    testWidgets('details page of the Play Store build', (t) async {
+    testWidgets('details page with the merchant sections', (t) async {
       RestaurantDetailFlags.canonicalRestaurantDetailEnabled = true;
       await pump(t, detail());
       expect(find.byType(CanonicalRestaurantDetailScreen), findsOneWidget);

@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import '../../models/place_summary.dart';
 import '../../models/places_outcome.dart';
 import '../constants/app_constants.dart';
+import '../utils/real_place.dart';
 import 'recommendation_reject_outbox.dart';
 
 /// Phase 2.2A — satu halaman Explore (pagination server-mediated).
@@ -223,10 +224,19 @@ class CloudSuggestionService {
       }
       final rawAlts =
           (data['alternatives'] as List?) ?? (data['candidates'] as List?) ?? [];
-      final candidates = rawAlts.map(parse).toList();
+      final placeOut = parse(primary);
+      // Pelayan lama menutup kegagalan dengan restoran rekaan.
+      if (isFictionalPlaceId(placeOut.placeId)) {
+        return const CloudSpinResult(
+          paywallRequired: false,
+          isUnavailable: true,
+          retryable: true,
+        );
+      }
+      final candidates = withoutFictionalPlaces(rawAlts.map(parse));
       return CloudSpinResult(
         paywallRequired: false,
-        place: parse(primary),
+        place: placeOut,
         sessionId: data['sessionId'] as String?,
         suggestionId: data['suggestionId'] as String?,
         spinUsed: (data['spinUsed'] as num?)?.toInt(),
@@ -368,9 +378,12 @@ class CloudSuggestionService {
       final data = Map<String, dynamic>.from(res.data);
       // Gangguan pelayan ialah ralat yang boleh dicuba semula, bukan "tiada kedai".
       if (data['reason'] == 'provider_error') return null;
-      final places = (data['places'] as List? ?? [])
+      if (data['status'] == PlacesStatus.unavailable) return null;
+      final raw = (data['places'] as List? ?? [])
           .map((p) => PlaceSummary.fromMap(Map<String, dynamic>.from(p as Map)))
           .toList();
+      final places = withoutFictionalPlaces(raw);
+      if (raw.isNotEmpty && places.isEmpty) return null;
       final next = data['nextCursor'];
       final diag = data['canonicalDiagnostics'];
       return PlacesPage(

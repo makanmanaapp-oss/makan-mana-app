@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/app_localizations.dart';
 import '../../../core/own_data/own_data_place.dart';
@@ -174,12 +175,12 @@ class OwnPlaceCard extends StatelessWidget {
 }
 
 /// Isi butiran satu kedai, dikongsi oleh peta dan simpanan.
-class OwnPlaceDetailContent extends StatelessWidget {
+class OwnPlaceDetailContent extends ConsumerWidget {
   const OwnPlaceDetailContent({super.key, required this.place});
   final OwnDataPlace place;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context), theme = Theme.of(context);
     Widget fact(IconData icon, String text) => Padding(
           padding: const EdgeInsets.only(top: 8),
@@ -244,7 +245,7 @@ class OwnPlaceDetailContent extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         SaveOutletButton(place: place),
-        if (place.hasMakanManaRecord) ...[
+        if (canVouch(ref, hasMakanManaRecord: place.hasMakanManaRecord)) ...[
           const SizedBox(height: 20),
           PlaceVouchPanel(canonicalId: place.canonicalId),
         ],

@@ -1,6 +1,22 @@
 # Keluaran Play Store dengan peta data sendiri
 
-Status 25 Disember 2026: **belum sedia dipasang**. Tiada apa-apa dipasang ke Firebase.
+Dalam aplikasi yang dibina dengan `own_data_prod.json`, semua ciri kedai (jadual di bawah) menggunakan
+Supabase dan **tidak memerlukan pemasangan baharu ke Firebase**. Firebase masih digunakan untuk log masuk,
+suapan sosial, kumpulan dan notifikasi; bahagian itu belum disemak terhadap projek yang sedang hidup.
+
+## Sebelum terbit
+
+Migrasi dan fungsi Supabase ini mesti sudah dipasang. Jika tidak, bahagian di sebelahnya gagal
+dengan mesej "cuba lagi", dan bahagian lain tetap berfungsi.
+
+| Ciri | Migrasi | Fungsi Supabase |
+|---|---|---|
+| Home, berdekatan, pusingan, carian check-in | `20270103100000_own_data_taste.sql` | tiada |
+| Waktu kedai | `20261226100000_own_data_hours.sql` | `waktu-kedai` |
+| Tambah kedai | `20261231100000_own_data_add_shop.sql` | `tambah-kedai` |
+| Simpan, pernah pergi, pautan, syor | `20270104100000_own_data_my_shops.sql` | `kedai-saya` |
+
+Kemudian naikkan nombor versi dan bina mengikut `scripts/release_provenance/README.md`.
 
 ## Jangan jalankan
 
@@ -14,46 +30,25 @@ Status 25 Disember 2026: **belum sedia dipasang**. Tiada apa-apa dipasang ke Fir
   `directWriteSuspension` gagal padanya tetapi lulus pada ruleset September itu.
 - Jika CLI meminta nilai rahsia baharu, **berhenti**. Jangan cipta nilai.
 
-## Empat fungsi kedai Supabase
+## Empat fungsi `*Own` di Firebase
 
-Sejak migrasi `20270103100000_own_data_taste.sql`, Home, senarai berdekatan, pusingan dan kad
-seterusnya membaca Supabase terus dari telefon dan **tidak lagi** menggunakan fungsi ini.
-Migrasi itu mesti dipasang sebelum aplikasi baharu diterbitkan (sudah dipasang pada pangkalan data
-sebenar pada 26 Disember 2026).
+`getSuggestionsOwn`, `nextSuggestionOwn`, `getNearbyPlacesOwn` dan `searchCheckinPlacesOwn` hanya
+digunakan oleh APK ujian yang lama. Versi baharu membaca Supabase terus dari telefon. Fungsi itu boleh
+dipadam dengan `firebase functions:delete` selepas tiada lagi APK lama yang digunakan.
 
-Yang masih memanggil fungsi ialah carian kedai semasa check-in (`searchCheckinPlacesOwn`).
-`getSuggestionsOwn`, `nextSuggestionOwn` dan `getNearbyPlacesOwn` kekal untuk APK ujian yang lama.
-Aplikasi tanpa `own_data_prod.json` terus memanggil fungsi lama dan tidak berubah.
-
-Pasang dengan skrip ini sahaja. Ia menggunakan codebase Firebase berasingan
-(`own-shops`), jadi ia tidak boleh mengubah atau memadam fungsi lain, dan tidak
-meminta rahsia:
+Jika APK lama masih perlu disokong, pasang dengan skrip ini sahaja. Ia menggunakan codebase berasingan
+(`own-shops`), jadi ia tidak boleh mengubah atau memadam fungsi lain:
 
 ```bash
 scripts/pasang_kedai_supabase.sh own_data_prod.json --cuba     # semak, tidak memasang
 scripts/pasang_kedai_supabase.sh own_data_prod.json --pasang
 ```
 
-Jangan ganti dengan `firebase deploy --only functions:getSuggestionsOwn`. Cara itu
-memuatkan `functions/src/index.ts`, dan CLI meminta nilai bagi setiap rahsia yang belum
-wujud walaupun fungsinya tidak dipasang.
+## Jika data sendiri dimatikan
 
-Pasang fungsi ini **sebelum** aplikasi baharu diterbitkan. Tanpanya, carian kedai semasa
-check-in akan gagal; Home dan pusingan tetap berfungsi.
+Aplikasi tanpa `own_data_prod.json` memanggil fungsi Firebase lama. Dalam keadaan itu sahaja `saved_outlets`,
+`visited_outlets`, `saved_links`, `place_vouches` dan `place_vouch_stats` memerlukan blok rules masing-masing dalam
+ruleset yang **sedang hidup**, dan syor memerlukan `functions:setPlaceVouch`. Uji pada emulator dahulu.
 
-Untuk berpatah balik: `firebase functions:delete` bagi empat nama itu, selepas tiada lagi
-aplikasi yang menggunakannya.
-
-## Urutan yang selamat
-
-1. Pasang empat fungsi kedai Supabase seperti di atas.
-2. Ambil ruleset yang sedang hidup dari Firebase Console. Tambah hanya blok
-   `saved_outlets`, `visited_outlets`, `saved_links`, `place_vouches` dan
-   `place_vouch_stats` (serta dua fungsi pembantunya) sebelum blok penutup.
-   Uji pada emulator, kemudian pasang fail gabungan itu.
-3. Bandingkan senarai fungsi hidup dengan `functions/src/index.ts`, kemudian pasang
-   `functions:setPlaceVouch`. Ia baharu dan tidak menyentuh fungsi lain.
-4. Jangan pasang semula `getSuggestions`, `getNearbyPlaces` atau `searchCheckinPlaces`.
-   Aplikasi lama masih menggunakannya, dan versi baharunya hanya memulangkan kedai yang
-   sudah diterbitkan dalam Firestore.
-5. Naikkan nombor versi, kemudian bina mengikut `scripts/release_provenance/README.md`.
+Jangan pasang semula `getSuggestions`, `getNearbyPlaces` atau `searchCheckinPlaces`. Aplikasi lama masih
+menggunakannya, dan versi baharunya hanya memulangkan kedai yang sudah diterbitkan dalam Firestore.

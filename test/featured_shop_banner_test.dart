@@ -632,8 +632,10 @@ void main() {
       final service = _StubCms(
         result: CmsFetchResult(
           content: const [],
-          collections:
-              CmsCollection.listFromMap([_collection(sponsorship: 'paid')]),
+          // Straight from one record: lists hold paid placements back.
+          collections: [
+            CmsCollection.fromMap(_collection(sponsorship: 'paid'))!
+          ],
         ),
       );
       await tester.pumpWidget(
@@ -642,11 +644,11 @@ void main() {
       expect(find.text(_t('featuredShopSponsored')), findsOneWidget);
     });
 
-    test('an unknown value is editorial, never paid', () {
-      // Reading an unknown value as paid would invent a commercial
-      // relationship; reading it as editorial only says nobody declared one.
+    test('an unknown value is undeclared, never paid', () {
+      // Reading it as paid would invent a commercial relationship; reading it
+      // as editorial would hide one. Undeclared is simply not shown.
       for (final junk in [null, '', 'PAID', 'sponsored', 1]) {
-        expect(CmsSponsorship.parse(junk), CmsSponsorship.editorial,
+        expect(CmsSponsorship.parse(junk), CmsSponsorship.undeclared,
             reason: 'inferred paid from ${junk.runtimeType}: $junk');
       }
       expect(CmsSponsorship.parse('paid'), CmsSponsorship.paid);

@@ -68,7 +68,7 @@ abstract interface class PlaceVouchRepository {
   Future<VouchSnapshot> read(String uid, String canonicalId);
 
   /// [vouch] null membuang undi. Memulangkan jumlah baharu daripada pelayan.
-  Future<VouchSnapshot> set(String canonicalId, PlaceVouch? vouch);
+  Future<VouchSnapshot> set(String uid, String canonicalId, PlaceVouch? vouch);
 }
 
 class CloudPlaceVouchRepository implements PlaceVouchRepository {
@@ -96,7 +96,11 @@ class CloudPlaceVouchRepository implements PlaceVouchRepository {
   }
 
   @override
-  Future<VouchSnapshot> set(String canonicalId, PlaceVouch? vouch) async {
+  Future<VouchSnapshot> set(
+    String uid,
+    String canonicalId,
+    PlaceVouch? vouch,
+  ) async {
     final res = await FirebaseFunctions.instanceFor(
       region: AppConstants.functionsRegion,
     ).httpsCallable('setPlaceVouch').call<Map<Object?, Object?>>({

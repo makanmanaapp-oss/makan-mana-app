@@ -7,12 +7,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../core/providers.dart';
 import '../../core/vouches/place_vouch.dart';
+import '../saved_places/saved_places_providers.dart';
 
 /// Null sehingga Firebase sedia; panel kemudian tidak dilukis langsung.
 final placeVouchRepositoryProvider = Provider<PlaceVouchRepository?>((ref) =>
-    ref.watch(firebaseReadyProvider)
+    ref.watch(ownMyShopsProvider) ??
+    (ref.watch(firebaseReadyProvider)
         ? CloudPlaceVouchRepository(FirebaseFirestore.instance)
-        : null);
+        : null));
+
+/// Syor memerlukan rekod MakanMana, kecuali dalam Supabase sendiri: di sana
+/// setiap kedai pada peta boleh disyorkan.
+bool canVouch(WidgetRef ref, {required bool hasMakanManaRecord}) =>
+    hasMakanManaRecord || ref.watch(ownMyShopsProvider) != null;
 
 /// Bergantung pada UID, jadi undi satu akaun tidak pernah dilihat akaun lain.
 final placeVouchProvider = FutureProvider.autoDispose
@@ -58,7 +65,7 @@ class _PlaceVouchPanelState extends ConsumerState<PlaceVouchPanel> {
       _message = null;
     });
     try {
-      final data = await repo.set(widget.canonicalId, vouch);
+      final data = await repo.set(uid, widget.canonicalId, vouch);
       if (!mounted) return;
       setState(() {
         _latest = (uid: uid, data: data);

@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+import { handle, TOKEN_RULES } from "../../supabase/functions/kedai-saya/handler.ts";
+
+const { SignJWT, generateKeyPair, jwtVerify } = createRequire(new URL("../../functions/package.json", import.meta.url))("jose");
+const real = await generateKeyPair("RS256"), other = await generateKeyPair("RS256");
+
+function token({ key = real.privateKey, iss = TOKEN_RULES.issuer, aud = TOKEN_RULES.audience, exp = "1h", provider = "google.com", sub = "uid-1" } = {}) {
+  return new SignJWT({ firebase: { sign_in_provider: provider } }).setProtectedHeader({ alg: "RS256" })
+    .setIssuer(iss).setAudience(aud).setSubject(sub).setIssuedAt().setExpirationTime(exp).sign(key);
+}
+async function send({ auth, body = { action: "list" }, method = "POST", db = () => Response.json({ shops: [], links: [] }) } = {}) {
+  const calls = [];
+  const res = await handle(new Request("https://x.test/kedai-saya", {
+    method, headers: { authorization: auth ?? `Bearer ${await token()}` },
+    ...(method === "POST" ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {}),
+  }), {
+    verify: async (t) => (await jwtVerify(t, real.publicKey, TOKEN_RULES)).payload,
+    rpc: async (...args) => { calls.push(args); return db(); },
+  });
+  return { status: res.status, body: await res.json(), calls };
+}
+
+test("a request always concerns the person who signed in", async () => {
+  const r = await send({ body: { action: "save", item: { id: "src-1", uid: "orang-lain" }, uid: "orang-lain", p_uid: "orang-lain" } });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.calls, [["own_data_mine_v1", { p_uid: "uid-1", p_action: "save", p_item: { id: "src-1", uid: "orang-lain" } }]]);
+  assert.deepEqual((await send()).calls[0][1].p_item, {});
+});
+
+test("nothing is asked without a genuine sign-in", async () => {
+  for (const auth of ["", "Bearer x", `Basic ${await token()}`, `Bearer ${await token({ key: other.privateKey })}`, `Bearer ${await token({ iss: "https://securetoken.google.com/lain" })}`,
+    `Bearer ${await token({ aud: "lain" })}`, `Bearer ${await token({ exp: 1_700_000_000 })}`, `Bearer ${await token({ provider: "anonymous" })}`, `Bearer ${await token({ sub: "" })}`]) {
+    const r = await send({ auth });
+    assert.deepEqual([r.status, r.body, r.calls], [401, { error: "sign_in" }, []], auth.slice(0, 40));
+  }
+});
+
+test("malformed requests stop here", async () => {
+  for (const body of ["{", "null", "[]", "{}", { action: 5 }, { action: "save", item: [] }, { action: "save", item: "x" }, { action: "link", item: { url: "x".repeat(4000) } }]) {
+    const r = await send({ body });
+    assert.deepEqual([r.status, r.calls], [400, []], JSON.stringify(body).slice(0, 60));
+  }
+  assert.equal((await send({ method: "GET" })).status, 405);
+});
+
+test("refusals keep their reason; anything else says try again, without details", async () => {
+  for (const [code, status] of [["invalid", 400], ["blocked", 403], ["unavailable", 404], ["limit", 429]]) {
+    const r = await send({ db: () => Response.json({ message: `own_data_mine_${code}` }, { status: 400 }) });
+    assert.deepEqual([r.status, r.body], [status, { error: code }]);
+  }
+  for (const db of [() => Response.json({ message: "rahsia dalaman" }, { status: 500 }), () => { throw new Error("rahsia dalaman"); }, () => new Response("bukan json")]) {
+    const r = await send({ db });
+    assert.deepEqual([r.status, r.body], [503, { error: "try_again" }]);
+  }
+});

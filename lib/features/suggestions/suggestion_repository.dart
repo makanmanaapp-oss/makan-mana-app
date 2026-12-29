@@ -1,10 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
+import '../../core/providers/location_budget.dart';
 import '../../core/providers/location_context_provider.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../models/place_summary.dart';
 import 'taste_engine.dart';
+
+/// Kenapa Home tiada lokasi untuk mencari.
+enum HomeLocationProblem {
+  /// Telefon belum menjawab dalam masa yang diberi.
+  timeout,
+
+  /// Ditolak, atau perkhidmatan lokasi dimatikan.
+  unavailable,
+}
 
 /// Hasil cadangan untuk Home AI Pick (Prompt 6).
 /// Satu model stabil dengan keadaan loading/error/empty/sample.
@@ -21,12 +31,16 @@ class HomeSuggestion {
     this.isUnavailable = false,
     this.retryable = true,
     this.problem,
+    this.locationProblem,
   });
 
   final PlaceSummary? primary;
 
   /// Kedai sendiri: kenapa tiada pilihan.
   final TasteProblem? problem;
+
+  /// Lokasi belum ada, jadi tiada apa-apa dicari.
+  final HomeLocationProblem? locationProblem;
   final List<PlaceSummary> alternatives;
   final String? source;
   final String? sessionId;
@@ -72,7 +86,15 @@ final homeSuggestionProvider =
   // guna GPS sebenar dari fetch pertama (elak fetch KL sementara sebelum GPS
   // sedia + jadikan Home AI Pick sekawasan dengan Explore & Spin). Refetch
   // automatik bila lokasi berubah (provider di-invalidate).
-  final loc = await ref.watch(locationContextProvider.future);
+  final loc = await awaitLocationWithinBudget(
+      ref, ref.watch(locationContextProvider.future));
+  if (loc == null) {
+    return const HomeSuggestion(
+      isEmpty: true,
+      source: 'location_unavailable',
+      locationProblem: HomeLocationProblem.timeout,
+    );
+  }
 
   final full = ref.read(makanManaUserContextProvider);
 
@@ -81,7 +103,11 @@ final homeSuggestionProvider =
   // jatuh senyap ke KL. Papar keadaan lokasi-tak-tersedia yang jujur — BUKAN
   // restoran sekitar Kuala Lumpur.
   if (!loc.hasLocation) {
-    return const HomeSuggestion(isEmpty: true, source: 'location_unavailable');
+    return const HomeSuggestion(
+      isEmpty: true,
+      source: 'location_unavailable',
+      locationProblem: HomeLocationProblem.unavailable,
+    );
   }
 
   if (ref.watch(ownTasteProvider)) {

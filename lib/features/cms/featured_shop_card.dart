@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
+import '../../core/events/b5_analytics.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../models/place_summary.dart';
@@ -84,15 +85,17 @@ void openFeaturedShop(
   String? sourceScreen,
 }) {
   if (!isSafeCtaDestination(shop.destination)) return;
-  ref.read(eventLoggerProvider).logEvent(
-    EventType.cmsCtaTapped,
-    sourceScreen: sourceScreen,
-    metadata: {
-      'contentId': contentId,
-      'placement': placement,
-      'ctaKind': 'featured_shop',
-    },
-  );
+  if (ref.read(b5AnalyticsEnabledProvider)) {
+    ref.read(eventLoggerProvider).logEvent(
+      EventType.cmsCtaTapped,
+      sourceScreen: sourceScreen,
+      metadata: {
+        'contentId': contentId,
+        'placement': placement,
+        'ctaKind': 'featured_shop',
+      },
+    );
+  }
   // The proven identity travels WITH the navigation. Without it the
   // destination cannot resolve a curated shop at all.
   context.push(shop.destination, extra: placeSummaryFromShop(shop));
@@ -265,6 +268,7 @@ class FeaturedShopSponsorPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!sponsorship.isDeclared) return const SizedBox.shrink();
     final mm = context.mm;
     final paid = sponsorship.isPaid;
     return Container(

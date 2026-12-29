@@ -6,8 +6,9 @@ import '../own_data/own_data_place.dart';
 
 /// Step11: private saved places.
 ///
-/// Two record kinds, both stored ONLY under the signed-in account
-/// (`users/{uid}/...`, owner-only Firestore rules):
+/// Two record kinds, both readable ONLY by the signed-in account. With our own
+/// data they live in Supabase (`OwnMyShops`), otherwise in Firestore under
+/// `users/{uid}/...`:
 ///
 /// * [SavedOutlet] — a published Master Registry outlet, keyed by its existing
 ///   canonical place ID. The document ID IS the canonical ID, so saving the
@@ -204,8 +205,9 @@ class PastedLink {
 /// Outcome of a save that may hit an existing record.
 enum SaveOutcome { saved, alreadySaved }
 
-/// Storage port for the private records. The Firestore implementation is the
-/// only production one; tests use an in-memory fake with the same semantics.
+/// Storage port for the private records: `OwnMyShops` on our own Supabase, or
+/// Firestore while own data is off. Tests use an in-memory fake with the same
+/// semantics.
 abstract interface class SavedPlacesStore {
   Stream<List<SavedOutlet>> outlets(String uid);
   Stream<List<SavedLink>> links(String uid);

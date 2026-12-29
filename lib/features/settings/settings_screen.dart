@@ -10,6 +10,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers.dart';
 import '../paywall/coupon_status.dart';
+import '../saved_places/saved_places_providers.dart' show ownMyShopsProvider;
 import '../social/social_providers.dart' show myUserDocProvider;
 
 /// SP10: Tetapan — Akaun, Penampilan (System/Light/Dark), Bahasa, Pelan.
@@ -289,6 +290,9 @@ class SettingsScreen extends ConsumerWidget {
 
     final user = ref.read(authRepositoryProvider).currentUser;
     try {
+      // Rekod dalam Supabase kita dibuang sekarang juga. Didahulukan: jika
+      // gagal, tiada permintaan separuh jalan dan pengguna boleh cuba lagi.
+      await ref.read(ownMyShopsProvider)?.forget(uid);
       await FirebaseFirestore.instance.collection('deletion_requests').add({
         'uid': uid,
         'email': user?.email ?? '',

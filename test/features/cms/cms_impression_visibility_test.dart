@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:makan_mana/core/events/event_types.dart';
+import 'package:makan_mana/core/events/b5_analytics.dart';
 import 'package:makan_mana/core/providers.dart';
 import 'package:makan_mana/core/services/event_logger.dart';
 import 'package:makan_mana/features/cms/cms_impression_tracker.dart';
@@ -98,6 +99,8 @@ Widget _banner({Widget Function(Widget)? wrap}) {
 Widget _app(WidgetTester t, _Probe probe, Widget home) {
   return ProviderScope(
     overrides: [
+      // B5 is on hold in the app; these tests keep its rules proven.
+      b5AnalyticsEnabledProvider.overrideWithValue(true),
       eventLoggerProvider
           .overrideWith((ref) => _RecordingLogger(ref, probe.events)),
       cmsImpressionClockProvider.overrideWithValue(

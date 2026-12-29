@@ -28,30 +28,40 @@ enum CmsPlacement {
   }
 }
 
+/// Owner's decision: paid placements stay on hold in this release. The "Tajaan"
+/// label itself stays implemented and tested.
+const bool kPaidPlacementsReleased = false;
+
 /// Why a banner is on screen: MakanMana chose it, or somebody paid for it.
 ///
 /// DECLARED by an admin and sent by the server. The client must never derive
 /// this — the app used to print "Tajaan" on every Explore banner purely because
 /// of the surface it sat on, which is a paid-placement disclosure nobody made,
 /// while a genuinely paid Home banner carried no label at all.
+///
+/// UNDECLARED is its own state: a missing or unknown value is never shown,
+/// because calling it editorial would present a paid placement as
+/// MakanMana's own choice.
 enum CmsSponsorship {
   editorial('editorial'),
-  paid('paid');
+  paid('paid'),
+  undeclared('undeclared');
 
   const CmsSponsorship(this.wire);
   final String wire;
 
-  /// Anything unrecognised — including a row written before the field existed —
-  /// is EDITORIAL. Reading an unknown value as paid would invent a commercial
-  /// relationship; reading it as editorial only says nobody declared one.
-  static CmsSponsorship parse(Object? value) {
-    for (final s in CmsSponsorship.values) {
-      if (s.wire == value) return s;
-    }
-    return CmsSponsorship.editorial;
-  }
+  static CmsSponsorship parse(Object? value) => switch (value) {
+        'editorial' => editorial,
+        'paid' => paid,
+        _ => undeclared,
+      };
 
-  bool get isPaid => this == CmsSponsorship.paid;
+  bool get isPaid => this == paid;
+  bool get isDeclared => this != undeclared;
+
+  /// Whether this release may show it.
+  bool get isReleasable =>
+      this == editorial || (isPaid && kPaidPlacementsReleased);
 }
 
 class CmsMedia {
@@ -277,7 +287,11 @@ class CmsContent {
 
   static List<CmsContent> listFromMap(Object? value) {
     if (value is! List) return const [];
-    return value.map(CmsContent.fromMap).whereType<CmsContent>().toList(growable: false);
+    return value
+        .map(CmsContent.fromMap)
+        .whereType<CmsContent>()
+        .where((c) => c.sponsorship.isReleasable)
+        .toList(growable: false);
   }
 }
 
@@ -337,7 +351,11 @@ class CmsCollection {
 
   static List<CmsCollection> listFromMap(Object? value) {
     if (value is! List) return const [];
-    return value.map(CmsCollection.fromMap).whereType<CmsCollection>().toList(growable: false);
+    return value
+        .map(CmsCollection.fromMap)
+        .whereType<CmsCollection>()
+        .where((c) => c.sponsorship.isReleasable)
+        .toList(growable: false);
   }
 }
 

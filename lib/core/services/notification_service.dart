@@ -7,6 +7,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../permissions/permission_prompt_queue.dart';
 import '../constants/app_constants.dart';
 import '../notifications/notification_destination.dart';
 
@@ -57,7 +58,7 @@ class NotificationService {
     try {
       final messaging = FirebaseMessaging.instance;
       // Android 13+ permission. Denial must NOT break in-app notifications.
-      await messaging.requestPermission();
+      await PermissionPromptQueue.instance.run(messaging.requestPermission);
 
       final installId = await _installationId();
 

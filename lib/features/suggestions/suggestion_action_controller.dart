@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../core/services/cloud_suggestion_service.dart';
+import '../../core/utils/real_place.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/utils/time_slot_utils.dart';
 import '../../models/meal.dart';
@@ -565,7 +566,12 @@ class SuggestionActionController extends StateNotifier<SuggestionActionState> {
           'poolExhausted=${res?['poolExhausted']} '
           'nextPlace=${(res?['nextPlace'] is Map) ? (res!['nextPlace'] as Map)['placeId'] : null}');
       final nextMap = res?['nextPlace'];
-      if (res != null && res['actionAccepted'] == true && nextMap is Map) {
+      final fictional = nextMap is Map &&
+          isFictionalPlaceId(nextMap['placeId'] as String?);
+      if (res != null &&
+          res['actionAccepted'] == true &&
+          nextMap is Map &&
+          !fictional) {
         final next =
             PlaceSummary.fromMap(Map<String, dynamic>.from(nextMap));
         state = s.copyWith(
@@ -582,7 +588,7 @@ class SuggestionActionController extends StateNotifier<SuggestionActionState> {
         _ref.read(userBrainServiceProvider).recalculate();
         return;
       }
-      if (res != null && res['poolExhausted'] == true) {
+      if (res != null && (res['poolExhausted'] == true || fictional)) {
         state = s.copyWith(
           processing: false,
           rejectedPlaceIds: [...s.rejectedPlaceIds, place.placeId],

@@ -21,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:makan_mana/app/theme.dart';
 import 'package:makan_mana/core/events/event_types.dart';
+import 'package:makan_mana/core/events/b5_analytics.dart';
 import 'package:makan_mana/core/providers.dart';
 import 'package:makan_mana/core/services/event_logger.dart';
 import 'package:makan_mana/features/cms/cms_banner.dart';
@@ -108,6 +109,8 @@ Future<List<(String, Map<String, dynamic>?)>> _pump(
   );
   await t.pumpWidget(ProviderScope(
     overrides: [
+      // B5 is on hold in the app; these tests keep its rules proven.
+      b5AnalyticsEnabledProvider.overrideWithValue(true),
       eventLoggerProvider.overrideWith((ref) => _RecordingLogger(ref, events)),
     ],
     child: MaterialApp.router(

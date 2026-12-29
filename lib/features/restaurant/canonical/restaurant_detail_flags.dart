@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 /// PART 1 Phase 1.10 — feature flag Butiran Kedai kanonikal.
 ///
 /// Default OFF: skrin Butiran Kedai LEGASI kekal & selamat. TIADA suis produksi
@@ -8,10 +6,10 @@ import 'package:flutter/foundation.dart';
 class RestaurantDetailFlags {
   RestaurantDetailFlags._();
 
-  /// Release iOS/Android menggunakan Butiran Kedai V2 yang sudah mempunyai
-  /// Profil, Ulasan dan Menu. Debug/ujian kekal opt-in supaya fixture lama tidak
-  /// berubah secara senyap dan rollback QA masih mudah.
-  static bool canonicalRestaurantDetailEnabled = kReleaseMode;
+  /// Versi stor memaparkan halaman yang SAMA dengan versi ujian: Info, Menu dan
+  /// Komen sudah ada pada laluan biasa. Halaman kanonikal penuh (tawaran
+  /// peniaga, Ikut) kekal untuk QA sahaja.
+  static bool canonicalRestaurantDetailEnabled = false;
 
   /// Kebolehlihatan tindanan diagnostik kohort. Default OFF supaya paparan
   /// biasa (walau dalam debug) BERSIH dan tidak menutup kandungan pengguna;

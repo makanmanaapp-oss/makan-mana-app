@@ -31,6 +31,7 @@ import 'home_palette.dart';
 import '../notifications/notification_providers.dart';
 import '../../models/meal.dart';
 import '../../models/place_summary.dart';
+import '../../models/places_outcome.dart';
 import '../explore/own_data/own_data_map_providers.dart'
     show ownDataSettingsProvider;
 import '../fit/fit_widgets.dart';
@@ -318,15 +319,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       );
 
-  Widget _aiPickError(AppLocalizations l) => _aiPickShell(
+  Widget _aiPickError(AppLocalizations l, {bool noLocation = false}) =>
+      _aiPickShell(
         child: Column(
           children: [
-            Text(l.t('aiPickError'),
+            Text(l.t(noLocation ? 'tasteNoLocation' : 'aiPickError'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             OutlinedButton(
-              onPressed: () => ref.invalidate(homeSuggestionProvider),
+              onPressed: () {
+                // Tanya telefon semula, bukan guna jawapan kosong tadi.
+                if (noLocation) ref.invalidate(locationContextProvider);
+                ref.invalidate(homeSuggestionProvider);
+              },
               child: Text(l.t('retryAction')),
             ),
           ],
@@ -411,7 +417,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// lagi (tidak memalsukan hasil). Naikkan radius akan segarkan nearby.
   /// WAVE 4A — perkhidmatan tempat tidak dapat dilayan. BUKAN "tiada restoran",
   /// dan BUKAN alasan untuk memaparkan restoran rekaan.
-  Widget _nearbyUnavailableState(BuildContext context, AppLocalizations l) {
+  Widget _nearbyUnavailableState(BuildContext context, AppLocalizations l,
+      {bool noLocation = false}) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -420,16 +427,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       child: Column(
         children: [
-          const Icon(Icons.cloud_off_rounded,
-              size: 38, color: AppColors.mutedText),
+          Icon(
+              noLocation ? Icons.location_off_rounded : Icons.cloud_off_rounded,
+              size: 38,
+              color: AppColors.mutedText),
           const SizedBox(height: 8),
-          Text(l.t('placesUnavailableTitle'),
+          Text(l.t(noLocation ? 'tasteNoLocation' : 'placesUnavailableTitle'),
               textAlign: TextAlign.center,
               style:
                   const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
           const SizedBox(height: 14),
           OutlinedButton(
-            onPressed: () => ref.invalidate(nearbyPlacesProvider),
+            onPressed: () {
+              if (noLocation) ref.invalidate(locationContextProvider);
+              ref.invalidate(nearbyPlacesProvider);
+            },
             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42)),
             child: Text(l.t('retryAction')),
           ),
@@ -1077,6 +1089,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         // WAVE 4A — "tidak tersedia" bukan "tiada restoran",
                         // dan tiada satu pun ditutup dengan tempat rekaan.
                         if (s.isUnavailable) return _aiPickError(l);
+                        if (s.locationProblem != null) {
+                          return _aiPickError(l, noLocation: true);
+                        }
                         if (s.isEmpty || s.primary == null) {
                           return _aiPickEmpty(l, radiusKm, s.problem);
                         }
@@ -1218,7 +1233,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   _nearbyLoadingState(context)
                 else if (nearbyAsync.hasError ||
                     (nearbyOutcome?.isUnavailable ?? false))
-                  _nearbyUnavailableState(context, l)
+                  _nearbyUnavailableState(context, l,
+                      noLocation: nearbyOutcome?.reason ==
+                          PlacesUnavailableReason.location)
                 else if (nearby.isEmpty)
                   _nearbyEmptyState(context, l, radiusKm)
                 else

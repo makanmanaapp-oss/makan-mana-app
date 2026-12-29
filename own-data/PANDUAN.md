@@ -399,11 +399,28 @@ Untuk memasangnya pada projek lain: jalankan migrasi `20261231100000_own_data_ad
 kemudian pasang fungsi Supabase `tambah-kedai` dengan `verify_jwt` dimatikan, kerana ia menyemak
 log masuk sendiri.
 
+## Kedai saya
+
+Kedai yang disimpan, "Pernah pergi", pautan yang ditampal dan syor ("Pernah makan di sini?") kini
+dalam Supabase, bukan Firestore. Semua kedai pada peta boleh disyorkan, termasuk yang belum disahkan.
+
+- Rekod hanya boleh dibaca oleh pemiliknya. Orang lain hanya nampak **jumlah** syor sesebuah kedai.
+- Paling banyak 500 kedai dan 200 pautan seorang. Akaun yang digantung tidak boleh menambah apa-apa.
+- Kedai yang keluar dari peta kekal dalam senarai dengan nama asalnya, bertanda "Kedai ini tidak lagi tersedia".
+- Apabila kedai sumber diterbitkan dari Control Center, syornya turut dibawa.
+- "Padam akaun" dalam Tetapan membuang semua rekod itu serta-merta, bersama waktu kedai yang pernah
+  dihantar dan kiriman kedai yang belum lulus. Kedai yang sudah lulus kekal, tanpa kaitan dengan sesiapa.
+
+Data ada dalam `own_data_private.my_shops`, `my_links` dan `shop_vouches` (tidak boleh dibaca umum;
+akaun disimpan sebagai cincangan). Untuk memasangnya pada projek lain: jalankan migrasi
+`20270104100000_own_data_my_shops.sql`, kemudian pasang fungsi Supabase `kedai-saya` dengan
+`verify_jwt` dimatikan.
+
 ## Ujian
 
 ```bash
 node --test own-data/test/semak-kedai.test.mjs own-data/test/waktu-kedai.test.mjs \
-  own-data/test/tambah-kedai.test.mjs
+  own-data/test/tambah-kedai.test.mjs own-data/test/kedai-saya.test.mjs
 python3 own-data/test/ambil_waktu_test.py
 python3 own-data/test/ambil_cawangan_test.py   # perlu pyarrow, numpy dan scipy
 python3 own-data/test/gerai_test.py
@@ -412,7 +429,7 @@ python3 own-data/test/ambil_rekod_test.py    # perlu pyarrow, numpy dan scipy
 ```
 
 `place_import_and_search.sql`, `open_sources.sql`, `official_branches.sql`, `nearby.sql`,
-`hours.sql`, `midnight.sql`, `meals.sql`, `taste.sql` dan `add_shop.sql` dalam `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
+`hours.sql`, `midnight.sql`, `meals.sql`, `taste.sql`, `add_shop.sql` dan `my_shops.sql` dalam `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
 
 ## Terbitkan aplikasi dengan peta dihidupkan
 

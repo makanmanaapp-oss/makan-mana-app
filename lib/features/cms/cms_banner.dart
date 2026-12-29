@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme.dart';
+import '../../core/events/b5_analytics.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import 'cms_content.dart';
@@ -80,6 +81,7 @@ class CmsBannerCard extends ConsumerWidget {
   /// banner's own id already identifies where it points, and a URL can carry
   /// query parameters nobody meant to put in an analytics record.
   void _logCtaTapped(WidgetRef ref, {required bool internal}) {
+    if (!ref.read(b5AnalyticsEnabledProvider)) return;
     ref.read(eventLoggerProvider).logEvent(
           EventType.cmsCtaTapped,
           sourceScreen: sourceScreen,

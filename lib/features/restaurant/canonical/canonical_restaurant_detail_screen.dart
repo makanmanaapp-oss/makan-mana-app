@@ -148,7 +148,30 @@ class CanonicalRestaurantDetailBody extends StatefulWidget {
     this.promotions = const [],
     this.cmsCanonicalPlaceId,
     this.hoursPanel,
+    this.header,
+    this.infoTop,
+    this.locationCard,
+    this.showProfileActions = true,
+    this.omitHoursWithoutSchedule = false,
   });
+
+  static const infoTabIndex = 0, menuTabIndex = 1, commentsTabIndex = 2;
+
+  /// Replaces the built-in header above the tabs.
+  final Widget? header;
+
+  /// Shown first in the Info tab.
+  final Widget? infoTop;
+
+  /// Replaces the plain address block.
+  final Widget? locationCard;
+
+  /// False when [header] already carries the same buttons.
+  final bool showProfileActions;
+
+  /// Leaves the hours section out unless a real schedule is known, so it never
+  /// contradicts the open status in [header].
+  final bool omitHoursWithoutSchedule;
 
   final RestaurantDetailViewModel vm;
   final RestaurantDetailCallbacks callbacks;
@@ -200,8 +223,8 @@ class _CanonicalRestaurantDetailBodyState
   }
 
   /// GATE 3F — Restaurant Detail is a shared identity header plus THREE tabs:
-  /// "Profil", "Ulasan" and "Menu". The header scrolls away while the tab bar
-  /// pins, so both tabs keep their own vertical scroll without nesting
+  /// "Info", "Menu" and "Komen". The header scrolls away while the tab bar
+  /// pins, so the tabs keep their own vertical scroll without nesting
   /// conflicts, and horizontal swipe stays in sync with the indicator.
   ///
   /// The Menu tab ALWAYS exists — an empty menu renders an honest empty state
@@ -214,7 +237,7 @@ class _CanonicalRestaurantDetailBodyState
       length: 3,
       child: NestedScrollView(
         headerSliverBuilder: (context, innerScrolled) => [
-          SliverToBoxAdapter(child: _header(t, mm)),
+          SliverToBoxAdapter(child: widget.header ?? _header(t, mm)),
           SliverPersistentHeader(
             pinned: true,
             delegate: _TabBarHeader(
@@ -232,8 +255,8 @@ class _CanonicalRestaurantDetailBodyState
                     const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
                 tabs: [
                   Tab(key: const Key('tab-profile'), text: t.t('profileTab')),
-                  Tab(key: const Key('tab-reviews'), text: t.t('reviewsTab')),
                   Tab(key: const Key('tab-menu'), text: t.t('menuTab')),
+                  Tab(key: const Key('tab-reviews'), text: t.t('reviewsTab')),
                 ],
               ),
             ),
@@ -243,8 +266,8 @@ class _CanonicalRestaurantDetailBodyState
           key: const Key('restaurant-detail-tabviews'),
           children: [
             _profileTab(t, mm),
-            _reviewsTab(t, mm),
             _menuTab(t, mm),
+            _reviewsTab(t, mm),
           ],
         ),
       ),
@@ -276,7 +299,7 @@ class _CanonicalRestaurantDetailBodyState
         ),
       );
 
-  /// TAB 1 — Profil & Ulasan, ordered by what a diner actually needs first.
+  /// Info, ordered by what a diner actually needs first.
   ///
   /// Deliberately a SingleChildScrollView + Column rather than a lazy ListView:
   /// the profile has a small, bounded set of sections, and building them all
@@ -289,6 +312,7 @@ class _CanonicalRestaurantDetailBodyState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (widget.infoTop case final top?) top,
             // WAVE 4 — live offers sit above the static summary because they
             // are the most perishable thing on the page. Renders nothing when
             // there is no offer.
@@ -313,7 +337,10 @@ class _CanonicalRestaurantDetailBodyState
             // own tab so the two are never visually conflated.
             if (_hasSummary)
               _section(t.t('restaurantSummaryTitle'), _summary(t, mm)),
-            _section(t.t('hoursTitle'), _hours(t, mm)),
+            if (!widget.omitHoursWithoutSchedule ||
+                vm.hours.hasWeekly ||
+                vm.hours.todayLabel != null)
+              _section(t.t('hoursTitle'), _hours(t, mm)),
             _section(t.t('halalInfo'), _halal(t, mm)),
             if (vm.dietaryStates.isNotEmpty)
               _section(t.t('dietaryInfo'), _dietary(t, mm)),
@@ -321,8 +348,10 @@ class _CanonicalRestaurantDetailBodyState
             _section(t.t('locationLabel'), _location(t, mm)),
             _section(t.t('contactLabel'), _contact(t)),
             _section(t.t('sourceInformation'), _provenance(t, mm)),
-            const SizedBox(height: 8),
-            _actions(t, mm),
+            if (widget.showProfileActions) ...[
+              const SizedBox(height: 8),
+              _actions(t, mm),
+            ],
           ],
         ),
       );
@@ -677,7 +706,7 @@ class _CanonicalRestaurantDetailBodyState
         crossAxisAlignment: CrossAxisAlignment.start, children: children));
   }
 
-  /// TAB 2 — ULASAN: MakanMana community reviews ONLY.
+  /// Komen: MakanMana community reviews ONLY.
   ///
   /// The general/external rating stays as compact metadata at the top and is
   /// explicitly labelled as external, so its count can never be read as a
@@ -714,8 +743,11 @@ class _CanonicalRestaurantDetailBodyState
                           color: mm.onCard)),
                   const SizedBox(width: 10),
                 ],
-                Text('${data.count} ${t.t('communityReviewsCountSuffix')}',
-                    style: TextStyle(color: mm.onCardMuted, fontSize: 13.5)),
+                Flexible(
+                  child: Text(
+                      '${data.count} ${t.t('communityReviewsCountSuffix')}',
+                      style: TextStyle(color: mm.onCardMuted, fontSize: 13.5)),
+                ),
               ],
             ),
             const SizedBox(height: 14),
@@ -777,13 +809,11 @@ class _CanonicalRestaurantDetailBodyState
                 fontWeight: FontWeight.w700,
                 color: mm.onCardMuted)),
         const SizedBox(height: 4),
-        Row(children: [
+        Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
           PlaceRatingLabel(model: vm.rating),
-          if (vm.hasReviewCount) ...[
-            const SizedBox(width: 8),
+          if (vm.hasReviewCount)
             Text('${vm.reviewCount} ${t.t('generalRatingCountSuffix')}',
                 style: TextStyle(color: mm.onCardMuted, fontSize: 13)),
-          ],
         ]),
         if (!vm.hasReviewCount) ...[
           const SizedBox(height: 2),
@@ -877,7 +907,7 @@ class _CanonicalRestaurantDetailBodyState
     return seen;
   }
 
-  /// TAB 2 — always present. An empty menu shows an honest empty state rather
+  /// Menu: always present. An empty menu shows an honest empty state rather
   /// than removing the tab, and never manufactures an item or comment target.
   Widget _menuTab(AppLocalizations t, MMColors mm) {
     if (!vm.hasMenu) {
@@ -1185,6 +1215,7 @@ class _CanonicalRestaurantDetailBodyState
   }
 
   Widget _location(AppLocalizations t, MMColors mm) {
+    if (widget.locationCard case final card?) return card;
     final loc = vm.location;
     return _card(Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1489,7 +1520,7 @@ Widget _stateScaffold(BuildContext context, String key, VoidCallback? onBack) {
 }
 
 
-/// GATE 3F — pins the two-tab bar under the shared restaurant header.
+/// GATE 3F — pins the tab bar under the shared restaurant header.
 class _TabBarHeader extends SliverPersistentHeaderDelegate {
   const _TabBarHeader({required this.child, required this.background});
 
@@ -1516,7 +1547,7 @@ class _TabBarHeader extends SliverPersistentHeaderDelegate {
 /// WAVE 6 — reports a promotion impression once per screen visit.
 ///
 /// Deliberately not a scroll/visibility observer: the strip sits inside the
-/// Profil tab, which is the tab the screen opens on, and a single honest signal
+/// Info tab, which is the tab the screen opens on, and a single honest signal
 /// per visit is worth more than a stream of half-visible fractions nobody can
 /// audit later.
 class _PromotionImpression extends StatefulWidget {

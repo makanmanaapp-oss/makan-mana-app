@@ -17,6 +17,14 @@ const String kFictionalPlaceIdPrefix = 'dummy_';
 /// Awalan ID tempat sintetik QA (dijana oleh backend dalam runtime QA sahaja).
 const String kQaSyntheticPlaceIdPrefix = 'qa_synthetic_';
 
+/// true jika ID ini restoran REKAAN daripada pelayan lama.
+bool isFictionalPlaceId(String? placeId) =>
+    placeId != null && placeId.startsWith(kFictionalPlaceIdPrefix);
+
+/// Buang restoran rekaan; susunan yang tinggal tidak berubah.
+List<PlaceSummary> withoutFictionalPlaces(Iterable<PlaceSummary> places) =>
+    [for (final p in places) if (!isFictionalPlaceId(p.placeId)) p];
+
 /// true jika ID ini merujuk perniagaan sebenar.
 bool isRealPlaceId(String? placeId) {
   if (placeId == null || placeId.isEmpty) return false;

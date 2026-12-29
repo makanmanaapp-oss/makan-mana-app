@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,8 +11,8 @@ import '../../models/daily_usage.dart';
 import '../../models/event_log.dart';
 import '../../models/meal.dart';
 import '../../models/place_summary.dart';
-import '../../models/suggestion_record.dart';
 import '../../repositories/usage_repository.dart';
+import 'suggestion_action_controller.dart';
 import 'taste_engine.dart';
 
 /// Hasil satu percubaan spin.
@@ -71,11 +70,9 @@ class SpinController {
   SpinController(this._ref);
 
   final Ref _ref;
-  final _random = Random();
 
   String? _sessionId;
   final List<String> _shownPlaceIds = [];
-  final List<String> _rejectedPlaceIds = [];
   String? _currentSuggestionId;
 
   /// true jika sesi semasa diuruskan oleh Cloud Function (Milestone 3).
@@ -179,7 +176,6 @@ class SpinController {
       _shownPlaceIds
         ..clear()
         ..add(remote.place!.placeId);
-      _rejectedPlaceIds.clear();
       _ref.read(currentSuggestionProvider.notifier).state = remote.place;
       return SpinOutcome.success(remote.place);
     }
@@ -291,101 +287,26 @@ class SpinController {
     _sessionId = null; // sesi tamat
   }
 
-  /// Tolak dengan sebab. Calon baru dipaparkan SERTA-MERTA (optimistic);
-  /// log AI Brain berjalan di belakang tabir supaya UI tidak menunggu.
-  /// WAVE 4A: memulangkan null bila tiada calon SEBENAR yang tinggal. Dahulu
-  /// laluan ini beralih kepada restoran rekaan dan merekodkannya.
+  /// Tolak dengan sebab. Laluannya sama dengan skrin cadangan
+  /// ([SuggestionActionController]): kad semasa kekal sehingga ada jawapan, dan
+  /// ketukan berganda tidak meminta dua kad. Null bila tiada kad seterusnya.
   Future<PlaceSummary?> reject(PlaceSummary place, String reasonKey) async {
-    _rejectedPlaceIds.add(place.placeId);
-    final rejectedSuggestionId = _currentSuggestionId;
-    final wasRemote = _remoteSession;
-
-    final next = _pickCandidate(excludePlaceId: place.placeId);
-    _ref.read(currentSuggestionProvider.notifier).state = next;
-
-    unawaited(() async {
-      if (wasRemote) {
-        // Pelayan kemas kini status + sesi + event reject.
-        final ok =
-            await _ref.read(cloudSuggestionServiceProvider).submitFeedback(
-                  action: 'reject',
-                  suggestionId: rejectedSuggestionId,
-                  placeId: place.placeId,
-                  sessionId: _sessionId,
-                  reason: reasonKey,
-                  place: place,
-                );
-        if (ok) {
-          // Calon seterusnya direkod secara tempatan (dibenarkan rules).
-          if (next != null) await _recordShown(next);
-          return;
-        }
-      }
-      await _ref.read(suggestionRepositoryProvider).updateStatus(
-            _uid,
-            rejectedSuggestionId ?? '',
-            status: 'rejected',
-            reason: reasonKey,
-          );
-      await _ref.read(eventRepositoryProvider).log(
-            _event('suggestion_reject',
-                place: place, metadata: {'reason': reasonKey}),
-          );
-      if (next != null) await _recordShown(next);
-    }());
-
-    return next;
-  }
-
-  /// Calon seterusnya daripada sesi pelayan. WAVE 4A: null bila tiada calon
-  /// sebenar — tiada lagi kolam rekaan tempatan.
-  PlaceSummary? _pickCandidate({String? excludePlaceId}) {
-    if (!_remoteSession || _remoteCandidates.length <= 1) return null;
-    final all = _remoteCandidates
-        .where((p) => p.isOpen && p.placeId != excludePlaceId)
-        .toList();
-    if (all.isEmpty) return null;
-    final fresh = all
-        .where((p) =>
-            !_rejectedPlaceIds.contains(p.placeId) &&
-            !_shownPlaceIds.contains(p.placeId))
-        .toList();
-    if (fresh.isEmpty) return null;
-    final next = fresh[_random.nextInt(fresh.length)];
-    _shownPlaceIds.add(next.placeId);
-    return next;
-  }
-
-  Future<void> _recordShown(PlaceSummary place, {String? mood}) async {
-    _shownPlaceIds.add(place.placeId);
-    _currentSuggestionId =
-        'sug_${DateTime.now().millisecondsSinceEpoch}';
-    await _ref.read(suggestionRepositoryProvider).saveSuggestion(
-          _uid,
-          SuggestionRecord(
-            suggestionId: _currentSuggestionId!,
-            placeId: place.placeId,
-            sessionId: _sessionId ?? '',
-            status: 'shown',
-            matchScore: place.matchScore,
-            timeSlot: TimeSlotUtils.now(),
-            distanceKm: place.distanceKm,
-            priceEstimate: place.priceEstimate,
-            matchReasons: place.matchReasonKeys,
-          ),
-        );
-    await _updateSession();
-    await _ref.read(eventRepositoryProvider).log(
-          _event(
-            'suggestion_shown',
-            place: place,
-            mood: mood,
-            // NET-01: tanda sample supaya AI Brain tidak anggap ia live.
-            metadata: place.isSample
-                ? {'isSample': true, 'source': place.source}
-                : const {},
-          ),
-        );
+    final action = _ref.read(suggestionActionControllerProvider.notifier);
+    final showing = _ref.read(suggestionActionControllerProvider).place;
+    if (showing?.placeId != place.placeId) {
+      action.beginFromSpin(
+        place,
+        suggestionId: _currentSuggestionId,
+        sessionId: _sessionId,
+        contextHash: _contextHash,
+        deck: _deck,
+      );
+    }
+    await action.rejectWithReason(reasonKey);
+    final now = _ref.read(suggestionActionControllerProvider);
+    if (now.place == null || now.place!.placeId == place.placeId) return null;
+    _currentSuggestionId = now.suggestionId;
+    return now.place;
   }
 
   Future<void> _updateSession({
@@ -396,7 +317,6 @@ class SpinController {
     await _ref.read(suggestionRepositoryProvider).upsertSession(_sessionId!, {
       'userId': _uid,
       'shownPlaceIds': _shownPlaceIds,
-      'rejectedPlaceIds': _rejectedPlaceIds,
       if (acceptedPlaceId != null) 'acceptedPlaceId': acceptedPlaceId,
       if (finalAction != null) 'finalAction': finalAction,
       'timeSlot': TimeSlotUtils.now(),

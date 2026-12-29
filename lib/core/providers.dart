@@ -33,6 +33,7 @@ import 'services/notification_service.dart';
 import 'mood/mood_formula.dart';
 import 'entitlement/entitlement.dart';
 import 'entitlement/plan_tier.dart';
+import 'providers/location_budget.dart';
 import 'providers/location_context_provider.dart';
 import 'providers/makanmana_user_context_provider.dart';
 import 'services/coupon_service.dart';
@@ -288,10 +289,11 @@ final nearbyPlacesProvider =
   // yang dikongsi Home/Explore/Spin. Menggantikan getPosition langsung supaya
   // Home & Explore TIDAK LAGI menunjuk kawasan berbeza. Watch .future = Home
   // refetch automatik bila lokasi/radius berubah (provider di-invalidate).
-  final loc = await ref.watch(locationContextProvider.future);
+  final loc = await awaitLocationWithinBudget(
+      ref, ref.watch(locationContextProvider.future));
   // Jangan lagi hantar lat/lng null ke backend. Laluan lama menyebabkan server
   // menggunakan pusat KL dan Home memaparkan kedai yang salah kawasan.
-  if (!loc.hasLocation) {
+  if (loc == null || !loc.hasLocation) {
     return const PlacesOutcome.unavailable(
       reason: PlacesUnavailableReason.location,
       retryable: true,

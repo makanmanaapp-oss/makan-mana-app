@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../permissions/permission_prompt_queue.dart';
+
 /// Sumber lokasi terakhir yang dipulangkan getPosition — untuk diagnostik QA +
 /// kejujuran keadaan lokasi. BUKAN PII (tiada koordinat didedah di sini).
 enum LocationSource { live, lastValid, unavailable }
@@ -54,10 +56,13 @@ class LocationService {
   LocationService({
     LocationBackend backend = const GeolocatorBackend(),
     NowMs? nowMs,
+    PermissionPromptQueue? prompts,
   })  : _backend = backend,
+        _prompts = prompts ?? PermissionPromptQueue.instance,
         _now = nowMs ?? (() => DateTime.now().millisecondsSinceEpoch);
 
   final LocationBackend _backend;
+  final PermissionPromptQueue _prompts;
   final NowMs _now;
 
   Position? _lastPosition;
@@ -98,7 +103,15 @@ class LocationService {
       }
       var permission = await _backend.checkPermission();
       if (permission == LocationPermission.denied) {
-        permission = await _backend.requestPermission();
+        // Android menjawab permintaan kedua dengan kosong semasa dialog lain
+        // terbuka, lalu ia tidak pernah selesai (D1). Tunggu giliran, dan jangan
+        // tanya semula jika sudah dijawab sementara menunggu.
+        permission = await _prompts.run(() async {
+          final now = await _backend.checkPermission();
+          return now == LocationPermission.denied
+              ? await _backend.requestPermission()
+              : now;
+        });
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {

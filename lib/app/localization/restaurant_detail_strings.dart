@@ -5,8 +5,8 @@ library;
 
 const Map<String, String> kRestaurantDetailStringsMs = {
   'restaurantFollowersUnavailable': 'Pengikut tidak tersedia',
-  'profileTab': 'Profil',
-  'reviewsTab': 'Ulasan',
+  'profileTab': 'Info',
+  'reviewsTab': 'Komen',
   'communityReviewsCountSuffix': 'ulasan komuniti',
   'noMakanManaReviews': 'Belum ada ulasan MakanMana.',
   'beFirstReviewer': 'Jadi orang pertama berkongsi pengalaman.',
@@ -100,8 +100,8 @@ const Map<String, String> kRestaurantDetailStringsMs = {
 
 const Map<String, String> kRestaurantDetailStringsEn = {
   'restaurantFollowersUnavailable': 'Followers unavailable',
-  'profileTab': 'Profile',
-  'reviewsTab': 'Reviews',
+  'profileTab': 'Info',
+  'reviewsTab': 'Comments',
   'communityReviewsCountSuffix': 'community reviews',
   'noMakanManaReviews': 'No MakanMana reviews yet.',
   'beFirstReviewer': 'Be the first to share your experience.',
@@ -195,8 +195,8 @@ const Map<String, String> kRestaurantDetailStringsEn = {
 
 const Map<String, String> kRestaurantDetailStringsZh = {
   'restaurantFollowersUnavailable': '粉丝数暂不可用',
-  'profileTab': '简介',
-  'reviewsTab': '评价',
+  'profileTab': '信息',
+  'reviewsTab': '评论',
   'communityReviewsCountSuffix': '条社区评价',
   'noMakanManaReviews': '尚无 MakanMana 评价。',
   'beFirstReviewer': '成为第一个分享体验的人。',
@@ -290,8 +290,8 @@ const Map<String, String> kRestaurantDetailStringsZh = {
 
 const Map<String, String> kRestaurantDetailStringsTa = {
   'restaurantFollowersUnavailable': 'பின்தொடர்பவர் எண்ணிக்கை கிடைக்கவில்லை',
-  'profileTab': 'சுயவிவரம்',
-  'reviewsTab': 'மதிப்புரைகள்',
+  'profileTab': 'தகவல்',
+  'reviewsTab': 'கருத்துகள்',
   'communityReviewsCountSuffix': 'சமூக மதிப்புரைகள்',
   'noMakanManaReviews': 'இன்னும் MakanMana மதிப்புரைகள் இல்லை.',
   'beFirstReviewer': 'உங்கள் அனுபவத்தை முதலில் பகிருங்கள்.',

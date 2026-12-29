@@ -120,6 +120,6 @@ void main() {
     ));
     expect(find.byType(FeaturedShopHomeSection), findsNothing);
     expect(find.byType(CmsSlot), findsNothing);
-    expect(CmsSponsorship.parse(null), CmsSponsorship.editorial);
+    expect(CmsSponsorship.parse(null), CmsSponsorship.undeclared);
   });
 }

@@ -6,6 +6,7 @@
 /// itu kini berbeza, dan tiada satu pun daripadanya mereka restoran.
 library;
 
+import '../core/utils/real_place.dart';
 import 'place_summary.dart';
 
 /// Status protokol wayar yang dipulangkan backend.
@@ -81,6 +82,13 @@ class PlacesOutcome {
     }
     if (status == PlacesStatus.empty) return const PlacesOutcome.emptyArea();
     if (rawPlaces.isEmpty) return const PlacesOutcome.emptyArea();
-    return PlacesOutcome.ok(rawPlaces);
+    // Pelayan lama menutup kegagalan dengan restoran rekaan bertanda OK.
+    final places = withoutFictionalPlaces(rawPlaces);
+    if (places.isEmpty) {
+      return const PlacesOutcome.unavailable(
+        reason: PlacesUnavailableReason.providerError,
+      );
+    }
+    return PlacesOutcome.ok(places);
   }
 }

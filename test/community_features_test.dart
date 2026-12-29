@@ -47,7 +47,7 @@ class _Vouches implements PlaceVouchRepository {
   @override
   Future<VouchSnapshot> read(String uid, String id) async => now;
   @override
-  Future<VouchSnapshot> set(String id, PlaceVouch? vouch) async {
+  Future<VouchSnapshot> set(String uid, String id, PlaceVouch? vouch) async {
     if (fail) throw StateError('offline');
     sent.add(vouch);
     final base = vouch?.recommend == true ? 3 : 2;

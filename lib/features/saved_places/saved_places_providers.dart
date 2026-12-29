@@ -1,16 +1,38 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
 import '../../core/own_data/own_data_place.dart';
+import '../../core/own_data/shop_submission.dart';
 import '../../core/providers.dart';
 import '../../core/saved_places/firestore_saved_places_store.dart';
+import '../../core/saved_places/own_my_shops.dart';
 import '../../core/saved_places/saved_places.dart';
 import '../../core/saved_places/visited_places.dart';
 import '../explore/own_data/own_data_map_providers.dart';
 
+/// Saved shops, visits, links and vouches in our own Supabase. Null while own
+/// data is off, or before the sign-in that proves whose records they are.
+final ownMyShopsProvider = Provider<OwnMyShops?>((ref) {
+  final settings = ref.watch(ownDataSettingsProvider);
+  if (!settings.enabled ||
+      !settings.configured ||
+      !ref.watch(firebaseReadyProvider)) {
+    return null;
+  }
+  final client = http.Client();
+  final shops = OwnMyShops(settings, client, ref.watch(ownDataIdTokenProvider));
+  ref.onDispose(() {
+    shops.dispose();
+    client.close();
+  });
+  return shops;
+});
+
 /// Null until Firebase is ready: no private record is read or written before.
 final savedPlacesStoreProvider = Provider<SavedPlacesStore?>((ref) {
   if (!ref.watch(firebaseReadyProvider)) return null;
+  if (ref.watch(ownMyShopsProvider) case final own?) return own;
   return FirestoreSavedPlacesStore(FirebaseFirestore.instance);
 });
 
@@ -33,6 +55,7 @@ final savedLinksProvider = StreamProvider.autoDispose<List<SavedLink>>((ref) {
 
 final visitedPlacesStoreProvider = Provider<VisitedPlacesStore?>((ref) {
   if (!ref.watch(firebaseReadyProvider)) return null;
+  if (ref.watch(ownMyShopsProvider) case final own?) return own;
   return FirestoreVisitedPlacesStore(FirebaseFirestore.instance);
 });
 
@@ -79,6 +102,12 @@ class SavedPlacesActions {
       return await write(uid, store);
     } on SavedPlacesError {
       rethrow;
+    } on ShopException catch (e) {
+      throw SavedPlacesError(switch (e.problem) {
+        ShopProblem.signIn => SavedPlacesFailure.notSignedIn,
+        ShopProblem.unavailable => SavedPlacesFailure.withdrawn,
+        _ => SavedPlacesFailure.failed,
+      });
     } catch (_) {
       throw const SavedPlacesError(SavedPlacesFailure.failed);
     }

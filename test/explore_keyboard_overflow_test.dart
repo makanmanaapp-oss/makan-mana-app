@@ -28,6 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:makan_mana/app/localization/app_localizations.dart';
 import 'package:makan_mana/app/theme.dart';
+import 'package:makan_mana/core/events/b5_analytics.dart';
 import 'package:makan_mana/core/events/event_types.dart';
 import 'package:makan_mana/core/providers.dart';
 import 'package:makan_mana/core/services/cms_service.dart';
@@ -182,6 +183,8 @@ Future<_Harness> _pumpExplore(
             )),
         explorePaginationProvider
             .overrideWith((ref) => _FakePagination(ref, h.calls)),
+        // B5 is on hold in the app; this test keeps its rules proven.
+        b5AnalyticsEnabledProvider.overrideWithValue(true),
         eventLoggerProvider
             .overrideWith((ref) => _RecordingLogger(ref, h.events)),
       ],
