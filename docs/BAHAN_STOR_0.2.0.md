@@ -1,0 +1,124 @@
+# Bahan stor MakanMana 0.2.0 (100)
+
+Salin terus ke Google Play Console dan App Store Connect. Setiap jawapan privasi di bawah datang
+daripada kod versi ini, bukan andaian. Jika satu ciri berubah, ubah jawapannya sekali.
+
+## Teks senarai
+
+| | Bahasa Melayu | English |
+|---|---|---|
+| Nama (30) | MakanMana: Cari Kedai Makan | MakanMana: Where to Eat |
+| Subtajuk Apple (30) | Leret, pilih, terus makan | Swipe, pick, go eat |
+| Ringkas, Google (80) | Tak tahu nak makan mana? Pusing, leret dan jumpa kedai dekat dengan anda. | Can't decide where to eat? Spin, swipe and find a place near you. |
+| Kata kunci Apple (100) | makan,kedai,restoran,mamak,burger,kopi,tengah malam,lunch,sarapan,halal,peta,gerai,warung | food,restaurant,malaysia,mamak,burger,coffee,late night,lunch,breakfast,halal,map,nearby |
+
+Kategori: **Makanan & Minuman** (Food & Drink).
+
+### Penerangan penuh (BM)
+
+> Nak makan mana hari ini? MakanMana tolong anda pilih.
+>
+> • Pusing dan leret: kad kedai ikut selera anda. Leret kiri untuk yang lain, kanan untuk terus ke kedai.
+> • Lebih 80,000 kedai makan di Malaysia, dari restoran, mamak dan francais hingga gerai tepi jalan. Paling lengkap di Selangor, Negeri Sembilan, Terengganu dan Kelantan.
+> • Tengah malam: cari kedai yang masih buka.
+> • Sarapan dan makan tengah hari: kedai yang sesuai dengan waktunya.
+> • Peta sendiri dengan 213 pekan untuk dipilih.
+> • Waktu kedai yang dikemas kini oleh pengguna.
+> • Tambah kedai kegemaran yang belum ada.
+> • Simpan kedai, tanda yang sudah pergi, dan syorkan yang sedap.
+> • Ajak kawan: kumpulan, undian dan kira bil Tong-Tong.
+>
+> Kedai bertanda "Belum disahkan" datang daripada data terbuka dan belum disemak oleh kami. Status halal hanya ditunjukkan apabila diketahui; sila sahkan dengan kedai.
+
+### Full description (EN)
+
+> Not sure where to eat? MakanMana helps you decide.
+>
+> • Spin and swipe: shop cards that follow your taste. Swipe left for another, right to open the shop.
+> • Over 80,000 places to eat in Malaysia, from restaurants, mamak and chains to roadside stalls. Most complete in Selangor, Negeri Sembilan, Terengganu and Kelantan.
+> • Midnight: find places that are still open.
+> • Breakfast and lunch: places that suit the time of day.
+> • Our own map, with 213 towns to choose from.
+> • Opening hours kept up to date by users.
+> • Add a favourite place that is missing.
+> • Save places, mark where you have been, and recommend the good ones.
+> • Bring friends: groups, votes and bill splitting.
+>
+> Places marked "Not verified" come from open data and have not been checked by us. Halal status is shown only when known; please confirm with the shop.
+
+### Apa yang baharu
+
+> BM: Kedai kini daripada data MakanMana sendiri. Baharu: leret kad, Tengah malam, sarapan dan makan tengah hari, waktu kedai, tambah kedai, simpan dan syor kedai.
+>
+> EN: Places now come from MakanMana's own data. New: swipe cards, Midnight, breakfast and lunch, opening hours, add a place, save and recommend places.
+
+## Pautan
+
+- Polisi privasi: `https://makanmana-c59f3.web.app/privacy.html`
+- Sokongan: `https://makanmana-c59f3.web.app/support.html`
+- Padam akaun (Google minta pautan web): `https://makanmana-c59f3.web.app/support.html`
+
+**Halaman privasi yang sedang hidup masih versi Julai** dan menyebut Google Places. Pasang
+`public/` yang baharu sebelum menghantar aplikasi (hanya hosting, tiada yang lain):
+
+```bash
+firebase deploy --only hosting --project makanmana-c59f3
+```
+
+## Google Play: Keselamatan data
+
+Disulitkan semasa penghantaran: **Ya**. Pengguna boleh minta data dipadam: **Ya**. Dijual: **Tidak**.
+Dikongsi dengan pihak ketiga: **Tidak** (Firebase dan Supabase ialah pembekal perkhidmatan kami).
+
+| Data | Dikumpul | Wajib? | Tujuan |
+|---|---|---|---|
+| Nama, email, ID pengguna | Ya | Wajib | Pengurusan akaun, fungsi aplikasi |
+| Nombor telefon | Ya | Pilihan | Pengurusan akaun |
+| Lokasi tepat | Ya. Mencari kedai: tidak disimpan. Check-in: disimpan bersama akaun | Pilihan | Fungsi aplikasi |
+| Lokasi anggaran | Ya | Pilihan | Analitik, pemperibadian |
+| Sejarah pembelian | Ya | Pilihan | Fungsi aplikasi (langganan) |
+| Maklumat kesihatan (alahan, ukuran badan) | Ya | Pilihan | Fungsi aplikasi, pemperibadian |
+| Maklumat kecergasan | Ya | Pilihan | Fungsi aplikasi |
+| Mesej dalam aplikasi | Ya | Pilihan | Fungsi aplikasi |
+| Gambar | Ya | Pilihan | Fungsi aplikasi |
+| Kandungan pengguna lain (post, komen, ulasan, kedai) | Ya | Pilihan | Fungsi aplikasi |
+| Interaksi aplikasi | Ya | Wajib | Analitik, pemperibadian |
+| Log ranap, diagnostik | Ya | Wajib | Analitik |
+| ID peranti (token notifikasi, ID pemasangan Firebase) | Ya | Wajib | Fungsi aplikasi, analitik |
+
+Borang lain:
+
+- **Iklan**: aplikasi mempunyai ruang promosi (banner) sendiri. Tiada rangkaian iklan. Penempatan berbayar masih
+  ditahan dalam versi ini, jadi jawab **Tidak** sehingga ia dibuka.
+- **ID pengiklanan**: Tidak digunakan (`AD_ID` dibuang daripada aplikasi).
+- **Aplikasi kesihatan**: isytihar ciri kecergasan dan pemakanan.
+- **Umur sasaran**: 13 ke atas. **Penarafan kandungan**: ada kandungan pengguna dan mesej.
+- **Akses aplikasi**: beri penyemak satu akaun ujian. Google dan Apple tidak boleh menyemak tanpa log masuk.
+
+## App Store: App Privacy
+
+Penjejakan (tracking): **Tidak**.
+
+| Jenis data Apple | Dipautkan kepada pengguna | Tujuan |
+|---|---|---|
+| Name, Email Address, Phone Number, User ID | Ya | App Functionality |
+| Precise Location (check-in) | Ya | App Functionality |
+| Coarse Location | Ya | Analytics, Product Personalization |
+| Health, Fitness | Ya | App Functionality, Product Personalization |
+| Photos or Videos, Emails or Text Messages (mesej dalam aplikasi), Other User Content | Ya | App Functionality |
+| Purchase History | Ya | App Functionality |
+| Product Interaction | Ya | Analytics, Product Personalization |
+| Device ID | Ya | App Functionality |
+| Crash Data | Tidak | App Functionality |
+
+Nota untuk penyemak Apple: kandungan pengguna boleh dilaporkan dan pengguna boleh disekat (menu pada post dan
+mesej). Padam akaun: Tetapan → Akaun → Padam Akaun. Log masuk dengan Apple tersedia bersama Google.
+
+Fail `ios/Runner/PrivacyInfo.xcprivacy` mengisytiharkan jenis data yang sama seperti jadual ini; ubah kedua-duanya
+bersama.
+
+## Yang mesti dijaga selepas terbit
+
+Permintaan padam akaun masuk ke koleksi `deletion_requests`. Rekod kedai (simpanan, pautan, syor, waktu) dipadam
+serta-merta oleh aplikasi, tetapi **akaun, profil dan data lain masih perlu dipadam oleh pemilik**: tiada fungsi
+pelayan yang melakukannya. Kedua-dua stor mewajibkan permintaan ini benar-benar ditunaikan.

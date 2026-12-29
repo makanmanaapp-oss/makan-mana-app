@@ -95,8 +95,7 @@ class EventLogger {
               dayOfWeek: _daysOfWeek[(now.weekday - 1) % 7],
               radiusKm: ctx.effectiveRadiusKm,
               radiusMeters: ctx.effectiveRadiusMeters,
-              locationGrid: _locationGrid(ctx.locationGrid, ctx.currentLat,
-                  ctx.currentLng),
+              locationGrid: coarseArea(ctx.currentLat, ctx.currentLng),
               sessionId: sessionId,
               suggestionId: suggestionId,
               placeId: placeId,
@@ -228,12 +227,14 @@ class EventLogger {
   // ---------------- Dalaman ----------------
 
   /// Grid lokasi KASAR (~1km) — bukan lat/lng tepat (privasi).
-  String? _locationGrid(String? existing, double? lat, double? lng) {
-    if (existing != null && existing.isNotEmpty) return existing;
+  /// Kawasan kira-kira 2 km × 2 km. Aktiviti disimpan bersama akaun, jadi grid
+  /// carian yang lebih halus (~110 m) tidak boleh direkod di sini: polisi
+  /// privasi dan borang stor menjanjikan lokasi anggaran sahaja.
+  @visibleForTesting
+  static String? coarseArea(double? lat, double? lng) {
     if (lat == null || lng == null) return null;
-    final gLat = (lat * 100).round() / 100;
-    final gLng = (lng * 100).round() / 100;
-    return '$gLat,$gLng';
+    String step(double v) => ((v * 50).round() / 50).toStringAsFixed(2);
+    return '${step(lat)},${step(lng)}';
   }
 
   /// Buang kunci sensitif; tukar senarai alahan kepada kiraan sahaja.

@@ -9,7 +9,7 @@ Events are append-only in `events/{eventId}` (Firestore rule: create if signedIn
 - Profile: profile_updated, diet_context_updated, allergy_context_updated, halal_context_updated, budget_context_updated, fit_context_updated, sport_mood_updated
 
 ## Fields attached (EventLogger)
-userId, eventType, timeSlot, dayOfWeek, languageCode, plan, mood, source=client, sourceScreen, radiusKm/radiusMeters, locationGrid (~1km, NEVER raw lat/lng), sessionId, suggestionId, placeId, sourceMode, resultSource, isSample, isPreview, matchScore, negativeSignals, clientTimestampMs, metadata (allow-list sanitized).
+userId, eventType, timeSlot, dayOfWeek, languageCode, plan, mood, source=client, sourceScreen, radiusKm/radiusMeters, locationGrid (~2km, NEVER raw lat/lng or the finer search grid), sessionId, suggestionId, placeId, sourceMode, resultSource, isSample, isPreview, matchScore, negativeSignals, clientTimestampMs, metadata (allow-list sanitized).
 
 ## Sanitized-away keys (never stored raw)
 allergies/allergyList (kept as allergyFlagCount only), dislikedFoods, medicalConditions, injury, bodyStats, weightKg/heightCm/bmi, phone, email, lat/lng/latitude/longitude, receipt/receiptText/ocrText.

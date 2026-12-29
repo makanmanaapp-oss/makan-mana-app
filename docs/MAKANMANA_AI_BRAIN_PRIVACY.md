@@ -4,7 +4,7 @@ privacyVersion=1. Principles: unknown data is never a positive preference; safet
 
 ## Never stored (events or brain)
 - email, phone
-- exact GPS lat/lng (only coarse locationGrid ~1km where needed)
+- exact GPS lat/lng (only coarse locationGrid ~2km where needed)
 - raw allergy notes (only allergyFlagCount in events; NOTHING in brain)
 - raw health/body/injury notes
 - receipt image / OCR text
