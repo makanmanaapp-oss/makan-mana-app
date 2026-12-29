@@ -14,7 +14,7 @@ class PrivacyScreen extends StatelessWidget {
     (
       '',
       'Polisi ini menerangkan data yang MakanMana kumpul, kenapa, dan '
-          'hak anda. Versi: Julai 2026 (beta awam). Data anda TIDAK '
+          'hak anda. Versi: Disember 2026. Data anda TIDAK '
           'dijual kepada pihak ketiga.'
     ),
     (
@@ -51,14 +51,21 @@ class PrivacyScreen extends StatelessWidget {
           'Authentication) di rantau Asia Tenggara dengan peraturan '
           'akses ketat (setiap pengguna hanya boleh akses data sendiri; '
           'kandungan sosial ikut tetapan privasi post). Gambar yang anda '
-          'muat naik disimpan di Firebase Storage.'
+          'muat naik disimpan di Firebase Storage. Senarai kedai, kedai '
+          'yang anda simpan atau pernah pergi, pautan simpanan, syor, '
+          'waktu kedai dan kedai baharu yang anda hantar disimpan di '
+          'pangkalan data MakanMana sendiri (Supabase), tanpa nama atau '
+          'email anda. Orang lain hanya nampak jumlah syor.'
     ),
     (
       '5. Lokasi',
       'Lokasi hanya digunakan semasa mencari kedai berdekatan dan '
-          'check-in yang anda lakukan sendiri. Aplikasi berfungsi tanpa '
-          'lokasi (guna kawasan lalai). Kebenaran boleh ditarik balik di '
-          'tetapan telefon bila-bila masa.'
+          'check-in yang anda lakukan sendiri. Untuk mencari kedai, '
+          'lokasi dihantar ke pangkalan data MakanMana tanpa nama atau '
+          'akaun anda, dan carian itu tidak menyimpannya. Tanpa '
+          'kebenaran lokasi, anda masih boleh memilih kawasan pada peta. '
+          'Kebenaran boleh ditarik balik di tetapan telefon bila-bila '
+          'masa.'
     ),
     (
       '6. Pihak ketiga',
@@ -66,7 +73,9 @@ class PrivacyScreen extends StatelessWidget {
           'kedai serta waktu operasi. © OpenStreetMap contributors, di bawah '
           'lesen ODbL 1.0 (openstreetmap.org/copyright). Senarai kedai yang '
           'menggabungkan data ini boleh diminta daripada kami di bawah lesen '
-          'yang sama. Tiada data anda dihantar kepada mereka.\n'
+          'yang sama. Lukisan peta bagi kawasan yang anda lihat dimuat '
+          'turun daripada OpenFreeMap; akaun anda tidak dihantar.\n'
+      '• Supabase: menempatkan pangkalan data MakanMana.\n'
       '• Overture Maps Foundation (termasuk data Meta, Microsoft dan '
           'Foursquare Open Source Places): senarai kedai bertanda "Belum '
           'disahkan", di bawah lesen CDLA-Permissive-2.0 dan Apache-2.0. '
@@ -76,7 +85,7 @@ class PrivacyScreen extends StatelessWidget {
           'dihantar kepada mereka.\n'
       '• Waze atau aplikasi peta telefon: dibuka hanya bila anda memilih '
           'navigasi, dengan lokasi kedai yang dituju.\n'
-          '• Google Play Billing: pemprosesan langganan (bila '
+          '• Google Play atau App Store: pemprosesan langganan (bila '
           'diaktifkan) — kami tidak menyimpan maklumat kad anda.\n'
           '• Firebase/Google: infrastruktur, analitik dan log ranap '
           '(crashlytics).\n'
@@ -88,7 +97,9 @@ class PrivacyScreen extends StatelessWidget {
       'Anda boleh hantar permintaan pemadaman akaun melalui Tetapan → '
           'Akaun → Padam Akaun, atau email makanmana.app@gmail.com. '
           'Permintaan disemak dan data anda (akaun, profil, keutamaan, '
-          'log) akan dipadam; kandungan dalam konteks kumpulan/bil '
+          'log) akan dipadam. Kedai simpanan, pautan, syor dan waktu kedai '
+          'yang anda hantar dipadam serta-merta; kedai yang sudah diterima '
+          'ke dalam peta kekal tanpa kaitan dengan anda. Kandungan dalam konteks kumpulan/bil '
           'bersama diproses secara selamat supaya tidak merosakkan data '
           'pengguna lain.'
     ),
