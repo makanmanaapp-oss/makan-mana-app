@@ -1,7 +1,103 @@
 # Manual workflow only. No webhook trigger, automatic upload, or store submission.
 # Upload to TestFlight is an explicit manual build input and defaults to OFF.
 # Owner must configure the named integration and encrypted environment group.
+#
+# Both workflows need OWN_DATA_PROD_JSON_BASE64 in the group makanmana_own_data:
+# the base64 of own_data_prod.json (project address and PUBLIC key only). Without
+# it the build stops, so a store build can never ship with our own shops off.
+definitions:
+  scripts:
+    - &own_data
+      name: Prepare own shop data settings
+      script: |
+        set -eu
+        set +x
+        python3 - <<'PY'
+        import base64, json, os, re
+        from pathlib import Path
+        raw = os.environ.get("OWN_DATA_PROD_JSON_BASE64", "")
+        if not raw:
+            raise SystemExit("Missing OWN_DATA_PROD_JSON_BASE64 (group makanmana_own_data).")
+        data = json.loads(base64.b64decode(raw, validate=True))
+        if set(data) != {"MM_OWN_DATA_EXPLORE", "MM_OWN_DATA_URL", "MM_OWN_DATA_PUBLISHABLE_KEY"}:
+            raise SystemExit("own_data_prod.json has missing or unexpected entries.")
+        if data["MM_OWN_DATA_EXPLORE"] is not True:
+            raise SystemExit("own_data_prod.json does not turn the shops on.")
+        if not re.fullmatch(r"https://[a-z0-9]{20}\.supabase\.co", data["MM_OWN_DATA_URL"]):
+            raise SystemExit("own_data_prod.json has an unexpected address.")
+        # Only the public key belongs in an app; anything else must never ship.
+        if not re.fullmatch(r"sb_publishable_[\w-]+", data["MM_OWN_DATA_PUBLISHABLE_KEY"]):
+            raise SystemExit("own_data_prod.json does not hold a public key.")
+        Path("config/own_data_prod.json").write_text(json.dumps(data))
+        PY
+
 workflows:
+  android-store-build:
+    name: MakanMana Google Play bundle (manual)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    inputs:
+      upload_to_play_draft:
+        description: Upload the signed bundle to Google Play as an internal-testing DRAFT
+        type: boolean
+        default: false
+    environment:
+      # The upload keystore lives only in Codemagic's code signing settings.
+      android_signing:
+        - makanmana_upload
+      flutter: 3.44.4
+      java: 17
+      groups:
+        - makanmana_own_data
+        - makanmana_google_play
+    scripts:
+      - name: Resolve locked Flutter dependencies
+        script: |
+          set -eu
+          flutter pub get --enforce-lockfile
+      - *own_data
+      - name: Analyze and run Flutter tests
+        script: |
+          set -eu
+          flutter analyze --no-pub lib
+          flutter test --no-pub
+      - name: Point Gradle at the upload keystore
+        script: |
+          set -eu
+          set +x
+          umask 077
+          {
+            printf 'storeFile=%s\n' "$CM_KEYSTORE_PATH"
+            printf 'storePassword=%s\n' "$CM_KEYSTORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$CM_KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$CM_KEY_PASSWORD"
+          } > android/key.properties
+      - name: Build the production bundle from clean
+        script: |
+          set -eu
+          # An incremental build once shipped old code; see scripts/release_provenance.
+          flutter clean
+          flutter pub get --enforce-lockfile
+          flutter build appbundle --release --flavor prod \
+            --dart-define-from-file=config/own_data_prod.json
+      - name: Check the bundle really holds this build
+        script: |
+          set -eu
+          aab=build/app/outputs/bundle/prodRelease/app-prod-release.aab
+          python3 scripts/release_provenance/check_aab.py "$aab" config/own_data_prod.json
+          jarsigner -verify "$aab" | grep -q 'jar verified'
+      - name: Optional owner-enabled upload (draft on internal testing, never production)
+        script: |
+          set -eu
+          if [ "${{ inputs.upload_to_play_draft }}" != "true" ]; then
+            echo "Upload disabled. Signed bundle retained as build artifact."
+            exit 0
+          fi
+          google-play bundles publish --track internal --draft \
+            --bundle build/app/outputs/bundle/prodRelease/app-prod-release.aab
+    artifacts:
+      - build/app/outputs/bundle/prodRelease/*.aab
+      - build/app/outputs/mapping/prodRelease/mapping.txt
   ios-first-build:
     name: Makan Mana first iOS archive (manual)
     instance_type: mac_mini_m2
@@ -10,7 +106,7 @@ workflows:
       ios_build_number:
         description: Unique iOS build number for App Store Connect
         type: number
-        default: 4
+        default: 100
       upload_to_testflight:
         description: Upload the signed IPA to App Store Connect/TestFlight after validation
         type: boolean
@@ -27,6 +123,7 @@ workflows:
       node: 22
       groups:
         - makanmana_ios_production
+        - makanmana_own_data
       vars:
         BUNDLE_ID: com.makanmana.apps
         APP_STORE_APP_ID: "6817102237"
@@ -50,6 +147,7 @@ workflows:
           target.write_bytes(base64.b64decode(raw, validate=True))
           PY
           python3 ios/scripts/prepare_production_firebase.py --plist ios/Firebase/prod/GoogleService-Info.plist
+      - *own_data
       - name: Analyze and run Flutter tests
         script: |
           set -eu
@@ -96,6 +194,7 @@ workflows:
           flutter build ipa --release --flavor prod \
             --build-number="$IOS_BUILD_NUMBER" \
             --dart-define-from-file=ios/Firebase/prod/firebase-defines.json \
+            --dart-define-from-file=config/own_data_prod.json \
             --export-options-plist=/Users/builder/export_options.plist
       - name: Validate the built production archive quietly
         script: |

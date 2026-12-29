@@ -161,18 +161,19 @@ void main() {
   // ── C. INVARIAN KELUARAN ─────────────────────────────────────────────────
 
   group('C. invarian keluaran tidak berundur', () {
-    test('13. versi kekal 0.1.9+14 atau lebih baharu', () {
+    test('13. versi 0.2.0+100 atau lebih baharu, dan label Tetapan sepadan', () {
       final pubspec = read('pubspec.yaml');
       final match = RegExp(r'^version:\s*(\d+)\.(\d+)\.(\d+)\+(\d+)',
               multiLine: true)
           .firstMatch(pubspec);
       expect(match, isNotNull, reason: 'pubspec mesti mengisytiharkan versi');
       final build = int.parse(match!.group(4)!);
-      expect(build, greaterThanOrEqualTo(14),
+      expect(build, greaterThanOrEqualTo(100),
           reason: 'versionCode tidak boleh diturunkan oleh merge');
       // Label Tetapan dikunci pada versi yang sama.
+      final name = [1, 2, 3].map(match.group).join('.');
       expect(read('lib/core/constants/app_constants.dart'),
-          contains("kAppVersionLabel = 'MakanMana v0.1.9'"));
+          contains("kAppVersionLabel = 'MakanMana v$name'"));
     });
 
     test('14. akhiran pakej prod/qa tidak berubah', () {
