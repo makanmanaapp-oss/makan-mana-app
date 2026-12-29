@@ -52,6 +52,12 @@ Kategori: **Makanan & Minuman** (Food & Drink).
 >
 > EN: Places now come from MakanMana's own data. New: swipe cards, Midnight, breakfast and lunch, opening hours, add a place, save and recommend places.
 
+## Gambar
+
+Dilukis daripada skrin sebenar aplikasi dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo ini):
+ikon 512, gambar utama 1024×500, lima gambar 1080×1920 untuk Google Play, lima gambar 1320×2868 (iPhone 6.9") untuk
+App Store. Untuk App Store, tukar kepada tangkapan skrin iPhone sebenar jika penyemak memintanya.
+
 ## Pautan
 
 - Polisi privasi: `https://makanmana-c59f3.web.app/privacy.html`

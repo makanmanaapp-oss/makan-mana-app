@@ -1,0 +1,76 @@
+# Proves on a Mac that the iPhone app compiles, before any Codemagic signing.
+# Nothing here is signed, uploaded or released. The QA flavour is built with a
+# placeholder Firebase file made on the runner, so the result cannot run against
+# any real project and is thrown away.
+name: iOS compile check
+
+on:
+  push:
+    branches:
+      - claude/hopeful-shannon-tx3whv
+    paths:
+      - "ios/**"
+      - "pubspec.lock"
+      - ".github/workflows/ios-compile-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-compile-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.4
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Placeholder QA Firebase file (compile only)
+        run: |
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+          reversed_id = "com.googleusercontent.apps.compile-check"
+          target = Path("ios/Firebase/qa/GoogleService-Info.plist")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_bytes(plistlib.dumps({
+              "BUNDLE_ID": "com.makanmana.apps.qa",
+              "PROJECT_ID": "compile-check-only",
+              "REVERSED_CLIENT_ID": reversed_id,
+          }))
+          with Path("ios/Flutter/Release-qa.xcconfig").open("a") as f:
+              f.write(f"\nMM_GOOGLE_REVERSED_CLIENT_ID = {reversed_id}\n")
+          PY
+      - run: flutter build ios --release --no-codesign --flavor qa
+      - name: Privacy manifest reached the app
+        run: |
+          app="$(find build/ios -name '*.app' -type d | head -1)"
+          plutil -lint "$app/PrivacyInfo.xcprivacy"
+          plutil -extract NSPrivacyCollectedDataTypes raw "$app/PrivacyInfo.xcprivacy"
+
+  mac-pictures:
+    # The strict picture tests have a separate macOS baseline. This only redraws
+    # it into a downloadable artifact; a person compares it before committing.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.4
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter test --no-pub --update-goldens test/home_redesign_viewport_test.dart test/profile_redesign_test.dart
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-goldens
+          path: test/goldens/macos
+          if-no-files-found: error
