@@ -150,6 +150,7 @@ class ProHubScreen extends ConsumerWidget {
                             ],
                           ),
                         ),
+                        const SizedBox(width: 12),
                         if (t.$5)
                           Container(
                             padding: const EdgeInsets.symmetric(

@@ -164,16 +164,19 @@ void main() {
       expect(label, contains(name),
           reason: 'Tetapan memaparkan "$label" tetapi pubspec ialah $name');
       final settings = code(read('lib/features/settings/settings_screen.dart'));
-      expect(settings, contains('Text(kAppVersionLabel)'));
+      expect(settings, matches(RegExp(r'Text\(\s*kAppVersionLabel\b')));
       expect(RegExp(r'MakanMana v\d').hasMatch(settings), isFalse,
           reason: 'tiada versi berkod-keras dalam skrin');
     });
 
     test('16. diagnostik Firebase tidak dipapar dalam pengeluaran', () {
       final settings = code(read('lib/features/settings/settings_screen.dart'));
-      final i = settings.indexOf("const Text('Firebase')");
+      final i = settings.indexOf("'Firebase'");
       expect(i, greaterThan(-1));
-      expect(settings.substring(0, i), contains('if (kDebugMode)'),
+      expect(settings.lastIndexOf("'Firebase'"), i);
+      final gate = settings.lastIndexOf('if (kDebugMode)', i);
+      expect(gate, greaterThan(-1));
+      expect('MenuGroup('.allMatches(settings.substring(gate, i)).length, 1,
           reason: 'baris diagnostik mesti digating kepada binaan debug');
     });
   });

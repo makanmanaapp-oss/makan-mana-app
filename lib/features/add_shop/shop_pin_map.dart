@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/localization/app_localizations.dart';
+import '../../app/theme.dart';
 import '../../core/own_data/own_data_place.dart';
 import '../../core/own_data/shop_submission.dart';
 import '../explore/own_data/own_data_map_providers.dart';
@@ -177,6 +178,9 @@ class _ShopPinMapState extends ConsumerState<ShopPinMap> {
                 : Stack(
                     fit: StackFit.expand,
                     children: [
+                      // Petak lembut sementara peta dimuatkan.
+                      ColoredBox(
+                          color: context.mm.border.withValues(alpha: .45)),
                       KeyedSubtree(
                         key: ValueKey(_nonce),
                         child: ref.watch(ownDataMapBuilderProvider)(
@@ -254,6 +258,8 @@ class _ShopPinMapState extends ConsumerState<ShopPinMap> {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               key: const Key('add-shop-locate'),
+              style: TextButton.styleFrom(
+                  padding: const EdgeInsetsDirectional.only(end: 12)),
               onPressed: _locating ? null : () => unawaited(_locate()),
               icon: const Icon(Icons.my_location),
               label: Text(l.t('ownMapLocation')),

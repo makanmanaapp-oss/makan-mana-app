@@ -144,7 +144,7 @@ void main() {
     expect(find.text(_en('openNow')), findsNothing);
   });
 
-  testWidgets('icon-only action row: tooltips+semantics for all 6, no labels',
+  testWidgets('action row: every icon has a tooltip and a short visible name',
       (t) async {
     await _pump(t, _host(_place(), prefs));
     // All six actions expose a Tooltip (== accessibility semantics label).
@@ -158,12 +158,20 @@ void main() {
     ]) {
       expect(find.byTooltip(_en(key)), findsOneWidget, reason: 'tooltip $key');
     }
-    // No VISIBLE text labels next to the ACTION-ROW icons (icon-only).
-    // (Note: the separate Location card keeps its own labelled Open-Maps
-    // button per Image 3, so 'openMap' text may legitimately exist there.)
+    // Six bare icons were a guessing game; each now carries a short name.
+    for (final key in const [
+      'actMap',
+      'save',
+      'share',
+      'checkinAction',
+      'actDelivery',
+      'actSpend',
+    ]) {
+      expect(find.text(_en(key)), findsOneWidget, reason: 'name $key');
+    }
+    // The full sentences stay in the tooltips and for screen readers.
     expect(find.text(_en('logSpendToWallet')), findsNothing);
     expect(find.text(_en('deliveryRate')), findsNothing);
-    expect(find.text(_en('checkinAction')), findsNothing);
   });
 
   testWidgets('diagnostics overlay hidden by default (clean presentation)',

@@ -21,6 +21,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/notifications/notification_destination.dart';
 import '../../core/providers.dart';
 import '../../core/services/notification_qa_fixture_service.dart';
+import '../../core/widgets/app_states.dart';
 import '../../core/widgets/makan_avatar.dart';
 import '../social/food_profile.dart';
 import '../social/social_time.dart';
@@ -185,13 +186,11 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        titleSpacing: 4,
         title: Text(
           l.t('activityTitle'),
           style: TextStyle(
               color: context.mm.onCard,
-              fontWeight: FontWeight.w800,
-              fontSize: 22),
+              fontWeight: FontWeight.w800),
         ),
         actions: [
           if (kDebugMode)
@@ -263,7 +262,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                       strokeWidth: 2, color: AppColors.primaryRed),
                 ),
               ),
-              error: (e, _) => _ErrorState(
+              error: (e, _) => AppErrorState(
                 message: l.t('notifLoadError'),
                 onRetry: () => ref.invalidate(notificationsStreamProvider),
                 retryLabel: l.t('retryAction'),
@@ -279,7 +278,10 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                   itemBuilder: (_, index) {
                     final tab = ActivityTab.values[index];
                     final filtered = filterActivity(all, tab, following);
-                    if (filtered.isEmpty) return _EmptyState(l: l);
+                    if (filtered.isEmpty) {
+                      return AppEmptyState(
+                          face: MoodFace.chat, title: l.t('activityEmpty'));
+                    }
                     return _buildList(l, live, filtered, tab);
                   },
                 );
@@ -739,59 +741,6 @@ class _SectionHeader extends StatelessWidget {
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
               color: context.mm.onCardMuted),
-        ),
-      );
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.l});
-  final AppLocalizations l;
-  @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Text(
-            l.t('activityEmpty'),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-                color: context.mm.onCardMuted,
-                fontSize: 14.5,
-                fontWeight: FontWeight.w500),
-          ),
-        ),
-      );
-}
-
-class _ErrorState extends StatelessWidget {
-  const _ErrorState(
-      {required this.message, required this.onRetry, required this.retryLabel});
-  final String message;
-  final VoidCallback onRetry;
-  final String retryLabel;
-  @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.cloud_off_rounded,
-                  size: 44, color: context.mm.iconMuted),
-              const SizedBox(height: 12),
-              Text(message,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontWeight: FontWeight.w700, color: context.mm.onCard)),
-              const SizedBox(height: 12),
-              OutlinedButton(
-                onPressed: onRetry,
-                style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primaryRed,
-                    side: BorderSide(color: context.mm.border)),
-                child: Text(retryLabel),
-              ),
-            ],
-          ),
         ),
       );
 }

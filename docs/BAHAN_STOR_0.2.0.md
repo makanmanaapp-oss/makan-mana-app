@@ -76,6 +76,12 @@ Untuk kemas kini 0.2.4 (104):
 >
 > EN: Spin now comes in seven shapes, from a food cover to pulled tea. Make your own food avatar. Share a shop or a food profile to your group's wall and talk it over in the comments.
 
+Untuk kemas kini 0.2.5 (105):
+
+> BM: Rupa baharu yang lebih kemas di seluruh aplikasi, termasuk mod gelap. Sarapan, Tengah hari dan Tengah malam kini memuatkan senarai kedai dengan betul.
+>
+> EN: A tidier look across the whole app, dark mode included. Breakfast, Lunch and Midnight now load their lists of places properly.
+
 ## Gambar
 
 Dilukis daripada skrin sebenar aplikasi dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo ini):

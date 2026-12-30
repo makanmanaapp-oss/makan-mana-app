@@ -13,6 +13,7 @@ import '../../core/providers.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/utils/shop_labels.dart';
 import 'meal_plan_service.dart';
+import '../../core/widgets/app_states.dart';
 
 /// 🗓️ Meal Plan (Pro): pelan makan diperibadikan dari konteks + Food Memory
 /// + tempat berdekatan sebenar. Free/Plus = preview terkunci (Prompt 11).
@@ -92,9 +93,9 @@ class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
         ],
       ),
       body: nearbyAsync.when(
-        loading: () => _LoadingState(text: l.t('mpLoading')),
-        error: (e, st) => _ErrorState(
-          text: l.t('mpError'),
+        loading: () => AppLoadingState(message: l.t('mpLoading')),
+        error: (e, st) => AppErrorState(
+          message: l.t('mpError'),
           onRetry: () => ref.invalidate(nearbyPlacesProvider),
           retryLabel: l.t('retry'),
         ),
@@ -102,7 +103,11 @@ class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
           final ctx = ref.watch(makanManaUserContextProvider);
           final result = buildMealPlan(ctx, outcome.places, seed: _seed);
           if (result.isEmpty || result.slotsCount == 0) {
-            return _EmptyState(l: l, onSpin: () => context.go(RoutePaths.home));
+            return AppEmptyState(
+              title: l.t('mpEmpty'),
+              ctaLabel: l.t('spinNow'),
+              onCta: () => context.go(RoutePaths.home),
+            );
           }
           if (!canUse) {
             return _PreviewPlan(
@@ -368,79 +373,4 @@ class _SlotCard extends StatelessWidget {
                 fontWeight: FontWeight.w700,
                 color: AppColors.darkText)),
       );
-}
-
-class _LoadingState extends StatelessWidget {
-  const _LoadingState({required this.text});
-  final String text;
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const CircularProgressIndicator(),
-          const SizedBox(height: 14),
-          Text(text,
-              style: TextStyle(color: context.mm.onCardMuted, fontSize: 13)),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorState extends StatelessWidget {
-  const _ErrorState(
-      {required this.text, required this.onRetry, required this.retryLabel});
-  final String text;
-  final VoidCallback onRetry;
-  final String retryLabel;
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.error_outline,
-              size: 40, color: context.mm.onCardMuted),
-          const SizedBox(height: 10),
-          Text(text, style: const TextStyle(fontSize: 14)),
-          const SizedBox(height: 14),
-          OutlinedButton.icon(
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh, size: 18),
-            label: Text(retryLabel),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.l, required this.onSpin});
-  final AppLocalizations l;
-  final VoidCallback onSpin;
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.calendar_month_outlined,
-              size: 44, color: AppColors.fadedText),
-            const SizedBox(height: 12),
-            Text(l.t('mpEmpty'),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                    fontSize: 14.5, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 16),
-            ElevatedButton(onPressed: onSpin, child: Text(l.t('spinNow'))),
-          ],
-        ),
-      ),
-    );
-  }
 }

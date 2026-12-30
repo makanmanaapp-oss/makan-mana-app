@@ -153,7 +153,6 @@ class _ShareStatusSheetState extends ConsumerState<_ShareStatusSheet> {
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       value: _shareFitness,
-                      activeThumbColor: AppColors.primaryRed,
                       title: Text(l.t('shareFitnessGoal'),
                           style: const TextStyle(fontSize: 13.5)),
                       subtitle: Text(l.t('fitnessPrivateNote'),

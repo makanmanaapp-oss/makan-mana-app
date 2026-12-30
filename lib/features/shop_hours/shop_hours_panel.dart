@@ -28,11 +28,15 @@ final shopHoursClockProvider =
     Provider<DateTime Function()>((ref) => DateTime.now);
 
 String shopTimeText(BuildContext context, int minutes) =>
-    MaterialLocalizations.of(context).formatTimeOfDay(
-      TimeOfDay(
-          hour: minutes % dayMinutes ~/ 60, minute: minutes % dayMinutes % 60),
-      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-    );
+    MaterialLocalizations.of(context)
+        .formatTimeOfDay(
+          TimeOfDay(
+              hour: minutes % dayMinutes ~/ 60,
+              minute: minutes % dayMinutes % 60),
+          alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+        )
+        // Flutter menulis petang sebagai "P/M" dalam bahasa Melayu.
+        .replaceFirst('P/M', 'PTG');
 
 String shopDayText(BuildContext context, List<OpenSpan>? day) {
   final l = AppLocalizations.of(context);
@@ -199,6 +203,9 @@ class _ShopHoursPanelState extends ConsumerState<ShopHoursPanel> {
           child: read.hasError && !read.hasValue
               ? TextButton.icon(
                   key: const Key('shop-hours-retry'),
+                  // Ikon sebaris dengan ikon jam di atasnya.
+                  style: TextButton.styleFrom(
+                      padding: const EdgeInsetsDirectional.only(end: 12)),
                   onPressed: () =>
                       ref.invalidate(shopHoursProvider(widget.placeId)),
                   icon: const Icon(Icons.refresh),
@@ -206,6 +213,9 @@ class _ShopHoursPanelState extends ConsumerState<ShopHoursPanel> {
                 )
               : TextButton.icon(
                   key: const Key('shop-hours-fill'),
+                  // Ikon sebaris dengan ikon jam di atasnya.
+                  style: TextButton.styleFrom(
+                      padding: const EdgeInsetsDirectional.only(end: 12)),
                   onPressed: read.hasValue ? () => _fill(hours) : null,
                   icon: Icon(known ? Icons.edit_outlined : Icons.add),
                   label: Text(l.t(known ? 'hoursFix' : 'hoursAdd')),

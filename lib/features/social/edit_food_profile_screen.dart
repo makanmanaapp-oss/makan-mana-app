@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
-import '../../core/constants/app_colors.dart';
 import '../../core/providers.dart';
 import 'food_profile.dart';
 import 'social_providers.dart';
@@ -141,7 +140,6 @@ class _EditFoodProfileScreenState
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: _showDiet,
-                  activeThumbColor: AppColors.primaryRed,
                   title: Text(l.t('showDietPublic'),
                       style: const TextStyle(fontSize: 13.5)),
                   onChanged: (v) => setState(() => _showDiet = v),
@@ -150,7 +148,6 @@ class _EditFoodProfileScreenState
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: _showBudget,
-                  activeThumbColor: AppColors.primaryRed,
                   title: Text(l.t('showBudgetPublic'),
                       style: const TextStyle(fontSize: 13.5)),
                   onChanged: (v) => setState(() => _showBudget = v),

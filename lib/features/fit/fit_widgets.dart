@@ -45,6 +45,7 @@ class FitSectionCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
+                  flex: 3,
                   child: Text(
                     title!,
                     style: TextStyle(
@@ -57,7 +58,15 @@ class FitSectionCard extends StatelessWidget {
                 // Flexible: trailing (cth butang tukar mood) dengan label
                 // terjemahan panjang mesti mengecil, bukan melimpah
                 // (QA ISSUE 001.3: 12-19px overflow pada ta/zh).
-                if (trailing != null) Flexible(child: trailing!),
+                if (trailing != null)
+                  Flexible(
+                    flex: 2,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      heightFactor: 1,
+                      child: trailing!,
+                    ),
+                  ),
               ],
             ),
             const SizedBox(height: 12),
@@ -117,7 +126,6 @@ class FitCoachCard extends ConsumerWidget {
         final dark = builderContext.isDarkMode;
         const exclusive = Color(0xFFF59E14); // oren jenama
         return Container(
-          margin: const EdgeInsets.fromLTRB(20, 4, 20, 16),
           decoration: BoxDecoration(
             color: mm.card,
             borderRadius: BorderRadius.circular(22),

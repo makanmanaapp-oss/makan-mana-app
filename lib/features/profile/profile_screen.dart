@@ -7,6 +7,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/makan_avatar.dart';
+import '../../core/widgets/menu_group.dart';
 import '../explore/own_data/own_data_map_providers.dart'
     show ownDataSettingsProvider;
 import '../home/home_palette.dart';
@@ -152,10 +153,10 @@ class ProfileScreen extends ConsumerWidget {
             ),
             _HeroCard(email: email),
             const SizedBox(height: 22),
-            _section(palette, l.t('profileSectionFood'), food),
-            _section(palette, l.t('profileSectionFit'), fit),
-            _section(palette, l.t('profileSectionSocial'), social),
-            _section(palette, l.t('profileSectionAccount'), account),
+            _section(l.t('profileSectionFood'), food),
+            _section(l.t('profileSectionFit'), fit),
+            _section(l.t('profileSectionSocial'), social),
+            _section(l.t('profileSectionAccount'), account),
             const SizedBox(height: 4),
             OutlinedButton.icon(
               onPressed: () => _logout(context, ref),
@@ -168,87 +169,13 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  /// A titled, restrained surface holding flat rows separated by hairlines —
-  /// replaces the previous per-item floating cards.
-  Widget _section(HomePalette palette, String header, List<_MenuItem> items) {
-    if (items.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
-          child: Text(
-            header.toUpperCase(),
-            style: TextStyle(
-              color: palette.subtext,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.6,
-            ),
-          ),
-        ),
-        Container(
-          decoration: BoxDecoration(
-            color: palette.card,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: palette.border.withValues(alpha: 0.7)),
-          ),
-          child: Column(
-            children: [
-              for (var i = 0; i < items.length; i++) ...[
-                _flatRow(palette, items[i]),
-                if (i != items.length - 1)
-                  Divider(
-                    height: 1,
-                    thickness: 0.6,
-                    color: palette.border.withValues(alpha: 0.55),
-                    indent: 62,
-                  ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
-      ],
-    );
-  }
-
-  Widget _flatRow(HomePalette palette, _MenuItem item) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: item.onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          child: Row(
-            children: [
-              Container(
-                height: 34,
-                width: 34,
-                decoration: BoxDecoration(
-                  color: palette.primary.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(item.icon, size: 19, color: palette.primary),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  item.label,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                    color: palette.text,
-                  ),
-                ),
-              ),
-              Icon(Icons.chevron_right, size: 20, color: palette.subtext),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _section(String header, List<_MenuItem> items) => MenuGroup(
+        label: header,
+        children: [
+          for (final item in items)
+            MenuRow(icon: item.icon, label: item.label, onTap: item.onTap),
+        ],
+      );
 
   void _showLanguageDialog(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
@@ -385,7 +312,7 @@ class _HeroCard extends ConsumerWidget {
                             padding: const EdgeInsets.only(right: 40),
                             child: Text(
                               displayName.isNotEmpty ? displayName : email,
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Colors.white,

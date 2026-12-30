@@ -113,164 +113,60 @@ extension ThemeColorsX on BuildContext {
   Color get tSoftFill => mm.softFill;
 }
 
+/// Bentuk sudut yang dikongsi: kad, butang dan medan nampak sekeluarga.
+class MMRadius {
+  const MMRadius._();
+  static const card = 18.0;
+  static const button = 14.0;
+  static const field = 14.0;
+  static const sheet = 28.0;
+}
+
 /// Tema "Sambal Yellow Food AI" - cerah, warm, premium, phone-first.
 class AppTheme {
   AppTheme._();
 
-  static ThemeData light() {
-    const scheme = ColorScheme(
-      brightness: Brightness.light,
-      primary: AppColors.primaryRed,
-      onPrimary: Colors.white,
-      secondary: AppColors.warmYellow,
-      onSecondary: AppColors.darkText,
-      error: AppColors.deepSambalRed,
-      onError: Colors.white,
-      surface: AppColors.cardWhite,
-      onSurface: AppColors.darkText,
-      surfaceContainerHighest: AppColors.softYellow,
-      outline: AppColors.softBorder,
-      outlineVariant: AppColors.softBorder,
-    );
-
-    final base = ThemeData(
-      useMaterial3: true,
-      colorScheme: scheme,
-      fontFamily: kFontFamily,
-      fontFamilyFallback: kFontFamilyFallback,
-    );
-
-    return base.copyWith(
-      scaffoldBackgroundColor: AppColors.creamBackground,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.creamBackground,
-        foregroundColor: AppColors.darkText,
-        elevation: 0,
-        centerTitle: false,
-        titleTextStyle: TextStyle(
-          fontFamily: kFontFamily,
-          fontFamilyFallback: kFontFamilyFallback,
-          color: AppColors.darkText,
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
+  static ThemeData light() => _build(
+        MMColors.light,
+        const ColorScheme(
+          brightness: Brightness.light,
+          primary: AppColors.primaryRed,
+          onPrimary: Colors.white,
+          secondary: AppColors.warmYellow,
+          onSecondary: AppColors.darkText,
+          error: AppColors.deepSambalRed,
+          onError: Colors.white,
+          surface: AppColors.cardWhite,
+          onSurface: AppColors.darkText,
+          surfaceContainerHighest: AppColors.softYellow,
+          outline: AppColors.softBorder,
+          outlineVariant: AppColors.softBorder,
         ),
-      ),
-      cardTheme: CardThemeData(
-        color: AppColors.cardWhite,
-        elevation: 2,
-        shadowColor: Colors.black.withValues(alpha: 0.08),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: AppColors.softBorder),
-        ),
-        margin: EdgeInsets.zero,
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryRed,
-          foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          textStyle: const TextStyle(
-              fontFamily: kFontFamily,
-              fontSize: 16,
-              fontWeight: FontWeight.w700),
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primaryRed,
-          minimumSize: const Size.fromHeight(52),
-          side: const BorderSide(color: AppColors.primaryRed, width: 1.5),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          textStyle: const TextStyle(
-              fontFamily: kFontFamily,
-              fontSize: 16,
-              fontWeight: FontWeight.w700),
-        ),
-      ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: AppColors.primaryRed),
-      ),
-      chipTheme: base.chipTheme.copyWith(
-        backgroundColor: AppColors.cardWhite,
-        selectedColor: AppColors.selectedYellow,
-        side: const BorderSide(color: AppColors.softBorder),
-        labelStyle: const TextStyle(
-          fontFamily: kFontFamily,
-          color: AppColors.darkText,
-          fontWeight: FontWeight.w600,
-        ),
-        secondaryLabelStyle: const TextStyle(
-          fontFamily: kFontFamily,
-          color: MMColors.selectedDarkText,
-          fontWeight: FontWeight.w600,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: AppColors.cardWhite,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.softBorder),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.softBorder),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.primaryRed, width: 2),
-        ),
-      ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.cardWhite,
-        dragHandleColor: Color(0xFFCFCBC4),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-      ),
-      snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.darkText,
-        contentTextStyle:
-            const TextStyle(fontFamily: kFontFamily, color: Colors.white),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
-      ),
-    );
-  }
+      );
 
   /// SP10: mod gelap — guna palet Threads yang SAMA dengan bahagian
   /// sosial supaya seluruh app konsisten. Aksen merah/kuning kekal
   /// (identiti MakanMana tidak berubah).
-  static ThemeData dark() {
-    const mm = MMColors.dark;
-    const scheme = ColorScheme(
-      brightness: Brightness.dark,
-      primary: AppColors.primaryRed,
-      onPrimary: Colors.white,
-      secondary: AppColors.warmYellow,
-      onSecondary: AppColors.darkText,
-      error: AppColors.deepSambalRed,
-      onError: Colors.white,
-      surface: Color(0xFF171A20),
-      onSurface: Color(0xFFF5F7FA),
-      surfaceContainerHighest: Color(0xFF1E2229),
-      outline: Color(0xFF2C313A),
-      outlineVariant: Color(0xFF2C313A),
-    );
+  static ThemeData dark() => _build(
+        MMColors.dark,
+        const ColorScheme(
+          brightness: Brightness.dark,
+          primary: AppColors.primaryRed,
+          onPrimary: Colors.white,
+          secondary: AppColors.warmYellow,
+          onSecondary: AppColors.darkText,
+          error: AppColors.deepSambalRed,
+          onError: Colors.white,
+          surface: Color(0xFF171A20),
+          onSurface: Color(0xFFF5F7FA),
+          surfaceContainerHighest: Color(0xFF1E2229),
+          outline: Color(0xFF2C313A),
+          outlineVariant: Color(0xFF2C313A),
+        ),
+      );
 
+  static ThemeData _build(MMColors mm, ColorScheme scheme) {
+    final isDark = scheme.brightness == Brightness.dark;
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
@@ -278,24 +174,44 @@ class AppTheme {
       fontFamilyFallback: kFontFamilyFallback,
     );
 
-    return base.copyWith(
-      scaffoldBackgroundColor: mm.appBackground,
-      appBarTheme: AppBarTheme(
-        backgroundColor: mm.appBackground,
-        foregroundColor: mm.onCard,
-        elevation: 0,
-        centerTitle: false,
-        titleTextStyle: TextStyle(
+    TextStyle font(double size, FontWeight weight, Color color) => TextStyle(
           fontFamily: kFontFamily,
           fontFamilyFallback: kFontFamilyFallback,
-          color: mm.onCard,
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-        ),
+          fontSize: size,
+          fontWeight: weight,
+          color: color,
+          letterSpacing: 0,
+        );
+
+    RoundedRectangleBorder rounded(double radius) =>
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
+
+    // Semua butang: bentuk dan huruf yang sama.
+    final buttonText = font(16, FontWeight.w700, Colors.white);
+    OutlineInputBorder field(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(MMRadius.field),
+          borderSide: BorderSide(color: color, width: width),
+        );
+
+    return base.copyWith(
+      textTheme: _untracked(base.textTheme),
+      scaffoldBackgroundColor: mm.appBackground,
+      dividerColor: mm.border,
+      dividerTheme: DividerThemeData(color: mm.border, thickness: 1, space: 1),
+      appBarTheme: AppBarTheme(
+        backgroundColor: mm.appBackground,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: mm.onCard,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleTextStyle: font(20, FontWeight.w700, mm.onCard),
       ),
       cardTheme: CardThemeData(
         color: mm.card,
-        elevation: 0,
+        elevation: isDark ? 0 : 2,
+        shadowColor: Colors.black.withValues(alpha: 0.08),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: mm.border),
@@ -303,21 +219,28 @@ class AppTheme {
         margin: EdgeInsets.zero,
       ),
       listTileTheme: ListTileThemeData(
-        textColor: mm.onCard,
         iconColor: mm.iconMuted,
+        titleTextStyle: font(15, FontWeight.w600, mm.onCard),
+        subtitleTextStyle:
+            font(13, FontWeight.w400, mm.onCardMuted).copyWith(height: 1.35),
+        leadingAndTrailingTextStyle:
+            font(13, FontWeight.w700, AppColors.primaryRed),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryRed,
           foregroundColor: Colors.white,
+          elevation: 0,
           minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          textStyle: const TextStyle(
-              fontFamily: kFontFamily,
-              fontSize: 16,
-              fontWeight: FontWeight.w700),
+          shape: rounded(MMRadius.button),
+          textStyle: buttonText,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(64, 48),
+          shape: rounded(MMRadius.button),
+          textStyle: font(15, FontWeight.w700, Colors.white),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -325,17 +248,24 @@ class AppTheme {
           foregroundColor: AppColors.primaryRed,
           minimumSize: const Size.fromHeight(52),
           side: const BorderSide(color: AppColors.primaryRed, width: 1.5),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          textStyle: const TextStyle(
-              fontFamily: kFontFamily,
-              fontSize: 16,
-              fontWeight: FontWeight.w700),
+          shape: rounded(MMRadius.button),
+          textStyle: buttonText,
+        ).copyWith(
+          // Butang yang belum boleh ditekan tidak patut berbingkai merah.
+          side: WidgetStateProperty.resolveWith((states) => BorderSide(
+                color: states.contains(WidgetState.disabled)
+                    ? mm.border
+                    : AppColors.primaryRed,
+                width: 1.5,
+              )),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: AppColors.primaryRed),
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.primaryRed,
+          shape: rounded(MMRadius.button),
+          textStyle: font(14, FontWeight.w600, AppColors.primaryRed),
+        ),
       ),
       chipTheme: base.chipTheme.copyWith(
         backgroundColor: mm.chipBackground,
@@ -353,47 +283,103 @@ class AppTheme {
           color: MMColors.selectedDarkText,
           fontWeight: FontWeight.w600,
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: rounded(24),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: AppColors.primaryRed,
+        unselectedLabelColor: mm.onCardMuted,
+        indicatorColor: AppColors.primaryRed,
+        dividerColor: mm.border,
+        labelStyle: font(14.5, FontWeight.w700, AppColors.primaryRed),
+        unselectedLabelStyle: font(14.5, FontWeight.w600, mm.onCardMuted),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? Colors.white
+                : mm.iconMuted),
+        trackColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? AppColors.primaryRed
+                : mm.elevatedCard),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? Colors.transparent
+                : mm.border),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: mm.card,
-        hintStyle: TextStyle(fontFamily: kFontFamily, color: mm.onCardMuted),
+        hintStyle: TextStyle(
+            fontFamily: kFontFamily, color: isDark ? mm.onCardMuted : null),
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: mm.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: mm.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.primaryRed, width: 2),
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        border: field(mm.border),
+        enabledBorder: field(mm.border),
+        focusedBorder: field(AppColors.primaryRed, 2),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: isDark ? mm.elevatedCard : mm.card,
+        surfaceTintColor: Colors.transparent,
+        shape: rounded(24),
+        titleTextStyle: font(18, FontWeight.w700, mm.onCard),
+        contentTextStyle:
+            font(14.5, FontWeight.w400, mm.onCardMuted).copyWith(height: 1.45),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: isDark ? mm.elevatedCard : mm.card,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(MMRadius.button),
+          side: BorderSide(color: mm.border),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: mm.card,
-        dragHandleColor: const Color(0xFF4A505B),
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor:
+            isDark ? const Color(0xFF4A505B) : const Color(0xFFCFCBC4),
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius:
+              BorderRadius.vertical(top: Radius.circular(MMRadius.sheet)),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         // ZIP: permukaan elevated charcoal, bukan kelabu rawak.
-        backgroundColor: mm.elevatedCard,
-        contentTextStyle:
-            TextStyle(fontFamily: kFontFamily, color: mm.onCard),
+        backgroundColor: isDark ? mm.elevatedCard : AppColors.darkText,
+        contentTextStyle: TextStyle(
+            fontFamily: kFontFamily, color: isDark ? mm.onCard : Colors.white),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: mm.border),
+          borderRadius: BorderRadius.circular(MMRadius.button),
+          side: isDark ? BorderSide(color: mm.border) : BorderSide.none,
         ),
       ),
+    );
+  }
+
+  /// Material merenggangkan huruf badan dan label untuk Roboto. Inter sudah
+  /// cukup renggang, jadi teks nampak lebih padat dan sekata tanpanya.
+  static TextTheme _untracked(TextTheme t) {
+    TextStyle? tight(TextStyle? style) => style?.copyWith(letterSpacing: 0);
+    TextStyle? title(TextStyle? style) =>
+        style?.copyWith(letterSpacing: 0, fontWeight: FontWeight.w700);
+    return TextTheme(
+      displayLarge: tight(t.displayLarge),
+      displayMedium: tight(t.displayMedium),
+      displaySmall: tight(t.displaySmall),
+      headlineLarge: tight(t.headlineLarge),
+      headlineMedium: tight(t.headlineMedium),
+      headlineSmall: tight(t.headlineSmall),
+      titleLarge: title(t.titleLarge),
+      titleMedium: title(t.titleMedium),
+      titleSmall: title(t.titleSmall),
+      bodyLarge: tight(t.bodyLarge),
+      bodyMedium: tight(t.bodyMedium),
+      bodySmall: tight(t.bodySmall),
+      labelLarge: tight(t.labelLarge),
+      labelMedium: tight(t.labelMedium),
+      labelSmall: tight(t.labelSmall),
     );
   }
 }

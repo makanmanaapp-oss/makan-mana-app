@@ -75,6 +75,46 @@ class _Server {
   MealPlacesRepository get repository => MealPlacesRepository(_on, client);
 }
 
+/// Sambungan yang bertindak seperti telefon: `close` membatalkan permintaan
+/// yang belum dijawab.
+class _Wire extends http.BaseClient {
+  _Wire(this.server);
+  final http.Client server;
+  final waiting = <Completer<void>>[];
+  bool closed = false;
+
+  void answer() {
+    for (final w in waiting) {
+      if (!w.isCompleted) w.complete();
+    }
+  }
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    if (closed) throw http.ClientException('Client is already closed.');
+    final gate = Completer<void>();
+    waiting.add(gate);
+    await gate.future;
+    return server.send(request);
+  }
+
+  @override
+  void close() {
+    closed = true;
+    for (final w in waiting) {
+      if (!w.isCompleted) {
+        w.completeError(http.ClientException('Connection closed'));
+      }
+    }
+  }
+}
+
+/// Senarai kedai; jalur cip di atasnya juga boleh ditatal, ke sisi.
+final _mainList = find
+    .descendant(
+        of: find.byKey(const Key('meal-list')), matching: find.byType(Scrollable))
+    .first;
+
 Future<void> _settle(WidgetTester t) async {
   for (var i = 0; i < 4; i++) {
     await t.runAsync(() => Future<void>.delayed(Duration.zero));
@@ -190,9 +230,11 @@ void main() {
     expect(find.text('3 kedai dalam 10 km dari lokasi saya'), findsOneWidget);
     final ms = OwnDataStrings.ms;
     expect(find.text(ms['nightByType']!), findsOneWidget);
-    await t.scrollUntilVisible(find.textContaining('Malam ini: '), 200);
+    await t.scrollUntilVisible(find.textContaining('Malam ini: '), 200,
+        scrollable: _mainList);
     expect(find.textContaining('Malam ini: 6:00'), findsOneWidget);
-    await t.scrollUntilVisible(find.text(ms['nightByName']!), 200);
+    await t.scrollUntilVisible(find.text(ms['nightByName']!), 200,
+        scrollable: _mainList);
     expect(find.byKey(const Key('meal-more')), findsNothing);
   });
 
@@ -219,11 +261,39 @@ void main() {
         find.text(ms['${meal.name}ByType']!),
         find.text(ms['${meal.name}ByName']!),
       ]) {
-        await t.scrollUntilVisible(text, 200);
+        await t.scrollUntilVisible(text, 200,
+        scrollable: _mainList);
       }
       expect(find.textContaining('Malam ini'), findsNothing);
       await t.pumpWidget(const SizedBox());
     }
+  });
+
+  // Semua ujian lain menggantikan repositori, jadi tiada yang nampak sambungan
+  // sebenar ditutup sebelum pelayan sempat menjawab.
+  testWidgets('the real connection stays open until the server answers',
+      (t) async {
+    final s = _Server((_) => [{..._row('src-A', 'type'), 'display_name': 'Gerai Pak Abu'}]);
+    final wire = _Wire(s.client);
+    await http.runWithClient(() async {
+      await t.pumpWidget(app(const MealPlacesScreen(meal: MealTime.night), [
+        ownDataSettingsProvider.overrideWithValue(_on),
+        ownDataLocationReaderProvider.overrideWithValue(
+            () async => (latitude: 3.13951, longitude: 101.68974)),
+      ]));
+      for (var i = 0; i < 6; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(wire.waiting, hasLength(1));
+      wire.answer();
+      await _settle(t);
+      expect(find.text('Gerai Pak Abu'), findsOneWidget);
+      expect(find.byKey(const Key('meal-retry')), findsNothing);
+      expect(wire.closed, isFalse);
+      await t.pumpWidget(const SizedBox());
+      await t.pumpAndSettle();
+      expect(wire.closed, isTrue, reason: 'ditutup apabila halaman ditutup');
+    }, () => wire);
   });
 
   testWidgets('filters, distance and more pages', (t) async {
@@ -234,7 +304,10 @@ void main() {
     await t.pumpWidget(
         app(const MealPlacesScreen(meal: MealTime.night), night(s)));
     await _settle(t);
-    await t.scrollUntilVisible(find.byKey(const Key('meal-more')), 300);
+    await t.scrollUntilVisible(find.byKey(const Key('meal-more')), 300,
+        scrollable: _mainList);
+    await t.ensureVisible(find.byKey(const Key('meal-more')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('meal-more')));
     await _settle(t);
     expect(s.asked.last['p_offset'], 2);

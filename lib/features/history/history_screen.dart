@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/widgets/app_states.dart';
 import '../../core/widgets/mm_icons.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/place_image.dart';
@@ -220,24 +221,9 @@ class _MealsTab extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 20),
-            if (meals.isEmpty) ...[
-              const SizedBox(height: 24),
-              const Center(
-                  child: MmIcon(MmIconType.history,
-                      size: 56, color: AppColors.fadedText)),
-              const SizedBox(height: 16),
-              Center(
-                child: Text(
-                  l.t('historyEmpty'),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: context.mm.onCardMuted,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ] else
+            if (meals.isEmpty)
+              AppEmptyState(title: l.t('historyEmpty'))
+            else
               ...meals.map((m) => _MealTile(meal: m)),
           ],
         );

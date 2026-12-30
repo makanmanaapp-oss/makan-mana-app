@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/providers.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
+import '../../core/widgets/menu_group.dart';
 
 /// 🍜 Profil Makanan — pusat kawalan selera makan.
 /// Membaca terus dari MakanManaUserContext (Prompt 2) dan menghala ke
@@ -81,44 +82,91 @@ class _ProfileMakananScreenState extends ConsumerState<ProfileMakananScreen> {
                             : l.t('halalAny')),
                     _pill(context, 'RM${c.budgetMin}–RM${c.budgetMax}'),
                     _pill(context, '${c.effectiveRadiusKm.round()} km'),
-                    _pill(context,
-                        'Pedas ${c.spicyPreference.clamp(0, 3)}/3'),
+                    _pill(
+                        context,
+                        l.t('pmSpiceLevel').replaceAll(
+                            '{n}', '${c.spicyPreference.clamp(0, 3)}')),
                     if (c.favoriteCuisines.isNotEmpty)
-                      _pill(context, '${c.favoriteCuisines.length} cuisine'),
+                      _pill(
+                          context,
+                          l.t('pmCuisineCount').replaceAll(
+                              '{n}', '${c.favoriteCuisines.length}')),
                     if (c.allergies.isNotEmpty)
-                      _pill(context, '${c.allergies.length} alahan'),
+                      _pill(
+                          context,
+                          l.t('pmAllergyCount')
+                              .replaceAll('{n}', '${c.allergies.length}')),
                   ],
                 ),
               ],
             ),
           ),
           const SizedBox(height: 18),
-          _tile(context, Icons.psychology_outlined, l.t('foodMemory'),
-              () => context.push('/food-memory')),
-          _tile(context, Icons.restaurant_menu, l.t('tasteProfile'),
-              () => context.push('/taste')),
-          _tile(context, Icons.spa_outlined, l.t('pmDietAllergy'),
-              () => context.push('/pm/diet-allergy')),
-          _tile(context, Icons.tune, l.t('pmBudgetRadius'),
-              () => context.push('/pm/budget-radius')),
-          _tile(context, Icons.ramen_dining_outlined, l.t('pmFavCuisine'),
-              () => context.push('/pm/cuisine')),
-          _tile(context, Icons.local_fire_department_outlined, l.t('pmSpice'),
-              () => context.push('/pm/spice')),
-          _tile(context, Icons.schedule_outlined, l.t('pmMealTime'),
-              () => context.push('/pm/meal-time')),
-          _tile(context, Icons.flag_outlined, l.t('proGoalTitle'),
-              () => context.push('/pro/diet-goal'),
-              subtitle: c.dietGoal),
-          // Jambatan Fit Food (status sahaja — tiada penjana workout).
-          _tile(
-            context,
-            Icons.fitness_center_outlined,
-            l.t('pmFitFoodGoal'),
-            () => context.push('/fit/onboarding'),
-            subtitle: c.fitGoal == 'none' || c.fitGoal.isEmpty
-                ? l.t('pmNoFitGoal')
-                : c.fitGoal,
+          MenuGroup(
+            children: [
+              MenuRow(
+                icon: Icons.psychology_outlined,
+                label: l.t('foodMemory'),
+                onTap: () => context.push('/food-memory'),
+              ),
+              MenuRow(
+                icon: Icons.restaurant_menu,
+                label: l.t('tasteProfile'),
+                onTap: () => context.push('/taste'),
+              ),
+              MenuRow(
+                icon: Icons.spa_outlined,
+                label: l.t('pmDietAllergy'),
+                onTap: () => context.push('/pm/diet-allergy'),
+              ),
+              MenuRow(
+                icon: Icons.tune,
+                label: l.t('pmBudgetRadius'),
+                onTap: () => context.push('/pm/budget-radius'),
+              ),
+              MenuRow(
+                icon: Icons.ramen_dining_outlined,
+                label: l.t('pmFavCuisine'),
+                onTap: () => context.push('/pm/cuisine'),
+              ),
+              MenuRow(
+                icon: Icons.local_fire_department_outlined,
+                label: l.t('pmSpice'),
+                onTap: () => context.push('/pm/spice'),
+              ),
+              MenuRow(
+                icon: Icons.schedule_outlined,
+                label: l.t('pmMealTime'),
+                onTap: () => context.push('/pm/meal-time'),
+              ),
+              MenuRow(
+                icon: Icons.flag_outlined,
+                label: l.t('proGoalTitle'),
+                subtitle: switch (c.dietGoal) {
+                  'sihat' => l.t('goalSihat'),
+                  'jimat' => l.t('goalJimat'),
+                  'seimbang' => l.t('goalSeimbang'),
+                  final other => other,
+                },
+                onTap: () => context.push('/pro/diet-goal'),
+              ),
+              // Jambatan Fit Food (status sahaja — tiada penjana workout).
+              MenuRow(
+                icon: Icons.fitness_center_outlined,
+                label: l.t('pmFitFoodGoal'),
+                subtitle: switch (c.fitGoal) {
+                  '' || 'none' => l.t('pmNoFitGoal'),
+                  'healthyLifestyle' => l.t('fitGoalHealthy'),
+                  'fatLoss' => l.t('fitGoalFatLoss'),
+                  'leanBody' => l.t('fitGoalLean'),
+                  'bodyRecomp' => l.t('fitGoalRecomp'),
+                  'muscleGain' => l.t('fitGoalMuscle'),
+                  'sportPerformance' => l.t('fitGoalSport'),
+                  final other => other,
+                },
+                onTap: () => context.push('/fit/onboarding'),
+              ),
+            ],
           ),
         ],
       ),
@@ -138,41 +186,4 @@ class _ProfileMakananScreenState extends ConsumerState<ProfileMakananScreen> {
                 fontWeight: FontWeight.w800,
                 color: context.mm.onCard)),
       );
-
-  Widget _tile(BuildContext context, IconData icon, String label,
-      VoidCallback onTap,
-      {String? subtitle}) {
-    // SP10.2: PERATURAN KAD — card + onCard + onCardMuted (theme-aware).
-    final mm = context.mm;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        onTap: onTap,
-        tileColor: mm.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: mm.border),
-        ),
-        leading: Container(
-          height: 40,
-          width: 40,
-          decoration: BoxDecoration(
-            color: AppColors.primaryRed
-                .withValues(alpha: context.isDarkMode ? 0.18 : 0.08),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(icon, size: 21, color: AppColors.primaryRed),
-        ),
-        title: Text(label,
-            style: TextStyle(
-                fontWeight: FontWeight.w700, color: mm.onCard)),
-        subtitle: (subtitle != null && subtitle.isNotEmpty)
-            ? Text(subtitle,
-                style:
-                    TextStyle(fontSize: 12.5, color: mm.onCardMuted))
-            : null,
-        trailing: Icon(Icons.chevron_right, color: mm.iconMuted),
-      ),
-    );
-  }
 }

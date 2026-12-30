@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/widgets/app_states.dart';
+import '../../core/widgets/menu_group.dart';
 import 'notification_preferences.dart';
 import 'notification_settings_provider.dart';
 
@@ -93,8 +95,9 @@ class _NotificationSettingsScreenState
       appBar: AppBar(title: Text(l.t('notifSettingsTitle'))),
       body: asyncPrefs.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => _ErrorRetry(
+        error: (_, __) => AppErrorState(
           message: l.t('notifLoadError'),
+          retryLabel: l.t('retryAction'),
           onRetry: () => ref.invalidate(notificationPreferencesProvider),
         ),
         data: (serverPrefs) {
@@ -102,10 +105,10 @@ class _NotificationSettingsScreenState
           final pushMaster = prefs.master.pushEnabled;
           final inAppMaster = prefs.master.inAppEnabled;
           return ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
             children: [
               // ---------- Masters ----------
-              _card(context, [
+              MenuGroup(dividerIndent: 16, children: [
                 _ToggleRow(
                   label: l.t('notifMasterPush'),
                   value: pushMaster,
@@ -114,7 +117,6 @@ class _NotificationSettingsScreenState
                       : (v) => _apply(prefs.copyWith(
                           master: prefs.master.copyWith(pushEnabled: v))),
                 ),
-                _divider(context),
                 _ToggleRow(
                   label: l.t('notifMasterInApp'),
                   value: inAppMaster,
@@ -126,26 +128,26 @@ class _NotificationSettingsScreenState
               ]),
 
               // ---------- Category types ----------
-              _sectionLabel(context, l.t('notifTypesLabel')),
-              _card(context, [
-                for (var i = 0; i < kNotificationSections.length; i++) ...[
-                  if (i > 0) _divider(context),
-                  _CategoryRow(
-                    section: kNotificationSections[i],
-                    prefs: prefs,
-                    pushMasterOn: pushMaster,
-                    inAppMasterOn: inAppMaster,
-                    saving: _saving,
-                    onInApp: (v) => _apply(_setSection(
-                        prefs, kNotificationSections[i], inApp: v)),
-                    onPush: (v) => _apply(_setSection(
-                        prefs, kNotificationSections[i], push: v)),
-                  ),
+              MenuGroup(
+                label: l.t('notifTypesLabel'),
+                dividerIndent: 16,
+                children: [
+                  for (final section in kNotificationSections)
+                    _CategoryRow(
+                      section: section,
+                      prefs: prefs,
+                      pushMasterOn: pushMaster,
+                      inAppMasterOn: inAppMaster,
+                      saving: _saving,
+                      onInApp: (v) =>
+                          _apply(_setSection(prefs, section, inApp: v)),
+                      onPush: (v) =>
+                          _apply(_setSection(prefs, section, push: v)),
+                    ),
                 ],
-              ]),
+              ),
 
               // ---------- Quiet hours ----------
-              _sectionLabel(context, l.t('notifQuietHours')),
               _QuietHoursCard(
                 prefs: prefs,
                 saving: _saving,
@@ -154,13 +156,11 @@ class _NotificationSettingsScreenState
               ),
 
               // ---------- OS permission ----------
-              _sectionLabel(context, l.t('notifOsSection')),
               _OsPermissionCard(
                 allowed: _osAllowed,
                 onOpen: () =>
                     ref.read(notificationSettingsServiceProvider).openOsSettings(),
               ),
-              const SizedBox(height: 24),
             ],
           );
         },
@@ -181,30 +181,6 @@ class _NotificationSettingsScreenState
     }
     return next;
   }
-
-  Widget _sectionLabel(BuildContext context, String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 8, top: 20),
-        child: Text(text,
-            style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w800,
-                color: context.tMuted)),
-      );
-
-  Widget _card(BuildContext context, List<Widget> children) => Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: context.tBorder),
-        ),
-        child: Material(
-          color: context.tCard,
-          child: Column(children: children),
-        ),
-      );
-
-  Widget _divider(BuildContext context) =>
-      Divider(height: 1, thickness: 1, color: context.tBorder);
 }
 
 class _ToggleRow extends StatelessWidget {
@@ -221,7 +197,6 @@ class _ToggleRow extends StatelessWidget {
       title: Text(label,
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
       value: value,
-      activeThumbColor: AppColors.primaryRed,
       onChanged: onChanged,
     );
   }
@@ -254,17 +229,18 @@ class _CategoryRow extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final stored = prefs.forCategory(section.primary);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l.t(section.titleKey),
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
           if (section.subtitleKey != null)
             Padding(
               padding: const EdgeInsets.only(top: 2, right: 8),
               child: Text(l.t(section.subtitleKey!),
-                  style: TextStyle(fontSize: 11.5, color: context.tMuted)),
+                  style: TextStyle(
+                      fontSize: 13, height: 1.35, color: context.tMuted)),
             ),
           const SizedBox(height: 8),
           Wrap(
@@ -365,67 +341,48 @@ class _QuietHoursCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final enabled = prefs.quietHoursEnabled;
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.tBorder),
-      ),
-      child: Material(
-        color: context.tCard,
-        child: Column(
-        children: [
-          SwitchListTile.adaptive(
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-            title: Text(l.t('notifQuietEnable'),
-                style:
-                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
-            value: enabled,
-            activeThumbColor: AppColors.primaryRed,
-            onChanged: saving
-                ? null
-                : (v) => onChanged(prefs.copyWith(quietHoursEnabled: v)),
-          ),
-          if (enabled) ...[
-            Divider(height: 1, color: context.tBorder),
-            ListTile(
-              title: Text(l.t('notifQuietFrom')),
-              trailing: Text(_fmt(context, prefs.quietHoursStartMinutes, 1320),
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primaryRed)),
-              onTap: saving ? null : () => _pick(context, true),
-            ),
-            Divider(height: 1, color: context.tBorder),
-            ListTile(
-              title: Text(l.t('notifQuietUntil')),
-              trailing: Text(_fmt(context, prefs.quietHoursEndMinutes, 420),
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primaryRed)),
-              onTap: saving ? null : () => _pick(context, false),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-              child: Row(
-                children: [
-                  Icon(Icons.public, size: 14, color: context.tMuted),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      '${l.t('notifTimezone')}: '
-                      '${prefs.timezone ?? platformTz ?? DateTime.now().timeZoneName}',
-                      style: TextStyle(fontSize: 11.5, color: context.tMuted),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
+    return MenuGroup(
+      label: l.t('notifQuietHours'),
+      dividerIndent: 16,
+      children: [
+        _ToggleRow(
+          label: l.t('notifQuietEnable'),
+          value: enabled,
+          onChanged: saving
+              ? null
+              : (v) => onChanged(prefs.copyWith(quietHoursEnabled: v)),
         ),
-      ),
+        if (enabled) ...[
+          MenuRow(
+            label: l.t('notifQuietFrom'),
+            value: _fmt(context, prefs.quietHoursStartMinutes, 1320),
+            valueColor: AppColors.primaryRed,
+            onTap: saving ? null : () => _pick(context, true),
+          ),
+          MenuRow(
+            label: l.t('notifQuietUntil'),
+            value: _fmt(context, prefs.quietHoursEndMinutes, 420),
+            valueColor: AppColors.primaryRed,
+            onTap: saving ? null : () => _pick(context, false),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+            child: Row(
+              children: [
+                Icon(Icons.public, size: 16, color: context.tMuted),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '${l.t('notifTimezone')}: '
+                    '${prefs.timezone ?? platformTz ?? DateTime.now().timeZoneName}',
+                    style: TextStyle(fontSize: 12.5, color: context.tMuted),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -439,86 +396,26 @@ class _OsPermissionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final isAllowed = allowed ?? true;
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.tBorder),
-      ),
-      child: Material(
-        color: context.tCard,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    isAllowed
-                        ? Icons.notifications_active
-                        : Icons.notifications_off,
-                    color: isAllowed
-                        ? AppColors.openGreen
-                        : AppColors.warningOrange,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l.t('notifDevicePermission'),
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w600)),
-                        Text(
-                          isAllowed
-                              ? l.t('notifPermAllowed')
-                              : l.t('notifPermDisabled'),
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: isAllowed
-                                ? context.tMuted
-                                : AppColors.warningOrange,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: onOpen,
-                  icon: const Icon(Icons.open_in_new, size: 16),
-                  label: Text(l.t('notifOpenSettings')),
-                ),
-              ),
-            ],
+    return MenuGroup(
+      label: l.t('notifOsSection'),
+      dividerIndent: 16,
+      bottom: 0,
+      children: [
+        MenuRow(
+          label: l.t('notifDevicePermission'),
+          subtitle: l.t(isAllowed ? 'notifPermAllowed' : 'notifPermDisabled'),
+          // Bukan warna sahaja: ikon dan teks turut menyatakan keadaannya.
+          trailing: Icon(
+            isAllowed ? Icons.check_circle : Icons.notifications_off,
+            color: isAllowed ? AppColors.openGreen : AppColors.warningOrange,
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ErrorRetry extends StatelessWidget {
-  const _ErrorRetry({required this.message, required this.onRetry});
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(message, style: TextStyle(color: context.tMuted)),
-          const SizedBox(height: 12),
-          FilledButton(onPressed: onRetry, child: Text(l.t('retryAction'))),
-        ],
-      ),
+        MenuRow(
+          label: l.t('notifOpenSettings'),
+          trailing: Icon(Icons.open_in_new, size: 18, color: context.tMuted),
+          onTap: onOpen,
+        ),
+      ],
     );
   }
 }

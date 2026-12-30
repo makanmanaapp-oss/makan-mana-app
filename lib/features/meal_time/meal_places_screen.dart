@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../../app/localization/app_localizations.dart';
+import '../../app/theme.dart';
 import '../../core/own_data/meal_places.dart';
 import '../../core/own_data/own_data_place.dart';
+import '../../core/widgets/app_states.dart';
 import '../add_shop/add_shop_screen.dart';
 import '../explore/own_data/own_data_areas.dart';
 import '../explore/own_data/own_data_map_providers.dart';
@@ -159,7 +161,9 @@ class _MealPlacesScreenState extends ConsumerState<MealPlacesScreen> {
               : p.day == today
                   ? 'mealToday'
                   : 'mealTomorrow')
-          .replaceAll('{time}', shopDayText(context, p.days![p.day])),
+          .replaceAll('{time}', shopDayText(context, p.days![p.day]))
+          // "9:30 PTG" kekal sebaris.
+          .replaceAll(RegExp(' (?=(AM|PM|PG|PTG)\\b)'), '\u00A0'),
       MealEvidence.name => l.t('${_meal}ByName'),
       MealEvidence.type => l.t('${_meal}ByType'),
     };
@@ -195,11 +199,15 @@ class _MealPlacesScreenState extends ConsumerState<MealPlacesScreen> {
         .replaceAll('{n}', '$_total')
         .replaceAll('{km}', '$_radius')
         .replaceAll('{area}', _area ?? l.t('ownMapLocation').toLowerCase());
+    // Pegang sambungan selagi halaman terbuka. Tanpa pendengar, ia ditutup
+    // pada bingkai seterusnya, sebelum pelayan sempat menjawab.
+    ref.watch(mealPlacesRepositoryProvider);
     final ready = ref.watch(ownDataSettingsProvider).configured;
     return Scaffold(
       appBar: AppBar(title: Text(l.t('${_meal}Title'))),
       body: !ready
-          ? Center(child: Text(l.t('ownMapUnavailable')))
+          ? AppEmptyState(
+              face: MoodFace.lost, title: l.t('ownMapUnavailable'))
           : CustomScrollView(
               key: const Key('meal-list'),
               slivers: [
@@ -211,9 +219,7 @@ class _MealPlacesScreenState extends ConsumerState<MealPlacesScreen> {
                       children: [
                         Text(l.t('${_meal}Intro')),
                         const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
+                        _ChipStrip(
                           children: [
                             ChoiceChip(
                               key: const Key('meal-here'),
@@ -244,9 +250,8 @@ class _MealPlacesScreenState extends ConsumerState<MealPlacesScreen> {
                             ),
                           ],
                         ),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
+                        const SizedBox(height: 4),
+                        _ChipStrip(
                           children: [
                             for (final km in _distances)
                               ChoiceChip(
@@ -276,6 +281,17 @@ class _MealPlacesScreenState extends ConsumerState<MealPlacesScreen> {
                             key: const Key('meal-count'),
                             style: theme.textTheme.titleMedium,
                           ),
+                        // Diterangkan sekali di sini, bukan pada setiap kad.
+                        if (_places.any((p) => p.evidence != MealEvidence.hours))
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              l.t('${_meal}MapNote'),
+                              key: const Key('meal-guess-note'),
+                              style: theme.textTheme.bodySmall
+                                  ?.copyWith(color: context.mm.onCardMuted),
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -301,15 +317,16 @@ class _MealPlacesScreenState extends ConsumerState<MealPlacesScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (_failed) ...[
-                          Text(l.t('ownMapUnavailable')),
-                          TextButton(
-                            key: const Key('meal-retry'),
-                            onPressed: () =>
+                        if (_failed)
+                          AppErrorState(
+                            message: l.t('ownMapUnavailable'),
+                            retryLabel: l.t('ownMapRetry'),
+                            retryKey: const Key('meal-retry'),
+                            compact: _places.isNotEmpty,
+                            onRetry: () =>
                                 unawaited(_load(more: _places.isNotEmpty)),
-                            child: Text(l.t('ownMapRetry')),
-                          ),
-                        ] else if (_places.length < _total)
+                          )
+                        else if (_places.length < _total)
                           OutlinedButton(
                             key: const Key('meal-more'),
                             onPressed: _loading
@@ -343,4 +360,25 @@ class _MealPlacesScreenState extends ConsumerState<MealPlacesScreen> {
             ),
     );
   }
+}
+
+/// Satu baris cip yang boleh ditatal ke sisi, bukan melipat ke baris baharu.
+class _ChipStrip extends StatelessWidget {
+  const _ChipStrip({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        child: Row(
+          children: [
+            for (final (i, child) in children.indexed) ...[
+              if (i > 0) const SizedBox(width: 8),
+              child,
+            ],
+          ],
+        ),
+      );
 }

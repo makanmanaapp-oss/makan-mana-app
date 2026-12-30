@@ -136,9 +136,27 @@ class MealWalletScreen extends ConsumerWidget {
           if (access == WalletAccess.pro)
             ...insights.map((t) => CoachInsightCard(text: t))
           else
-            LockedProOverlay(
-              locked: true,
-              child: CoachInsightCard(text: l.t('walletBudgetSample')),
+            FitSectionCard(
+              title: l.t('budgetCoachTitle'),
+              trailing: const Icon(Icons.workspace_premium,
+                  color: AppColors.warmYellow, size: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l.t('walletBudgetSample'),
+                    style: TextStyle(
+                        fontSize: 14,
+                        height: 1.45,
+                        color: context.mm.onCardMuted),
+                  ),
+                  const SizedBox(height: 14),
+                  FilledButton(
+                    onPressed: () => context.push('/paywall'),
+                    child: Text(l.t('fitUpgradeCta')),
+                  ),
+                ],
+              ),
             ),
 
           // Bar bajet.
@@ -212,15 +230,7 @@ class MealWalletScreen extends ConsumerWidget {
                     fontSize: 15, fontWeight: FontWeight.w800)),
           ),
           if (expenses.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Center(
-                child: Text(l.t('walletNoLog'),
-                    style: TextStyle(
-                        color: context.mm.onCardMuted,
-                        fontWeight: FontWeight.w600)),
-              ),
-            )
+            AppEmptyState(title: l.t('walletNoLog'), compact: true)
           else
             ...expenses.take(30).map((e) => _ExpenseTile(expense: e)),
         ],
@@ -246,6 +256,28 @@ class MealWalletScreen extends ConsumerWidget {
         ),
       );
 }
+
+/// Kod yang disimpan kekal; hanya namanya diterjemah.
+String _mealLabel(AppLocalizations l, String code) => switch (code) {
+      'breakfast' => l.t('slotBreakfast'),
+      'lunch' => l.t('slotLunch'),
+      'tea' => l.t('mealTea'),
+      'dinner' => l.t('slotDinner'),
+      'supper' => l.t('mealSupper'),
+      'snack' => l.t('mealSnack'),
+      _ => code,
+    };
+
+String _payLabel(AppLocalizations l, String code) => switch (code) {
+      'cash' => l.t('payCash'),
+      'card' => l.t('payCard'),
+      'duitnow' => 'DuitNow',
+      'tng' => "Touch 'n Go",
+      'grabpay' => 'GrabPay',
+      'boost' => 'Boost',
+      'shopeepay' => 'ShopeePay',
+      _ => code,
+    };
 
 class _ExpenseTile extends ConsumerWidget {
   const _ExpenseTile({required this.expense});
@@ -283,7 +315,7 @@ class _ExpenseTile extends ConsumerWidget {
             style: TextStyle(
                 fontWeight: FontWeight.w700, color: context.mm.onCard)),
         subtitle: Text(
-          '${_dateLabel(e.dateKey)} • ${e.mealType}'
+          '${_dateLabel(e.dateKey)} • ${_mealLabel(l, e.mealType)}'
           '${e.isGroupMeal ? ' • Tong-Tong' : ''}',
           style: TextStyle(fontSize: 12, color: context.mm.onCardMuted),
         ),
@@ -570,10 +602,6 @@ class _BudgetSettingsScreenState
           decoration: InputDecoration(
             labelText: label,
             prefixText: 'RM ',
-            filled: true,
-            fillColor: context.mm.chipBackground,
-            border:
-                OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
           ),
         ),
       );
@@ -701,10 +729,6 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                 autofocus: true,
                 decoration: InputDecoration(
                   hintText: l.t('walletItemNameHint'),
-                  filled: true,
-                  fillColor: context.mm.card,
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12)),
                 ),
               ),
               const SizedBox(height: 8),
@@ -714,10 +738,6 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
                   hintText: l.t('walletPriceHint'),
-                  filled: true,
-                  fillColor: context.mm.card,
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12)),
                 ),
               ),
               const SizedBox(height: 10),
@@ -733,9 +753,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                 ]
                     .map((t) => ChoiceChip(
                           selected: type == t.$1,
-                          label: Text(t.$2,
-                              style: const TextStyle(fontSize: 12)),
-                          selectedColor: AppColors.softYellow,
+                          label: Text(t.$2),
                           onSelected: (v) =>
                               setSheet(() => type = t.$1),
                         ))
@@ -786,10 +804,6 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
             controller: _place,
             decoration: InputDecoration(
               labelText: l.t('walletPlaceOptional'),
-              filled: true,
-              fillColor: context.mm.card,
-              border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14)),
             ),
           ),
           const SizedBox(height: 10),
@@ -801,10 +815,6 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                 fontSize: 22, fontWeight: FontWeight.w800),
             decoration: InputDecoration(
               labelText: l.t('walletTotalRequired'),
-              filled: true,
-              fillColor: context.mm.card,
-              border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14)),
             ),
           ),
           const SizedBox(height: 12),
@@ -873,8 +883,8 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     'breakfast',
                     'lunch',
@@ -885,18 +895,16 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                   ]
                       .map((t) => ChoiceChip(
                             selected: _mealType == t,
-                            label: Text(t,
-                                style: const TextStyle(fontSize: 12)),
-                            selectedColor: AppColors.softYellow,
+                            label: Text(_mealLabel(l, t)),
                             onSelected: (v) =>
                                 setState(() => _mealType = t),
                           ))
                       .toList(),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 16),
                 Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     'cash',
                     'duitnow',
@@ -908,9 +916,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                   ]
                       .map((t) => ChoiceChip(
                             selected: _payment == t,
-                            label: Text(t,
-                                style: const TextStyle(fontSize: 12)),
-                            selectedColor: AppColors.softYellow,
+                            label: Text(_payLabel(l, t)),
                             onSelected: (v) =>
                                 setState(() => _payment = t),
                           ))
@@ -998,10 +1004,6 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
             controller: _notes,
             decoration: InputDecoration(
               labelText: l.t('walletNoteOptional'),
-              filled: true,
-              fillColor: context.mm.card,
-              border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14)),
             ),
           ),
           const SizedBox(height: 16),

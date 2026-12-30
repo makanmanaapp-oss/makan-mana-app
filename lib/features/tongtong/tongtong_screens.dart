@@ -8,6 +8,7 @@ import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/app_states.dart';
 import '../fit/fit_widgets.dart';
 import '../social/social_providers.dart';
 import '../wallet/wallet_models.dart';
@@ -75,39 +76,12 @@ class _EmptyBills extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.groups_outlined,
-                size: 60, color: AppColors.primaryRed),
-            const SizedBox(height: 14),
-            Text(l.t('ttNoBills'),
-                style: const TextStyle(
-                    fontSize: 15, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 6),
-            Text(
-              l.t('ttEmptyDesc'),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  color: context.mm.onCardMuted,
-                  fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => context.push('/tong-tong/create'),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primaryRed,
-                minimumSize: const Size(220, 48),
-              ),
-              child: Text(l.t('ttMakeBill'),
-                  style: const TextStyle(fontWeight: FontWeight.w800)),
-            ),
-          ],
-        ),
-      ),
+    return AppEmptyState(
+      face: MoodFace.party,
+      title: l.t('ttNoBills'),
+      message: l.t('ttEmptyDesc'),
+      ctaLabel: l.t('ttMakeBill'),
+      onCta: () => context.push('/tong-tong/create'),
     );
   }
 }

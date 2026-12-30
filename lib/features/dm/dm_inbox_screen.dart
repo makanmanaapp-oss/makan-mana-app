@@ -65,54 +65,14 @@ class _DmInboxScreenState extends ConsumerState<DmInboxScreen> {
       body: threadsAsync.isLoading && threads.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : loadFailed
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.cloud_off_outlined,
-                            size: 44, color: AppColors.threadsMuted),
-                        const SizedBox(height: 14),
-                        Text(
-                          l.t('dmLoadError'),
-                          key: const Key('dm-load-error'),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              color: AppColors.threadsMuted,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14),
-                        ),
-                        const SizedBox(height: 12),
-                        TextButton(
-                          onPressed: () => ref.invalidate(myDmThreadsProvider),
-                          child: Text(l.t('retry')),
-                        ),
-                      ],
-                    ),
-                  ),
+              ? AppErrorState(
+                  key: const Key('dm-load-error'),
+                  message: l.t('dmLoadError'),
+                  retryLabel: l.t('retry'),
+                  onRetry: () => ref.invalidate(myDmThreadsProvider),
                 )
               : threads.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Text('💬', style: TextStyle(fontSize: 52)),
-                        const SizedBox(height: 14),
-                        Text(
-                          l.t('dmEmpty'),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              color: AppColors.threadsMuted,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
+              ? AppEmptyState(face: MoodFace.chat, title: l.t('dmEmpty'))
               : Column(children: [
                   // Thread daripada cache, bacaan terbaharu gagal: kekalkan
                   // senarai, tandakan ia mungkin lama.

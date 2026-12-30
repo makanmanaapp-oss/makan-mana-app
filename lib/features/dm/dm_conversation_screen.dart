@@ -281,16 +281,9 @@ class _DmConversationScreenState
                       )
                 : messages.isEmpty
                     ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(32),
-                          child: Text(
-                            l.t('dmStartHint'),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                                color: AppColors.threadsMuted,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14),
-                          ),
+                        child: SingleChildScrollView(
+                          child: AppEmptyState(
+                              face: MoodFace.chat, title: l.t('dmStartHint')),
                         ),
                       )
                     : ListView.builder(

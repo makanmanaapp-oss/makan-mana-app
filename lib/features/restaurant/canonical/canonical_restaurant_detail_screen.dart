@@ -452,7 +452,9 @@ class _CanonicalRestaurantDetailBodyState
                   style: TextStyle(color: mm.onCardMuted, fontSize: 13.5)),
             ),
             const SizedBox(width: 12),
-            Flexible(child: Align(alignment: Alignment.centerRight, child: value)),
+            Flexible(
+                flex: 2,
+                child: Align(alignment: Alignment.centerRight, child: value)),
           ],
         ),
       );
@@ -842,7 +844,9 @@ class _CanonicalRestaurantDetailBodyState
                   style: TextStyle(color: mm.onCardMuted, fontSize: 13.5)),
             ),
             const SizedBox(width: 12),
-            Flexible(
+            // Nilai mesti berakhir di tepi kanan, sebaris dengan baris lain.
+            Expanded(
+              flex: 2,
               child: Text(value,
                   textAlign: TextAlign.right,
                   style: TextStyle(

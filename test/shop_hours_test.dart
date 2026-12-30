@@ -297,6 +297,20 @@ void main() {
       expect(find.text('Closed'), findsNWidgets(6));
     });
 
+    testWidgets('Malay afternoons are written PTG, not P/M', (t) async {
+      final s = _Server(rows: [
+        _row([
+          [
+            [600, 1320]
+          ],
+          ...List.filled(6, [])
+        ])
+      ]);
+      await pump(t, host(panel(), s));
+      expect(now(t), contains('10:00 PTG'));
+      expect(find.textContaining('P/M'), findsNothing);
+    });
+
     testWidgets('hours from the shop’s website say so, in every language',
         (t) async {
       for (final (language, text) in [

@@ -726,7 +726,7 @@ class _RestaurantDetailScreenState
             ),
             const ShopDataCredit(),
           ],
-          const SizedBox(height: 16),
+          SizedBox(height: isUnverifiedShop(place.placeId) ? 4 : 16),
           // 6. Kad metrik padat (jujur; tiada 0.0 palsu / "buka" palsu).
           Wrap(
             spacing: 10,
@@ -793,15 +793,13 @@ class _RestaurantDetailScreenState
             const SizedBox(height: 12),
           ],
           const SizedBox(height: 6),
-          // 7. Baris aksi IKON-SAHAJA — semua callback kekal; Tooltip +
-          //    semantik + sasaran sentuh >= 48dp; Wrap 6→3+3 bila sempit.
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
+          // 7. Baris aksi — semua callback kekal; nama pendek di bawah ikon,
+          //    ayat penuh dalam Tooltip dan untuk pembaca skrin.
+          _ActionGrid(
             children: [
               _IconAction(
                 icon: Icons.directions_outlined,
-                tooltip: l.t('openMap'),
+                tooltip: l.t('openMap'), label: l.t('actMap'),
                 filled: true,
                 onTap: () => openPlaceInMaps(ref, place,
                     source: 'restaurant_detail'),
@@ -811,25 +809,25 @@ class _RestaurantDetailScreenState
                       icon: isFav
                           ? Icons.bookmark
                           : Icons.bookmark_border,
-                      tooltip: l.t('save'),
+                      tooltip: l.t('save'), label: l.t('save'),
                       onTap: () => _toggleFavorite(place, isFav),
                     ),
                     orElse: () => _IconAction(
                       icon: Icons.bookmark_border,
-                      tooltip: l.t('save'),
+                      tooltip: l.t('save'), label: l.t('save'),
                       onTap: () => _toggleFavorite(place, false),
                     ),
                   ),
               _IconAction(
                 icon: Icons.share_outlined,
-                tooltip: l.t('share'),
+                tooltip: l.t('share'), label: l.t('share'),
                 onTap: () => _share(context, place),
               ),
               // Check-in dinamik dlm bentuk ikon (semantik dikekalkan).
               if (checkinMinutes == null)
                 _IconAction(
                   icon: Icons.where_to_vote_outlined,
-                  tooltip: l.t('checkinAction'),
+                  tooltip: l.t('checkinAction'), label: l.t('checkinAction'),
                   onTap: () => _checkIn(place),
                 )
               else if (checkinMinutes < 5)
@@ -837,24 +835,25 @@ class _RestaurantDetailScreenState
                   icon: Icons.hourglass_top,
                   tooltip: '${l.t('rateWaitPrefix')} '
                       '${5 - checkinMinutes} min',
+                  label: '${5 - checkinMinutes} min',
                   onTap: null, // masih tunggu (disabled)
                 )
               else
                 _IconAction(
                   icon: Icons.star_rounded,
-                  tooltip: l.t('rateAction'),
+                  tooltip: l.t('rateAction'), label: l.t('actRate'),
                   onTap: () => _rate(place, 'checkin'),
                 ),
               // Ordered / rate penghantaran.
               _IconAction(
                 icon: Icons.receipt_long_outlined,
-                tooltip: l.t('deliveryRate'),
+                tooltip: l.t('deliveryRate'), label: l.t('actDelivery'),
                 onTap: () => _rate(place, 'delivery'),
               ),
               // Log belanja ke Meal Wallet.
               _IconAction(
                 icon: Icons.account_balance_wallet_outlined,
-                tooltip: l.t('logSpendToWallet'),
+                tooltip: l.t('logSpendToWallet'), label: l.t('actSpend'),
                 onTap: () => _logMeal(place),
               ),
             ],
@@ -1000,66 +999,107 @@ class _SoftChip extends StatelessWidget {
   }
 }
 
-/// Butang aksi IKON-SAHAJA — sasaran sentuh 48dp, bulatan tampak 46dp, Tooltip
-/// + semantik butang berlokal. `onTap == null` => keadaan dilumpuhkan.
+/// Enam aksi dalam lajur sama lebar: sebaris jika namanya muat, atau 3 + 3.
+class _ActionGrid extends StatelessWidget {
+  const _ActionGrid({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final word = MediaQuery.textScalerOf(context).scale(50);
+    return LayoutBuilder(builder: (context, box) {
+      final columns =
+          box.maxWidth / children.length >= word ? children.length : 3;
+      return Column(
+        children: [
+          for (var i = 0; i < children.length; i += columns)
+            Padding(
+              padding: EdgeInsets.only(top: i == 0 ? 0 : 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final child in children.skip(i).take(columns))
+                    Expanded(child: child),
+                ],
+              ),
+            ),
+        ],
+      );
+    });
+  }
+}
+
+/// Satu aksi: ikon dengan nama pendek di bawahnya. `onTap == null` => keadaan
+/// dilumpuhkan.
 class _IconAction extends StatelessWidget {
   const _IconAction({
     required this.icon,
     required this.tooltip,
+    required this.label,
     required this.onTap,
     this.filled = false,
   });
 
   final IconData icon;
+
+  /// Ayat penuh, untuk tekan lama dan pembaca skrin.
   final String tooltip;
+  final String label;
   final VoidCallback? onTap;
   final bool filled;
 
   @override
   Widget build(BuildContext context) {
     final palette = HomePalette.of(context);
-    final bool enabled = onTap != null;
-    final Color bg = filled ? palette.primary : palette.card;
-    Color fg = filled ? Colors.white : palette.primary;
-    if (!enabled) fg = fg.withValues(alpha: 0.4);
+    final enabled = onTap != null;
     return Semantics(
       button: true,
       enabled: enabled,
       label: tooltip,
+      excludeSemantics: true,
+      onTap: onTap,
       child: Tooltip(
         message: tooltip,
-        child: SizedBox(
-          width: 48, // sasaran sentuh minimum
-          height: 48,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(15),
-              onTap: onTap,
-              child: Center(
-                child: Container(
-                  width: 46,
-                  height: 46,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(MMRadius.button),
+          onTap: onTap,
+          child: Opacity(
+            opacity: enabled ? 1 : 0.45,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
-                    color: bg,
-                    borderRadius: BorderRadius.circular(15),
-                    border: filled
-                        ? null
-                        : Border.all(color: palette.border),
-                    boxShadow: (filled && !palette.isDark)
-                        ? [
-                            BoxShadow(
-                              color: AppColors.primaryRed
-                                  .withValues(alpha: 0.28),
-                              blurRadius: 14,
-                              offset: const Offset(0, 6),
-                            ),
-                          ]
-                        : null,
+                    color: filled ? palette.primary : palette.card,
+                    borderRadius: BorderRadius.circular(MMRadius.button),
+                    border:
+                        filled ? null : Border.all(color: palette.border),
                   ),
-                  child: Icon(icon, color: fg, size: 22),
+                  child: Icon(icon,
+                      color: filled ? Colors.white : palette.primary,
+                      size: 22),
                 ),
-              ),
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.3,
+                        fontWeight: FontWeight.w600,
+                        color: palette.text,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

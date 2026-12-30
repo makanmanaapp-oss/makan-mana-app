@@ -460,7 +460,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           itemCount: 3,
           separatorBuilder: (_, __) => const SizedBox(width: 12),
           itemBuilder: (_, __) => Container(
-            width: 158,
+            width: 168,
             decoration: BoxDecoration(
               color: context.mm.softFill,
               borderRadius: BorderRadius.circular(18),
@@ -784,7 +784,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                       )
                     else
-                      Expanded(
+                      // Cip selebar teksnya; mengecil hanya bila tidak muat.
+                      Flexible(
                         flex: 3,
                         child: GestureDetector(
                           onTap: () => _showRadiusSheet(context),
@@ -1257,7 +1258,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       itemCount: nearby.length,
                       separatorBuilder: (_, __) => const SizedBox(width: 12),
                       itemBuilder: (_, i) => SizedBox(
-                        width: 158,
+                        width: 168,
                         child: _NearbyCard(
                           place: nearby[i],
                           // Phase 2.3C — status buka berasas bukti (helper tunggal).
@@ -1532,6 +1533,7 @@ class _NearbyCard extends StatelessWidget {
     final palette = HomePalette.of(context);
     final showRating = place.rating > 0;
     final showMatch = place.matchScore > 0;
+    final open = showsOpenNow(place);
     final typeLabel = shopTypeLabel(AppLocalizations.of(context), place);
     final metaBits = <String>[
       if (showRating) '★ ${place.rating}',
@@ -1566,7 +1568,7 @@ class _NearbyCard extends StatelessWidget {
                     name: place.name,
                     category: place.cuisine,
                     photoUrl: place.photoUrl,
-                    height: 92,
+                    height: 104,
                     width: double.infinity,
                     borderRadius: 0,
                   ),
@@ -1619,7 +1621,7 @@ class _NearbyCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style:
-                            TextStyle(fontSize: 11.5, color: palette.subtext),
+                            TextStyle(fontSize: 12, color: palette.subtext),
                       ),
                     ],
                     if (typeLabel.isNotEmpty) ...[
@@ -1628,7 +1630,7 @@ class _NearbyCard extends StatelessWidget {
                         typeLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11, color: palette.subtext),
+                        style: TextStyle(fontSize: 12, color: palette.subtext),
                       ),
                     ],
                     const Spacer(),
@@ -1636,7 +1638,8 @@ class _NearbyCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: place.isOpen
+                        // Hijau hanya apabila kedai memang diketahui buka.
+                        color: open
                             ? AppColors.openGreen.withValues(alpha: 0.12)
                             : AppColors.mutedText.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8),
@@ -1646,11 +1649,9 @@ class _NearbyCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 10.5,
+                          fontSize: 11.5,
                           fontWeight: FontWeight.w700,
-                          color: place.isOpen
-                              ? AppColors.openGreen
-                              : AppColors.mutedText,
+                          color: open ? AppColors.openGreen : palette.subtext,
                         ),
                       ),
                     ),

@@ -232,7 +232,6 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
                       const Spacer(),
                       Switch(
                         value: group.isPrivate,
-                        activeThumbColor: AppColors.primaryRed,
                         onChanged: (v) async {
                           await service.updateGroupSettings(widget.groupId,
                               privacy: v ? 'private' : 'public');

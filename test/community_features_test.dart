@@ -121,6 +121,33 @@ void main() {
     }
   });
 
+  testWidgets('butang syor bersusun apabila perkataan panjang tidak muat',
+      (t) async {
+    t.view
+      ..physicalSize = const Size(320, 700)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    Rect up() => t.getRect(find.byKey(const Key('vouch-up')));
+    Rect down() => t.getRect(find.byKey(const Key('vouch-down')));
+    const panel = Scaffold(
+        body: SingleChildScrollView(child: PlaceVouchPanel(canonicalId: 'A')));
+
+    await _mount(t, panel, vouches: _Vouches(), locale: const Locale('ms'));
+    expect(up().top, down().top);
+    expect(up().width, down().width);
+    expect(up().right, lessThan(down().left));
+
+    await t.pumpWidget(const SizedBox.shrink());
+    final vouches = _Vouches();
+    await _mount(t, panel, vouches: vouches, locale: const Locale('ta'));
+    expect(down().top, greaterThan(up().bottom));
+    expect(down().width, 320);
+    expect(t.takeException(), isNull);
+    await t.tap(find.byKey(const Key('vouch-down')));
+    await t.pumpAndSettle();
+    expect(vouches.sent.single!.recommend, isFalse);
+  });
+
   testWidgets('kedai berpindah antara Nak cuba dan Pernah pergi', (t) async {
     final saved = FakeSavedPlacesStore(), visited = _Visited();
     final c = await _mount(t, const SavedPlacesScreen(),

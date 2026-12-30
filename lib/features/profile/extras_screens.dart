@@ -9,6 +9,8 @@ import '../../core/constants/app_constants.dart';
 import '../../core/models/makanmana_user_context.dart';
 import '../../core/providers.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
+import '../../core/widgets/app_states.dart';
+import '../../core/widgets/menu_group.dart';
 import '../../core/widgets/mm_icons.dart';
 import '../../core/widgets/place_image.dart';
 import '../suggestions/taste_engine.dart';
@@ -33,50 +35,12 @@ class _TaxTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final count = ref.watch(userTaxonomyProvider(type)).valueOrNull?.length ?? 0;
-    // SP10.4: PERATURAN KAD — bg mm.card, tajuk mm.onCard.
-    final mm = context.mm;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        onTap: () => showTaxonomySheet(context, ref, type: type, title: label),
-        tileColor: mm.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: mm.border),
-        ),
-        leading: Container(
-          height: 40,
-          width: 40,
-          decoration: BoxDecoration(
-            color: AppColors.primaryRed
-                .withValues(alpha: context.isDarkMode ? 0.18 : 0.08),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(icon, size: 21, color: AppColors.primaryRed),
-        ),
-        title: Text(label,
-            style: TextStyle(fontWeight: FontWeight.w700, color: mm.onCard)),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (count > 0)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryRed,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: Text('$count',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w800)),
-              ),
-            const SizedBox(width: 6),
-            Icon(Icons.chevron_right, color: mm.iconMuted),
-          ],
-        ),
-      ),
+    return MenuRow(
+      icon: icon,
+      label: label,
+      value: count > 0 ? '$count' : null,
+      valueColor: AppColors.primaryRed,
+      onTap: () => showTaxonomySheet(context, ref, type: type, title: label),
     );
   }
 }
@@ -94,22 +58,15 @@ class FavoritesScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l.t('favoritesTitle'))),
       body: favsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => const Center(child: Icon(Icons.error_outline)),
+        error: (e, st) => AppErrorState(
+          message: l.t('savedLoadError'),
+          retryLabel: l.t('retryAction'),
+          onRetry: () => ref.invalidate(favoritesProvider),
+        ),
         data: (favs) {
           if (favs.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Text(
-                  l.t('favoritesEmpty'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.mutedText,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            );
+            return AppEmptyState(
+                face: MoodFace.love, title: l.t('favoritesEmpty'));
           }
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
@@ -122,7 +79,7 @@ class FavoritesScreen extends ConsumerWidget {
                 onTap: () => context.push('/restaurant/${f['placeId']}'),
                 tileColor: mm.card,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(MMRadius.card),
                   side: BorderSide(color: mm.border),
                 ),
                 leading: PlaceImage(
@@ -275,75 +232,42 @@ class TasteProfileScreen extends ConsumerWidget {
       if (p?.discoveryPreferenceId != null)
         (l.t('onbDiscovery'), labelOf(kDiscoveryLevels, p!.discoveryPreferenceId)),
     ];
-    // SP10.4: kad & teks theme-aware (label kiri dulunya hampir hilang
-    // dlm mod gelap sebab warna teks default atas kad putih).
-    final mm = context.mm;
     return Scaffold(
       appBar: AppBar(title: Text(l.t('tasteProfile'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          ...rows.map((r) => Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: mm.card,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: mm.border),
-                ),
-                // ISSUE 003 (QA emulator 360dp@1.30): label dahulunya tidak
-                // dibataskan + Spacer, jadi pada skala teks besar label
-                // mengambil hampir semua lebar dan nilai dimampatkan menjadi
-                // satu aksara setiap baris. Kedua-dua sisi kini berkongsi
-                // lebar mengikut flex tetap.
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 5,
-                      child: Text(r.$1,
-                          style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: mm.onCard,
-                              fontSize: 14)),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 4,
-                      child: Text(
-                        r.$2.isEmpty ? '-' : r.$2,
-                        style: TextStyle(color: mm.onCardMuted, fontSize: 13.5),
-                        textAlign: TextAlign.right,
-                      ),
-                    ),
-                  ],
-                ),
-              )),
-          const SizedBox(height: 8),
+          // Nama dan nilai berkongsi lebar dalam MenuRow, supaya teks besar
+          // tidak memampatkan nilainya (QA ISSUE 003).
+          MenuGroup(
+            dividerIndent: 16,
+            children: [
+              for (final (label, value) in rows)
+                MenuRow(label: label, value: value.isEmpty ? '-' : value),
+            ],
+          ),
           // Taksonomi luas V4: keutamaan dipilih dari sheet carian.
-          Text(l.t('advancedPrefsTitle'),
-              style: TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w800,
-                  color: mm.onCard)),
-          const SizedBox(height: 8),
-          _TaxTile(
-              icon: Icons.mood,
-              label: l.t('advPrefMood'),
-              type: TaxonomyType.mood),
-          _TaxTile(
-              icon: Icons.spa_outlined,
-              label: l.t('advPrefDiet'),
-              type: TaxonomyType.diet),
-          _TaxTile(
-              icon: Icons.warning_amber_outlined,
-              label: l.t('advPrefAllergy'),
-              type: TaxonomyType.allergy),
-          _TaxTile(
-              icon: Icons.restaurant_menu,
-              label: l.t('advPrefCuisine'),
-              type: TaxonomyType.cuisine),
-          const SizedBox(height: 12),
+          MenuGroup(
+            label: l.t('advancedPrefsTitle'),
+            children: [
+              _TaxTile(
+                  icon: Icons.mood,
+                  label: l.t('advPrefMood'),
+                  type: TaxonomyType.mood),
+              _TaxTile(
+                  icon: Icons.spa_outlined,
+                  label: l.t('advPrefDiet'),
+                  type: TaxonomyType.diet),
+              _TaxTile(
+                  icon: Icons.warning_amber_outlined,
+                  label: l.t('advPrefAllergy'),
+                  type: TaxonomyType.allergy),
+              _TaxTile(
+                  icon: Icons.restaurant_menu,
+                  label: l.t('advPrefCuisine'),
+                  type: TaxonomyType.cuisine),
+            ],
+          ),
           ElevatedButton.icon(
             onPressed: () => context.push(RoutePaths.onboarding),
             icon: const Icon(Icons.tune, size: 20),
@@ -735,30 +659,9 @@ class _LearningState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const MmIcon(MmIconType.foodMemory,
-                size: 48, color: AppColors.primaryRed),
-            const SizedBox(height: 14),
-            Text(
-              l.t('fmLearningTitle'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              l.t('fmNotEnough'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontSize: 13.5, height: 1.4, color: AppColors.mutedText),
-            ),
-          ],
-        ),
-      ),
+    return AppEmptyState(
+      title: l.t('fmLearningTitle'),
+      message: l.t('fmNotEnough'),
     );
   }
 }

@@ -9,6 +9,7 @@ import 'post_media.dart';
 import 'saved_posts.dart';
 import 'live_identity.dart';
 import 'social_providers.dart';
+import '../../core/widgets/app_states.dart';
 
 /// /profile/activity - My Posts, My Comments, Disimpan.
 class MyActivityScreen extends ConsumerWidget {
@@ -57,10 +58,10 @@ class _SavedTab extends ConsumerWidget {
     return refs.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, st) =>
-          _Empty(icon: Icons.bookmark_border, text: l.t('savedEmpty')),
+          AppEmptyState(face: MoodFace.love, title: l.t('savedEmpty')),
       data: (list) {
         if (list.isEmpty) {
-          return _Empty(icon: Icons.bookmark_border, text: l.t('savedEmpty'));
+          return AppEmptyState(face: MoodFace.love, title: l.t('savedEmpty'));
         }
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
@@ -192,7 +193,7 @@ class _MyPostsTab extends ConsumerWidget {
       error: (e, st) => Center(child: Text('😕 $e')),
       data: (list) {
         if (list.isEmpty) {
-          return _Empty(icon: Icons.article_outlined, text: l.t('feedEmpty'));
+          return AppEmptyState(face: MoodFace.chat, title: l.t('feedEmpty'));
         }
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
@@ -367,9 +368,9 @@ class _MyCommentsTab extends ConsumerWidget {
       error: (e, st) => Center(child: Text('😕 $e')),
       data: (list) {
         if (list.isEmpty) {
-          return const _Empty(
-              icon: Icons.mode_comment_outlined,
-              text: 'Belum ada komen. Sertai perbualan di Feed!');
+          return const AppEmptyState(
+              face: MoodFace.chat,
+              title: 'Belum ada komen. Sertai perbualan di Feed!');
         }
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
@@ -511,32 +512,4 @@ Future<bool> _confirmDelete(BuildContext context) async {
     ),
   );
   return ok ?? false;
-}
-
-class _Empty extends StatelessWidget {
-  const _Empty({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 54, color: context.mm.iconMuted),
-            const SizedBox(height: 14),
-            Text(text,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    color: context.mm.onCardMuted,
-                    fontWeight: FontWeight.w600)),
-          ],
-        ),
-      ),
-    );
-  }
 }

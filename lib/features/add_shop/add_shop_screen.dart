@@ -212,7 +212,7 @@ class _AddShopScreenState extends ConsumerState<AddShopScreen> {
     };
     return [
       Text(l.t('addShopIntro')),
-      const SizedBox(height: 16),
+      const SizedBox(height: 20),
       Text(l.t('addShopWhere'), style: heading),
       const SizedBox(height: 8),
       ShopPinMap(
@@ -221,7 +221,7 @@ class _AddShopScreenState extends ConsumerState<AddShopScreen> {
         start: _round == 0 ? widget.start : null,
         onChanged: (pin) => setState(() => _pin = pin),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 24),
       Text(l.t('addShopWhat'), style: heading),
       const SizedBox(height: 8),
       TextField(
@@ -233,13 +233,12 @@ class _AddShopScreenState extends ConsumerState<AddShopScreen> {
         decoration: InputDecoration(
           labelText: l.t('addShopName'),
           counterText: '',
-          border: const OutlineInputBorder(),
         ),
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: 12),
       Text(l.t('addShopKind'), style: theme.textTheme.titleSmall),
-      const SizedBox(height: 4),
+      const SizedBox(height: 8),
       Wrap(
         spacing: 8,
         children: [
@@ -252,7 +251,7 @@ class _AddShopScreenState extends ConsumerState<AddShopScreen> {
             ),
         ],
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 24),
       Text(l.t('addShopMore'), style: heading),
       const SizedBox(height: 8),
       TextField(
@@ -265,7 +264,6 @@ class _AddShopScreenState extends ConsumerState<AddShopScreen> {
           labelText: l.t('addShopAddress'),
           hintText: l.t('addShopAddressHint'),
           counterText: '',
-          border: const OutlineInputBorder(),
         ),
       ),
       if (_days case final days?) ...[
@@ -277,6 +275,8 @@ class _AddShopScreenState extends ConsumerState<AddShopScreen> {
         alignment: AlignmentDirectional.centerStart,
         child: TextButton.icon(
           key: const Key('add-shop-hours'),
+          style: TextButton.styleFrom(
+              padding: const EdgeInsetsDirectional.only(end: 12)),
           onPressed: _busy ? null : () => unawaited(_pickHours()),
           icon: Icon(_days == null ? Icons.schedule : Icons.edit_outlined),
           label: Text(l.t(_days == null ? 'hoursAdd' : 'hoursFix')),

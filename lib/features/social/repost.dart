@@ -7,6 +7,7 @@ import '../../app/localization/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/icon_text.dart';
 import '../../core/widgets/makan_avatar.dart';
 import 'checkin_utils.dart';
 import 'live_identity.dart';
@@ -346,8 +347,9 @@ class EmbeddedOriginalCard extends ConsumerWidget {
             ),
             if (isCheckin && placeName != null && placeName.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text(
-                '📍 $placeName',
+              IconText(
+                Icons.place,
+                placeName,
                 style: const TextStyle(
                     color: AppColors.warmYellow,
                     fontSize: 12.5,
@@ -380,8 +382,9 @@ class EmbeddedOriginalCard extends ConsumerWidget {
             // sarang kad (elak letupan rekursi).
             if (isQuote) ...[
               const SizedBox(height: 6),
-              Text(
-                '💬 ${l.t('quotePostLabel')}',
+              IconText(
+                Icons.format_quote,
+                l.t('quotePostLabel'),
                 style: TextStyle(
                     color: AppColors.threadsMuted,
                     fontSize: 12,

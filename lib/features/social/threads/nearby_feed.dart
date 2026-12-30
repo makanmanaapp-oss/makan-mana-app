@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/app_localizations.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_states.dart';
 import '../../explore/own_data/own_data_map_controller.dart';
 import '../../explore/own_data/own_data_map_providers.dart';
 import '../food_profile.dart';
@@ -92,7 +93,7 @@ class _NearbyFeedState extends ConsumerState<NearbyFeed>
       return feed.isLoading
           ? const Center(child: CircularProgressIndicator())
           : FeedMessage(
-              emoji: '😕',
+              face: MoodFace.lost,
               text: l.t('feedUnavailable'),
               button: l.t('retryAction'),
               onTap: () => ref.invalidate(publicFeedProvider),
@@ -115,7 +116,6 @@ class _NearbyFeedState extends ConsumerState<NearbyFeed>
       return _asking
           ? const Center(child: CircularProgressIndicator())
           : FeedMessage(
-              emoji: '📍',
               text: l.t(
                   _notFound ? 'threadsNearbyNoLocation' : 'threadsNearbyAsk'),
               note: l.t('threadsNearbyWhy'),
@@ -166,13 +166,12 @@ class _NearbyFeedState extends ConsumerState<NearbyFeed>
       child: shown.isEmpty
           ? places.failed
               ? FeedMessage(
-                  emoji: '😕',
+                  face: MoodFace.lost,
                   text: l.t('threadsNearbyFailed'),
                   button: l.t('retryAction'),
                   onTap: _locate(aboutShops),
                 )
               : FeedMessage(
-                  emoji: '📍',
                   text: measured
                       ? l
                           .t('threadsNearbyEmpty')

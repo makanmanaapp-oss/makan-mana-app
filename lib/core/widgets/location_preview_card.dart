@@ -42,13 +42,16 @@ class LocationPreviewCard extends ConsumerWidget {
           Container(
             height: 96,
             width: double.infinity,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [AppColors.softYellow, Color(0xFFFFF1C9)],
+                colors: context.isDarkMode
+                    ? const [Color(0xFF2A2517), Color(0xFF1E2229)]
+                    : const [AppColors.softYellow, Color(0xFFFFF1C9)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(17)),
             ),
             child: Stack(
               children: [
@@ -60,13 +63,11 @@ class LocationPreviewCard extends ConsumerWidget {
                       const Icon(Icons.place_outlined,
                           size: 16, color: AppColors.primaryRed),
                       const SizedBox(width: 4),
-                      // Label ini duduk ATAS jalur kuning pucat → teks
-                      // WAJIB kekal gelap dalam KEDUA-DUA mod.
                       Text(l.t('locationLabel'),
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.darkText)),
+                              color: context.mm.onCard)),
                     ],
                   ),
                 ),

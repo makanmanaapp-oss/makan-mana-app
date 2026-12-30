@@ -9,6 +9,7 @@ import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/menu_group.dart';
 import '../paywall/coupon_status.dart';
 import '../saved_places/saved_places_providers.dart' show ownMyShopsProvider;
 import '../social/social_providers.dart' show myUserDocProvider;
@@ -27,233 +28,183 @@ class SettingsScreen extends ConsumerWidget {
     final user = ref.watch(authRepositoryProvider).currentUser;
     final plan = ref.watch(userPlanProvider).valueOrNull ?? 'free';
 
-    ShapeBorder tileShape() => RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: context.tBorder),
-        );
-
-    Widget sectionLabel(String text) => Padding(
-          padding: const EdgeInsets.only(bottom: 8, top: 18),
-          child: Text(
-            text,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w800,
-              color: context.tMuted,
-            ),
-          ),
-        );
+    // 10.1B-PHONE-CLOSE: akaun telefon tiada email — papar nombor; provider
+    // dipapar ikut providerData SEBENAR.
+    final account = (user?.email?.isNotEmpty ?? false)
+        ? user!.email!
+        : (user?.phoneNumber?.isNotEmpty ?? false)
+            ? user!.phoneNumber!
+            : l.t('devMode');
+    final provider = switch (
+        user?.providerData.map((p) => p.providerId).toList() ??
+            const <String>[]) {
+      final p when p.contains('google.com') => 'Google',
+      final p when p.contains('phone') => l.t('phoneNumberHint'),
+      _ => l.t('providerEmailPassword'),
+    };
+    final trial = couponTrialInfo(ref.watch(myUserDocProvider).valueOrNull);
 
     return Scaffold(
       appBar: AppBar(title: Text(l.t('settingsLabel'))),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          // ---------- Akaun ----------
-          sectionLabel(l.t('accountSection')),
-          ListTile(
-            tileColor: context.tCard,
-            shape: tileShape(),
-            leading: const Icon(Icons.person_outline,
-                color: AppColors.primaryRed),
-            // 10.1B-PHONE-CLOSE: akaun telefon tiada email — papar
-            // nombor; provider dipapar ikut providerData SEBENAR.
-            title: Text(
-                (user?.email?.isNotEmpty ?? false)
-                    ? user!.email!
-                    : (user?.phoneNumber?.isNotEmpty ?? false)
-                        ? user!.phoneNumber!
-                        : l.t('devMode'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis),
-            subtitle: Text(
-              switch (user?.providerData
-                      .map((p) => p.providerId)
-                      .toList() ??
-                  const <String>[]) {
-                final p when p.contains('google.com') => 'Google',
-                final p when p.contains('phone') =>
-                  l.t('phoneNumberHint'),
-                _ => l.t('providerEmailPassword'),
-              },
-              style: const TextStyle(fontSize: 12),
-            ),
+          MenuGroup(
+            label: l.t('accountSection'),
+            children: [
+              MenuRow(
+                icon: Icons.person_outline,
+                label: account,
+                subtitle: provider,
+              ),
+            ],
           ),
-
-          // ---------- Penampilan ----------
-          sectionLabel(l.t('appearanceLabel')),
-          Container(
-            decoration: BoxDecoration(
-              color: context.tCard,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: context.tBorder),
-            ),
-            // ListTile melukis percikan dakwatnya pada Material TERDEKAT.
-            // Tanpa Material di dalam Container berwarna ini, percikan
-            // dilukis DI BAWAH latar dan tidak kelihatan - Flutter
-            // menegaskannya dalam debug. ClipRRect mengekalkan bucu bulat.
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Material(
-                type: MaterialType.transparency,
-                child: Column(
-                  children: [
-                    for (final (mode, prefValue, key, icon) in [
-                      (ThemeMode.system, 'system', 'appearanceSystem',
-                          Icons.brightness_auto_outlined),
-                      (ThemeMode.light, 'light', 'appearanceLight',
-                          Icons.light_mode_outlined),
-                      (ThemeMode.dark, 'dark', 'appearanceDark',
-                          Icons.dark_mode_outlined),
-                    ])
-                      ListTile(
-                        onTap: () => ref
-                            .read(appearanceProvider.notifier)
-                            .setAppearance(prefValue),
-                        leading: Icon(icon, size: 20, color: context.tMuted),
-                        title: Text(l.t(key),
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w600)),
-                        trailing: themeMode == mode
-                            ? const Icon(Icons.check_circle,
-                                color: AppColors.primaryRed, size: 22)
-                            : Icon(Icons.circle_outlined,
-                                color: context.tBorder, size: 22),
-                      ),
-                  ],
+          MenuGroup(
+            label: l.t('appearanceLabel'),
+            children: [
+              for (final (mode, prefValue, key, icon) in [
+                (
+                  ThemeMode.system,
+                  'system',
+                  'appearanceSystem',
+                  Icons.brightness_auto_outlined
                 ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          ListTile(
-            tileColor: context.tCard,
-            shape: tileShape(),
-            leading: const Icon(Icons.palette_outlined,
-                color: AppColors.primaryRed),
-            title: Text(l.t('appStyle')),
-            trailing: const Icon(Icons.chevron_right, size: 20),
-            onTap: () => context.push(RoutePaths.themePicker),
-          ),
-
-          // ---------- Bahasa & Pelan ----------
-          sectionLabel(l.t('languageLabel')),
-          ListTile(
-            tileColor: context.tCard,
-            shape: tileShape(),
-            leading: Icon(Icons.language, color: context.mm.iconMuted),
-            title: Text(l.t('languageLabel')),
-            trailing: Text(
-              language.toUpperCase(),
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                color: AppColors.primaryRed,
-              ),
-            ),
-            onTap: () => context.push(RoutePaths.language),
-          ),
-          sectionLabel(l.t('planLabel')),
-          Builder(builder: (context) {
-            final trial =
-                couponTrialInfo(ref.watch(myUserDocProvider).valueOrNull);
-            final planTitle = trial.isActive
-                ? l.t('planProTrial')
-                : l.t(switch (plan) {
-                    'plus' => 'planPlus',
-                    'pro' => 'planPro',
-                    _ => 'planFree',
-                  });
-            return ListTile(
-              tileColor: context.tCard,
-              shape: tileShape(),
-              leading: const Icon(Icons.card_membership,
-                  color: AppColors.primaryRed),
-              title: Text(planTitle),
-              subtitle: trial.isActive && trial.expiresAt != null
-                  ? Text(
-                      '${l.t('couponActiveUntil')} '
-                      '${formatTrialDate(trial.expiresAt!)}',
-                      style: const TextStyle(fontSize: 12),
-                    )
-                  : null,
-              trailing: Text(
-                l.t('upgradeAction'),
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primaryRed,
+                (
+                  ThemeMode.light,
+                  'light',
+                  'appearanceLight',
+                  Icons.light_mode_outlined
                 ),
-              ),
-              onTap: () => context.push(RoutePaths.paywall),
-            );
-          }),
-          const SizedBox(height: 8),
-          // PROMPT 12: masukkan kod kupon → Pro Trial.
-          ListTile(
-            tileColor: context.tCard,
-            shape: tileShape(),
-            leading: const Icon(Icons.confirmation_number_outlined,
-                color: AppColors.primaryRed),
-            title: Text(l.t('couponEntrySettings')),
-            trailing: const Icon(Icons.chevron_right, size: 20),
-            onTap: firebaseReady ? () => context.push('/coupon') : null,
+                (
+                  ThemeMode.dark,
+                  'dark',
+                  'appearanceDark',
+                  Icons.dark_mode_outlined
+                ),
+              ])
+                Semantics(
+                  selected: themeMode == mode,
+                  child: MenuRow(
+                    icon: icon,
+                    label: l.t(key),
+                    onTap: () => ref
+                        .read(appearanceProvider.notifier)
+                        .setAppearance(prefValue),
+                    trailing: Icon(
+                      themeMode == mode
+                          ? Icons.check_circle
+                          : Icons.circle_outlined,
+                      color: themeMode == mode
+                          ? AppColors.primaryRed
+                          : context.mm.onCardFaint,
+                      size: 22,
+                    ),
+                  ),
+                ),
+            ],
           ),
-
+          MenuGroup(
+            label: l.t('settingsPreferences'),
+            children: [
+              MenuRow(
+                icon: Icons.palette_outlined,
+                label: l.t('spinThemeTitle'),
+                onTap: () => context.push(RoutePaths.themePicker),
+              ),
+              MenuRow(
+                icon: Icons.language,
+                label: l.t('languageLabel'),
+                value: switch (language) {
+                  'en' => 'English',
+                  'zh' => '中文',
+                  'ta' => 'தமிழ்',
+                  _ => 'Bahasa Melayu',
+                },
+                onTap: () => context.push(RoutePaths.language),
+              ),
+              MenuRow(
+                icon: Icons.notifications_outlined,
+                label: l.t('notifSettingsTitle'),
+                onTap: () => context.push(RoutePaths.notificationSettings),
+              ),
+            ],
+          ),
+          MenuGroup(
+            label: l.t('planLabel'),
+            children: [
+              MenuRow(
+                icon: Icons.card_membership,
+                label: trial.isActive
+                    ? l.t('planProTrial')
+                    : l.t(switch (plan) {
+                        'plus' => 'planPlus',
+                        'pro' => 'planPro',
+                        _ => 'planFree',
+                      }),
+                subtitle: trial.isActive && trial.expiresAt != null
+                    ? '${l.t('couponActiveUntil')} '
+                        '${formatTrialDate(trial.expiresAt!)}'
+                    : null,
+                value: l.t('upgradeAction'),
+                valueColor: AppColors.primaryRed,
+                onTap: () => context.push(RoutePaths.paywall),
+              ),
+              // PROMPT 12: masukkan kod kupon → Pro Trial.
+              MenuRow(
+                icon: Icons.confirmation_number_outlined,
+                label: l.t('couponEntrySettings'),
+                enabled: firebaseReady,
+                onTap: () => context.push('/coupon'),
+              ),
+            ],
+          ),
           // ---------- PROMPT 11: Perundangan & Sokongan ----------
-          sectionLabel(l.t('legalSection')),
-          for (final (labelKey, icon, route) in [
-            ('privacyLabel', Icons.privacy_tip_outlined, '/privacy'),
-            ('termsLabel', Icons.description_outlined, '/terms'),
-            ('guidelinesLabel', Icons.groups_outlined, '/guidelines'),
-            ('supportLabel', Icons.support_agent_outlined, '/support'),
-          ]) ...[
-            ListTile(
-              tileColor: context.tCard,
-              shape: tileShape(),
-              leading: Icon(icon, color: AppColors.primaryRed),
-              title: Text(l.t(labelKey)),
-              trailing: const Icon(Icons.chevron_right, size: 20),
-              onTap: () => context.push(route),
-            ),
-            const SizedBox(height: 8),
-          ],
-          // Padam Akaun — hantar permintaan (deletion_requests).
-          ListTile(
-            tileColor: context.tCard,
-            shape: tileShape(),
-            leading: const Icon(Icons.delete_outline,
-                color: AppColors.primaryRed),
-            title: Text(l.t('deleteAccountLabel')),
-            trailing: const Icon(Icons.chevron_right, size: 20),
-            onTap: firebaseReady && user != null
-                ? () => _requestDeletion(context, ref, user.uid)
-                : null,
+          MenuGroup(
+            label: l.t('legalSection'),
+            children: [
+              for (final (labelKey, icon, route) in [
+                ('privacyLabel', Icons.privacy_tip_outlined, '/privacy'),
+                ('termsLabel', Icons.description_outlined, '/terms'),
+                ('guidelinesLabel', Icons.groups_outlined, '/guidelines'),
+                ('supportLabel', Icons.support_agent_outlined, '/support'),
+              ])
+                MenuRow(
+                  icon: icon,
+                  label: l.t(labelKey),
+                  onTap: () => context.push(route),
+                ),
+              // Padam Akaun — hantar permintaan (deletion_requests).
+              MenuRow(
+                icon: Icons.delete_outline,
+                label: l.t('deleteAccountLabel'),
+                enabled: firebaseReady && user != null,
+                onTap: () => _requestDeletion(context, ref, user!.uid),
+              ),
+            ],
           ),
-
-          const SizedBox(height: 18),
           // Baris diagnostik Firebase ialah alat DALAMAN: pengguna akhir tidak
           // boleh bertindak atasnya, dan keadaan 'DEV' ialah perkataan debug
           // pada permukaan pengeluaran. Kekalkan untuk binaan QA sahaja.
-          if (kDebugMode) ...[
-            ListTile(
-              tileColor: context.tCard,
-              shape: tileShape(),
-              leading: Icon(Icons.cloud_outlined, color: context.mm.iconMuted),
-              title: const Text('Firebase'),
-              trailing: Text(
-                firebaseReady ? 'OK' : 'DEV',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: firebaseReady
+          if (kDebugMode)
+            MenuGroup(
+              children: [
+                MenuRow(
+                  icon: Icons.cloud_outlined,
+                  label: 'Firebase',
+                  value: firebaseReady ? 'OK' : 'DEV',
+                  valueColor: firebaseReady
                       ? AppColors.openGreen
                       : AppColors.warningOrange,
                 ),
-              ),
+              ],
             ),
-            const SizedBox(height: 10),
-          ],
-          const ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text(kAppVersionLabel),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              kAppVersionLabel,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: context.mm.onCardMuted),
+            ),
           ),
         ],
       ),

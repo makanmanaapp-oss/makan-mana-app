@@ -10,6 +10,7 @@ import '../../core/own_data/own_data_place.dart';
 import '../../core/providers.dart';
 import '../../core/saved_places/link_platform.dart';
 import '../../core/saved_places/saved_places.dart';
+import '../../core/widgets/app_states.dart';
 import '../explore/own_data/own_data_map_providers.dart';
 import '../explore/own_data/own_data_map_view.dart';
 import '../explore/own_data/own_place_card.dart';
@@ -116,22 +117,14 @@ class _Message extends StatelessWidget {
   final String text;
   final VoidCallback? retry;
   @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(text, textAlign: TextAlign.center),
-              if (retry != null)
-                TextButton(
-                  onPressed: retry,
-                  child: Text(AppLocalizations.of(context).t('retryAction')),
-                ),
-            ],
+  Widget build(BuildContext context) => switch (retry) {
+        final retry? => AppErrorState(
+            message: text,
+            retryLabel: AppLocalizations.of(context).t('retryAction'),
+            onRetry: retry,
           ),
-        ),
-      );
+        null => AppEmptyState(face: MoodFace.love, title: text),
+      };
 }
 
 class _OutletsTab extends ConsumerStatefulWidget {

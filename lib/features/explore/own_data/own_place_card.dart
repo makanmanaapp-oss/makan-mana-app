@@ -135,17 +135,22 @@ class OwnPlaceCard extends StatelessWidget {
                     if (place.address != null && !compact)
                       Text(
                         place.address!,
-                        maxLines: 2,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall,
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: context.mm.onCardMuted),
                       ),
                     if (note != null) note!,
                     if (!place.reviewed)
-                      Text(
-                        l.t('ownMapUnverified'),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                          fontStyle: FontStyle.italic,
+                      // Satu perkataan panjang dalam bahasa Tamil: mengecil
+                      // sedikit pada telefon kecil, tidak patah di tengah.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          l.t('ownMapUnverified'),
+                          style: theme.textTheme.bodySmall
+                              ?.copyWith(color: context.mm.onCardMuted),
                         ),
                       ),
                     if (place.businessStatus == 'temporarily_closed')
@@ -157,6 +162,7 @@ class OwnPlaceCard extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               IconButton.filled(
                 key: ValueKey('own-place-go-${place.canonicalId}'),
                 tooltip: l.t('navigateGo'),

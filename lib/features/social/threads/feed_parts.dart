@@ -3,13 +3,15 @@ import 'package:flutter/material.dart';
 import '../../../app/localization/app_localizations.dart';
 import '../../../core/constants/app_colors.dart';
 import 'thread_pages.dart';
+import '../../../core/widgets/app_states.dart';
+import '../../../core/widgets/food_avatar.dart';
 
 /// Keadaan kosong atau gagal bagi satu senarai. Masih boleh ditarik untuk
 /// dikemas kini.
 class FeedMessage extends StatelessWidget {
   const FeedMessage({
     super.key,
-    required this.emoji,
+    this.face = MoodFace.chat,
     required this.text,
     this.note,
     this.button,
@@ -18,7 +20,8 @@ class FeedMessage extends StatelessWidget {
     this.onSecond,
   });
 
-  final String emoji, text;
+  final FoodAvatarSpec face;
+  final String text;
   final String? note, button, second;
   final VoidCallback? onTap, onSecond;
 
@@ -27,17 +30,18 @@ class FeedMessage extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(32, 72, 32, 120),
         children: [
-          Text(emoji,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 48)),
-          const SizedBox(height: 14),
+          Center(
+            child: ExcludeSemantics(child: FoodAvatar(spec: face, radius: 46)),
+          ),
+          const SizedBox(height: 18),
           Text(
             text,
             textAlign: TextAlign.center,
             style: TextStyle(
-                color: AppColors.threadsMuted,
-                fontSize: 14.5,
-                fontWeight: FontWeight.w600),
+                color: AppColors.threadsText,
+                fontSize: 16,
+                height: 1.4,
+                fontWeight: FontWeight.w700),
           ),
           if (note != null) ...[
             const SizedBox(height: 8),
@@ -45,12 +49,12 @@ class FeedMessage extends StatelessWidget {
               note!,
               textAlign: TextAlign.center,
               style: TextStyle(
-                  color: AppColors.threadsMuted, fontSize: 13, height: 1.4),
+                  color: AppColors.threadsMuted, fontSize: 14, height: 1.45),
             ),
           ],
           if (button != null) ...[
-            const SizedBox(height: 8),
-            Center(child: TextButton(onPressed: onTap, child: Text(button!))),
+            const SizedBox(height: 18),
+            Center(child: FilledButton(onPressed: onTap, child: Text(button!))),
           ],
           if (second != null)
             Center(

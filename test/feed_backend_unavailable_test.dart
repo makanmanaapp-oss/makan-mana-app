@@ -181,8 +181,13 @@ void main() {
 
       final l = AppLocalizations.of(
           tester.element(find.byType(FeedScreen)));
-      expect(find.widgetWithText(TextButton, l.t('retryAction')), findsOneWidget,
+      final retry = find.ancestor(
+          of: find.text(l.t('retryAction')),
+          matching: find.byWidgetPredicate(
+              (w) => w is ButtonStyleButton && w.enabled));
+      expect(retry, findsOneWidget,
           reason: 'an error state without a retry leaves the user stuck');
+      expect(retry.hitTestable(), findsOneWidget);
     });
 
     testWidgets('a feed that is genuinely empty still shows the empty copy',

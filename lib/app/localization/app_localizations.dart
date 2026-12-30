@@ -18,6 +18,7 @@ import 'sport_strings_ta.dart';
 import 'sport_strings_zh.dart';
 import 'fun_strings.dart';
 import 'threads_strings.dart';
+import 'ui_strings.dart';
 
 /// Localization ringkas berasaskan map untuk ms / en / zh / ta.
 /// Guna: AppLocalizations.of(context).t('kunci')
@@ -153,6 +154,7 @@ class AppLocalizations {
       ...CommunityStrings.ms,
       ...ThreadsStrings.ms,
       ...FunStrings.ms,
+      ...UiStrings.ms,
       ...kPlaceCardStringsMs,
       ...kCorrectionStringsMs,
       ...kRestaurantDetailStringsMs,
@@ -189,7 +191,7 @@ class AppLocalizations {
       'advPrefMood': 'Mood makan',
       'advPrefDiet': 'Diet & pemakanan',
       'advPrefAllergy': 'Alahan & sensitiviti',
-      'advPrefCuisine': 'Cuisine kegemaran',
+      'advPrefCuisine': 'Masakan kegemaran',
       // V4 Tong-Tong Bill
       'ttBillNew': 'Bil Baru',
       'ttListIntro':
@@ -473,7 +475,7 @@ class AppLocalizations {
       'couponEntryPaywall': 'Ada kod kupon?',
       'planProTrial': 'Pro Trial',
       'accountSection': 'Akaun',
-      'providerEmailPassword': 'Email & password',
+      'providerEmailPassword': 'Emel & kata laluan',
       'appearanceLabel': 'Penampilan',
       'appearanceSystem': 'Ikut sistem',
       'appearanceLight': 'Cerah',
@@ -553,7 +555,7 @@ class AppLocalizations {
       'pmSubtitle': 'Pusat kawalan selera makan anda',
       'pmDietAllergy': 'Diet & Alahan',
       'pmBudgetRadius': 'Bajet & Radius',
-      'pmFavCuisine': 'Cuisine Kegemaran',
+      'pmFavCuisine': 'Masakan Kegemaran',
       'pmSpice': 'Tahap Pedas',
       'pmMealTime': 'Waktu Makan Biasa',
       'pmDefaultRadius': 'Radius carian lalai',
@@ -570,7 +572,7 @@ class AppLocalizations {
       'walletBudgetSample':
           'Budget Coach: Minuman manis 18% dari belanja minggu ini. '
               'Baki bajet RM58 — sasarkan makan bawah RM14 untuk 4 hidangan seterusnya.',
-      'walletRemaining': 'Baki budget',
+      'walletRemaining': 'Baki bajet',
       'walletToday': 'Hari ini',
       'walletWeek': 'Minggu',
       'walletMonth': 'Bulan',
@@ -882,7 +884,7 @@ class AppLocalizations {
       'foodMemory': 'Memori Makanan',
       'dietBudget': 'Diet & Bajet',
       'languageLabel': 'Bahasa',
-      'appStyle': 'App Style',
+      'appStyle': 'Gaya spin',
       'planLabel': 'Pelan',
       'privacyLabel': 'Privasi',
       'helpLabel': 'Bantuan',
@@ -1586,6 +1588,7 @@ class AppLocalizations {
       ...CommunityStrings.en,
       ...ThreadsStrings.en,
       ...FunStrings.en,
+      ...UiStrings.en,
       ...kPlaceCardStringsEn,
       ...kCorrectionStringsEn,
       ...kRestaurantDetailStringsEn,
@@ -2296,7 +2299,7 @@ class AppLocalizations {
       'foodMemory': 'Food Memory',
       'dietBudget': 'Diet & Budget',
       'languageLabel': 'Language',
-      'appStyle': 'App Style',
+      'appStyle': 'Spin style',
       'planLabel': 'Plan',
       'privacyLabel': 'Privacy',
       'helpLabel': 'Help',
@@ -2983,6 +2986,7 @@ class AppLocalizations {
       ...CommunityStrings.zh,
       ...ThreadsStrings.zh,
       ...FunStrings.zh,
+      ...UiStrings.zh,
       ...kPlaceCardStringsZh,
       ...kCorrectionStringsZh,
       ...kRestaurantDetailStringsZh,
@@ -3660,7 +3664,7 @@ class AppLocalizations {
       'foodMemory': '美食记忆',
       'dietBudget': '饮食与预算',
       'languageLabel': '语言',
-      'appStyle': '应用风格',
+      'appStyle': '转盘样式',
       'planLabel': '套餐',
       'privacyLabel': '隐私',
       'helpLabel': '帮助',
@@ -4307,6 +4311,7 @@ class AppLocalizations {
       ...CommunityStrings.ta,
       ...ThreadsStrings.ta,
       ...FunStrings.ta,
+      ...UiStrings.ta,
       ...kPlaceCardStringsTa,
       ...kCorrectionStringsTa,
       ...kRestaurantDetailStringsTa,
@@ -5033,7 +5038,7 @@ class AppLocalizations {
       'foodMemory': 'உணவு நினைவகம்',
       'dietBudget': 'உணவு & பட்ஜெட்',
       'languageLabel': 'மொழி',
-      'appStyle': 'App Style',
+      'appStyle': 'ஸ்பின் பாணி',
       'planLabel': 'திட்டம்',
       'privacyLabel': 'தனியுரிமை',
       'helpLabel': 'உதவி',

@@ -12,6 +12,8 @@ import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
+import '../../core/widgets/app_states.dart';
+import '../../core/widgets/icon_text.dart';
 import '../dm/dm_service.dart';
 import '../groups/group_activity.dart';
 import '../groups/group_providers.dart';
@@ -377,7 +379,7 @@ class _FeedListState extends ConsumerState<_FeedList>
         // FEED MAKAN: bacaan yang GAGAL dilaporkan sebagai kegagalan FEED
         // dengan jalan keluar (Cuba Lagi).
         error: (e, _) => FeedMessage(
-          emoji: '😕',
+          face: MoodFace.lost,
           text: l.t(isDenied(e) && ref.read(currentUidProvider).isEmpty
               ? 'threadsSignIn'
               : 'feedUnavailable'),
@@ -453,7 +455,12 @@ class _FeedListState extends ConsumerState<_FeedList>
           child: NotificationListener<ScrollNotification>(
             onNotification: _onScroll,
             child: ids.isEmpty
-                ? FeedMessage(emoji: _emptyEmoji(), text: _emptyText(l))
+                ? FeedMessage(
+                    face: _source == _FeedSource.following
+                        ? MoodFace.party
+                        : MoodFace.chat,
+                    text: _emptyText(l),
+                  )
                 // FIX 2 (Part 3): senarai MALAS — ListView.builder membina
                 // hanya kad KELIHATAN. Kunci stabil ValueKey(p.id) mengekalkan
                 // identiti kad apabila senarai berubah.
@@ -511,12 +518,6 @@ class _FeedListState extends ConsumerState<_FeedList>
       _source == _FeedSource.following
           ? olderFollowingPostsProvider
           : olderPublicPostsProvider;
-
-  String _emptyEmoji() => switch (_source) {
-        _FeedSource.following => '👥',
-        _FeedSource.trending => '🔥',
-        _FeedSource.forYou => '🍽️',
-      };
 
   String _emptyText(AppLocalizations l) => switch (_source) {
         _FeedSource.following => l.t('followingEmpty'),
@@ -889,33 +890,8 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
     );
   }
 
-  Widget _emptyState(String title, String? body) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text('👥', style: TextStyle(fontSize: 56)),
-              const SizedBox(height: 16),
-              Text(title,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: AppColors.threadsText,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700)),
-              if (body != null) ...[
-                const SizedBox(height: 8),
-                Text(body,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        color: AppColors.threadsMuted,
-                        fontSize: 13,
-                        height: 1.4)),
-              ],
-            ],
-          ),
-        ),
-      );
+  Widget _emptyState(String title, String? body) =>
+      AppEmptyState(face: MoodFace.party, title: title, message: body);
 
   Widget _sectionLabel(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 8, top: 4),
@@ -1055,13 +1031,10 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
             ] else if (stats != null &&
                 stats.latestActivityText.isNotEmpty) ...[
               const SizedBox(height: 2),
-              Text('💬 ${stats.latestActivityText}',
+              IconText(Icons.chat_bubble_outline, stats.latestActivityText,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      color: AppColors.threadsMuted,
-                      fontSize: 11.5,
-                      fontStyle: FontStyle.italic)),
+                  style:
+                      TextStyle(color: AppColors.threadsMuted, fontSize: 12)),
             ],
           ],
         ),

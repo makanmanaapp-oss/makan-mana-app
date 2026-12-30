@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
+import '../../core/widgets/app_states.dart';
 import 'correction_models.dart';
 import 'correction_repository.dart';
 
@@ -64,20 +65,11 @@ class _SubmissionHistoryScreenState extends State<SubmissionHistoryScreen> {
 
   Widget _body(AppLocalizations t, MMColors mm) {
     if (_failed) {
-      return _centered(
+      return AppErrorState(
         key: const Key('history-error'),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(t.t('reportError'),
-                style: TextStyle(color: mm.onCard, fontSize: 15)),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: _load,
-              child: Text(t.t('reportRetry')),
-            ),
-          ],
-        ),
+        message: t.t('reportError'),
+        retryLabel: t.t('reportRetry'),
+        onRetry: _load,
       );
     }
     final items = _items;
@@ -91,11 +83,9 @@ class _SubmissionHistoryScreenState extends State<SubmissionHistoryScreen> {
       );
     }
     if (items.isEmpty) {
-      return _centered(
+      return AppEmptyState(
         key: const Key('history-empty'),
-        child: Text(t.t('reportHistoryEmpty'),
-            textAlign: TextAlign.center,
-            style: TextStyle(color: mm.onCardMuted, fontSize: 14)),
+        title: t.t('reportHistoryEmpty'),
       );
     }
     return ListView.builder(
@@ -119,7 +109,7 @@ class _SubmissionHistoryScreenState extends State<SubmissionHistoryScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: mm.card,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(MMRadius.card),
         border: Border.all(color: mm.border),
       ),
       child: Column(

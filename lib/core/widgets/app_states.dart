@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme.dart';
 import '../constants/app_colors.dart';
+import 'food_avatar.dart';
 import 'mm_icons.dart';
 
 /// Widget keadaan boleh guna semula (Prompt 13): loading/empty/error/locked.
@@ -23,10 +25,100 @@ class AppLoadingState extends StatelessWidget {
             Text(
               message!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.mutedText, fontSize: 13),
+              style: TextStyle(color: context.mm.onCardMuted, fontSize: 13),
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Watak yang menemani skrin kosong atau gagal, satu bagi setiap suasana.
+class MoodFace {
+  const MoodFace._();
+
+  /// Belum ada apa-apa di sini.
+  static const empty = FoodAvatarSpec(
+      food: AvatarFood.aisKacang, mouth: AvatarMouth.senyum, backdrop: 7);
+
+  /// Tiada mesej, siaran atau orang lagi.
+  static const chat = FoodAvatarSpec(
+      food: AvatarFood.tehTarik, mouth: AvatarMouth.senyum, backdrop: 0);
+
+  /// Belum ada yang digemari atau disimpan.
+  static const love = FoodAvatarSpec(
+      food: AvatarFood.ondeOnde, eyes: AvatarEyes.cinta, backdrop: 2);
+
+  /// Berkumpulan: grup dan bil bersama.
+  static const party = FoodAvatarSpec(
+      food: AvatarFood.nasiLemak,
+      eyes: AvatarEyes.ceria,
+      mouth: AvatarMouth.ketawa,
+      backdrop: 5);
+
+  /// Gagal dimuat, atau halaman yang sudah tiada.
+  static const lost = FoodAvatarSpec(
+      food: AvatarFood.rotiCanai,
+      eyes: AvatarEyes.mengantuk,
+      mouth: AvatarMouth.kagum);
+}
+
+/// Susun atur bersama untuk skrin kosong, gagal dan terkunci.
+class _StateLayout extends StatelessWidget {
+  const _StateLayout({
+    required this.face,
+    required this.title,
+    this.message,
+    this.action,
+    this.compact = false,
+    this.padding,
+  });
+
+  final FoodAvatarSpec face;
+  final String title;
+  final String? message;
+  final Widget? action;
+  final bool compact;
+  final EdgeInsets? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final mm = context.mm;
+    return Center(
+      child: SingleChildScrollView(
+        padding: padding ??
+            EdgeInsets.symmetric(horizontal: 32, vertical: compact ? 16 : 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ExcludeSemantics(
+                child: FoodAvatar(spec: face, radius: compact ? 34 : 46)),
+            SizedBox(height: compact ? 12 : 18),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: compact ? 15 : 16,
+                  height: 1.4,
+                  fontWeight: FontWeight.w700,
+                  color: mm.onCard),
+            ),
+            if (message case final message?) ...[
+              const SizedBox(height: 6),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontSize: 14, height: 1.45, color: mm.onCardMuted),
+              ),
+            ],
+            if (action case final action?) ...[
+              const SizedBox(height: 18),
+              action,
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -37,59 +129,41 @@ class AppEmptyState extends StatelessWidget {
     super.key,
     this.emoji = '',
     this.icon,
+    this.face = MoodFace.empty,
     required this.title,
     this.message,
     this.ctaLabel,
     this.onCta,
+    this.compact = false,
+    this.padding,
   });
 
   /// Warisan lama — TIDAK lagi dipapar (spec Bright Mode: tiada emoji).
   final String emoji;
 
-  /// Ikon proprietary pilihan; lalai ikon kotak masuk neutral.
+  /// Warisan lama — digantikan oleh [face].
   final MmIconType? icon;
+  final FoodAvatarSpec face;
   final String title;
   final String? message;
   final String? ctaLabel;
   final VoidCallback? onCta;
 
+  /// Di dalam senarai atau kad, bukan memenuhi skrin.
+  final bool compact;
+  final EdgeInsets? padding;
+
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null)
-              MmIcon(icon!, size: 44, color: AppColors.fadedText)
-            else
-              const Icon(Icons.inbox_outlined,
-                  size: 44, color: AppColors.fadedText),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-            ),
-            if (message != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                message!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                    fontSize: 13, color: AppColors.mutedText, height: 1.4),
-              ),
-            ],
-            if (ctaLabel != null && onCta != null) ...[
-              const SizedBox(height: 18),
-              ElevatedButton(onPressed: onCta, child: Text(ctaLabel!)),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _StateLayout(
+        face: face,
+        title: title,
+        message: message,
+        compact: compact,
+        padding: padding,
+        action: ctaLabel == null || onCta == null
+            ? null
+            : FilledButton(onPressed: onCta, child: Text(ctaLabel!)),
+      );
 }
 
 class AppErrorState extends StatelessWidget {
@@ -98,37 +172,39 @@ class AppErrorState extends StatelessWidget {
     required this.message,
     required this.retryLabel,
     required this.onRetry,
+    this.retryKey,
+    this.compact = false,
+    this.padding,
   });
 
   final String message;
   final String retryLabel;
   final VoidCallback onRetry;
+  final Key? retryKey;
+  final bool compact;
+  final EdgeInsets? padding;
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.error_outline,
-                size: 40, color: AppColors.mutedText),
-            const SizedBox(height: 10),
-            Text(message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14)),
-            const SizedBox(height: 14),
-            OutlinedButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh, size: 18),
-              label: Text(retryLabel),
-            ),
-          ],
+  Widget build(BuildContext context) => _StateLayout(
+        face: MoodFace.lost,
+        title: message,
+        compact: compact,
+        padding: padding,
+        action: OutlinedButton.icon(
+          key: retryKey,
+          onPressed: onRetry,
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(64, 46),
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            textStyle: const TextStyle(
+                fontFamily: kFontFamily,
+                fontSize: 15,
+                fontWeight: FontWeight.w700),
+          ),
+          icon: const Icon(Icons.refresh, size: 18),
+          label: Text(retryLabel),
         ),
-      ),
-    );
-  }
+      );
 }
 
 /// Data LAMA masih dipapar, tetapi bacaan terbaharu GAGAL.
@@ -156,16 +232,16 @@ class StaleDataNotice extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
-          const Icon(Icons.cloud_off_outlined,
-              size: 16, color: AppColors.mutedText),
+          Icon(Icons.cloud_off_outlined,
+              size: 16, color: context.mm.onCardMuted),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.mutedText),
+                  color: context.mm.onCardMuted),
             ),
           ),
           if (onRetry != null && retryLabel != null)
@@ -221,8 +297,8 @@ class AppLockedPreviewState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontSize: 13, color: AppColors.mutedText, height: 1.4),
+              style: TextStyle(
+                  fontSize: 13, color: context.mm.onCardMuted, height: 1.4),
             ),
             const SizedBox(height: 18),
             SizedBox(

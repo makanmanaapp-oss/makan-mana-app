@@ -7,6 +7,7 @@ import '../../app/localization/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/icon_text.dart';
 import '../../core/widgets/makan_avatar.dart';
 import '../groups/wall_cards.dart';
 import '../groups/wall_share.dart';
@@ -849,8 +850,9 @@ class _PostCardState extends ConsumerState<PostCard> {
                   ),
                   if (isAuto && placeName != null) ...[
                     const SizedBox(height: 2),
-                    Text(
-                      '📍 ${l.t('feedAteAt')} $placeName'
+                    IconText(
+                      Icons.place_outlined,
+                      '${l.t('feedAteAt')} $placeName'
                       '${cuisine != null ? ' • $cuisine' : ''}',
                       style: TextStyle(
                         color: AppColors.threadsMuted,
@@ -870,8 +872,9 @@ class _PostCardState extends ConsumerState<PostCard> {
                             borderRadius: BorderRadius.circular(6),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 2),
-                              child: Text(
-                                '📍 ${l.t('checkinBadge')} $placeName',
+                              child: IconText(
+                                Icons.place,
+                                '${l.t('checkinBadge')} $placeName',
                                 style: TextStyle(
                                   color: AppColors.threadsPlace,
                                   fontSize: 13.5,
@@ -961,9 +964,11 @@ class _PostCardState extends ConsumerState<PostCard> {
                   if (data['type'] == 'review' &&
                       data['reviewRating'] != null) ...[
                     const SizedBox(height: 3),
-                    Text(
-                      '${'⭐' * ((data['reviewRating'] as num).toInt())}'
-                      '${placeName != null ? '  •  $placeName' : ''}',
+                    IconText(
+                      Icons.star_rounded,
+                      placeName ?? '',
+                      count: (data['reviewRating'] as num).toInt(),
+                      iconColor: AppColors.warmYellow,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
