@@ -399,6 +399,17 @@ Untuk memasangnya pada projek lain: jalankan migrasi `20261231100000_own_data_ad
 kemudian pasang fungsi Supabase `tambah-kedai` dengan `verify_jwt` dimatikan, kerana ia menyemak
 log masuk sendiri.
 
+## Peta Terokai
+
+Migrasi `20270105100000_own_data_map.sql` memberi satu fungsi, `own_data_map_v1`. Untuk bahagian peta yang sedang
+dilihat ia memulangkan jumlah sebenar kedai, tanda bagi semua kedai itu, dan 30 kedai terdekat (muka surat
+seterusnya melalui `p_offset`). Jika lebih 400 kedai, tandanya ialah petak bernombor; jumlah semua tanda
+sentiasa sama dengan jumlah kedai, dan aplikasi menolak jawapan yang tidak sepadan.
+
+Aplikasi bertanya semula sendiri setiap kali peta, penapis atau carian berubah, jadi kedai yang baru diterbitkan
+atau disembunyikan muncul pada gerakan peta seterusnya. Penapis **Halal disahkan** dan harga hanya muncul
+selepas sekurang-kurangnya satu kedai disemak dan diterbitkan, kerana kedai sumber terbuka tiada maklumat itu.
+
 ## Kedai saya
 
 Kedai yang disimpan, "Pernah pergi", pautan yang ditampal dan syor ("Pernah makan di sini?") kini
@@ -429,14 +440,14 @@ python3 own-data/test/ambil_rekod_test.py    # perlu pyarrow, numpy dan scipy
 ```
 
 `place_import_and_search.sql`, `open_sources.sql`, `official_branches.sql`, `nearby.sql`,
-`hours.sql`, `midnight.sql`, `meals.sql`, `taste.sql`, `add_shop.sql` dan `my_shops.sql` dalam `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
+`hours.sql`, `midnight.sql`, `meals.sql`, `taste.sql`, `map.sql`, `add_shop.sql` dan `my_shops.sql` dalam `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
 
 ## Terbitkan aplikasi dengan peta dihidupkan
 
 Peta ini mati melainkan tetapannya diberi semasa membina aplikasi. Ikut bahagian
 "Keluaran dengan peta data sendiri" dalam `scripts/release_provenance/README.md`.
 Kedai sumber bagi Selangor, Negeri Sembilan, Terengganu dan Kelantan sudah dimuat dan ditunjukkan
-dalam pangkalan data sebenar sejak 26 Disember 2026 (83,500 kedai dipapar, migrasi hingga `20270103100000` dipasang).
+dalam pangkalan data sebenar sejak 26 Disember 2026 (83,500 kedai dipapar, migrasi hingga `20270105100000` dipasang).
 Di negeri lain hanya cawangan ZUS dan McDonald's serta kedai dalam senarai pemilik (mamak, tomyam, makan tengah hari,
 sarapan dan warung) yang ada buat masa ini, kira-kira 17,300 kedai. Jadi di sana kafe, burger dan kedai minuman masih sedikit.
 
