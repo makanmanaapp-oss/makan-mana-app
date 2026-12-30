@@ -52,10 +52,16 @@ Kategori: **Makanan & Minuman** (Food & Drink).
 >
 > EN: Places now come from MakanMana's own data. New: swipe cards, Midnight, breakfast and lunch, opening hours, add a place, save and recommend places.
 
+Untuk kemas kini 0.2.1 (101):
+
+> BM: Terokai baharu: kedai terus muncul di peta, pilih ikut gambar makanan, dan setiap kedai kini ada gambar.
+>
+> EN: New Explore: places show on the map right away, choose by food picture, and every place now has a picture.
+
 ## Gambar
 
 Dilukis daripada skrin sebenar aplikasi dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo ini):
-ikon 512, gambar utama 1024×500, lima gambar 1080×1920 untuk Google Play, lima gambar 1320×2868 (iPhone 6.9") untuk
+ikon 512, gambar utama 1024×500, enam gambar 1080×1920 untuk Google Play, enam gambar 1320×2868 (iPhone 6.9") untuk
 App Store. Untuk App Store, tukar kepada tangkapan skrin iPhone sebenar jika penyemak memintanya.
 
 ## Pautan
