@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +12,7 @@ import '../../../core/widgets/place_image.dart';
 import '../../saved_places/save_outlet_button.dart';
 import '../../shop_hours/shop_hours_panel.dart';
 import '../../vouches/place_vouch_panel.dart';
+import 'own_data_map_controller.dart';
 import 'own_data_map_view.dart';
 import 'shop_data_credit.dart';
 
@@ -31,14 +31,11 @@ String? _priceText(AppLocalizations l, OwnDataPlace p) {
 }
 
 /// Jarak garis lurus dari kedudukan yang pengguna minta, dalam km.
-double ownPlaceDistanceKm(OwnDataFocus from, OwnDataPlace to) {
-  double rad(double d) => d * math.pi / 180;
-  final a = math.pow(math.sin(rad(to.latitude - from.latitude) / 2), 2) +
-      math.cos(rad(from.latitude)) *
-          math.cos(rad(to.latitude)) *
-          math.pow(math.sin(rad(to.longitude - from.longitude) / 2), 2);
-  return 12742 * math.asin(math.min(1, math.sqrt(a)));
-}
+double ownPlaceDistanceKm(OwnDataFocus from, OwnDataPlace to) =>
+    ownDataDistanceKm(
+      (latitude: from.latitude, longitude: from.longitude),
+      (latitude: to.latitude, longitude: to.longitude),
+    );
 
 /// Terdekat dahulu selepas pengguna meminta lokasi; jika tidak, susunan pelayan.
 List<OwnDataPlace> nearestFirst(List<OwnDataPlace> places, OwnDataFocus? from) {

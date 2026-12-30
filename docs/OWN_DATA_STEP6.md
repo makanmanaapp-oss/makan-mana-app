@@ -14,14 +14,21 @@ old providers as a fallback. No actual project credentials are embedded.
   a one-MiB response limit including chunked bodies. It retains only typed public
   fields. Invalid identities, coordinates, status values and malformed responses
   fail closed. It does not call Google, Firebase or a stale data cache.
-- Viewport search follows the existing one-degree/100-row API limits. The UI
-  requests 50 rows at a time in canonical-ID keyset order, matching PostgreSQL
-  UTF-8 C collation, and caps one map session at 300 displayed places. A changed
-  viewport clears its previous rows and cursor. Explore searches by itself once
-  for the first area, after the user chooses an area or My location, and after a
-  filter or food picture is tapped. Moving the map by hand does not issue an
-  outlet search: the user presses Search this area. Basemap tile traffic
-  still occurs when the native map is moved.
+- Explore is one map with a floating search box and a list that can be pulled up.
+  Every time the visible area, a filter or the search text changes it asks
+  `own_data_map_v1` again (350 ms after the map stops, 500 ms after typing, at
+  once for a chip). One answer holds the exact number of shops in the area, the
+  marks for all of them, and the nearest 30; the rest of the list loads while
+  scrolling, up to 1,000. Late answers for an old area are dropped. A dropped
+  connection is tried once more, then the count is replaced by a retry button;
+  it is never shown as zero.
+- Up to 400 shops arrive as single points. Above that the server counts them in
+  a grid, so the whole country is one small answer. The app then merges marks
+  that would overlap on screen (`own_data_map_groups.dart`). The circles always
+  add up to the count. The area counted is only what is visible between the
+  search box and the list.
+- `own_data_area_v2` (100 rows, one degree) is still used by the screen for
+  adding a shop.
 - A shop without its own photo shows one of twenty template pictures chosen from
   its category and name (`lib/core/utils/shop_picture.dart`, files in
   `assets/images/shop_types/`). They were made with an image generator for this
@@ -29,7 +36,8 @@ old providers as a fallback. No actual project credentials are embedded.
   and for screen readers. A picture never states what a shop sells: shops that
   say they are vegetarian get the picture without meat.
 - A MapLibre canvas loads OpenFreeMap's Liberty style. Only public own-data rows
-  create red outlet pins. Basemap labels remain external cartography; they are
+  create outlet pins: the food picture with a red ring for a reviewed shop and a
+  grey one for a shop that is not verified. Basemap labels remain external cartography; they are
   not imported, treated as registered merchants, or used as recommendation data.
   The attribution control and a visible OpenStreetMap/OpenMapTiles/OpenFreeMap
   credit remain available. Native style failure has an explicit retry state.
@@ -38,12 +46,18 @@ old providers as a fallback. No actual project credentials are embedded.
   An API failure is displayed as unavailable, separately from withdrawal.
   Opening hours and ratings are not invented. Menu, photos, certification
   evidence, directions and legacy restaurant actions remain later contracts.
-- GPS is requested only by the My location button. Only a live result is used
-  for recentering; a last-known fallback is not labelled as current location.
-  Repeated requests can recenter at the same coordinates. Account changes
-  recreate the session, cancel its UI timer and ignore old GPS/query/detail work.
+- Opening Explore asks for the location once. The map opens at the position the
+  app already knows, then moves to the live one and follows it until a finger
+  moves the map; the My location button resumes. GPS is read only while the tab
+  is on screen. A refusal is not asked again: the list says so and offers the
+  phone settings. A late GPS answer never pulls back a map the user has moved,
+  and the list does not reorder while it is pulled up. The position is sent to
+  the server rounded to about 100 m and is not stored. Account changes recreate
+  the session and ignore old GPS, query and detail work.
+- Price and halal filters appear only once a reviewed shop exists, because
+  open-data shops have neither.
 - Malay, English, Chinese and Tamil labels are included. The map controls/list
-  use one scrollable layout for small viewports and large text. Panning the
+  fit small viewports and large text. Panning the
   native map consumes its gestures; bottom navigation and swipes outside the
   map retain the existing shell behaviour.
 

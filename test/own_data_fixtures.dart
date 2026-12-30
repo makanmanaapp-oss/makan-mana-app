@@ -21,6 +21,19 @@ OwnDataPlace ownPlace([String id = 'PLC-A']) =>
     OwnDataPlace.fromJson(ownRow(id));
 const ownBounds = OwnDataBounds(3.1, 3.2, 101.6, 101.7);
 
+OwnDataMapAnswer ownAnswer(
+  List<OwnDataPlace> places, {
+  int? total,
+  List<OwnDataMark>? marks,
+  bool hasReviewed = true,
+}) =>
+    OwnDataMapAnswer(
+      total: total ?? places.length,
+      hasReviewed: hasReviewed,
+      marks: marks ?? [for (final p in places) OwnDataMark.place(p)],
+      places: places,
+    );
+
 class FakeOwnDataRepository implements OwnDataRepository {
   final calls = <(OwnDataBounds, String, int)>[];
   final filtersUsed = <OwnDataAreaFilters>[];
@@ -38,6 +51,38 @@ class FakeOwnDataRepository implements OwnDataRepository {
     calls.add((b, after, limit));
     filtersUsed.add(filters);
     return onArea(b, after, limit);
+  }
+
+  final near = <({double latitude, double longitude})?>[];
+  final offsets = <int>[];
+
+  /// Kedai daripada [onArea], setiap satu sebagai satu tanda. Halaman lain
+  /// memotong senarai yang sama.
+  Future<OwnDataMapAnswer> Function(OwnDataBounds, int offset, int limit)?
+      onMap;
+  bool hasReviewed = true;
+
+  @override
+  Future<OwnDataMapAnswer> map(
+    OwnDataBounds b, {
+    ({double latitude, double longitude})? near,
+    int limit = 30,
+    int offset = 0,
+    bool marks = true,
+    OwnDataAreaFilters filters = const OwnDataAreaFilters(),
+  }) async {
+    calls.add((b, '', limit));
+    filtersUsed.add(filters);
+    this.near.add(near);
+    offsets.add(offset);
+    if (onMap case final onMap?) return onMap(b, offset, limit);
+    final all = (await onArea(b, '', limit)).places;
+    return ownAnswer(
+      all.skip(offset).take(limit).toList(),
+      total: all.length,
+      marks: marks ? [for (final p in all) OwnDataMark.place(p)] : const [],
+      hasReviewed: hasReviewed,
+    );
   }
 
   @override

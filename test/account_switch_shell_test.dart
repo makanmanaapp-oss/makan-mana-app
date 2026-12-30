@@ -195,7 +195,7 @@ void main() {
       await t.pumpAndSettle();
       await t.pump(const Duration(seconds: 1)); // platform view arrives
       expect(location(), '/explore');
-      expect(find.text('Explore places'), findsOneWidget);
+      expect(find.byKey(const Key('own-data-explore')), findsOneWidget);
       expect(find.text('[tab 1]'), findsOneWidget);
     }
 

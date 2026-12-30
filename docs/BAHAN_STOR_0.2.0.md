@@ -58,6 +58,12 @@ Untuk kemas kini 0.2.1 (101):
 >
 > EN: New Explore: places show on the map right away, choose by food picture, and every place now has a picture.
 
+Untuk kemas kini 0.2.2 (102):
+
+> BM: Peta Terokai baharu: terus ke lokasi anda, jumlah kedai di kawasan yang dilihat, dan dikemas kini sendiri apabila anda bergerak atau menggerakkan peta.
+>
+> EN: New Explore map: opens where you are, shows how many places are in view, and updates by itself as you move or drag the map.
+
 ## Gambar
 
 Dilukis daripada skrin sebenar aplikasi dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo ini):

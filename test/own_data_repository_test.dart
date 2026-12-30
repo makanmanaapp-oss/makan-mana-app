@@ -143,6 +143,166 @@ void main() {
     await expectLater(repo.area(ownBounds, limit: 101), throwsArgumentError);
     expect(calls, 0);
   });
+  group('map', () {
+    const b = OwnDataBounds(3.1, 3.2, 101.6, 101.7);
+    Map<String, dynamic> answer({
+      List<Map<String, dynamic>>? places,
+      List<Map<String, dynamic>>? marks,
+      Object? total = 3,
+      Object? reviewed = false,
+    }) =>
+        {
+          'total': total,
+          'reviewed': reviewed,
+          'places': places ?? [ownRow(), ownRow('PLC-B')],
+          'marks': marks ??
+              [
+                {
+                  'lat': 3.14,
+                  'lng': 101.69,
+                  'n': 1,
+                  'id': 'PLC-A',
+                  'reviewed': true,
+                  'name': 'Synthetic Cafe',
+                  'category': 'cafe',
+                },
+                {'lat': 3.15, 'lng': 101.65, 'n': 2},
+              ],
+        };
+    HttpOwnDataRepository server(
+      Object body, [
+      void Function(Map<String, dynamic> sent)? check,
+    ]) =>
+        HttpOwnDataRepository(
+          settings,
+          MockClient((r) async {
+            expect(r.url.path, '/rest/v1/rpc/own_data_map_v1');
+            expect(r.headers['apikey'], settings.publishableKey);
+            expect(r.headers.containsKey('authorization'), isFalse);
+            check?.call(jsonDecode(r.body) as Map<String, dynamic>);
+            return http.Response(jsonEncode(body), 200);
+          }),
+        );
+
+    test('reads the total, the marks and the nearest shops', () async {
+      Map<String, dynamic>? sent;
+      final a = await server(answer(), (s) => sent = s).map(b);
+      expect(sent, {
+        'p_south': 3.1,
+        'p_north': 3.2,
+        'p_west': 101.6,
+        'p_east': 101.7,
+        'p_limit': 30,
+      });
+      expect(a.total, 3);
+      expect(a.hasReviewed, isFalse);
+      expect([for (final p in a.places) p.canonicalId], ['PLC-A', 'PLC-B']);
+      expect(a.marks.first.name, 'Synthetic Cafe');
+      expect(a.marks.first.reviewed, isTrue);
+      expect(a.marks.last.count, 2);
+      expect(a.marks.last.id, isNull);
+    });
+
+    test('sends my position only to about 100 m, with page and filters',
+        () async {
+      Map<String, dynamic>? sent;
+      await server(
+        answer(places: [], marks: [], total: 65),
+        (s) => sent = s,
+      ).map(
+        b,
+        near: (latitude: 3.1412345, longitude: 101.6867891),
+        offset: 60,
+        marks: false,
+        filters: const OwnDataAreaFilters(
+          term: '  nasi ',
+          meal: MealTime.night,
+        ),
+      );
+      expect(sent, {
+        'p_south': 3.1,
+        'p_north': 3.2,
+        'p_west': 101.6,
+        'p_east': 101.7,
+        'p_lat': 3.141,
+        'p_lng': 101.687,
+        'p_limit': 30,
+        'p_offset': 60,
+        'p_marks': false,
+        'p_term': 'nasi',
+        'p_verified_halal': false,
+        'p_meal': 'night',
+      });
+    });
+
+    test('an answer that does not add up is refused, never shown', () async {
+      final mark = {'lat': 3.14, 'lng': 101.69, 'n': 1, 'id': 'PLC-A'};
+      for (final bad in <Object>[
+        [],
+        answer(total: 4), // Pin tidak sama dengan jumlah.
+        answer(total: null),
+        answer(total: '3'),
+        answer(reviewed: null),
+        answer(places: [ownRow(), ownRow()]), // Kedai berulang.
+        answer(places: [
+          {...ownRow(), 'latitude': 4.2}, // Di luar kawasan.
+        ]),
+        answer(places: [for (var i = 0; i < 31; i++) ownRow('PLC-$i')]),
+        answer(total: 1, marks: [mark]), // Dua kedai tetapi jumlahnya satu.
+        answer(total: 2, marks: [
+          {...mark, 'n': 2}, // Petak tidak boleh ada satu id.
+        ]),
+        answer(total: 3, marks: [
+          {...mark, 'id': null, 'n': 3, 'lat': 91},
+        ]),
+        answer(total: 3, marks: [
+          {'lat': 3.14, 'lng': 101.69, 'n': 0},
+        ]),
+      ]) {
+        await expectLater(
+          server(bad).map(b),
+          throwsA(problem(OwnDataProblem.invalidResponse)),
+          reason: '$bad',
+        );
+      }
+      // Halaman seterusnya tidak membawa pin.
+      await expectLater(
+        server(answer()).map(b, marks: false),
+        throwsA(problem(OwnDataProblem.invalidResponse)),
+      );
+      // Penapis yang tidak dihormati pelayan.
+      await expectLater(
+        server(answer()).map(
+          b,
+          filters: const OwnDataAreaFilters(verifiedHalal: true),
+        ),
+        throwsA(problem(OwnDataProblem.invalidResponse)),
+      );
+    });
+
+    test('invalid questions fail before any request', () async {
+      final repo = HttpOwnDataRepository(
+        settings,
+        MockClient((_) async => fail('no request expected')),
+      );
+      await expectLater(
+        repo.map(const OwnDataBounds(3.2, 3.1, 101.6, 101.7)),
+        throwsA(problem(OwnDataProblem.areaTooLarge)),
+      );
+      await expectLater(repo.map(b, limit: 101), throwsArgumentError);
+      await expectLater(repo.map(b, offset: 1001), throwsArgumentError);
+      await expectLater(
+        repo.map(b, filters: OwnDataAreaFilters(term: 'x' * 81)),
+        throwsArgumentError,
+      );
+    });
+
+    test('the whole country in one view is allowed', () async {
+      const all = OwnDataBounds(-1, 8, 98, 120);
+      expect((await server(answer()).map(all)).total, 3);
+    });
+  });
+
   test('keyset cursor and PostgreSQL UTF8 ordering are preserved', () async {
     expect(compareCanonicalIds('\uE000', '😀'), lessThan(0));
     final client = MockClient((r) async {

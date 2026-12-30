@@ -10,15 +10,6 @@ const ownDataDefaultArea = OwnDataBounds(
   ownDataDefaultLongitude + .05,
 );
 
-/// Kawasan pertama yang mempunyai data; pintasan ini hanya menggerakkan peta.
-const ownDataAreas = <(String, double, double)>[
-  ('Puncak Alam', 3.2290, 101.4250),
-  ('Setia Alam', 3.1070, 101.4560),
-  ('Shah Alam', 3.0733, 101.5185),
-  ('Petaling Jaya', 3.1073, 101.6067),
-  ('Puchong', 3.0270, 101.6180),
-];
-
 class OwnDataFocus {
   const OwnDataFocus(
     this.latitude,
@@ -26,20 +17,30 @@ class OwnDataFocus {
     this.revision, {
     this.zoom = 14,
   });
-  final double latitude, longitude, zoom;
+  final double latitude, longitude;
+
+  /// Null mengekalkan zum semasa.
+  final double? zoom;
   final int revision;
 }
 
 class OwnDataMapView {
   const OwnDataMapView({
-    required this.places,
+    required this.marks,
     required this.onViewport,
     required this.onSelect,
     required this.onStatus,
     this.focus,
     this.selectedId,
+    this.me,
+    this.start,
+    this.covered = EdgeInsets.zero,
   });
-  final List<OwnDataPlace> places;
+
+  /// Jumlah [OwnDataMark.count] ialah jumlah kedai di kawasan itu.
+  final List<OwnDataMark> marks;
+
+  /// Kawasan yang benar-benar kelihatan, tanpa bahagian [covered].
   final void Function(OwnDataBounds) onViewport;
 
   /// Every shop under the tap: shops in one mall often share the same point.
@@ -47,6 +48,15 @@ class OwnDataMapView {
   final void Function({required bool ready, required bool failed}) onStatus;
   final OwnDataFocus? focus;
   final String? selectedId;
+
+  /// Kedudukan pengguna untuk titik biru.
+  final ({double latitude, double longitude})? me;
+
+  /// Tempat peta mula dibuka, jika lokasi sudah diketahui.
+  final OwnDataFocus? start;
+
+  /// Bahagian peta di bawah kotak carian dan senarai.
+  final EdgeInsets covered;
 }
 
 typedef OwnDataMapBuilder = Widget Function(

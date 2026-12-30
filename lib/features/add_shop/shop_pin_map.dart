@@ -102,6 +102,22 @@ class _ShopPinMapState extends ConsumerState<ShopPinMap> {
     if (tight) unawaited(_load(b));
   }
 
+  /// Senarai yang sama dikekalkan selagi kedainya sama, supaya peta tidak
+  /// melukis semula pin setiap kali skrin dibina.
+  List<OwnDataMark> _marks(OwnDataPlace? marked) {
+    if (!identical(_places, _markedFrom.$1) || marked != _markedFrom.$2) {
+      _markedFrom = (_places, marked);
+      _drawn = [
+        for (final p in [if (marked != null) marked, ..._places])
+          OwnDataMark.place(p),
+      ];
+    }
+    return _drawn;
+  }
+
+  List<OwnDataMark> _drawn = const [];
+  (List<OwnDataPlace>?, OwnDataPlace?) _markedFrom = (null, null);
+
   /// Kedai sedia ada, supaya orang nampak kedainya sudah ada. Tidak wajib.
   Future<void> _load(OwnDataBounds b) async {
     final asked = ++_asked;
@@ -166,8 +182,7 @@ class _ShopPinMapState extends ConsumerState<ShopPinMap> {
                         child: ref.watch(ownDataMapBuilderProvider)(
                           context,
                           OwnDataMapView(
-                            places:
-                                marked == null ? _places : [marked, ..._places],
+                            marks: _marks(marked),
                             selectedId: marked?.canonicalId,
                             focus: _focus,
                             onViewport: _moved,

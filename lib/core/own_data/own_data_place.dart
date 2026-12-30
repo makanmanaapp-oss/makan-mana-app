@@ -154,6 +154,93 @@ class OwnDataPage {
   final String? nextCursor;
 }
 
+/// Satu tanda pada peta: sebuah kedai, atau beberapa kedai yang berdekatan jika
+/// kawasan itu terlalu padat untuk ditunjuk satu persatu.
+class OwnDataMark {
+  const OwnDataMark({
+    required this.latitude,
+    required this.longitude,
+    this.count = 1,
+    this.id,
+    this.name,
+    this.category,
+    this.reviewed = false,
+  });
+
+  OwnDataMark.place(OwnDataPlace p)
+      : latitude = p.latitude,
+        longitude = p.longitude,
+        count = 1,
+        id = p.canonicalId,
+        name = p.name,
+        category = p.category,
+        reviewed = p.reviewed;
+
+  factory OwnDataMark.fromJson(Map<String, dynamic> row) {
+    Never invalid() =>
+        throw const OwnDataException(OwnDataProblem.invalidResponse);
+    String? text(String key, int max) {
+      final v = row[key];
+      if (v == null) return null;
+      if (v is! String || v.trim().isEmpty || v.length > max) invalid();
+      return v;
+    }
+
+    final lat = row['lat'], lng = row['lng'], n = row['n'];
+    final id = text('id', 256), reviewed = row['reviewed'] ?? false;
+    if (lat is! num ||
+        lng is! num ||
+        lat.abs() > 90 ||
+        lng.abs() > 180 ||
+        n is! int ||
+        n < 1 ||
+        (n == 1) != (id != null) ||
+        reviewed is! bool) {
+      invalid();
+    }
+    return OwnDataMark(
+      latitude: lat.toDouble(),
+      longitude: lng.toDouble(),
+      count: n,
+      id: id,
+      name: text('name', 200),
+      category: text('category', 256),
+      reviewed: reviewed,
+    );
+  }
+
+  final double latitude, longitude;
+  final int count;
+
+  /// Hanya untuk sebuah kedai. Nama dan jenis hanya ada apabila peta cukup dekat.
+  final String? id, name, category;
+  final bool reviewed;
+}
+
+/// Jawapan pelayan untuk kawasan yang sedang dilihat pada peta.
+class OwnDataMapAnswer {
+  OwnDataMapAnswer({
+    required this.total,
+    required this.hasReviewed,
+    required List<OwnDataMark> marks,
+    required List<OwnDataPlace> places,
+  })  : marks = List.unmodifiable(marks),
+        places = List.unmodifiable(places);
+
+  /// Bilangan sebenar kedai di kawasan itu, bukan bilangan yang dimuatkan.
+  final int total;
+
+  /// Ada kedai yang sudah disemak MakanMana di mana-mana. Selagi tiada, tiada
+  /// kedai yang mempunyai harga atau status halal untuk ditapis.
+  final bool hasReviewed;
+
+  /// Jumlah semua tanda sentiasa sama dengan [total].
+  final List<OwnDataMark> marks;
+
+  /// Satu halaman kedai, yang paling dekat dahulu.
+  final List<OwnDataPlace> places;
+}
+
 enum OwnDataPriceRange { budget, mid, premium, luxury }
 
 /// Bila kedai itu dibuka untuk makan. Namanya dihantar terus ke pelayan.
@@ -217,6 +304,17 @@ abstract interface class OwnDataRepository {
     OwnDataBounds bounds, {
     String after = '',
     int limit = 50,
+    OwnDataAreaFilters filters = const OwnDataAreaFilters(),
+  });
+
+  /// Jumlah, tanda dan kedai paling dekat dengan [near] (atau dengan tengah
+  /// kawasan). Kawasannya boleh sekecil sebatang jalan atau seluruh negara.
+  Future<OwnDataMapAnswer> map(
+    OwnDataBounds bounds, {
+    ({double latitude, double longitude})? near,
+    int limit = 30,
+    int offset = 0,
+    bool marks = true,
     OwnDataAreaFilters filters = const OwnDataAreaFilters(),
   });
   Future<OwnDataPlace?> detail(String canonicalId);

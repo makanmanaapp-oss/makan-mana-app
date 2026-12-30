@@ -122,7 +122,11 @@ class HttpOwnDataRepository implements OwnDataRepository {
   final http.Client client;
   final Duration timeout;
   static const maxBytes = 1024 * 1024;
-  Future<List<OwnDataPlace>> _rpc(String name, Map<String, Object> body) async {
+
+  /// Had pelayan untuk halaman terakhir senarai peta.
+  static const maxOffset = 1000;
+
+  Future<Object?> _call(String name, Map<String, Object> body) async {
     final (:status, body: value) = await postOwnData(
       client,
       settings,
@@ -133,16 +137,38 @@ class HttpOwnDataRepository implements OwnDataRepository {
     if (status != 200) {
       throw const OwnDataException(OwnDataProblem.unavailable);
     }
-    if (value is! List || value.length > 100) {
+    return value;
+  }
+
+  static List<T> _rows<T>(
+    Object? value,
+    int max,
+    T Function(Map<String, dynamic>) read,
+  ) {
+    if (value is! List || value.length > max) {
       throw const OwnDataException(OwnDataProblem.invalidResponse);
     }
     return value.map((row) {
       if (row is! Map<String, dynamic>) {
         throw const OwnDataException(OwnDataProblem.invalidResponse);
       }
-      return OwnDataPlace.fromJson(row);
+      return read(row);
     }).toList(growable: false);
   }
+
+  Future<List<OwnDataPlace>> _rpc(
+          String name, Map<String, Object> body) async =>
+      _rows(await _call(name, body), 100, OwnDataPlace.fromJson);
+
+  static Map<String, Object> _filters(OwnDataAreaFilters filters) => {
+        if (filters.active) ...{
+          'p_term': filters.term.trim(),
+          if (filters.priceRange case final priceRange?)
+            'p_price_range': priceRange.name,
+          'p_verified_halal': filters.verifiedHalal,
+          if (filters.meal case final meal?) 'p_meal': meal.name,
+        },
+      };
 
   @override
   Future<OwnDataPage> area(
@@ -157,7 +183,6 @@ class HttpOwnDataRepository implements OwnDataRepository {
     if (limit < 1 || limit > 100 || after.length > 256) {
       throw ArgumentError('invalid_page_request');
     }
-    final term = filters.term.trim();
     if (!filters.validTerm) {
       throw ArgumentError('invalid_search_term');
     }
@@ -170,13 +195,7 @@ class HttpOwnDataRepository implements OwnDataRepository {
         'p_east': b.east,
         'p_after': after,
         'p_limit': limit,
-        if (filters.active) ...{
-          'p_term': term,
-          if (filters.priceRange case final priceRange?)
-            'p_price_range': priceRange.name,
-          'p_verified_halal': filters.verifiedHalal,
-          if (filters.meal case final meal?) 'p_meal': meal.name,
-        },
+        ..._filters(filters),
       },
     );
     if (rows.length > limit) {
@@ -192,6 +211,61 @@ class HttpOwnDataRepository implements OwnDataRepository {
       last = p.canonicalId;
     }
     return OwnDataPage(rows, rows.length == limit ? last : null);
+  }
+
+  @override
+  Future<OwnDataMapAnswer> map(
+    OwnDataBounds b, {
+    ({double latitude, double longitude})? near,
+    int limit = 30,
+    int offset = 0,
+    bool marks = true,
+    OwnDataAreaFilters filters = const OwnDataAreaFilters(),
+  }) async {
+    if (!b.valid) throw const OwnDataException(OwnDataProblem.areaTooLarge);
+    if (limit < 0 || limit > 100 || offset < 0 || offset > maxOffset) {
+      throw ArgumentError('invalid_page_request');
+    }
+    if (!filters.validTerm) throw ArgumentError('invalid_search_term');
+    // Lokasi pengguna dihantar anggaran 100 m sahaja, seperti carian lain.
+    double about(double v) => (v * 1000).roundToDouble() / 1000;
+    final value = await _call('own_data_map_v1', {
+      'p_south': b.south,
+      'p_north': b.north,
+      'p_west': b.west,
+      'p_east': b.east,
+      if (near != null) ...{
+        'p_lat': about(near.latitude),
+        'p_lng': about(near.longitude),
+      },
+      'p_limit': limit,
+      if (offset > 0) 'p_offset': offset,
+      if (!marks) 'p_marks': false,
+      ..._filters(filters),
+    });
+    if (value is! Map<String, dynamic>) {
+      throw const OwnDataException(OwnDataProblem.invalidResponse);
+    }
+    final total = value['total'], reviewed = value['reviewed'];
+    final places = _rows(value['places'], limit, OwnDataPlace.fromJson);
+    final found = _rows(value['marks'], 4000, OwnDataMark.fromJson);
+    if (total is! int ||
+        reviewed is! bool ||
+        total < places.length ||
+        {for (final p in places) p.canonicalId}.length != places.length ||
+        places
+            .any((p) => !b.contains(p) || !filters.acceptsPublishedFlags(p)) ||
+        (marks
+            ? found.fold(0, (sum, m) => sum + m.count) != total
+            : found.isNotEmpty)) {
+      throw const OwnDataException(OwnDataProblem.invalidResponse);
+    }
+    return OwnDataMapAnswer(
+      total: total,
+      hasReviewed: reviewed,
+      marks: found,
+      places: places,
+    );
   }
 
   @override

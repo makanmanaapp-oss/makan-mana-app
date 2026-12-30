@@ -12,6 +12,7 @@ dengan mesej "cuba lagi", dan bahagian lain tetap berfungsi.
 | Ciri | Migrasi | Fungsi Supabase |
 |---|---|---|
 | Home, berdekatan, pusingan, carian check-in | `20270103100000_own_data_taste.sql` | tiada |
+| Peta Terokai: jumlah kedai, pin, senarai terdekat | `20270105100000_own_data_map.sql` | tiada |
 | Waktu kedai | `20261226100000_own_data_hours.sql` | `waktu-kedai` |
 | Tambah kedai | `20261231100000_own_data_add_shop.sql` | `tambah-kedai` |
 | Simpan, pernah pergi, pautan, syor | `20270104100000_own_data_my_shops.sql` | `kedai-saya` |
