@@ -1,0 +1,240 @@
+import '../../core/utils/time_slot_utils.dart';
+import '../../models/place_summary.dart';
+import 'coach_text.dart';
+import 'dishes.dart';
+
+/// Alahan dalam profil -> bahan hidangan yang mesti dielakkan. ID lama juga
+/// diterima. Alahan yang tiada di sini TIDAK boleh disemak daripada senarai
+/// hidangan, dan pengguna mesti diberitahu begitu.
+const Map<String, Set<String>> kAllergyIngredients = {
+  'peanuts': {'nuts'},
+  'peanut': {'nuts'},
+  'nuts': {'nuts'},
+  'kacang': {'nuts'},
+  'tree_nuts': {'nuts'},
+  'dairy': {'dairy'},
+  'lactose': {'dairy'},
+  'milk': {'dairy'},
+  'susu': {'dairy'},
+  'eggs': {'egg'},
+  'egg': {'egg'},
+  'telur': {'egg'},
+  'fish': {'fish'},
+  'ikan': {'fish'},
+  'fish_sauce': {'fish'},
+  'seafood': {'fish', 'shellfish'},
+  'shrimp': {'shellfish'},
+  'udang': {'shellfish'},
+  'crab': {'shellfish'},
+  'squid': {'shellfish'},
+  'shellfish': {'shellfish'},
+  'belacan': {'shellfish'},
+  'wheat': {'gluten'},
+  'gluten': {'gluten'},
+  'soy': {'soy'},
+  'soya': {'soy'},
+  'coconut_milk': {'coconut'},
+  'chilli': {'spicy'},
+  'spicy_food': {'spicy'},
+  'oily_food': {'fried'},
+};
+
+const _notVegetarian = {'meat', 'seafood', 'fish', 'shellfish'};
+const _notVegan = {..._notVegetarian, 'egg', 'dairy'};
+
+/// Kedai berdekatan dengan jenis makanannya (ID masakan).
+typedef CoachShop = ({PlaceSummary place, Set<String> tags});
+
+/// Pantang seseorang, dikumpul daripada Profil Makanan dan profil Fit.
+class FoodLimits {
+  const FoodLimits({
+    this.allergies = const {},
+    this.diets = const {},
+    this.dislikes = const {},
+    this.avoidedCuisines = const {},
+  });
+
+  final Set<String> allergies, diets, dislikes, avoidedCuisines;
+
+  static Set<String> clean(Iterable<String> values) => {
+        for (final v in values) v.trim().toLowerCase(),
+      }..removeAll(const {'', 'no_known_allergy', 'none', 'tiada'});
+
+  /// Alahan yang senarai hidangan tidak boleh semak.
+  Set<String> get unchecked =>
+      allergies.where((a) => !kAllergyIngredients.containsKey(a)).toSet();
+
+  bool allows(Dish d) {
+    final blocked = {for (final a in allergies) ...?kAllergyIngredients[a]};
+    if (d.has.any(blocked.contains)) return false;
+    if (diets.contains('vegan') || diets.contains('plant_based')) {
+      if (d.has.any(_notVegan.contains)) return false;
+    } else if (diets.contains('vegetarian')) {
+      if (d.has.any(_notVegetarian.contains)) return false;
+    } else if (diets.contains('pescatarian') && d.has.contains('meat')) {
+      return false;
+    }
+    if (d.cuisines.isNotEmpty && d.cuisines.every(avoidedCuisines.contains)) {
+      return false;
+    }
+    for (final x in dislikes) {
+      if ((kAllergyIngredients[x] ?? {x}).any(d.has.contains)) return false;
+      if (x.length >= 3 && d.names.any((n) => n.toLowerCase().contains(x))) {
+        return false;
+      }
+    }
+    return true;
+  }
+}
+
+class DishPick {
+  const DishPick({
+    required this.dish,
+    required this.score,
+    required this.reasons,
+    this.shop,
+  });
+
+  final Dish dish;
+  final int score;
+  final List<CoachText> reasons;
+
+  /// Kedai berdekatan yang masakannya sepadan. Menu kedai itu TIDAK diketahui.
+  final PlaceSummary? shop;
+}
+
+class DishAdvice {
+  const DishAdvice({
+    required this.slot,
+    required this.picks,
+    required this.unchecked,
+  });
+
+  final String slot;
+  final List<DishPick> picks;
+
+  /// Alahan yang tidak dapat disemak oleh senarai hidangan.
+  final Set<String> unchecked;
+}
+
+/// Bahagian kalori sehari yang wajar untuk satu waktu makan.
+const _slotShare = {
+  'breakfast': 0.25,
+  'lunch': 0.33,
+  'tea': 0.10,
+  'dinner': 0.30,
+  'supper': 0.10,
+};
+
+/// Bahagian hari yang tinggal bermula daripada waktu makan ini.
+const _shareLeft = {
+  'breakfast': 1.0,
+  'lunch': 0.75,
+  'tea': 0.42,
+  'dinner': 0.32,
+  'supper': 0.10,
+};
+
+/// Susun hidangan untuk waktu makan sekarang. Pantang ditapis dahulu; selebihnya
+/// disusun ikut baki kalori, protein, bajet dan kedai yang ada berdekatan.
+DishAdvice adviseDishes({
+  required DateTime now,
+  required FoodLimits limits,
+  int? caloriesTarget,
+  int caloriesEaten = 0,
+  int? proteinTarget,
+  int proteinEaten = 0,
+  int? budgetMax,
+  bool lighter = false,
+  bool moreProtein = false,
+  bool cheaper = false,
+  bool avoidRecent = false,
+  Set<String> recentDishIds = const {},
+  List<CoachShop> nearby = const [],
+  int limit = 3,
+}) {
+  final slot = TimeSlotUtils.forHour(now.hour);
+  final day = caloriesTarget ?? 2000;
+  final left = day - caloriesEaten;
+  // Baki hari dibahagi ikut waktu makan yang belum lalu.
+  final ideal = (left * _slotShare[slot]! / _shareLeft[slot]!)
+      .clamp(day * 0.08, day * 0.45);
+  final proteinGap =
+      proteinTarget == null ? 0 : (proteinTarget - proteinEaten).clamp(0, 400);
+
+  final ranked = <(double, DishPick)>[];
+  for (final d in kDishes) {
+    if (!d.slots.contains(slot) || !limits.allows(d)) continue;
+    var score = 60.0;
+    final reasons = <CoachText>[];
+
+    final off = (d.calories - ideal) / ideal;
+    score += off > 0 ? -40 * off : 14 * off;
+    if (off <= 0.12 && caloriesTarget != null) {
+      reasons.add(CoachText('coachWhyCalories', {'n': d.calories}));
+    }
+    if (proteinGap > 20 || moreProtein) {
+      score += d.protein * 0.45;
+      if (d.protein >= 22) {
+        reasons.insert(0, CoachText('coachWhyProtein', {'n': d.protein}));
+      }
+    }
+    if (d.balanced) {
+      score += 8;
+    } else if (lighter) {
+      score -= 18;
+    }
+    if (lighter && d.fat <= 12) reasons.add(const CoachText('coachWhyLight'));
+    if (budgetMax != null && budgetMax > 0) {
+      if (d.price <= budgetMax) {
+        reasons.add(CoachText('coachWhyBudget', {'n': budgetMax}));
+      } else {
+        score -= 4.0 * (d.price - budgetMax);
+      }
+    }
+    if (cheaper) score -= d.price * 1.6;
+    if (recentDishIds.contains(d.id)) score -= avoidRecent ? 80 : 14;
+
+    if (_shopFor(d, nearby) != null) score += 6;
+    if (reasons.isEmpty && d.balanced) {
+      reasons.add(const CoachText('coachWhyBalanced'));
+    }
+    ranked.add((
+      score,
+      DishPick(
+        dish: d,
+        score: score.clamp(20, 98).round(),
+        reasons: reasons.take(3).toList(),
+      ),
+    ));
+  }
+  ranked.sort((a, b) {
+    final byScore = b.$1.compareTo(a.$1);
+    return byScore != 0 ? byScore : a.$2.dish.id.compareTo(b.$2.dish.id);
+  });
+  // Satu kedai untuk satu hidangan, supaya senarai memberi pilihan sebenar.
+  final used = <String>{};
+  return DishAdvice(
+    slot: slot,
+    picks: [
+      for (final (_, p) in ranked.take(limit))
+        DishPick(
+          dish: p.dish,
+          score: p.score,
+          reasons: p.reasons,
+          shop: _shopFor(p.dish, nearby, used),
+        )
+    ],
+    unchecked: limits.unchecked,
+  );
+}
+
+/// Kedai buka terdekat yang masakannya sepadan dan belum disebut.
+PlaceSummary? _shopFor(Dish d, List<CoachShop> nearby, [Set<String>? used]) {
+  for (final s in nearby) {
+    final p = s.place;
+    if (p.isSample || !p.isOpen || !d.cuisines.any(s.tags.contains)) continue;
+    if (used == null || used.add(p.placeId)) return p;
+  }
+  return null;
+}

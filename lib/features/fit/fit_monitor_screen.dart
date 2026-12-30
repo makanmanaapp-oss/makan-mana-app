@@ -6,11 +6,13 @@ import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/widgets/app_states.dart';
+import '../coach/coach_text.dart';
 import 'fit_charts.dart';
 import 'fit_models.dart';
-import 'sport_mood_display.dart';
 import 'fit_providers.dart';
 import 'fit_widgets.dart';
+import 'sport_mood_display.dart';
+import 'workout_engine.dart';
 
 class FitMonitorScreen extends ConsumerWidget {
   const FitMonitorScreen({super.key});
@@ -48,8 +50,18 @@ class _MonitorBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final profileAsync = ref.watch(fitProfileProvider);
+    if (!preview && !profileAsync.hasValue) {
+      return profileAsync.hasError
+          ? AppErrorState(
+              message: l.t('sectionLoadFailed'),
+              retryLabel: l.t('retryAction'),
+              onRetry: () => ref.invalidate(fitProfileProvider),
+            )
+          : const Center(child: CircularProgressIndicator());
+    }
     // valueOrNull: elak build ranap bila strim profil ralat (ISSUE 001.3).
-    final profile = ref.watch(fitProfileProvider).valueOrNull;
+    final profile = profileAsync.valueOrNull;
     if (!preview && profile == null) {
       return Center(
         child: Padding(
@@ -65,7 +77,7 @@ class _MonitorBody extends ConsumerWidget {
               ),
               const SizedBox(height: 14),
               FilledButton(
-                onPressed: () => context.go('/fit/onboarding'),
+                onPressed: () => context.push('/fit/onboarding'),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primaryRed,
                   minimumSize: const Size(220, 48),
@@ -123,102 +135,116 @@ class _MonitorBody extends ConsumerWidget {
         : ref.watch(fitWeeklyReportProvider).valueOrNull ??
             const <String, dynamic>{};
 
-    final stepTarget = profile?.stepTarget.toDouble() ?? 8000;
-    final labels = weekly.map((e) => _dayLabel(e.$1.weekday)).toList();
-    final steps = weekly.map((e) => e.$2.steps.toDouble()).toList();
-    final calories = weekly.map((e) => e.$2.caloriesIn.toDouble()).toList();
-    final weight = bodyEntries
-        .map((e) => (e['weightKg'] as num?)?.toDouble() ?? 0)
-        .where((v) => v > 0)
-        .toList();
-    final score = weekly
-        .map((e) => e.$2
-            .fitScore(
-                targets ??
-                    const NutritionTargets(
-                      calories: 1900,
-                      proteinG: 120,
-                      carbsG: 220,
-                      fatG: 55,
-                      waterMl: 2500,
-                    ),
-                stepTarget.round())
-            .toDouble())
-        .toList();
+    final stepTarget = (profile?.stepTarget ?? 8000).toDouble();
+    final names = MaterialLocalizations.of(context).narrowWeekdays;
+    String dayName(DateTime d) => names[d.weekday % 7];
+    final labels = [for (final d in weekly) dayName(d.$1)];
+    final trainingDays =
+        profile == null ? null : trainingWeekdays(profile);
+    final score = [
+      for (final (day, m) in weekly)
+        if (!m.hasData)
+          0.0
+        else
+          _dayScore(profile, targets, m,
+              trainingDays == null || trainingDays.contains(day.weekday)),
+    ];
+    // Hari tanpa rekod makanan bukan "0 kalori": ia tidak dilukis.
+    final eaten = [for (final d in weekly) if (d.$2.caloriesIn > 0) d];
+    final weights = [
+      for (final e in bodyEntries)
+        if ((e['weightKg'] as num? ?? 0) > 0)
+          (_dayMonth(e['date'] as String?), (e['weightKg'] as num).toDouble())
+    ];
+    final hasScore = weekly.any((d) => d.$2.hasData);
+    final hasSteps = weekly.any((d) => d.$2.steps > 0);
+    final streak = preview ? 3 : ref.watch(trainingStreakProvider);
+    Widget empty(String key) => Text(
+          l.t(key),
+          style: TextStyle(
+            height: 1.4,
+            color: context.mm.onCardMuted,
+            fontWeight: FontWeight.w600,
+          ),
+        );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       children: [
         FitSectionCard(
           title: l.t('fitWeeklyScore'),
-          trailing: Builder(builder: (builderContext) {
-            final streak =
-                preview ? 3 : ref.watch(trainingStreakProvider);
-            if (streak < 1) return const SizedBox.shrink();
-            return Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.warmYellow.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '$streak ${l.t('fitStreakDays')}',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: builderContext.mm.onCard,
+          trailing: streak < 1
+              ? null
+              : Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.warmYellow.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '$streak ${l.t('fitStreakDays')}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: context.mm.onCard,
+                    ),
+                  ),
                 ),
-              ),
-            );
-          }),
-          child: WeeklyBarChart(
-            values: score.isEmpty ? const [54, 62, 78, 0, 82, 74, 0] : score,
-            dayLabels: labels.isEmpty
-                ? const ['M', 'T', 'W', 'T', 'F', 'S', 'S']
-                : labels,
-            target: 75,
-            color: AppColors.healthyGreen,
-          ),
+          child: hasScore
+              ? WeeklyBarChart(
+                  values: score,
+                  dayLabels: labels,
+                  target: 75,
+                  color: AppColors.healthyGreen,
+                )
+              : empty('fitNoDataYet'),
         ),
         FitSectionCard(
           title: l.t('fitStepsTrend'),
-          child: WeeklyBarChart(
-            values: steps.isEmpty
-                ? const [4200, 6500, 8200, 7800, 9000, 0, 0]
-                : steps,
-            dayLabels: labels.isEmpty
-                ? const ['M', 'T', 'W', 'T', 'F', 'S', 'S']
-                : labels,
-            target: stepTarget,
-            color: const Color(0xFF0EA5E9),
-          ),
+          child: hasSteps
+              ? WeeklyBarChart(
+                  values: [for (final d in weekly) d.$2.steps.toDouble()],
+                  dayLabels: labels,
+                  target: stepTarget,
+                  color: const Color(0xFF0EA5E9),
+                )
+              : empty('fitNoStepsYet'),
         ),
         FitSectionCard(
           title: l.t('fitCaloriesTrend'),
-          child: TrendLineChart(
-            values: calories.isEmpty
-                ? const [1800, 2050, 1950, 1700, 1880, 0, 0]
-                : calories,
-            target: (targets?.calories ?? 1900).toDouble(),
-            labels: labels,
-            color: AppColors.primaryRed,
-          ),
+          child: eaten.length < 2
+              ? empty('fitCaloriesTrendEmpty')
+              : TrendLineChart(
+                  values: [for (final d in eaten) d.$2.caloriesIn.toDouble()],
+                  target: (targets?.calories ?? 1900).toDouble(),
+                  labels: [for (final d in eaten) dayName(d.$1)],
+                  color: AppColors.primaryRed,
+                ),
         ),
         FitSectionCard(
           title: l.t('fitBodyTrend'),
-          child: weight.length < 2
-              ? Text(
-                  l.t('fitBodyTrendEmpty'),
-                  style: TextStyle(
-                    color: context.mm.onCardMuted,
-                    fontWeight: FontWeight.w600,
-                  ),
-                )
-              : TrendLineChart(
-                  values: weight,
-                  color: AppColors.warningOrange,
-                  labels: List.generate(weight.length, (i) => '${i + 1}'),
+          child: weights.length < 2
+              ? empty('fitBodyTrendEmpty')
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      CoachText('fitWeightChange', {
+                        'a': weights.first.$2.toStringAsFixed(1),
+                        'b': weights.last.$2.toStringAsFixed(1),
+                      }).of(l),
+                      style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: context.mm.onCard),
+                    ),
+                    const SizedBox(height: 10),
+                    TrendLineChart(
+                      values: [for (final w in weights) w.$2],
+                      color: AppColors.warningOrange,
+                      labels: [weights.first.$1, weights.last.$1],
+                    ),
+                  ],
                 ),
         ),
         FitSectionCard(
@@ -227,13 +253,19 @@ class _MonitorBody extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${report['coachSummary'] ?? ''}',
+                coachLine(l, report['coachSummary']) ?? l.t('fitNoDataYet'),
                 style:
                     const TextStyle(fontWeight: FontWeight.w700, height: 1.45),
               ),
-              const SizedBox(height: 10),
-              ...((report['recommendations'] as List?) ?? const [])
-                  .map((r) => _Recommendation(text: '$r')),
+              if (coachLine(l, report['comparison']) case final before?) ...[
+                const SizedBox(height: 6),
+                Text(before,
+                    style: TextStyle(
+                        height: 1.4, color: context.mm.onCardMuted)),
+              ],
+              const SizedBox(height: 4),
+              for (final r in (report['recommendations'] as List?) ?? const [])
+                _Recommendation(text: coachLine(l, r) ?? ''),
             ],
           ),
         ),
@@ -255,8 +287,27 @@ class _MonitorBody extends ConsumerWidget {
     );
   }
 
-  static String _dayLabel(int weekday) =>
-      const ['M', 'T', 'W', 'T', 'F', 'S', 'S'][weekday - 1];
+  static double _dayScore(FitnessProfile? profile, NutritionTargets? targets,
+      DailyMetrics m, bool trainingDay) {
+    final t = profile == null
+        ? targets ??
+            const NutritionTargets(
+              calories: 1900,
+              proteinG: 120,
+              carbsG: 220,
+              fatG: 55,
+              waterMl: 2500,
+            )
+        : NutritionTargets.fromProfile(profile, trainingDay: trainingDay);
+    return m
+        .fitScore(t, profile?.stepTarget ?? 8000, restDay: !trainingDay)
+        .toDouble();
+  }
+
+  static String _dayMonth(String? key) {
+    final d = dayFromKey(key);
+    return d == null ? '' : '${d.day}/${d.month}';
+  }
 
   static List<(DateTime, DailyMetrics)> _sampleWeek() {
     final now = DateTime.now();
@@ -287,10 +338,10 @@ class _MonitorBody extends ConsumerWidget {
   }
 
   static List<Map<String, dynamic>> _sampleBody() => const [
-        {'weightKg': 72.0},
-        {'weightKg': 71.7},
-        {'weightKg': 71.4},
-        {'weightKg': 71.1},
+        {'weightKg': 72.0, 'date': '20260601'},
+        {'weightKg': 71.7, 'date': '20260608'},
+        {'weightKg': 71.4, 'date': '20260615'},
+        {'weightKg': 71.1, 'date': '20260622'},
       ];
 
   static List<Map<String, dynamic>> _sampleWorkouts() => const [
@@ -363,7 +414,9 @@ class _WorkoutRow extends StatelessWidget {
         'skipped' => l.t('fitStatusSkipped'),
         _ => status ?? '-',
       }),
-      trailing: Text('${data['durationMinutes'] ?? '-'} min'),
+      trailing: Text(CoachText('fitMinutes', {
+        'n': '${data['durationMinutes'] ?? '-'}',
+      }).of(l)),
     );
   }
 }

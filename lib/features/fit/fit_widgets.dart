@@ -5,10 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/utils/shop_labels.dart';
 import '../../core/widgets/mm_icons.dart';
-import 'fit_charts.dart';
-import 'fit_models.dart';
 import 'fit_providers.dart';
 
 /// Kad seksyen putih standard Monitor.
@@ -45,7 +42,6 @@ class FitSectionCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  flex: 3,
                   child: Text(
                     title!,
                     style: TextStyle(
@@ -55,17 +51,12 @@ class FitSectionCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                // Flexible: trailing (cth butang tukar mood) dengan label
-                // terjemahan panjang mesti mengecil, bukan melimpah
-                // (QA ISSUE 001.3: 12-19px overflow pada ta/zh).
+                // Had lebar: label terjemahan panjang turun baris dan tidak
+                // melimpah, manakala label pendek kekal sebaris.
                 if (trailing != null)
-                  Flexible(
-                    flex: 2,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      heightFactor: 1,
-                      child: trailing!,
-                    ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 170),
+                    child: trailing!,
                   ),
               ],
             ),
@@ -255,16 +246,23 @@ class MetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mm = context.mm;
-    return GestureDetector(
+    return Semantics(
+      button: onTap != null,
+      label: '$label, $value',
+      excludeSemantics: true,
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: mm.card,
+      child: Material(
+        color: mm.card,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: mm.border),
+          side: BorderSide(color: mm.border),
         ),
-        child: Column(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -292,30 +290,38 @@ class MetricCard extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   color: mm.onCardMuted,
                   fontWeight: FontWeight.w600),
               overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
+          ),
+        ),
       ),
     );
   }
 }
 
-/// Nota coach (nasihat pendek AI).
+/// Nasihat jurulatih, dengan satu butang untuk terus membuatnya.
 class CoachInsightCard extends StatelessWidget {
-  const CoachInsightCard({super.key, required this.text});
+  const CoachInsightCard({
+    super.key,
+    required this.text,
+    this.actionLabel,
+    this.onAction,
+  });
 
   final String text;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
-    // DARK MODE: kad tip ini dulu HIJAU PUCAT tetap — permukaan terang
-    // menyerlah atas latar gelap. Kini permukaan/teks ikut token; aksen
-    // hijau kekal terkawal. Nilai Bright TIDAK berubah.
+    // Permukaan ikut mod; aksen hijau kekal terkawal dalam mod gelap.
     final dark = context.isDarkMode;
+    final ink = dark ? context.mm.onCard : const Color(0xFF14532D);
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(14),
@@ -328,164 +334,32 @@ class CoachInsightCard extends StatelessWidget {
               : const Color(0xFFB8E6CB),
         ),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 34,
-            width: 34,
-            decoration: BoxDecoration(
-              color: AppColors.healthyGreen.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(Icons.tips_and_updates_outlined,
-                size: 19,
-                color: dark
-                    ? AppColors.healthyGreen
-                    : const Color(0xFF15803D)),
-          ),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.45,
-                fontWeight: FontWeight.w600,
-                color: dark ? context.mm.onCard : const Color(0xFF14532D),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Kad menu dengan MenuFitScore.
-class MenuFitCard extends StatelessWidget {
-  const MenuFitCard({
-    super.key,
-    required this.suggestion,
-    this.onAccept,
-  });
-
-  final MenuSuggestion suggestion;
-  final VoidCallback? onAccept;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final s = suggestion;
-    final scoreColor = s.fitScore >= 75
-        ? AppColors.healthyGreen
-        : s.fitScore >= 55
-            ? AppColors.warmYellow
-            : AppColors.warningOrange;
-    final mm = context.mm;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: mm.card,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: mm.border),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      s.menuName,
-                      style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                          color: mm.onCard),
-                    ),
-                    if (s.placeName != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          withShopStatus(l, s.placeId, '${s.placeName}'),
-                          style: TextStyle(
-                              fontSize: 11.5,
-                              color: mm.onCardMuted,
-                              fontWeight: FontWeight.w600),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: scoreColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  'Fit ${s.fitScore}%',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    // Gelap: cerahkan skor; cerah: gelapkan (kontras).
-                    color: context.isDarkMode
-                        ? Color.lerp(scoreColor, Colors.white, 0.35)
-                        : Color.lerp(scoreColor, Colors.black, 0.25),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
           Text(
-            '${s.calories} kcal · P ${s.proteinG}g · C ${s.carbsG}g · '
-            'L ${s.fatG}g · ~RM${s.priceEstimate}',
+            text,
             style: TextStyle(
-                fontSize: 12,
-                color: mm.onCardMuted,
-                fontWeight: FontWeight.w600),
+              fontSize: 14,
+              height: 1.45,
+              fontWeight: FontWeight.w600,
+              color: ink,
+            ),
           ),
-          const SizedBox(height: 6),
-          ...s.reasons.map((r) => Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('•  ', style: TextStyle(color: mm.onCardMuted)),
-                    Expanded(
-                      child: Text(
-                        r,
-                        style:
-                            TextStyle(fontSize: 12, color: mm.onCard),
-                      ),
-                    ),
-                  ],
-                ),
-              )),
-          if (onAccept != null) ...[
+          if (actionLabel != null) ...[
             const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton(
-                onPressed: onAccept,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primaryRed,
-                  minimumSize: const Size(104, 36),
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                ),
-                child: Text(
-                  l.t('fitLogThis'),
-                  style: const TextStyle(
-                      fontSize: 12.5, fontWeight: FontWeight.w800),
-                ),
+            FilledButton(
+              onPressed: onAction,
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF15803D),
+                foregroundColor: Colors.white,
+                minimumSize: const Size(48, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
               ),
+              child: Text(actionLabel!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 13.5, fontWeight: FontWeight.w800)),
             ),
           ],
         ],
@@ -590,57 +464,6 @@ class LockedProOverlay extends StatelessWidget {
         ),
       ],
       ),
-    );
-  }
-}
-
-/// Legend kecil untuk donut makro.
-class MacroLegend extends StatelessWidget {
-  const MacroLegend({
-    super.key,
-    required this.proteinG,
-    required this.carbsG,
-    required this.fatG,
-  });
-
-  final int proteinG;
-  final int carbsG;
-  final int fatG;
-
-  @override
-  Widget build(BuildContext context) {
-    final mm = context.mm;
-    Widget row(Color c, String label, int g) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
-          child: Row(
-            children: [
-              Container(
-                height: 10,
-                width: 10,
-                decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 8),
-              Text(label,
-                  style: TextStyle(
-                      fontSize: 12.5,
-                      color: mm.onCardMuted,
-                      fontWeight: FontWeight.w600)),
-              const Spacer(),
-              Text('${g}g',
-                  style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                      color: mm.onCard)),
-            ],
-          ),
-        );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        row(MacroDonut.proteinColor, 'Protein', proteinG),
-        row(MacroDonut.carbsColor, 'Karbohidrat', carbsG),
-        row(MacroDonut.fatColor, 'Lemak', fatG),
-      ],
     );
   }
 }

@@ -247,7 +247,12 @@ class TasteEngine {
 
   /// Senarai berdekatan: yang dekat dan kena selera dahulu. Kedai yang sudah
   /// dilihat tetap disenaraikan.
-  Future<List<PlaceSummary>> nearby() async {
+  Future<List<PlaceSummary>> nearby() async =>
+      [for (final s in await nearbyWithTags()) s.place];
+
+  /// Seperti [nearby], bersama jenis makanan setiap kedai (untuk jurulatih).
+  Future<List<({PlaceSummary place, Set<String> tags})>> nearbyWithTags(
+      {int limit = nearbyPlaces}) async {
     final (ranker, pool) = await _around();
     final picks = [
       for (final s in pool.shops)
@@ -260,7 +265,10 @@ class TasteEngine {
     double order(TastePick p) =>
         p.score - 0.12 * p.shop.meters / 1000 - (p.lastResort ? 1 : 0);
     picks.sort((a, b) => order(b).compareTo(order(a)));
-    return [for (final p in picks.take(nearbyPlaces)) _summary(p)];
+    return [
+      for (final p in picks.take(limit))
+        (place: _summary(p), tags: p.shop.tags)
+    ];
   }
 
   PlaceSummary _summary(TastePick pick) {

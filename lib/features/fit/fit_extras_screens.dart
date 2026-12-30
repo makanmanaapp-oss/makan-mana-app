@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/widgets/app_states.dart';
+import '../coach/coach_text.dart';
 import 'fit_providers.dart';
 import 'fit_widgets.dart';
 
@@ -21,10 +23,14 @@ class FitReportsScreen extends ConsumerWidget {
 
     final body = reportAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, st) => Center(
-        child: Text('$e', style: const TextStyle(fontSize: 13)),
+      error: (e, st) => AppErrorState(
+        message: l.t('sectionLoadFailed'),
+        retryLabel: l.t('retryAction'),
+        onRetry: () => ref.invalidate(fitWeeklyReportProvider),
       ),
-      data: (r) => ListView(
+      data: (r) => r['state'] == 'profileIncomplete'
+          ? _NeedProfile(l: l)
+          : ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
           // Ringkasan coach.
@@ -49,12 +55,16 @@ class FitReportsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${r['coachSummary'] ?? ''}',
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.92),
+                  [
+                    coachLine(l, r['coachSummary']) ?? l.t('fitNoDataYet'),
+                    if (coachLine(l, r['comparison']) case final before?)
+                      before,
+                  ].join('\n'),
+                  style: const TextStyle(
+                      color: Colors.white,
                       fontWeight: FontWeight.w600,
                       height: 1.45,
-                      fontSize: 13),
+                      fontSize: 14),
                 ),
               ],
             ),
@@ -70,18 +80,30 @@ class FitReportsScreen extends ConsumerWidget {
                     l.t('fitTrainingDone'),
                     '${r['trainingCompleted'] ?? 0}/${r['trainingPlanned'] ?? 0}',
                     AppColors.primaryRed),
-                _statRow(Icons.directions_walk, l.t('fitAvgSteps'),
-                    _fmt(r['averageSteps']), const Color(0xFF0EA5E9)),
+                _statRow(
+                    Icons.directions_walk,
+                    l.t('fitAvgSteps'),
+                    r['stepsTracked'] == true
+                        ? coachNumber(r['averageSteps'] as num? ?? 0)
+                        : l.t('fitNotTracked'),
+                    const Color(0xFF0EA5E9)),
                 _statRow(
                     Icons.local_fire_department_outlined,
                     l.t('fitAvgCalories'),
-                    '${r['averageCalories'] ?? 0} kcal',
+                    r['caloriesTracked'] == true
+                        ? '${coachNumber(r['averageCalories'] as num? ?? 0)} kcal'
+                        : l.t('fitNotTracked'),
                     AppColors.warningOrange),
-                _statRow(Icons.egg_alt_outlined, l.t('fitProteinHit'),
-                    '${r['proteinHitRate'] ?? 0}%', const Color(0xFF7C3AED)),
+                _statRow(
+                    Icons.egg_alt_outlined,
+                    l.t('fitProteinHit'),
+                    r['caloriesTracked'] == true
+                        ? '${r['proteinHitRate'] ?? 0}%'
+                        : l.t('fitNotTracked'),
+                    const Color(0xFF7C3AED)),
                 _statRow(Icons.restaurant, l.t('fitHealthyMeals'),
                     '${r['healthyMealCount'] ?? 0}', AppColors.healthyGreen),
-                _statRow(Icons.fastfood_outlined, l.t('fitHeavyMeals'),
+                _statRow(Icons.fastfood_outlined, l.t('fitOtherMeals'),
                     '${r['heavyMealCount'] ?? 0}', context.mm.onCardMuted),
                 _statRow(Icons.local_cafe_outlined, l.t('fitSugaryDrinks'),
                     '${r['sugaryDrinkCount'] ?? 0}', AppColors.warningOrange),
@@ -122,7 +144,7 @@ class FitReportsScreen extends ConsumerWidget {
                               ),
                               const SizedBox(width: 10),
                               Expanded(
-                                child: Text('${e.value}',
+                                child: Text(coachLine(l, e.value) ?? '',
                                     style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
@@ -145,18 +167,11 @@ class FitReportsScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.t('fitReportTitle'))),
+      appBar: AppBar(title: Text(l.t('proReportTitle'))),
       body: access == FitAccess.full
           ? body
           : LockedProOverlay(locked: true, child: body),
     );
-  }
-
-  static String _fmt(dynamic n) {
-    final v = (n as num?)?.round() ?? 0;
-    return v
-        .toString()
-        .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
   }
 
   Widget _statRow(IconData icon, String label, String value, Color color) {
@@ -178,6 +193,37 @@ class FitReportsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _NeedProfile extends StatelessWidget {
+  const _NeedProfile({required this.l});
+
+  final AppLocalizations l;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l.t('fitSetupPrompt'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 14),
+              FilledButton(
+                onPressed: () => context.push('/fit/onboarding'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primaryRed,
+                  minimumSize: const Size(220, 48),
+                ),
+                child: Text(l.t('fitStartSetup')),
+              ),
+            ],
+          ),
+        ),
+      );
 }
 
 /// /fit/wearables - penyambungan jam pintar (akan datang, schema sedia).

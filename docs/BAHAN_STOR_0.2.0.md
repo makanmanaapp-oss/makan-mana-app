@@ -82,6 +82,12 @@ Untuk kemas kini 0.2.5 (105):
 >
 > EN: A tidier look across the whole app, dark mode included. Breakfast, Lunch and Midnight now load their lists of places properly.
 
+Untuk kemas kini 0.2.6 (106):
+
+> BM: Coach baharu. Fit Coach menyusun latihan ikut hari, alat dan kecederaan anda. Coach makanan mencadangkan apa nak makan sekarang ikut alahan, bajet dan rekod anda, dan menunjukkan corak makan 7 hari.
+>
+> EN: New coaches. Fit Coach plans workouts around your days, equipment and injuries. The food coach suggests what to eat now based on your allergies, budget and records, and shows your 7-day eating pattern.
+
 ## Gambar
 
 Dilukis daripada skrin sebenar aplikasi dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo ini):

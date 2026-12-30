@@ -9,27 +9,22 @@ import '../../core/constants/app_constants.dart';
 import '../../core/entitlement/entitlement.dart';
 import '../../core/entitlement/plan_tier.dart';
 import '../../core/events/event_types.dart';
-import '../../core/models/makanmana_user_context.dart';
 import '../../core/providers.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
+import '../../core/widgets/app_states.dart';
 import '../../core/widgets/mm_icons.dart';
+import '../coach/coach_providers.dart';
+import '../coach/dish_advisor.dart';
+import '../coach/dish_card.dart';
+import '../fit/fit_log_sheets.dart';
+import '../fit/fit_models.dart';
+import '../fit/fit_providers.dart';
+import '../fit/fit_widgets.dart';
+import 'food_coach.dart';
 import 'pro_providers.dart';
 
-const Map<String, String> _rejectReasonKeys = {
-  'too_far': 'tooFar',
-  'too_expensive': 'tooExpensive',
-  'not_mood': 'notMood',
-  'recently_ate': 'recentlyAte',
-  'want_healthy': 'wantHealthy',
-  'want_cheaper': 'wantCheaper',
-  'want_nearby': 'wantNearby',
-  'halal_uncertain': 'halalUncertain',
-  'allergy_concern': 'allergyConcern',
-  'other': 'otherReason',
-};
-
-/// 🧠 AI Food Coach (Pro): tips peribadi dari corak makan sebenar +
-/// Food Memory. Free/Plus = preview terkunci. Retry bila cold-start.
+/// Jurulatih makanan (Pro): apa nak makan sekarang, dan pemerhatian minggu ini
+/// daripada rekod pengguna sendiri. Free/Plus = preview terkunci.
 class CoachScreen extends ConsumerStatefulWidget {
   const CoachScreen({super.key});
 
@@ -39,6 +34,7 @@ class CoachScreen extends ConsumerStatefulWidget {
 
 class _CoachScreenState extends ConsumerState<CoachScreen> {
   bool _viewLogged = false;
+  CoachAsk _ask = CoachAsk.now;
 
   @override
   void initState() {
@@ -86,39 +82,6 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
     );
   }
 
-  /// Tips diperibadikan dari Food Memory / konteks (client-side, jujur).
-  List<(MmIconType, String)> _clientTips(
-      AppLocalizations l, MakanManaUserContext ctx) {
-    final tips = <(MmIconType, String)>[];
-    final heavy = ctx.heavyFoodFrequency ?? 0;
-    final healthy = ctx.healthyPreference ?? 0;
-    if (heavy >= 0.5 && heavy >= healthy) {
-      tips.add((MmIconType.healthy, l.t('cvHeavyPattern')));
-    } else if (healthy >= 0.5) {
-      tips.add((MmIconType.fitCoach, l.t('cvHealthyPattern')));
-    }
-    if (ctx.topCuisines.isNotEmpty) {
-      tips.add((MmIconType.cuisine,
-          '${l.t('cvTopCuisineLabel')}: ${ctx.topCuisines.first}'));
-    }
-    if (ctx.commonRejectReasons.isNotEmpty) {
-      final id = ctx.commonRejectReasons.first;
-      tips.add((MmIconType.foodMatch,
-          '${l.t('cvRejectLabel')}: ${l.t(_rejectReasonKeys[id] ?? id)}'));
-    }
-    tips.add((MmIconType.berhampiran,
-        '${l.t('cvDistanceLabel')} ${ctx.preferredDistanceKm.toStringAsFixed(1)}km'));
-    final bMin = ctx.budgetMin;
-    final bMax = ctx.budgetMax;
-    if (bMin > 0 && bMax > 0) {
-      tips.add((MmIconType.bajet, '${l.t('cvBudgetLabel')}: RM$bMin–RM$bMax'));
-    }
-    if (ctx.dietGoal.isNotEmpty) {
-      tips.add((MmIconType.foodMatch, l.t('cvDietHealthy')));
-    }
-    return tips;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -136,8 +99,6 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
       children: [
-        _CoachBubble(text: l.t('coachIntro'), icon: MmIconType.foodMemory),
-        const SizedBox(height: 10),
         _CoachBubble(text: l.t('cvPreviewTip'), icon: MmIconType.pick),
         const SizedBox(height: 16),
         Container(
@@ -171,82 +132,325 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
     );
   }
 
-  Widget _proBody(AppLocalizations l) {
-    final reportAsync = ref.watch(weeklyReportProvider);
-    final ctx = ref.watch(makanManaUserContextProvider);
-    return reportAsync.when(
-      loading: () => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: 14),
-            Text(l.t('cvReading'),
-                style:
-                    TextStyle(color: context.mm.onCardMuted, fontSize: 13)),
-          ],
-        ),
-      ),
-      error: (e, st) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline, size: 40, color: context.mm.iconMuted),
-            const SizedBox(height: 10),
-            Text(l.t('cvError'), style: const TextStyle(fontSize: 14)),
-            const SizedBox(height: 14),
-            OutlinedButton.icon(
-              onPressed: () {
-                ref.read(eventLoggerProvider).logEvent(
-                  EventType.aiFoodCoachRetry,
-                  sourceScreen: 'ai_food_coach',
-                );
-                ref.invalidate(weeklyReportProvider);
-              },
-              icon: const Icon(Icons.refresh, size: 18),
-              label: Text(l.t('retry')),
-            ),
-          ],
-        ),
-      ),
-      data: (r) {
-        final serverTips = (r['tips'] as List? ?? [])
-            .map((t) => Map<String, dynamic>.from(t as Map))
-            .toList();
-        final totalMeals = (r['totalMeals'] as num?)?.toInt() ?? 0;
-        final clientTips = _clientTips(l, ctx);
-        final lowData = totalMeals == 0 && ctx.foodMemorySummary == null;
+  void _reload() {
+    if (mounted) ref.invalidate(foodHistoryProvider);
+  }
 
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-          children: [
-            _CoachBubble(text: l.t('coachIntro'), icon: MmIconType.foodMemory),
-            const SizedBox(height: 10),
-            if (lowData)
-              _CoachBubble(text: l.t('cvLowData'), icon: MmIconType.mealHistory)
-            else ...[
-              // Pattern detected dari Food Memory (client, jujur).
-              ...clientTips.map((t) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _CoachBubble(text: t.$2, icon: t.$1),
-                  )),
-              // Tips analisis mingguan dari pelayan (data sebenar).
-              ...serverTips.map((t) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _CoachBubble(
-                      // Emoji pelayan tidak dipapar (spec ikon) — data kekal.
-                      text: t['text'] as String? ?? '',
-                      icon: MmIconType.pick,
-                    ),
-                  )),
+  Future<void> _go(String route) async {
+    await context.push(route);
+    _reload();
+  }
+
+  Future<void> _logMeal() async {
+    await showMealLogSheet(context, ref, onChanged: _reload);
+  }
+
+  void _act(CoachAction action) {
+    switch (action) {
+      case CoachAction.logMeal:
+        _logMeal();
+      case CoachAction.addSpend:
+        _go(RoutePaths.mealWalletAdd);
+      case CoachAction.cheaper:
+        _choose(CoachAsk.cheaper);
+      case CoachAction.lighter:
+        _choose(CoachAsk.lighter);
+      case CoachAction.variety:
+        _choose(CoachAsk.variety);
+    }
+  }
+
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Tukar soalan dan kembali ke jawapannya di bahagian atas.
+  void _choose(CoachAsk ask) {
+    setState(() => _ask = ask);
+    if (!_scroll.hasClients || _scroll.offset == 0) return;
+    MediaQuery.disableAnimationsOf(context)
+        ? _scroll.jumpTo(0)
+        : _scroll.animateTo(0,
+            duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+  }
+
+  Widget _proBody(AppLocalizations l) {
+    final history = ref.watch(foodHistoryProvider);
+    final data = history.valueOrNull;
+    return RefreshIndicator(
+      onRefresh: () => ref.refresh(foodHistoryProvider.future).then((_) {},
+          onError: (_) {}),
+      child: ListView(
+        controller: _scroll,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        children: [
+          _eatCard(l, data),
+          if (data != null)
+            ..._weekCards(l, data)
+          else if (history.hasError)
+            FitSectionCard(
+              title: l.t('cfWeekTitle'),
+              child: AppErrorState(
+                compact: true,
+                message: l.t('cvError'),
+                retryLabel: l.t('retry'),
+                onRetry: () {
+                  ref.read(eventLoggerProvider).logEvent(
+                        EventType.aiFoodCoachRetry,
+                        sourceScreen: 'ai_food_coach',
+                      );
+                  _reload();
+                },
+              ),
+            )
+          else
+            FitSectionCard(
+              title: l.t('cfWeekTitle'),
+              child: AppLoadingState(message: l.t('cvReading')),
+            ),
+          Text(l.t('cvDisclaimer'),
+              style: TextStyle(
+                  fontSize: 12, color: context.mm.onCardMuted, height: 1.4)),
+        ],
+      ),
+    );
+  }
+
+  Widget _eatCard(AppLocalizations l, FoodHistory? data) {
+    final targets = ref.watch(nutritionTargetsProvider);
+    final today =
+        ref.watch(todayMetricsProvider).valueOrNull ?? const DailyMetrics();
+    final limits = ref.watch(fitFoodLimitsProvider);
+    final advice = adviseDishes(
+      now: DateTime.now(),
+      limits: limits,
+      caloriesTarget: targets?.calories,
+      caloriesEaten: today.caloriesIn,
+      proteinTarget: targets?.proteinG,
+      proteinEaten: today.proteinG,
+      budgetMax: ref.watch(fitProfileProvider).valueOrNull?.budgetMax ??
+          ref.watch(makanManaUserContextProvider.select((c) => c.budgetMax)),
+      cheaper: _ask == CoachAsk.cheaper,
+      lighter: _ask == CoachAsk.lighter,
+      moreProtein: _ask == CoachAsk.protein,
+      avoidRecent: _ask == CoachAsk.variety,
+      recentDishIds: data?.now.dishIds ?? const {},
+      nearby: ref.watch(coachShopsProvider).valueOrNull ?? const [],
+    );
+    final answer = data == null
+        ? null
+        : answerAsk(_ask, data.now,
+            proteinLeft:
+                targets == null ? null : targets.proteinG - today.proteinG);
+    final slot = advice.slot;
+    return FitSectionCard(
+      title: l.t('coachEat${slot[0].toUpperCase()}${slot.substring(1)}'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final a in CoachAsk.values)
+                ChoiceChip(
+                  label: Text(l.t(_askKeys[a]!)),
+                  selected: a == _ask,
+                  onSelected: (_) => setState(() => _ask = a),
+                ),
             ],
+          ),
+          if (answer != null) ...[
             const SizedBox(height: 8),
-            Text(l.t('cvDisclaimer'),
-                style: TextStyle(
-                    fontSize: 11.5, color: context.mm.onCardMuted, height: 1.3)),
+            CoachNote(icon: Icons.insights_outlined, text: answer.of(l)),
           ],
-        );
+          const SizedBox(height: 14),
+          DishAdviceList(
+            advice: advice,
+            limits: limits,
+            onAte: (p) {
+              final service = ref.read(fitServiceProvider);
+              showLoggedSnack(
+                context,
+                service,
+                service.logDish(p, ref.read(fitProfileProvider).valueOrNull),
+                onChanged: _reload,
+              );
+              _reload();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _weekCards(AppLocalizations l, FoodHistory data) {
+    final insights = foodInsights(
+      now: data.now,
+      before: data.before,
+      weeklyBudget: ref.watch(ownWeeklyBudgetProvider),
+    );
+    return [
+      FitSectionCard(
+        title: l.t('cfWeekTitle'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (data.now.mealCount + data.now.paid > 0) ...[
+              FoodWeekNumbers(now: data.now, before: data.before),
+              const SizedBox(height: 14),
+            ],
+            for (final (i, x) in insights.indexed) ...[
+              if (i > 0) Divider(height: 21, color: context.mm.border),
+              _InsightRow(
+                insight: x,
+                onAct: x.action == null ? null : () => _act(x.action!),
+              ),
+            ],
+            if (data.partial) ...[
+              const SizedBox(height: 14),
+              CoachNote(
+                  icon: Icons.cloud_off_outlined, text: l.t('cfPartial')),
+            ],
+          ],
+        ),
+      ),
+      Wrap(
+        spacing: 10,
+        runSpacing: 4,
+        children: [
+          for (final (icon, label, onTap) in [
+            (Icons.add, 'cfLogMeal', _logMeal),
+            (Icons.bar_chart, 'proReportTitle', () => _go('/pro/report')),
+            (Icons.event_note_outlined, 'proPlanTitle', () => _go('/pro/meal-plan')),
+          ])
+            OutlinedButton.icon(
+              onPressed: onTap,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(48, 46),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+              ),
+              icon: Icon(icon, size: 18),
+              label: Text(l.t(label)),
+            ),
+        ],
+      ),
+      const SizedBox(height: 16),
+    ];
+  }
+}
+
+const _askKeys = {
+  CoachAsk.now: 'cfAskNow',
+  CoachAsk.cheaper: 'cfAskCheap',
+  CoachAsk.lighter: 'cfAskLight',
+  CoachAsk.protein: 'cfAskProtein',
+  CoachAsk.variety: 'cfAskVariety',
+};
+
+const _actionKeys = {
+  CoachAction.logMeal: 'cfLogMeal',
+  CoachAction.addSpend: 'cfAddSpend',
+  CoachAction.cheaper: 'cfShowCheap',
+  CoachAction.lighter: 'cfShowLight',
+  CoachAction.variety: 'cfShowVariety',
+};
+
+class _InsightRow extends StatelessWidget {
+  const _InsightRow({required this.insight, this.onAct});
+
+  final FoodInsight insight;
+  final VoidCallback? onAct;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final mm = context.mm;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          insight.good ? Icons.check_circle_outline : Icons.lightbulb_outline,
+          size: 20,
+          color: insight.good ? AppColors.healthyGreen : mm.iconMuted,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(insight.text.of(l),
+                  style: TextStyle(
+                      fontSize: 13.5, height: 1.45, color: mm.onCard)),
+              if (onAct != null)
+                TextButton(
+                  onPressed: onAct,
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(48, 44),
+                    padding: EdgeInsets.zero,
+                    alignment: AlignmentDirectional.centerStart,
+                  ),
+                  child: Text(l.t(_actionKeys[insight.action]!)),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Nombor minggu ini bersebelahan minggu lepas. Nombor yang tiada rekod
+/// ditunjuk sebagai "belum ada", bukan kosong atau anggaran.
+class FoodWeekNumbers extends StatelessWidget {
+  const FoodWeekNumbers({super.key, required this.now, required this.before});
+
+  final FoodWeek now, before;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final mm = context.mm;
+    final none = l.t('cfNone');
+    String meals(FoodWeek w) => w.mealCount == 0 ? none : '${w.mealCount}';
+    String spend(FoodWeek w) => w.paid == 0 ? none : 'RM${money(w.spend)}';
+    String balanced(FoodWeek w) =>
+        w.judged == 0 ? none : '${w.balanced}/${w.judged}';
+
+    TableRow row(String label, String a, String b, {bool head = false}) =>
+        TableRow(children: [
+          for (final (i, t) in [label, a, b].indexed)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              child: Text(
+                t,
+                textAlign: i == 0 ? TextAlign.start : TextAlign.end,
+                style: TextStyle(
+                  fontSize: head ? 12 : 13.5,
+                  height: 1.3,
+                  fontWeight: i == 1 && !head ? FontWeight.w800 : FontWeight.w600,
+                  color: i == 1 && !head ? mm.onCard : mm.onCardMuted,
+                ),
+              ),
+            ),
+        ]);
+    return Table(
+      columnWidths: const {
+        0: FlexColumnWidth(1.2),
+        1: FlexColumnWidth(),
+        2: FlexColumnWidth(),
       },
+      border: TableBorder(horizontalInside: BorderSide(color: mm.border)),
+      children: [
+        row('', l.t('cfThis7'), l.t('cfPrev7'), head: true),
+        row(l.t('cfMeals'), meals(now), meals(before)),
+        row(l.t('statSpend'), spend(now), spend(before)),
+        row(l.t('cfBalancedLabel'), balanced(now), balanced(before)),
+      ],
     );
   }
 }

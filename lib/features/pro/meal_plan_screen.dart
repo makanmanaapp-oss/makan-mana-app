@@ -101,7 +101,8 @@ class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
         ),
         data: (outcome) {
           final ctx = ref.watch(makanManaUserContextProvider);
-          final result = buildMealPlan(ctx, outcome.places, seed: _seed);
+          final result = buildMealPlan(ctx, outcome.places,
+              seed: _seed, now: DateTime.now());
           if (result.isEmpty || result.slotsCount == 0) {
             return AppEmptyState(
               title: l.t('mpEmpty'),
@@ -179,7 +180,8 @@ class _FullPlan extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        for (var d = 0; d < result.days.length; d++) ...[
+        for (var d = 0; d < result.days.length; d++)
+          if (result.days[d].isNotEmpty) ...[
           Text(
             l.t(_dayKeys[d.clamp(0, _dayKeys.length - 1)]),
             style: TextStyle(
@@ -222,9 +224,7 @@ class _PreviewPlan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sample = result.days.isNotEmpty && result.days.first.isNotEmpty
-        ? result.days.first.first
-        : null;
+    final sample = result.days.expand((d) => d).firstOrNull;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
@@ -281,6 +281,8 @@ class _SlotCard extends StatelessWidget {
           case final type when type.isNotEmpty)
         type,
       if (item.budgetText.isNotEmpty) item.budgetText,
+      if (item.place case final p? when p.distanceKm > 0)
+        '${p.distanceKm.toStringAsFixed(1)}\u00a0km',
     ].join(' • ');
 
     return Container(
@@ -313,18 +315,17 @@ class _SlotCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis),
                         Text(subtitle,
                             style: TextStyle(
-                                fontSize: 12, color: context.mm.onCardMuted),
-                            maxLines: 1,
+                                fontSize: 12,
+                                height: 1.35,
+                                color: context.mm.onCardMuted),
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis),
                       ],
                     ),
                   ),
                   if (!item.isIdea)
-                    Text('${item.place!.matchScore}%',
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primaryRed,
-                            fontSize: 13)),
+                    Icon(Icons.chevron_right,
+                        size: 20, color: context.mm.iconMuted),
                 ],
               ),
             ),

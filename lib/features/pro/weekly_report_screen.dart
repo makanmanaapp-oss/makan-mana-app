@@ -11,11 +11,14 @@ import '../../core/entitlement/entitlement.dart';
 import '../../core/entitlement/plan_tier.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/app_states.dart';
+import '../coach/dish_card.dart';
+import '../fit/fit_widgets.dart';
+import 'coach_screen.dart';
+import 'food_coach.dart';
 import 'pro_providers.dart';
 
-/// 📊 Laporan Makan Mingguan (Pro): analisis 7 hari dari data sebenar.
-/// Prompt 13: gate Pro + keadaan loading/empty/error/retry (tiada spinner
-/// kosong / kunci keras).
+/// Laporan Makan Mingguan (Pro): tujuh hari daripada rekod pengguna sendiri,
+/// bersebelahan tujuh hari sebelumnya. Nombor sama dengan skrin jurulatih.
 class WeeklyReportScreen extends ConsumerWidget {
   const WeeklyReportScreen({super.key});
 
@@ -44,228 +47,174 @@ class WeeklyReportScreen extends ConsumerWidget {
       );
     }
 
-    final reportAsync = ref.watch(weeklyReportProvider);
+    final history = ref.watch(foodHistoryProvider);
+    final data = history.valueOrNull;
 
     return Scaffold(
       appBar: AppBar(title: Text(l.t('proReportTitle'))),
-      body: reportAsync.when(
-        loading: () => AppLoadingState(message: l.t('wrLoading')),
-        error: (e, st) => AppErrorState(
-          message: l.t('wrError'),
-          retryLabel: l.t('retry'),
-          onRetry: () => ref.invalidate(weeklyReportProvider),
-        ),
-        data: (r) {
-          if (r['status'] != 'OK') {
-            // Pro tapi backend tolak (jarang) -> retry, bukan kunci keras.
-            return AppErrorState(
-              message: l.t('wrError'),
-              retryLabel: l.t('retry'),
-              onRetry: () => ref.invalidate(weeklyReportProvider),
-            );
-          }
-          final totalMeals = (r['totalMeals'] as num?)?.toInt() ?? 0;
-          if (totalMeals == 0) {
-            return AppEmptyState(
-              icon: MmIconType.foodMatch,
-              title: l.t('wrEmpty'),
-              ctaLabel: l.t('spinNow'),
-              onCta: () => context.go(RoutePaths.home),
-            );
-          }
-          final topCuisines = (r['topCuisines'] as List? ?? [])
-              .map((c) => Map<String, dynamic>.from(c as Map))
-              .toList();
-          final fav = r['favoritePlace'] == null
-              ? null
-              : Map<String, dynamic>.from(r['favoritePlace'] as Map);
-          final maxCount = topCuisines.isEmpty
-              ? 1
-              : (topCuisines.first['count'] as num).toInt();
-
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-            children: [
-              // Tiles statistik utama.
-              Row(
-                children: [
-                  _StatTile(
-                    icon: MmIconType.mealHistory,
-                    value: '${r['totalMeals']}',
-                    label: l.t('statMeals'),
-                  ),
-                  const SizedBox(width: 10),
-                  _StatTile(
-                    icon: MmIconType.bajet,
-                    value: '~RM${r['estSpend']}',
-                    label: l.t('statSpend'),
-                  ),
-                  const SizedBox(width: 10),
-                  _StatTile(
-                    icon: MmIconType.healthy,
-                    value: '${r['healthyPct']}%',
-                    label: l.t('healthyLabel'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  _StatTile(
-                    icon: MmIconType.cuisine,
-                    value: '${r['variety']}',
-                    label: l.t('varietyLabel'),
-                  ),
-                  const SizedBox(width: 10),
-                  _StatTile(
-                    icon: MmIconType.highRating,
-                    value: r['avgSatisfaction'] == null
-                        ? '—'
-                        : '${r['avgSatisfaction']}/5',
-                    label: l.t('satisfactionLabel'),
-                  ),
-                ],
-              ),
-              if (fav != null) ...[
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.softYellow,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      Text(fav['emoji'] as String? ?? '🍽️',
-                          style: const TextStyle(fontSize: 28)),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          '${l.t('favoritePlaceLabel')}: '
-                          '${fav['name']} (${fav['n']}x)',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                            color: AppColors.darkText,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              const SizedBox(height: 20),
-              Text(
-                l.t('topCuisinesLabel'),
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: context.mm.onCard,
-                ),
-              ),
-              const SizedBox(height: 10),
-              if (topCuisines.isEmpty)
-                Text(
-                  l.t('historyEmpty'),
-                  style: TextStyle(
-                      color: context.mm.onCardMuted, fontSize: 13),
+      body: data == null
+          ? history.hasError
+              ? AppErrorState(
+                  message: l.t('wrError'),
+                  retryLabel: l.t('retry'),
+                  onRetry: () => ref.invalidate(foodHistoryProvider),
                 )
-              else
-                ...topCuisines.map((c) {
-                  final count = (c['count'] as num).toInt();
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 96,
-                          child: Text(
-                            c['name'] as String,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: LinearProgressIndicator(
-                              value: count / maxCount,
-                              minHeight: 12,
-                              backgroundColor: context.mm.border,
-                              valueColor:
-                                  const AlwaysStoppedAnimation<Color>(
-                                AppColors.warmYellow,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '$count',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-            ],
-          );
-        },
-      ),
+              : AppLoadingState(message: l.t('wrLoading'))
+          : data.now.mealCount == 0
+              ? AppEmptyState(
+                  icon: MmIconType.foodMatch,
+                  title: l.t('wrEmpty'),
+                  message: data.partial ? l.t('cfPartial') : null,
+                  ctaLabel: l.t('spinNow'),
+                  onCta: () => context.go(RoutePaths.home),
+                )
+              : _Report(data: data),
     );
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({
-    required this.icon,
-    required this.value,
-    required this.label,
-  });
+class _Report extends StatelessWidget {
+  const _Report({required this.data});
 
-  final MmIconType icon;
-  final String value;
-  final String label;
+  final FoodHistory data;
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: context.mm.card,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: context.mm.border),
-        ),
-        child: Column(
+    final l = AppLocalizations.of(context);
+    final mm = context.mm;
+    final week = data.now;
+    final rating = week.rating;
+
+    Widget facts() => Column(
           children: [
-            MmIcon(icon, size: 22, color: AppColors.primaryRed),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: context.mm.onCard,
+            for (final (label, value) in [
+              (l.t('varietyLabel'), '${week.variety}'),
+              if (week.paid > 0) (l.t('cfEach'), 'RM${money(week.spendEach)}'),
+              if (week.sweetDrinks > 0)
+                (l.t('cfSweetLabel'), '${week.sweetDrinks}'),
+              if (week.late_ > 0) (l.t('cfLateLabel'), '${week.late_}'),
+              if (rating != null)
+                (l.t('satisfactionLabel'), '${rating.toStringAsFixed(1)}/5'),
+            ])
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(label,
+                          style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: mm.onCardMuted)),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(value,
+                        style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: mm.onCard)),
+                  ],
+                ),
               ),
-            ),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                color: context.mm.onCardMuted,
-              ),
-            ),
           ],
+        );
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      children: [
+        FitSectionCard(
+          title: l.t('cfWeekTitle'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FoodWeekNumbers(now: week, before: data.before),
+              if (data.partial) ...[
+                const SizedBox(height: 14),
+                CoachNote(
+                    icon: Icons.cloud_off_outlined, text: l.t('cfPartial')),
+              ],
+            ],
+          ),
         ),
-      ),
+        FitSectionCard(title: l.t('cfMoreFacts'), child: facts()),
+        if (week.places.isNotEmpty)
+          FitSectionCard(
+            title: l.t('favoritePlaceLabel'),
+            child: _Counts(
+              rows: week.places.take(5).toList(),
+              onTap: (name) {
+                final id = week.placeIdOf(name);
+                return id.isEmpty ? null : () => context.push('/restaurant/$id');
+              },
+            ),
+          ),
+        if (week.cuisines.isNotEmpty)
+          FitSectionCard(
+            title: l.t('topCuisinesLabel'),
+            child: _Counts(rows: week.cuisines.take(5).toList()),
+          ),
+      ],
+    );
+  }
+}
+
+/// Senarai kiraan dengan jalur; nama panjang turun baris, tidak dipotong.
+class _Counts extends StatelessWidget {
+  const _Counts({required this.rows, this.onTap});
+
+  final List<MapEntry<String, int>> rows;
+  final VoidCallback? Function(String name)? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final mm = context.mm;
+    final most = rows.first.value;
+    return Column(
+      children: [
+        for (final r in rows)
+          InkWell(
+            onTap: onTap?.call(r.key),
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(r.key,
+                            style: TextStyle(
+                                fontSize: 13.5,
+                                height: 1.35,
+                                fontWeight: FontWeight.w600,
+                                color: mm.onCard)),
+                      ),
+                      const SizedBox(width: 12),
+                      Text('${r.value}',
+                          style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                              color: mm.onCard)),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  ExcludeSemantics(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: r.value / most,
+                        minHeight: 8,
+                        backgroundColor: mm.border,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                            AppColors.warmYellow),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

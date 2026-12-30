@@ -109,7 +109,11 @@ class BudgetProfile {
     this.budgetMode = 'balanced', // relaxed | balanced | strict
     this.alertThresholdPercent = 80,
     this.coachEnabled = true,
+    this.isSet = false,
   });
+
+  /// Pengguna pernah menetapkan bajet; jika tidak, nilai di sini ialah lalai.
+  final bool isSet;
 
   final double dailyBudget;
   final double weeklyBudget;
@@ -139,6 +143,7 @@ class BudgetProfile {
       alertThresholdPercent:
           (m['alertThresholdPercent'] as num?)?.toInt() ?? 80,
       coachEnabled: m['coachEnabled'] != false,
+      isSet: m['weeklyBudget'] is num,
     );
   }
 }

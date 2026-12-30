@@ -12,6 +12,7 @@ import 'package:makan_mana/features/fit/fit_onboarding_screen.dart';
 import 'package:makan_mana/features/fit/fit_providers.dart';
 import 'package:makan_mana/features/fit/fit_today_screen.dart';
 import 'package:makan_mana/features/fit/fit_widgets.dart';
+import 'package:makan_mana/features/fit/workout_moves.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:makan_mana/models/places_outcome.dart';
 
@@ -31,7 +32,7 @@ const _profiles = [
 
 const _languages = ['ms', 'en', 'zh', 'ta'];
 
-/// Profil penuh: hari latihan (preferredTrainingDays kosong = setiap hari),
+/// Profil penuh: berlatih setiap hari supaya ujian tidak bergantung pada hari,
 /// mood fighterCamp supaya pelan janaan penuh (warmup + main + cooldown)
 /// dan nota jurulatih fatLoss dipaparkan.
 const _profile = FitnessProfile(
@@ -41,6 +42,7 @@ const _profile = FitnessProfile(
   gender: 'male',
   mainGoal: 'fatLoss',
   fitnessLevel: 'beginner',
+  preferredTrainingDays: kTrainingDays,
   selectedSportMood: 'fighterCamp',
 );
 
@@ -207,10 +209,11 @@ void main() {
           await run(tester, const FitOnboardingScreen());
           expect(tester.takeException(), isNull, reason: 'overflow pada $tag');
           expect(find.text(l.t('fitSetupTitle')), findsOneWidget);
-          // Ringkasan Sport Mood dipilih (lalai homeWorkout) diselesaikan.
-          await _scrollTo(tester, find.text(l.t('sportMoodHomeWorkoutTitle')),
+          // Mood dalam profil yang DISIMPAN dipaparkan, bukan nilai lalai:
+          // dahulu borang dibuka sebelum profil dibaca lalu menindihnya.
+          await _scrollTo(tester, find.text(l.t('sportMoodFighterCampTitle')),
               reason: 'ringkasan mood tidak dijumpai pada $tag');
-          expect(find.text(l.t('sportMoodHomeWorkoutPurpose')), findsWidgets);
+          expect(find.text(l.t('sportMoodFighterCampPurpose')), findsWidgets);
           _expectNoRawKeys(tester, 'Fit Setup $tag');
           await _sweepToEnd(tester, 'Fit Setup $tag');
         });
@@ -282,8 +285,9 @@ void main() {
             expect('$caught', contains('ujian ralat'),
                 reason: 'pengecualian tidak dijangka pada $tag: $caught');
           }
-          // Ralat profil jatuh ke keadaan persediaan yang selamat.
-          expect(find.text(l.t('fitSetupPrompt')), findsOneWidget);
+          // Ralat BUKAN "belum ada profil": mengisi semula akan menindih data.
+          expect(find.text(l.t('sectionLoadFailed')), findsOneWidget);
+          expect(find.text(l.t('fitSetupPrompt')), findsNothing);
           _expectNoRawKeys(tester, 'Fit Today ralat $tag');
         });
 

@@ -134,7 +134,7 @@ class MealWalletScreen extends ConsumerWidget {
 
           // Budget Coach (Pro; preview terkunci untuk lain).
           if (access == WalletAccess.pro)
-            ...insights.map((t) => CoachInsightCard(text: t))
+            ...insights.map((t) => CoachInsightCard(text: t.of(l)))
           else
             FitSectionCard(
               title: l.t('budgetCoachTitle'),

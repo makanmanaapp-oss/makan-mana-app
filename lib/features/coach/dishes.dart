@@ -1,0 +1,435 @@
+/// Hidangan biasa di Malaysia dengan anggaran nutrisi purata.
+///
+/// Senarai ini ditulis sendiri, bukan menu mana-mana kedai. [has] ialah bahan
+/// yang BIASANYA ada (sengaja ditulis lebih daripada kurang) supaya alahan
+/// boleh ditapis; ia bukan jaminan resipi sesebuah kedai.
+class Dish {
+  const Dish(
+    this.id,
+    this.names,
+    this.calories,
+    this.protein,
+    this.carbs,
+    this.fat, {
+    required this.price,
+    required this.slots,
+    this.cuisines = const {},
+    this.has = const {},
+    this.balanced = true,
+  });
+
+  final String id;
+
+  /// ms, en, zh, ta.
+  final List<String> names;
+  final int calories, protein, carbs, fat, price;
+
+  /// breakfast | lunch | tea | dinner | supper.
+  final Set<String> slots;
+
+  /// ID masakan kedai yang biasa menjualnya.
+  final Set<String> cuisines;
+
+  /// meat | seafood | egg | fish | shellfish | dairy | nuts | gluten | soy |
+  /// coconut | spicy | fried.
+  final Set<String> has;
+  final bool balanced;
+
+  /// Nama Melayu ialah nilai tetap yang disimpan dalam rekod.
+  String get canonicalName => names.first;
+
+  String nameFor(String languageCode) => names[
+      const ['ms', 'en', 'zh', 'ta'].indexOf(languageCode).clamp(0, 3)];
+}
+
+const _main = {'lunch', 'dinner'};
+const _any = {'breakfast', 'lunch', 'dinner', 'supper'};
+const _light = {'breakfast', 'tea', 'supper'};
+
+const List<Dish> kDishes = [
+  Dish('nasi_ayam', [
+    'Nasi ayam tanpa kulit + telur',
+    'Skinless chicken rice + egg',
+    '去皮鸡饭 + 鸡蛋',
+    'தோல் நீக்கிய சிக்கன் ரைஸ் + முட்டை',
+  ], 620, 42, 72, 16,
+      price: 10,
+      slots: _main,
+      cuisines: {'malay', 'chinese'},
+      has: {'meat', 'egg', 'soy', 'gluten'}),
+  Dish('ayam_bakar', [
+    'Ayam bakar + nasi separuh + sayur',
+    'Grilled chicken + half rice + vegetables',
+    '烤鸡 + 半份饭 + 蔬菜',
+    'கிரில் சிக்கன் + அரை சோறு + காய்கறி',
+  ], 540, 45, 48, 15,
+      price: 13,
+      slots: _main,
+      cuisines: {'malay', 'indonesian', 'western'},
+      has: {'meat', 'soy', 'gluten'}),
+  Dish('ikan_bakar', [
+    'Ikan bakar + nasi + ulam',
+    'Grilled fish + rice + herbs',
+    '烤鱼 + 米饭 + 生菜叶',
+    'கிரில் மீன் + சோறு + கீரை',
+  ], 520, 40, 52, 14,
+      price: 15,
+      slots: _main,
+      cuisines: {'malay', 'seafood'},
+      has: {'seafood', 'fish', 'shellfish', 'spicy'}),
+  Dish('sup_ayam', [
+    'Sup ayam + nasi separuh',
+    'Chicken soup + half rice',
+    '鸡汤 + 半份饭',
+    'சிக்கன் சூப் + அரை சோறு',
+  ], 430, 32, 45, 10,
+      price: 9,
+      slots: _any,
+      cuisines: {'malay', 'thai'},
+      has: {'meat'}),
+  Dish('nasi_campur', [
+    'Nasi campur: ayam + 2 sayur',
+    'Mixed rice: chicken + 2 vegetables',
+    '杂饭：鸡肉 + 两样蔬菜',
+    'நாசி சம்புர்: சிக்கன் + 2 காய்கறி',
+  ], 650, 38, 78, 18,
+      price: 10,
+      slots: _main,
+      cuisines: {'malay'},
+      has: {'meat', 'coconut', 'spicy', 'shellfish'}),
+  Dish('tomyam', [
+    'Tomyam ayam + nasi putih',
+    'Chicken tom yam + white rice',
+    '鸡肉冬炎汤 + 白饭',
+    'சிக்கன் டாம்யம் + வெள்ளை சோறு',
+  ], 560, 34, 62, 16,
+      price: 11,
+      slots: {'lunch', 'dinner', 'supper'},
+      cuisines: {'thai'},
+      has: {'meat', 'fish', 'shellfish', 'spicy'}),
+  Dish('chicken_chop', [
+    'Chicken chop bakar + salad',
+    'Grilled chicken chop + salad',
+    '烤鸡扒 + 沙拉',
+    'கிரில் சிக்கன் சாப் + சாலட்',
+  ], 580, 44, 40, 24,
+      price: 16,
+      slots: _main,
+      cuisines: {'western', 'american'},
+      has: {'meat', 'dairy', 'gluten', 'egg'}),
+  Dish('nasi_kandar', [
+    'Nasi kandar ayam + sayur, kuah sikit',
+    'Nasi kandar chicken + vegetables, less gravy',
+    '扁担饭鸡肉 + 蔬菜，少酱汁',
+    'நாசி கண்டார் சிக்கன் + காய்கறி, குறைந்த குழம்பு',
+  ], 720, 36, 88, 22,
+      price: 11,
+      slots: _main,
+      cuisines: {'mamak', 'indian_muslim', 'penang'},
+      has: {'meat', 'coconut', 'spicy', 'fried', 'dairy'},
+      balanced: false),
+  Dish('tosai', [
+    'Tosai + dal, 2 keping',
+    'Thosai + dhal, 2 pieces',
+    '多赛 + 豆糊，2 片',
+    'தோசை + பருப்பு, 2',
+  ], 420, 14, 70, 9,
+      price: 6,
+      slots: {'breakfast', 'lunch', 'tea', 'dinner', 'supper'},
+      cuisines: {'indian', 'mamak', 'indian_muslim'},
+      has: {'coconut', 'spicy'}),
+  Dish('mee_sup', [
+    'Mi sup ayam',
+    'Chicken noodle soup',
+    '鸡丝汤面',
+    'சிக்கன் நூடுல் சூப்',
+  ], 460, 26, 58, 12,
+      price: 8,
+      slots: _any,
+      cuisines: {'malay', 'chinese'},
+      has: {'meat', 'gluten', 'soy', 'egg'}),
+  Dish('nasi_lemak', [
+    'Nasi lemak biasa + telur',
+    'Plain nasi lemak + egg',
+    '椰浆饭 + 鸡蛋',
+    'நாசி லெமாக் + முட்டை',
+  ], 680, 18, 82, 30,
+      price: 6,
+      slots: {'breakfast', 'supper'},
+      cuisines: {'malay', 'mamak'},
+      has: {'egg', 'fish', 'shellfish', 'nuts', 'coconut', 'spicy', 'seafood'},
+      balanced: false),
+  Dish('mee_goreng', [
+    'Mi goreng mamak',
+    'Mamak fried noodles',
+    '嘛嘛炒面',
+    'மாமாக் மீ கோரேங்',
+  ], 750, 22, 92, 30,
+      price: 8,
+      slots: {'lunch', 'dinner', 'supper'},
+      cuisines: {'mamak', 'indian_muslim'},
+      has: {'meat', 'egg', 'gluten', 'soy', 'spicy', 'fried', 'shellfish'},
+      balanced: false),
+  Dish('roti_telur', [
+    'Roti telur + dal',
+    'Egg roti + dhal',
+    '鸡蛋煎饼 + 豆糊',
+    'முட்டை ரொட்டி + பருப்பு',
+  ], 480, 16, 58, 20,
+      price: 5,
+      slots: {'breakfast', 'supper'},
+      cuisines: {'mamak', 'indian_muslim', 'indian'},
+      has: {'egg', 'gluten', 'dairy', 'fried', 'spicy'},
+      balanced: false),
+  Dish('kebab', [
+    'Kebab ayam, lebih ayam kurang mayo',
+    'Chicken kebab, extra chicken less mayo',
+    '鸡肉卷饼，多肉少蛋黄酱',
+    'சிக்கன் கெபாப், அதிக சிக்கன் குறைந்த மயோ',
+  ], 520, 35, 48, 18,
+      price: 12,
+      slots: {'lunch', 'tea', 'dinner', 'supper'},
+      cuisines: {'arab', 'middle_eastern', 'turkish', 'western'},
+      has: {'meat', 'egg', 'gluten', 'dairy'}),
+  Dish('salad_ayam', [
+    'Salad ayam panggang',
+    'Grilled chicken salad bowl',
+    '烤鸡沙拉碗',
+    'கிரில் சிக்கன் சாலட்',
+  ], 420, 38, 24, 18,
+      price: 18,
+      slots: _main,
+      cuisines: {'healthy_food', 'cafe', 'western'},
+      has: {'meat', 'egg', 'dairy'}),
+  Dish('nasi_goreng', [
+    'Nasi goreng ayam, minta kurang minyak',
+    'Chicken fried rice, ask for less oil',
+    '鸡肉炒饭，少油',
+    'சிக்கன் ஃப்ரைட் ரைஸ், குறைந்த எண்ணெய்',
+  ], 640, 28, 78, 22,
+      price: 9,
+      slots: {'lunch', 'dinner', 'supper'},
+      cuisines: {'malay', 'chinese', 'thai'},
+      has: {'meat', 'egg', 'soy', 'gluten', 'fried', 'shellfish'},
+      balanced: false),
+  Dish('rice_bowl', [
+    'Mangkuk nasi ayam + telur',
+    'Chicken rice bowl + egg',
+    '鸡肉盖饭 + 鸡蛋',
+    'சிக்கன் ரைஸ் பவுல் + முட்டை',
+  ], 590, 40, 64, 16,
+      price: 15,
+      slots: _main,
+      cuisines: {'korean', 'japanese', 'cafe'},
+      has: {'meat', 'egg', 'soy', 'gluten'}),
+  Dish('sushi', [
+    'Set sushi + sup miso',
+    'Sushi set + miso soup',
+    '寿司套餐 + 味噌汤',
+    'சூஷி செட் + மிசோ சூப்',
+  ], 480, 24, 70, 10,
+      price: 20,
+      slots: _main,
+      cuisines: {'japanese'},
+      has: {'seafood', 'fish', 'shellfish', 'soy', 'gluten', 'egg'}),
+  Dish('kuetiau_sup', [
+    'Kuetiau sup daging',
+    'Beef kuey teow soup',
+    '牛肉粿条汤',
+    'மாட்டிறைச்சி குவே தியாவ் சூப்',
+  ], 450, 28, 56, 10,
+      price: 10,
+      slots: _any,
+      cuisines: {'malay', 'thai', 'chinese', 'vietnamese'},
+      has: {'meat', 'soy'}),
+  Dish('burger_ayam', [
+    'Burger ayam panggang tanpa keju',
+    'Grilled chicken burger, no cheese',
+    '烤鸡汉堡，不加芝士',
+    'கிரில் சிக்கன் பர்கர், சீஸ் இல்லாமல்',
+  ], 560, 32, 52, 22,
+      price: 12,
+      slots: {'lunch', 'tea', 'dinner', 'supper'},
+      cuisines: {'western', 'american', 'fast_food', 'street_food'},
+      has: {'meat', 'egg', 'gluten', 'dairy'},
+      balanced: false),
+  Dish('telur_roti', [
+    'Telur separuh masak 2 biji + roti bakar',
+    '2 soft-boiled eggs + toast',
+    '两颗半熟蛋 + 烤面包',
+    '2 அரைவேக முட்டை + டோஸ்ட்',
+  ], 330, 17, 32, 14,
+      price: 6,
+      slots: {'breakfast', 'tea'},
+      cuisines: {'cafe', 'chinese', 'malay'},
+      has: {'egg', 'gluten', 'dairy', 'soy'}),
+  Dish('oat_pisang', [
+    'Oat + pisang',
+    'Oatmeal + banana',
+    '燕麦 + 香蕉',
+    'ஓட்ஸ் + வாழைப்பழம்',
+  ], 300, 10, 54, 6,
+      price: 5,
+      slots: _light,
+      cuisines: {'cafe', 'healthy_food'},
+      has: {'gluten'}),
+  Dish('bubur_ayam', [
+    'Bubur ayam',
+    'Chicken porridge',
+    '鸡肉粥',
+    'சிக்கன் கஞ்சி',
+  ], 320, 22, 44, 6,
+      price: 7,
+      slots: _light,
+      cuisines: {'malay', 'chinese', 'indonesian', 'fast_food'},
+      has: {'meat', 'soy', 'gluten'}),
+  Dish('capati', [
+    'Capati + dal, 2 keping',
+    'Chapati + dhal, 2 pieces',
+    '印度薄饼 + 豆糊，2 片',
+    'சப்பாத்தி + பருப்பு, 2',
+  ], 400, 15, 64, 9,
+      price: 6,
+      slots: {'breakfast', 'lunch', 'dinner', 'supper'},
+      cuisines: {'indian', 'mamak', 'indian_muslim'},
+      has: {'gluten', 'spicy'}),
+  Dish('idli', [
+    'Idli + sambar, 3 biji',
+    'Idli + sambar, 3 pieces',
+    '蒸米糕 + 豆汤，3 个',
+    'இட்லி + சாம்பார், 3',
+  ], 290, 11, 56, 3,
+      price: 6,
+      slots: {'breakfast', 'tea', 'supper'},
+      cuisines: {'indian'},
+      has: {'spicy'}),
+  Dish('tauhu_sayur', [
+    'Nasi + tauhu + 2 sayur',
+    'Rice + tofu + 2 vegetables',
+    '米饭 + 豆腐 + 两样蔬菜',
+    'சோறு + டோஃபு + 2 காய்கறி',
+  ], 520, 22, 72, 15,
+      price: 8,
+      slots: _main,
+      cuisines: {'malay', 'chinese', 'vegetarian'},
+      has: {'soy', 'gluten'}),
+  Dish('tempe_ulam', [
+    'Nasi separuh + tempe + ulam',
+    'Half rice + tempeh + herbs',
+    '半份饭 + 天贝 + 生菜叶',
+    'அரை சோறு + டெம்பே + கீரை',
+  ], 450, 24, 52, 16,
+      price: 8,
+      slots: _main,
+      cuisines: {'malay', 'indonesian'},
+      has: {'soy'}),
+  Dish('nasi_dal', [
+    'Nasi + dal + sayur',
+    'Rice + dhal + vegetables',
+    '米饭 + 豆糊 + 蔬菜',
+    'சோறு + பருப்பு + காய்கறி',
+  ], 540, 19, 88, 11,
+      price: 9,
+      slots: _main,
+      cuisines: {'indian', 'vegetarian', 'indian_muslim'},
+      has: {'spicy'}),
+  Dish('yong_tau_foo', [
+    'Yong tau foo sup, lebih sayur dan tauhu',
+    'Yong tau foo soup, more vegetables and tofu',
+    '酿豆腐汤，多蔬菜和豆腐',
+    'யோங் தாவ் ஃபூ சூப், அதிக காய்கறி மற்றும் டோஃபு',
+  ], 380, 25, 34, 15,
+      price: 10,
+      slots: _main,
+      cuisines: {'chinese', 'malay'},
+      has: {'seafood', 'fish', 'shellfish', 'soy', 'gluten', 'egg'}),
+  Dish('telur_dadar', [
+    'Nasi separuh + telur dadar + sayur',
+    'Half rice + omelette + vegetables',
+    '半份饭 + 煎蛋 + 蔬菜',
+    'அரை சோறு + ஆம்லெட் + காய்கறி',
+  ], 440, 19, 46, 19,
+      price: 7,
+      slots: _any,
+      cuisines: {'malay', 'thai'},
+      has: {'egg', 'soy', 'gluten'}),
+  Dish('sup_sayur_tauhu', [
+    'Sup sayur + tauhu',
+    'Vegetable and tofu soup',
+    '蔬菜豆腐汤',
+    'காய்கறி டோஃபு சூப்',
+  ], 210, 14, 16, 10,
+      price: 8,
+      slots: {'lunch', 'dinner', 'supper'},
+      cuisines: {'chinese', 'thai', 'vegetarian', 'malay'},
+      has: {'soy'}),
+  Dish('buah', [
+    'Buah potong',
+    'Cut fruit',
+    '切水果',
+    'வெட்டிய பழங்கள்',
+  ], 110, 1, 27, 0,
+      price: 4,
+      slots: _light,
+      cuisines: {'street_food', 'dessert'}),
+  Dish('jagung', [
+    'Jagung rebus',
+    'Boiled corn',
+    '水煮玉米',
+    'வேகவைத்த சோளம்',
+  ], 150, 5, 32, 2,
+      price: 4,
+      slots: {'tea', 'supper'},
+      cuisines: {'street_food'}),
+];
+
+/// Minuman biasa untuk log pantas. Minuman tidak dikira sebagai hidangan.
+const List<({Dish drink, bool sugary})> kDrinks = [
+  (
+    drink: Dish('kopi_kosong', [
+      'Kopi atau teh O kosong',
+      'Black coffee or tea, no sugar',
+      '黑咖啡或茶，无糖',
+      'சர்க்கரை இல்லாத கருப்பு காபி அல்லது தேநீர்',
+    ], 5, 0, 1, 0, price: 2, slots: {}),
+    sugary: false,
+  ),
+  (
+    drink: Dish('teh_tarik', [
+      'Teh tarik atau teh ais',
+      'Teh tarik or iced milk tea',
+      '拉茶或冰奶茶',
+      'தே தாரிக் அல்லது ஐஸ் பால் தேநீர்',
+    ], 180, 4, 32, 4, price: 3, slots: {}),
+    sugary: true,
+  ),
+  (
+    drink: Dish('milo_ais', [
+      'Minuman coklat malt ais',
+      'Iced chocolate malt drink',
+      '冰巧克力麦芽饮料',
+      'ஐஸ் சாக்லேட் மால்ட் பானம்',
+    ], 230, 5, 40, 6, price: 4, slots: {}),
+    sugary: true,
+  ),
+  (
+    drink: Dish('sirap', [
+      'Air sirap atau jus manis',
+      'Syrup drink or sweetened juice',
+      '糖浆水或加糖果汁',
+      'சிரப் பானம் அல்லது இனிப்பு ஜூஸ்',
+    ], 140, 0, 35, 0, price: 3, slots: {}),
+    sugary: true,
+  ),
+];
+
+/// Hidangan atau minuman daripada nama Melayu yang disimpan dalam rekod.
+Dish? dishByName(String? name) {
+  for (final d in kDishes) {
+    if (d.canonicalName == name) return d;
+  }
+  for (final d in kDrinks) {
+    if (d.drink.canonicalName == name) return d.drink;
+  }
+  return null;
+}

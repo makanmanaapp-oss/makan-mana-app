@@ -2,6 +2,9 @@
 /// Semua model ringan (Map-based Firestore) - selari dengan corak V1/V2.
 library;
 
+import '../coach/coach_text.dart';
+import 'workout_dose.dart';
+
 /// Profil kecergasan pengguna: fitness_profiles/{uid}.
 class FitnessProfile {
   const FitnessProfile({
@@ -55,6 +58,57 @@ class FitnessProfile {
   final int stepTarget;
   final int waterTargetMl;
   final String? selectedSportMood;
+
+  /// Salinan dengan jawapan borang; medan lain (contohnya ukuran badan)
+  /// dikekalkan supaya menyimpan borang tidak memadamnya.
+  FitnessProfile copyWith({
+    double? heightCm,
+    double? weightKg,
+    int? age,
+    String? gender,
+    String? mainGoal,
+    String? fitnessLevel,
+    double? Function()? targetWeightKg,
+    List<String>? trainingAccess,
+    List<String>? injuries,
+    List<String>? medicalConditions,
+    int? trainingDaysPerWeek,
+    List<String>? preferredTrainingDays,
+    int? sessionDurationMinutes,
+    int? budgetMin,
+    int? budgetMax,
+    int? stepTarget,
+    String? selectedSportMood,
+  }) =>
+      FitnessProfile(
+        heightCm: heightCm ?? this.heightCm,
+        weightKg: weightKg ?? this.weightKg,
+        age: age ?? this.age,
+        gender: gender ?? this.gender,
+        mainGoal: mainGoal ?? this.mainGoal,
+        fitnessLevel: fitnessLevel ?? this.fitnessLevel,
+        bodyFatPercentage: bodyFatPercentage,
+        muscleMassKg: muscleMassKg,
+        waistCm: waistCm,
+        targetWeightKg:
+            targetWeightKg == null ? this.targetWeightKg : targetWeightKg(),
+        trainingAccess: trainingAccess ?? this.trainingAccess,
+        injuries: injuries ?? this.injuries,
+        medicalConditions: medicalConditions ?? this.medicalConditions,
+        trainingDaysPerWeek: trainingDaysPerWeek ?? this.trainingDaysPerWeek,
+        preferredTrainingDays:
+            preferredTrainingDays ?? this.preferredTrainingDays,
+        sessionDurationMinutes:
+            sessionDurationMinutes ?? this.sessionDurationMinutes,
+        halalPreference: halalPreference,
+        allergies: allergies,
+        foodDislikes: foodDislikes,
+        budgetMin: budgetMin ?? this.budgetMin,
+        budgetMax: budgetMax ?? this.budgetMax,
+        stepTarget: stepTarget ?? this.stepTarget,
+        waterTargetMl: waterTargetMl,
+        selectedSportMood: selectedSportMood ?? this.selectedSportMood,
+      );
 
   Map<String, dynamic> toMap() => {
         'heightCm': heightCm,
@@ -118,7 +172,7 @@ class FitnessProfile {
   }
 }
 
-/// Sasaran nutrisi harian dikira dari profil (Mifflin-St Jeor).
+/// Sasaran nutrisi harian dikira dari profil.
 class NutritionTargets {
   const NutritionTargets({
     required this.calories,
@@ -126,6 +180,7 @@ class NutritionTargets {
     required this.carbsG,
     required this.fatG,
     required this.waterMl,
+    this.cautions = const [],
   });
 
   final int calories;
@@ -134,11 +189,26 @@ class NutritionTargets {
   final int fatG;
   final int waterMl;
 
+  /// Had keselamatan yang mengubah sasaran ini.
+  final List<CoachText> cautions;
+
+  /// Dewasa: Mifflin-St Jeor. Bawah 18: Schofield (10-18 tahun).
+  ///
+  /// Kalori TIDAK dikurangkan untuk bawah 18 tahun, berat yang sudah rendah,
+  /// kehamilan, atau apabila berat sasaran sudah dicapai, dan tidak pernah
+  /// lebih rendah daripada keperluan asas badan.
   static NutritionTargets fromProfile(FitnessProfile p,
       {bool trainingDay = true}) {
-    // BMR Mifflin-St Jeor.
-    final s = p.gender == 'female' ? -161 : 5;
-    final bmr = 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age + s;
+    final female = p.gender == 'female';
+    final young = p.age < 18;
+    final m2 = p.heightCm * p.heightCm / 10000;
+    final bmi = p.weightKg / m2;
+    final conditions = p.medicalConditions.toSet();
+    final pregnant = conditions.contains('pregnancy');
+
+    final bmr = young
+        ? (female ? 13.384 * p.weightKg + 692.6 : 17.686 * p.weightKg + 658.2)
+        : 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age + (female ? -161 : 5);
     // Faktor aktiviti dari kekerapan latihan.
     final activity = switch (p.trainingDaysPerWeek) {
       <= 1 => 1.3,
@@ -146,31 +216,55 @@ class NutritionTargets {
       <= 5 => 1.6,
       _ => 1.72,
     };
-    var tdee = bmr * activity;
-    // Pelarasan matlamat - deficit selamat, TIADA deficit melampau.
-    tdee += switch (p.mainGoal) {
+    var goal = switch (p.mainGoal) {
       'fatLoss' => -400,
       'leanBody' => -250,
       'bodyRecomp' => -100,
       'muscleGain' => 300,
       _ => 0,
     };
-    if (!trainingDay) tdee -= 100;
-    // Lantai keselamatan: jangan bagi bawah 1400/1200 kcal.
-    final floor = p.gender == 'female' ? 1200.0 : 1400.0;
-    final calories = tdee.clamp(floor, 4200.0);
+    final cautions = <CoachText>[];
+    final under = !young && bmi < 18.5;
+    final reached = p.targetWeightKg != null && p.weightKg <= p.targetWeightKg!;
+    if (young) {
+      cautions.add(const CoachText('fitSafeYoung'));
+    } else if (pregnant) {
+      cautions.add(const CoachText('fitSafePregnant'));
+    } else if (under) {
+      cautions.add(const CoachText('fitSafeUnderweight'));
+    } else if (goal < 0 && reached) {
+      cautions.add(const CoachText('fitSafeReached'));
+    }
+    if (goal < 0 && (young || pregnant || under || reached)) goal = 0;
+    if (conditions.any(const {'diabetes', 'kidney', 'heart'}.contains)) {
+      cautions.add(const CoachText('fitSafeCondition'));
+    }
 
-    final proteinPerKg = switch (p.mainGoal) {
+    final rest = trainingDay || young || pregnant || under ? 0 : -100;
+    final lowest = [bmr, female ? 1200.0 : 1400.0]
+        .reduce((a, b) => a > b ? a : b);
+    final calories = (bmr * activity + goal + rest)
+        .clamp(lowest, lowest > 4200 ? lowest : 4200.0);
+
+    // Protein ikut berat; untuk berat tinggi, ikut berat yang dilaraskan
+    // supaya sasarannya munasabah.
+    final healthyTop = 25 * m2;
+    final weight = p.weightKg <= healthyTop || (young && bmi <= 30)
+        ? p.weightKg
+        : healthyTop + 0.25 * (p.weightKg - healthyTop);
+    var perKg = switch (p.mainGoal) {
       'muscleGain' => 2.0,
       'fatLoss' || 'bodyRecomp' || 'leanBody' => 1.8,
       'fighterFitness' || 'sportPerformance' => 1.7,
       _ => 1.4,
     };
-    final proteinG = (p.weightKg * proteinPerKg).round();
+    if (young && perKg > 1.4) perKg = 1.4;
+    if (conditions.contains('kidney')) perKg = 0.8;
+    final proteinG = (weight * perKg).round();
     final fatG = (calories * 0.25 / 9).round();
     final carbsG =
         ((calories - proteinG * 4 - fatG * 9) / 4).clamp(60, 600).round();
-    final waterMl = (p.weightKg * 35).clamp(2000, 4000).round();
+    final waterMl = (weight * 35).clamp(young ? 1500 : 2000, 4000).round();
 
     return NutritionTargets(
       calories: calories.round(),
@@ -178,6 +272,7 @@ class NutritionTargets {
       carbsG: carbsG,
       fatG: fatG,
       waterMl: waterMl,
+      cautions: cautions,
     );
   }
 }
@@ -196,6 +291,7 @@ class DailyMetrics {
     this.mealCount = 0,
     this.healthyMealCount = 0,
     this.sugaryDrinkCount = 0,
+    this.removedLogs = const {},
   });
 
   final int caloriesIn;
@@ -210,9 +306,27 @@ class DailyMetrics {
   final int healthyMealCount;
   final int sugaryDrinkCount;
 
+  /// ID meal_logs yang dibatalkan pengguna. Rekod itu sendiri tidak boleh
+  /// dipadam (peraturan pangkalan data), jadi ia disembunyikan di sini.
+  final Set<String> removedLogs;
+
+  /// Ada apa-apa yang direkod pada hari ini.
+  bool get hasData =>
+      caloriesIn > 0 ||
+      mealCount > 0 ||
+      steps > 0 ||
+      waterMl > 0 ||
+      sugaryDrinkCount > 0 ||
+      workoutCompleted ||
+      workoutSkipped;
+
   static DailyMetrics fromMap(Map<String, dynamic>? m) {
     if (m == null) return const DailyMetrics();
-    int i(dynamic v) => (v as num?)?.toInt() ?? 0;
+    int i(dynamic v) {
+      final n = (v as num?)?.toInt() ?? 0;
+      return n < 0 ? 0 : n;
+    }
+
     return DailyMetrics(
       caloriesIn: i(m['caloriesIn']),
       proteinG: i(m['protein']),
@@ -225,40 +339,40 @@ class DailyMetrics {
       mealCount: i(m['mealCount']),
       healthyMealCount: i(m['healthyMealCount']),
       sugaryDrinkCount: i(m['sugaryDrinkCount']),
+      removedLogs: {
+        for (final id in (m['removedMealLogs'] as List?) ?? const []) '$id'
+      },
     );
   }
 
-  /// Daily Fit Score 0-100 mengikut formula spec V3.
-  int fitScore(NutritionTargets t, int stepTarget) {
+  /// Daily Fit Score 0-100. Pada hari rehat tiada latihan untuk disiapkan,
+  /// jadi 20 mata latihan dikeluarkan dan markah lain diskala ke 100.
+  int fitScore(NutritionTargets t, int stepTarget, {bool restDay = false}) {
+    double part(num done, num target) =>
+        target <= 0 ? 1 : (done / target).clamp(0, 1).toDouble();
     double score = 0;
-    // stepsProgress (max 20)
-    score += 20 * (steps / stepTarget).clamp(0, 1);
-    // calorieTargetAccuracy (max 20): penuh jika 85-110% target.
+    // Langkah (20)
+    score += 20 * part(steps, stepTarget);
+    // Kalori dekat sasaran (20): penuh jika 85-110%.
     if (caloriesIn > 0) {
       final ratio = caloriesIn / t.calories;
-      if (ratio >= 0.85 && ratio <= 1.10) {
-        score += 20;
-      } else if (ratio >= 0.6 && ratio < 0.85) {
-        score += 12;
-      } else if (ratio > 1.10 && ratio <= 1.25) {
-        score += 10;
-      } else if (ratio > 0) {
-        score += 5;
-      }
+      score += ratio >= 0.85 && ratio <= 1.10
+          ? 20
+          : ratio >= 0.6 && ratio < 0.85
+              ? 12
+              : ratio > 1.10 && ratio <= 1.25
+                  ? 10
+                  : 5;
     }
-    // proteinTarget (max 20)
-    score += 20 * (proteinG / t.proteinG).clamp(0, 1);
-    // workoutCompletion (max 20)
+    // Protein (20), latihan (20), air (10), hidangan seimbang (10)
+    score += 20 * part(proteinG, t.proteinG);
     if (workoutCompleted) score += 20;
-    // waterIntake (max 10)
-    score += 10 * (waterMl / t.waterMl).clamp(0, 1);
-    // mealQuality (max 10)
-    if (mealCount > 0) {
-      score += 10 * (healthyMealCount / mealCount).clamp(0, 1);
-    }
+    score += 10 * part(waterMl, t.waterMl);
+    if (mealCount > 0) score += 10 * part(healthyMealCount, mealCount);
+    if (restDay && !workoutCompleted) score *= 100 / 80;
     // Penalti
-    if (caloriesIn > t.calories * 1.3) score -= 10; // overeatPenalty
-    if (workoutSkipped && !workoutCompleted) score -= 10;
+    if (caloriesIn > t.calories * 1.3) score -= 10;
+    if (workoutSkipped && !workoutCompleted && !restDay) score -= 10;
     if (sugaryDrinkCount >= 2) score -= 4;
     return score.clamp(0, 100).round();
   }
@@ -277,10 +391,23 @@ class WorkoutBlock {
     this.id,
     this.nameKey,
     this.detailKey,
+    this.dose,
   });
 
   final String name;
   final String detail;
+
+  /// Jumlah yang sudah dilaraskan untuk hari ini; null = ikut [detail].
+  final WorkoutDose? dose;
+
+  WorkoutBlock withDose(WorkoutDose dose) => WorkoutBlock(
+        id: id,
+        name: name,
+        detail: detail,
+        nameKey: nameKey,
+        detailKey: detailKey,
+        dose: dose,
+      );
 
   /// ID stabil blok (masa-jalan sahaja).
   final String? id;
@@ -315,7 +442,11 @@ class DailyPlan {
     this.workoutNameKey,
     this.foodFocusKey,
     this.coachNoteKey,
+    this.adjustments = const [],
   });
+
+  /// Sebab pelan hari ini berbeza daripada pelan asal mood itu.
+  final List<CoachText> adjustments;
 
   /// ID Sport Mood stabil - sumber kebenaran untuk paparan berbilang bahasa.
   final String moodId;
@@ -334,33 +465,4 @@ class DailyPlan {
   final String? workoutNameKey;
   final String? foodFocusKey;
   final String? coachNoteKey;
-}
-
-/// Cadangan menu dengan MenuFitScore.
-class MenuSuggestion {
-  const MenuSuggestion({
-    required this.menuName,
-    required this.calories,
-    required this.proteinG,
-    required this.carbsG,
-    required this.fatG,
-    required this.fitScore,
-    required this.reasons,
-    this.placeId,
-    this.placeName,
-    this.isHealthy = true,
-    this.priceEstimate = 12,
-  });
-
-  final String menuName;
-  final int calories;
-  final int proteinG;
-  final int carbsG;
-  final int fatG;
-  final int fitScore;
-  final List<String> reasons;
-  final String? placeId;
-  final String? placeName;
-  final bool isHealthy;
-  final int priceEstimate;
 }

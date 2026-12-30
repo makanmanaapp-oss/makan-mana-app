@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/entitlement/entitlement.dart';
 import '../../core/entitlement/plan_tier.dart';
 import '../../core/providers.dart';
+import '../coach/coach_providers.dart';
+import '../coach/dish_advisor.dart';
 import 'fit_models.dart';
 import 'fit_profile_validation.dart';
 import 'fit_service.dart';
+import 'workout_engine.dart';
 
 /// Tahap akses Fit Coach ikut pelan (paparan sahaja; kunci sebenar server).
 enum FitAccess { locked, preview, full }
@@ -50,13 +55,35 @@ final fitProfileProvider = StreamProvider<FitnessProfile?>((ref) {
       .map((snap) => FitnessProfile.fromMap(snap.data()));
 });
 
+/// Tarikh hari ini. Bertukar sendiri pada tengah malam, supaya app yang
+/// dibiarkan terbuka tidak terus menulis dan membaca hari semalam.
+final fitDayProvider = Provider<DateTime>((ref) {
+  final now = DateTime.now();
+  final day = DateTime(now.year, now.month, now.day);
+  final timer = Timer(
+      DateTime(day.year, day.month, day.day + 1)
+              .difference(now) +
+          const Duration(seconds: 1),
+      ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  return day;
+});
+
+/// Pemasa telefon berhenti semasa app tidur: semak semula apabila dibuka.
+void refreshFitDay(WidgetRef ref) {
+  final now = DateTime.now();
+  if (ref.read(fitDayProvider) != DateTime(now.year, now.month, now.day)) {
+    ref.invalidate(fitDayProvider);
+  }
+}
+
 /// Metrik hari ini (live).
 final todayMetricsProvider = StreamProvider<DailyMetrics>((ref) {
   final uid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(const DailyMetrics());
   }
-  final key = FitService.dateKey(DateTime.now());
+  final key = FitService.dateKey(ref.watch(fitDayProvider));
   return FirebaseFirestore.instance
       .collection('fitness_metrics')
       .doc('${uid}_$key')
@@ -71,15 +98,29 @@ final nutritionTargetsProvider = Provider<NutritionTargets?>((ref) {
   // skrin keluar sendiri). Ralat strim dilayan sebagai "belum ada profil".
   final profile = ref.watch(fitProfileProvider).valueOrNull;
   if (profile == null) return null;
-  return NutritionTargets.fromProfile(profile);
+  return NutritionTargets.fromProfile(profile,
+      trainingDay: ref.watch(todayPlanProvider)?.isRestDay != true);
 });
 
-/// Pelan latihan hari ini (deterministik dari mood + profil).
+/// Hari di mana pengguna memilih untuk berlatih walaupun hari rehat.
+final trainAnywayProvider = StateProvider<DateTime?>((ref) => null);
+
+/// Pelan latihan hari ini: mood, badan, alat, masa dan sesi lepas.
 final todayPlanProvider = Provider<DailyPlan?>((ref) {
   // valueOrNull: kelas pepijat sama seperti nutritionTargetsProvider.
   final profile = ref.watch(fitProfileProvider).valueOrNull;
   if (profile == null) return null;
-  return ref.watch(fitServiceProvider).generateDailyPlan(profile);
+  final day = ref.watch(fitDayProvider);
+  return ref.watch(fitServiceProvider).generateDailyPlan(
+        profile,
+        day: day,
+        trainAnyway: ref.watch(trainAnywayProvider) == day,
+        history: [
+          for (final w
+              in ref.watch(recentWorkoutsProvider).valueOrNull ?? const [])
+            if (WorkoutRecord.fromMap(w) case final record?) record
+        ],
+      );
 });
 
 /// Skor Fit hari ini.
@@ -89,43 +130,55 @@ final dailyFitScoreProvider = Provider<int?>((ref) {
   final targets = ref.watch(nutritionTargetsProvider);
   if (profile == null || targets == null) return null;
   final metrics = ref.watch(todayMetricsProvider).valueOrNull ?? const DailyMetrics();
-  return metrics.fitScore(targets, profile.stepTarget);
+  return metrics.fitScore(targets, profile.stepTarget,
+      restDay: ref.watch(todayPlanProvider)?.isRestDay == true);
 });
 
-/// Metrik 7 hari terakhir (Isnin-Ahad minggu semasa) untuk carta.
+/// Pantang makanan pengguna: Profil Makanan bersama profil Fit.
+final fitFoodLimitsProvider = Provider<FoodLimits>((ref) {
+  final fit = ref.watch(fitProfileProvider).valueOrNull;
+  final base = ref.watch(foodLimitsProvider);
+  if (fit == null) return base;
+  return FoodLimits(
+    allergies: {...base.allergies, ...FoodLimits.clean(fit.allergies)},
+    dislikes: {...base.dislikes, ...FoodLimits.clean(fit.foodDislikes)},
+    diets: base.diets,
+    avoidedCuisines: base.avoidedCuisines,
+  );
+});
+
+/// Metrik minggu semasa, Isnin hingga hari ini.
 final weeklyMetricsProvider =
     FutureProvider.autoDispose<List<(DateTime, DailyMetrics)>>((ref) async {
   final uid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
+  final day = ref.watch(fitDayProvider);
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) return const [];
-  final now = DateTime.now();
-  final monday = now.subtract(Duration(days: now.weekday - 1));
-  final days = List.generate(7, (i) => monday.add(Duration(days: i)));
-  final db = FirebaseFirestore.instance;
-  final results = <(DateTime, DailyMetrics)>[];
-  // Satu batch bacaan selari - 7 doc kecil sahaja.
-  final snaps = await Future.wait(days.map((d) => db
-      .collection('fitness_metrics')
-      .doc('${uid}_${FitService.dateKey(d)}')
-      .get()));
-  for (var i = 0; i < days.length; i++) {
-    results.add((days[i], DailyMetrics.fromMap(snaps[i].data())));
-  }
-  return results;
+  return ref.watch(fitServiceProvider).readDays([
+    for (var i = 1; i <= day.weekday; i++)
+      DateTime(day.year, day.month, day.day - day.weekday + i)
+  ]);
 });
 
-/// Log makanan hari ini (live) - equality sahaja, tiada indeks komposit.
+/// Log makanan hari ini (live), tanpa yang dibatalkan. Equality sahaja,
+/// tiada indeks komposit.
 final todayMealLogsProvider =
     StreamProvider.autoDispose<List<Map<String, dynamic>>>((ref) {
   final uid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(const []);
   }
+  final removed = ref.watch(todayMetricsProvider
+      .select((m) => (m.valueOrNull?.removedLogs ?? const {}).join(',')));
+  final gone = removed.split(',').toSet();
   return FirebaseFirestore.instance
       .collection('meal_logs')
       .where('userId', isEqualTo: uid)
-      .where('date', isEqualTo: FitService.dateKey(DateTime.now()))
+      .where('date', isEqualTo: FitService.dateKey(ref.watch(fitDayProvider)))
       .snapshots()
-      .map((snap) => snap.docs.map((d) => d.data()).toList());
+      .map((snap) => [
+            for (final d in snap.docs)
+              if (!gone.contains(d.id)) {...d.data(), 'id': d.id}
+          ]);
 });
 
 /// Sesi workout terkini (perlukan indeks userId + createdAt DESC).
@@ -156,7 +209,9 @@ final bodyEntriesProvider =
       .doc(uid)
       .collection('entries')
       .orderBy('date', descending: false)
-      .limit(60)
+      // limitToLast: 60 ukuran TERKINI. limit(60) berhenti pada 60 yang
+      // pertama, jadi carta tidak lagi bergerak selepas itu.
+      .limitToLast(60)
       .snapshots()
       .map((snap) => snap.docs.map((d) => d.data()).toList());
 });
@@ -169,14 +224,13 @@ final trainingStreakProvider = Provider<int>((ref) {
       .where((w) => w['status'] == 'completed')
       .map((w) => w['date'] as String? ?? '')
       .toSet();
-  var day = DateTime.now();
-  if (!done.contains(FitService.dateKey(day))) {
-    day = day.subtract(const Duration(days: 1));
-  }
+  var day = ref.watch(fitDayProvider);
+  DateTime before(DateTime d) => DateTime(d.year, d.month, d.day - 1);
+  if (!done.contains(FitService.dateKey(day))) day = before(day);
   var streak = 0;
   while (done.contains(FitService.dateKey(day))) {
     streak++;
-    day = day.subtract(const Duration(days: 1));
+    day = before(day);
   }
   return streak;
 });

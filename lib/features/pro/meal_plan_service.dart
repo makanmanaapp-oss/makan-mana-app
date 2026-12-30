@@ -138,6 +138,9 @@ const _healthyCuisineHints = [
   'seafood',
 ];
 
+/// Jam waktu makan tamat; selaras dengan TimeSlotUtils.
+const _slotEnds = {'slotBreakfast': 11, 'slotLunch': 15, 'slotDinner': 22};
+
 /// Penjana Meal Plan deterministik (Prompt 11): skor calon ikut konteks,
 /// elak ulangan & tempat baru ditolak, hasilkan sebab + amaran jujur.
 /// TIDAK menyentuh skor getSuggestions. TIDAK mendakwa kalori/perubatan.
@@ -146,14 +149,15 @@ MealPlanResult buildMealPlan(
   List<PlaceSummary> candidates, {
   int days = 3,
   int seed = 0,
+  DateTime? now,
 }) {
   final inputs = MealPlanInputs.fromContext(context);
   final slotKeys = ['slotBreakfast', 'slotLunch', 'slotDinner'];
   final random = Random(seed);
 
-  // Kolam calon: buka & bukan tempat yang baru ditolak.
+  // Kolam calon: bukan tempat yang baru ditolak. Kedai yang tutup SEKARANG
+  // masih boleh dipilih untuk waktu makan lain.
   final pool = candidates
-      .where((p) => p.isOpen)
       .where((p) => !inputs.recentRejectedPlaceIds.contains(p.placeId))
       .toList();
 
@@ -164,8 +168,12 @@ MealPlanResult buildMealPlan(
   for (var day = 0; day < days; day++) {
     final dayItems = <MealPlanItem>[];
     for (final slot in slotKeys) {
+      final today = day == 0 && now != null;
+      // Waktu makan hari ini yang sudah lepas tidak dirancang.
+      if (today && now.hour >= _slotEnds[slot]!) continue;
+      final eatingNow = today && now.hour >= _slotEnds[slot]! - 4;
       // Skor setiap calon untuk slot ini.
-      final scored = pool.map((p) {
+      final scored = pool.where((p) => p.isOpen || !eatingNow).map((p) {
         var score = _scorePlace(p, inputs, slot);
         // Penalti ulangan dalam pelan (kecuali toleransi tinggi).
         if (usedInPlan.contains(p.placeId)) {
@@ -184,7 +192,8 @@ MealPlanResult buildMealPlan(
         final topN = scored.take(min(2, scored.length)).toList();
         final chosen = topN[random.nextInt(topN.length)];
         usedInPlan.add(chosen.key.placeId);
-        item = _placeItem(chosen.key, inputs, slot, chosen.value);
+        item = _placeItem(chosen.key, inputs, slot, chosen.value,
+            checkHours: !chosen.key.isOpen);
       }
       dayItems.add(item);
       totalSlots++;
@@ -237,7 +246,8 @@ int _scorePlace(PlaceSummary p, MealPlanInputs i, String slot) {
 }
 
 MealPlanItem _placeItem(
-    PlaceSummary p, MealPlanInputs i, String slot, int score) {
+    PlaceSummary p, MealPlanInputs i, String slot, int score,
+    {bool checkHours = false}) {
   final cuisine = p.cuisine.toLowerCase();
   // Part B — sebab dari backend unified (matchReasonKeys) DAHULU; fallback slot.
   final reasons = <String>[...p.matchReasonKeys];
@@ -253,7 +263,7 @@ MealPlanItem _placeItem(
   }
 
   // Amaran jujur dari isyarat negatif backend (peta lengkap 2.3A).
-  final cautions = <String>[];
+  final cautions = <String>[if (checkHours) 'mpCheckHours'];
   for (final s in p.negativeSignals) {
     final k = _mpCautionKeys[s];
     if (k != null && !cautions.contains(k)) cautions.add(k);

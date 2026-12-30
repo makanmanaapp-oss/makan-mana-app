@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/utils/time_slot_utils.dart';
 import '../../models/event_log.dart';
 import '../../repositories/event_repository.dart';
+import '../coach/coach_text.dart';
 import 'wallet_models.dart';
 
 /// Enjin Meal Wallet (V4): log belanja, bajet, Budget Coach.
@@ -201,48 +202,44 @@ class WalletService {
 
   // ---------- Budget Coach (berperaturan, mesra, TIADA shame) ----------
 
-  List<String> coachInsights(SpendSummary s, BudgetProfile b) {
-    final out = <String>[];
+  List<CoachText> coachInsights(SpendSummary s, BudgetProfile b) {
+    final out = <CoachText>[];
     final weekLeft = b.weeklyBudget - s.week;
     final weekPct = b.weeklyBudget <= 0 ? 0 : s.week / b.weeklyBudget * 100;
+    String rm(double v) => v.toStringAsFixed(2);
 
-    if (s.mealCount == 0) {
-      out.add('Belum ada log bulan ini. Log makan pertama untuk mula '
-          'jejak belanja anda.');
-      return out;
-    }
+    if (s.mealCount == 0) return const [CoachText('wcEmpty')];
     if (weekPct >= 100) {
-      out.add('Bajet minggu ini dah penuh (RM${s.week.toStringAsFixed(2)}'
-          '/RM${b.weeklyBudget.round()}). Tak apa - pilih menu bawah '
-          'RM10 untuk beberapa hari, kita seimbangkan semula.');
+      out.add(CoachText(
+          'wcOver', {'a': rm(s.week), 'b': coachNumber(b.weeklyBudget)}));
       logEvent('budget_exceeded', metadata: {'period': 'week'});
     } else if (weekPct >= b.alertThresholdPercent) {
-      out.add('Dah guna ${weekPct.round()}% bajet mingguan. Baki '
-          'RM${weekLeft.toStringAsFixed(2)} - sasarkan makan bawah '
-          'RM${(weekLeft / 4).clamp(5, 50).toStringAsFixed(0)} untuk '
-          '4 hidangan seterusnya.');
+      out.add(CoachText('wcNear', {
+        'a': weekPct.round(),
+        'b': rm(weekLeft),
+        'c': (weekLeft / 4).clamp(5, 50).round(),
+      }));
     } else {
-      out.add('Baki bajet minggu ini RM${weekLeft.toStringAsFixed(2)}. '
-          'Perbelanjaan anda terkawal - teruskan.');
+      out.add(CoachText('wcOk', {'n': rm(weekLeft)}));
     }
 
     if (s.month > 0 && s.drinkSpend / s.month > 0.15) {
-      out.add('Minuman ${(s.drinkSpend / s.month * 100).round()}% dari '
-          'belanja makan bulan ini (RM${s.drinkSpend.toStringAsFixed(2)}). '
-          'Tukar ke air kosong 2-3 kali seminggu boleh jimat '
-          'RM${(s.drinkSpend * 0.4).toStringAsFixed(0)}.');
+      out.add(CoachText('wcDrinks', {
+        'a': (s.drinkSpend / s.month * 100).round(),
+        'b': rm(s.drinkSpend),
+      }));
     }
     if (s.topPlace != null && (s.byPlace[s.topPlace] ?? 0) > s.month * 0.3) {
-      out.add('${s.topPlace} ialah tempat belanja terbesar anda bulan ini '
-          '(RM${s.byPlace[s.topPlace]!.toStringAsFixed(2)}).');
+      out.add(CoachText('wcTopPlace',
+          {'name': s.topPlace!, 'n': rm(s.byPlace[s.topPlace]!)}));
     }
     final supper = s.byMealType['supper'] ?? 0;
     if (s.month > 0 && supper / s.month > 0.2) {
-      out.add('Supper ${(supper / s.month * 100).round()}% dari belanja '
-          'bulan ini. Kurangkan supper membantu bajet DAN Fit Score anda.');
+      out.add(CoachText(
+          'wcSupper', {'n': (supper / s.month * 100).round()}));
     }
     if (s.avgPerMeal > 0) {
-      out.add('Purata setiap hidangan: RM${s.avgPerMeal.toStringAsFixed(2)}.');
+      out.add(CoachText('wcAverage', {'n': rm(s.avgPerMeal)}));
     }
     return out.take(3).toList();
   }

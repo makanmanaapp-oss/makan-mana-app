@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
+import '../coach/coach_text.dart';
 import 'wallet_models.dart';
 import 'wallet_service.dart';
 
@@ -65,7 +66,7 @@ final spendSummaryProvider = Provider.autoDispose<SpendSummary>((ref) {
   return ref.watch(walletServiceProvider).summarize(expenses);
 });
 
-final coachInsightsProvider = Provider.autoDispose<List<String>>((ref) {
+final coachInsightsProvider = Provider.autoDispose<List<CoachText>>((ref) {
   final summary = ref.watch(spendSummaryProvider);
   final budget =
       ref.watch(budgetProfileProvider).valueOrNull ?? const BudgetProfile();

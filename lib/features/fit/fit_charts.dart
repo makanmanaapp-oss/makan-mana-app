@@ -450,8 +450,8 @@ class _LinePainter extends CustomPainter {
     drawSeries(values, color, fill: true);
     if (secondValues != null) drawSeries(secondValues!, secondColor);
 
-    // Label paksi-x
-    for (var i = 0; i < labels.length && i < values.length; i++) {
+    // Label paksi-x, disebar rata (dua label = mula dan akhir).
+    for (var i = 0; i < labels.length && labels.length > 1; i++) {
       final tp = TextPainter(
         text: TextSpan(
           text: labels[i],
@@ -462,106 +462,11 @@ class _LinePainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      final x = size.width * i / (values.length - 1) - tp.width / 2;
+      final x = size.width * i / (labels.length - 1) - tp.width / 2;
       tp.paint(canvas, Offset(x.clamp(0, size.width - tp.width), chartH + 3));
     }
   }
 
   @override
   bool shouldRepaint(_LinePainter old) => old.values != values;
-}
-
-// ---------- Donut makro ----------
-
-class MacroDonut extends StatelessWidget {
-  const MacroDonut({
-    super.key,
-    required this.proteinG,
-    required this.carbsG,
-    required this.fatG,
-    this.size = 110,
-  });
-
-  final int proteinG;
-  final int carbsG;
-  final int fatG;
-  final double size;
-
-  static const proteinColor = Color(0xFFE7352C);
-  static const carbsColor = Color(0xFFFFC83D);
-  static const fatColor = Color(0xFF3B82F6);
-
-  @override
-  Widget build(BuildContext context) {
-    final totalKcal = (proteinG * 4 + carbsG * 4 + fatG * 9).toDouble();
-    final mm = context.mm;
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _DonutPainter(
-          segments: totalKcal <= 0
-              ? [(1.0, mm.border)]
-              : [
-                  (proteinG * 4 / totalKcal, proteinColor),
-                  (carbsG * 4 / totalKcal, carbsColor),
-                  (fatG * 9 / totalKcal, fatColor),
-                ],
-          strokeWidth: size * 0.14,
-        ),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                totalKcal <= 0 ? '-' : '${totalKcal.round()}',
-                style: TextStyle(
-                    fontSize: size * 0.17,
-                    fontWeight: FontWeight.w800,
-                    color: mm.onCard),
-              ),
-              Text('kcal',
-                  style: TextStyle(
-                      fontSize: size * 0.1,
-                      color: mm.onCardMuted,
-                      fontWeight: FontWeight.w600)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DonutPainter extends CustomPainter {
-  _DonutPainter({required this.segments, required this.strokeWidth});
-
-  final List<(double, Color)> segments;
-  final double strokeWidth;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final radius = (size.shortestSide - strokeWidth) / 2;
-    var start = -math.pi / 2;
-    for (final (frac, color) in segments) {
-      if (frac <= 0) continue;
-      final sweep = 2 * math.pi * frac;
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        start,
-        sweep - 0.04,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = strokeWidth
-          ..strokeCap = StrokeCap.butt
-          ..color = color,
-      );
-      start += sweep;
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DonutPainter old) => old.segments != segments;
 }

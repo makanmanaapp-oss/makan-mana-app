@@ -10,12 +10,14 @@ import '../../core/widgets/mm_icons.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/place_image.dart';
 import '../../models/meal.dart';
-import '../fit/sport_mood_display.dart';
+import '../coach/coach_text.dart';
+import '../fit/fit_advice.dart';
 import '../fit/fit_charts.dart';
 import '../fit/fit_log_sheets.dart';
 import '../fit/fit_models.dart';
 import '../fit/fit_providers.dart';
 import '../fit/fit_widgets.dart';
+import '../fit/sport_mood_display.dart';
 import '../fit/weekly_report_state.dart';
 import '../reviews/rating_page.dart';
 
@@ -279,7 +281,8 @@ class _FitnessTab extends ConsumerWidget {
                                 const SizedBox(width: 9),
                                 Expanded(
                                   child: Text(
-                                    '${m['menuName'] ?? '-'}',
+                                    loggedFoodName(
+                                        l, m['menuName'] as String?),
                                     style: TextStyle(
                                         fontSize: 13,
                                         color: context.mm.onCard,
@@ -406,12 +409,14 @@ class _MonitorTab extends ConsumerWidget {
             Expanded(
               child: CoachInsightCard(
                 text: unlocked && targets != null
-                    ? ref.watch(fitServiceProvider).coachInsight(
-                          profile: profile,
-                          targets: targets,
-                          today: metrics,
-                          fitScore: score,
-                        )
+                    ? fitNudge(
+                        profile: profile,
+                        targets: targets,
+                        today: metrics,
+                        now: DateTime.now(),
+                        score: score,
+                        plan: ref.watch(todayPlanProvider),
+                      ).text.of(l)
                     : l.t('fitCoachTeaser'),
               ),
             ),
@@ -422,14 +427,14 @@ class _MonitorTab extends ConsumerWidget {
           child: Column(
             children: [
               TargetBar(
-                label: 'kcal',
+                label: l.t('fitCalories'),
                 value: unlocked ? metrics.caloriesIn : 1450,
                 target: targets?.calories ?? 1900,
                 unit: 'kcal',
                 color: AppColors.primaryRed,
               ),
               TargetBar(
-                label: 'Protein',
+                label: l.t('fitProtein'),
                 value: unlocked ? metrics.proteinG : 98,
                 target: targets?.proteinG ?? 125,
                 unit: 'g',
@@ -476,7 +481,8 @@ class _ReportsTab extends ConsumerWidget {
     final async = access == FitAccess.full
         ? ref.watch(fitWeeklyReportProvider)
         : null;
-    final report = async?.value;
+    // valueOrNull: `.value` melontar semula ralat dan merosakkan tab ini.
+    final report = async?.valueOrNull;
 
     // Phase 2.16A: honest report state — NEVER sample values (4/5, 7850, 71%).
     final loadError = async?.hasError ?? false;
@@ -530,14 +536,15 @@ class _ReportsTab extends ConsumerWidget {
                     _StatBox(
                       icon: MmIconType.berhampiran,
                       value: stepsTracked
-                          ? _fmt(report?['averageSteps'])
+                          ? coachNumber(report?['averageSteps'] as num? ?? 0)
                           : l.t('fitNotTracked'),
                       label: l.t('fitAvgSteps'),
                     ),
                     _StatBox(
                       icon: MmIconType.healthy,
-                      value:
-                          '${(report?['proteinHitRate'] as num?)?.toInt() ?? 0}%',
+                      value: report?['caloriesTracked'] == true
+                          ? '${(report?['proteinHitRate'] as num?)?.toInt() ?? 0}%'
+                          : l.t('fitNotTracked'),
                       label: l.t('fitProteinHit'),
                     ),
                   ],
@@ -568,7 +575,7 @@ class _ReportsTab extends ConsumerWidget {
       AppLocalizations l, WeeklyReportState state, Map<String, dynamic>? report) {
     switch (state) {
       case WeeklyReportState.realData:
-        return '${report?['coachSummary'] ?? l.t('fitReportTeaser')}';
+        return coachLine(l, report?['coachSummary']) ?? l.t('fitReportTeaser');
       case WeeklyReportState.insufficientHistory:
         return l.t('fitInsufficientHistory');
       case WeeklyReportState.zeroActivity:
@@ -580,12 +587,6 @@ class _ReportsTab extends ConsumerWidget {
       case WeeklyReportState.error:
         return l.t('fitReportUnavailable');
     }
-  }
-
-  static String _fmt(dynamic n) {
-    final v = (n as num?)?.round() ?? 0;
-    return v.toString().replaceAllMapped(
-        RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
   }
 }
 

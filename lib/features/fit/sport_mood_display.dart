@@ -91,8 +91,10 @@ String resolveWorkoutBlockName(AppLocalizations l, WorkoutBlock block) =>
     _tryKey(l, block.nameKey) ?? block.name;
 
 /// Butiran blok senaman yang dilokalkan (kunci -> sandaran teks kanonik).
-String resolveWorkoutBlockDetail(AppLocalizations l, WorkoutBlock block) =>
-    _tryKey(l, block.detailKey) ?? block.detail;
+String resolveWorkoutBlockDetail(AppLocalizations l, WorkoutBlock block) {
+  final text = _tryKey(l, block.detailKey) ?? block.detail;
+  return block.dose?.apply(text) ?? text;
+}
 
 /// Label kategori Sport Mood yang dilokalkan.
 String resolveSportMoodCategoryLabel(AppLocalizations l, String category) =>

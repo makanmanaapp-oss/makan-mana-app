@@ -3,13 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/localization/app_localizations.dart';
+import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/providers.dart';
 import '../../core/widgets/app_states.dart';
-import '../../models/place_summary.dart';
+import '../coach/coach_providers.dart';
+import '../coach/coach_text.dart';
+import '../coach/dish_advisor.dart';
+import '../coach/dish_card.dart';
+import '../coach/dishes.dart';
+import 'fit_advice.dart';
 import 'fit_charts.dart';
 import 'fit_log_sheets.dart';
 import 'fit_models.dart';
+import 'fit_profile_validation.dart';
 import 'fit_providers.dart';
 import 'fit_widgets.dart';
 import 'sport_mood_display.dart';
@@ -32,10 +38,23 @@ class FitTodayScreen extends ConsumerWidget {
       );
     }
 
-    // valueOrNull: .value melempar semula ralat strim semasa build (skrin
-    // ranap ke ErrorWidget). Ralat profil dilayan sama seperti belum ada
-    // profil - jatuh ke keadaan persediaan yang selamat (QA ISSUE 001.3).
-    final profile = ref.watch(fitProfileProvider).valueOrNull;
+    // Tiga keadaan berbeza: masih dibaca, gagal dibaca, dan belum ada profil.
+    // Profil yang gagal dibaca TIDAK boleh kelihatan seperti belum dibuat:
+    // pengguna akan mengisi semula dan menindih profil lama.
+    final profileAsync = ref.watch(fitProfileProvider);
+    if (!profileAsync.hasValue) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l.t('fitCoachTitle'))),
+        body: profileAsync.hasError
+            ? AppErrorState(
+                message: l.t('sectionLoadFailed'),
+                retryLabel: l.t('retryAction'),
+                onRetry: () => ref.invalidate(fitProfileProvider),
+              )
+            : const Center(child: CircularProgressIndicator()),
+      );
+    }
+    final profile = profileAsync.value;
     if (profile == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l.t('fitCoachTitle'))),
@@ -58,7 +77,7 @@ class FitTodayScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 14),
                 FilledButton(
-                  onPressed: () => context.go('/fit/onboarding'),
+                  onPressed: () => context.push('/fit/onboarding'),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primaryRed,
                     minimumSize: const Size(220, 48),
@@ -90,34 +109,64 @@ class FitTodayScreen extends ConsumerWidget {
     final metrics = metricsAsync.valueOrNull ?? const DailyMetrics();
     final plan = ref.watch(todayPlanProvider);
     final score = ref.watch(dailyFitScoreProvider) ?? 0;
-    // Cadangan tempat berdekatan: hiasan - bacaan gagal hanya
-    // menyembunyikannya.
-    final nearby =
-        ref.watch(nearbyPlacesProvider).valueOrNull?.places ??
-            const <PlaceSummary>[];
-    final menus = targets == null
-        ? const <MenuSuggestion>[]
-        : ref.watch(fitServiceProvider).suggestMenus(
-              profile: profile,
-              targets: targets,
-              today: metrics,
-              nearby: nearby,
-              trainingDay: plan?.isRestDay != true,
-              logShown: false,
-            );
-    final insight = targets == null
-        ? l.t('fitSetupPrompt')
-        : ref.watch(fitServiceProvider).coachInsight(
-              profile: profile,
-              targets: targets,
-              today: metrics,
-              fitScore: score,
-            );
+    final logs = ref.watch(todayMealLogsProvider).valueOrNull ?? const [];
+    final limits = ref.watch(fitFoodLimitsProvider);
+    final now = DateTime.now();
+    final nudge = targets == null
+        ? null
+        : fitNudge(
+            profile: profile,
+            targets: targets,
+            today: metrics,
+            now: now,
+            score: score,
+            plan: plan,
+          );
+    final advice = targets == null
+        ? null
+        : adviseDishes(
+            now: now,
+            limits: limits,
+            caloriesTarget: targets.calories,
+            caloriesEaten: metrics.caloriesIn,
+            proteinTarget: targets.proteinG,
+            proteinEaten: metrics.proteinG,
+            budgetMax: profile.budgetMax,
+            lighter: const {'fatLoss', 'leanBody'}.contains(profile.mainGoal),
+            moreProtein: profile.mainGoal == 'muscleGain',
+            recentDishIds: {
+              for (final m in logs)
+                if (dishByName(m['menuName'] as String?) case final d?) d.id
+            },
+            // Kedai berdekatan ialah tambahan: gagal dibaca = tidak dipapar.
+            nearby: ref.watch(coachShopsProvider).valueOrNull ?? const [],
+          );
+
+    // Waktu latihan: letak latihan di atas, sebelum sasaran dan log.
+    final trainNow = plan != null && nudge?.action == FitAction.workout;
+
+    void act(FitAction action) {
+      switch (action) {
+        case FitAction.logMeal:
+          showMealLogSheet(context, ref);
+        case FitAction.logWater:
+          _askWater(context, ref, l);
+        case FitAction.logSteps:
+          _askSteps(context, ref, l, profile);
+        case FitAction.workout:
+          break; // Kad latihan sudah berada betul-betul di bawah nasihat.
+      }
+    }
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l.t('fitTodayTitle')),
         actions: [
+          IconButton(
+            tooltip: l.t('fitMonitorTitle'),
+            onPressed: () => context.push('/fit/monitor'),
+            icon: const Icon(Icons.insights_outlined),
+          ),
           IconButton(
             tooltip: l.t('fitEditProfile'),
             onPressed: () => context.push('/fit/onboarding'),
@@ -131,34 +180,50 @@ class FitTodayScreen extends ConsumerWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              FitScoreRing(score: score),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: FitScoreRing(score: score, size: 112),
+              ),
               const SizedBox(width: 14),
               Expanded(
-                child: CoachInsightCard(text: insight),
+                child: CoachInsightCard(
+                  text: nudge?.text.of(l) ?? l.t('fitSetupPrompt'),
+                  actionLabel: switch (nudge?.action) {
+                    FitAction.logMeal => l.t('fitLogMealTitle'),
+                    FitAction.logWater => l.t('fitLogWater'),
+                    FitAction.logSteps => l.t('fitLogSteps'),
+                    FitAction.workout || null => null,
+                  },
+                  onAction: nudge?.action == null || trainNow
+                      ? null
+                      : () => act(nudge!.action!),
+                ),
               ),
             ],
           ),
+          if (trainNow) _WorkoutCard(plan: plan, metrics: metrics),
           if (targets != null)
             FitSectionCard(
               title: l.t('fitNutritionTargets'),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   TargetBar(
-                    label: 'kcal',
+                    label: l.t('fitCalories'),
                     value: metrics.caloriesIn,
                     target: targets.calories,
                     unit: 'kcal',
                     color: AppColors.primaryRed,
                   ),
                   TargetBar(
-                    label: 'Protein',
+                    label: l.t('fitProtein'),
                     value: metrics.proteinG,
                     target: targets.proteinG,
                     unit: 'g',
                     color: AppColors.healthyGreen,
                   ),
                   TargetBar(
-                    label: l.t('fitStepsUnit'),
+                    label: _pascal(l.t('fitStepsUnit')),
                     value: metrics.steps,
                     target: profile.stepTarget,
                     unit: '',
@@ -171,113 +236,216 @@ class FitTodayScreen extends ConsumerWidget {
                     unit: 'ml',
                     color: const Color(0xFF3B82F6),
                   ),
+                  for (final c in targets.cautions) ...[
+                    const SizedBox(height: 10),
+                    CoachNote(
+                        icon: Icons.health_and_safety_outlined,
+                        text: c.of(l)),
+                  ],
                 ],
               ),
             ),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 1.45,
-            children: [
-              MetricCard(
-                icon: Icons.restaurant_menu,
-                value: '${metrics.mealCount}',
-                label: l.t('statMeals'),
-                onTap: () => showMealLogSheet(context, ref),
-              ),
-              MetricCard(
-                icon: Icons.water_drop_outlined,
-                value: '${metrics.waterMl} ml',
-                label: l.t('fitWater'),
-                color: const Color(0xFF3B82F6),
-                onTap: () => showNumberSheet(
-                  context,
-                  title: l.t('fitLogWater'),
-                  unit: 'ml',
-                  quickValues: const [250, 500, 750],
-                  onSave: (v) =>
-                      ref.read(fitServiceProvider).logWater(v.round()),
-                ),
-              ),
-              MetricCard(
-                icon: Icons.directions_walk,
-                value: _fmt(metrics.steps),
-                label: l.t('fitStepsUnit'),
-                color: const Color(0xFF0EA5E9),
-                onTap: () => showNumberSheet(
-                  context,
-                  title: l.t('fitLogSteps'),
-                  unit: l.t('fitStepsUnit'),
-                  onSave: (v) => ref
-                      .read(fitServiceProvider)
-                      .logSteps(v.round(), profile.stepTarget),
-                ),
-              ),
-              MetricCard(
-                icon: Icons.monitor_weight_outlined,
-                value: '${profile.weightKg.toStringAsFixed(1)} kg',
-                label: l.t('fitWeight'),
-                color: AppColors.warningOrange,
-                onTap: () => showNumberSheet(
-                  context,
-                  title: l.t('fitLogWeight'),
-                  unit: 'kg',
-                  onSave: (v) => ref
-                      .read(fitServiceProvider)
-                      .addBodyMeasurement(weightKg: v),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          if (plan != null) _WorkoutCard(plan: plan),
-          if (menus.isNotEmpty)
-            FitSectionCard(
-              title: l.t('fitMenuSuggestions'),
-              child: Column(
-                children: menus
-                    .map(
-                      (m) => MenuFitCard(
-                        suggestion: m,
-                        onAccept: () {
-                          ref
-                              .read(fitServiceProvider)
-                              .acceptMenuSuggestion(m, profile);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(l.t('fitLogged'))),
-                          );
-                        },
-                      ),
-                    )
-                    .toList(),
+          _LogGrid(cards: [
+            MetricCard(
+              icon: Icons.restaurant_menu,
+              value: '${metrics.mealCount}',
+              label: l.t('statMeals'),
+              onTap: () => showMealLogSheet(context, ref),
+            ),
+            MetricCard(
+              icon: Icons.water_drop_outlined,
+              value: '${coachNumber(metrics.waterMl)} ml',
+              label: l.t('fitWater'),
+              color: const Color(0xFF3B82F6),
+              onTap: () => _askWater(context, ref, l),
+            ),
+            MetricCard(
+              icon: Icons.directions_walk,
+              value: coachNumber(metrics.steps),
+              label: _pascal(l.t('fitStepsUnit')),
+              color: const Color(0xFF0EA5E9),
+              onTap: () => _askSteps(context, ref, l, profile),
+            ),
+            MetricCard(
+              icon: Icons.monitor_weight_outlined,
+              value: '${profile.weightKg.toStringAsFixed(1)} kg',
+              label: l.t('fitWeight'),
+              color: AppColors.warningOrange,
+              onTap: () => showNumberSheet(
+                context,
+                title: l.t('fitLogWeight'),
+                unit: 'kg',
+                min: FitProfileBounds.weightMinKg,
+                max: FitProfileBounds.weightMaxKg,
+                errorText: l.t('fitInvalidWeight'),
+                onSave: (v) => ref
+                    .read(fitServiceProvider)
+                    .addBodyMeasurement(weightKg: v),
               ),
             ),
-          OutlinedButton.icon(
-            onPressed: () => context.push('/fit/monitor'),
-            icon: const Icon(Icons.insights_outlined),
-            label: Text(l.t('fitMonitorTitle')),
-          ),
+          ]),
+          const SizedBox(height: 14),
+          if (plan != null && !trainNow)
+            _WorkoutCard(plan: plan, metrics: metrics),
+          if (advice != null)
+            FitSectionCard(
+              title: l.t('coachEat${_pascal(advice.slot)}'),
+              child: DishAdviceList(
+                advice: advice,
+                limits: limits,
+                onAte: (p) {
+                  final service = ref.read(fitServiceProvider);
+                  showLoggedSnack(
+                      context, service, service.logDish(p, profile));
+                },
+              ),
+            ),
+          if (logs.isNotEmpty) _TodayLogs(logs: logs),
         ],
       ),
     );
   }
 
-  static String _fmt(int n) => n
-      .toString()
-      .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
+  static String _pascal(String s) => s[0].toUpperCase() + s.substring(1);
+
+  static void _askWater(
+          BuildContext context, WidgetRef ref, AppLocalizations l) =>
+      showNumberSheet(
+        context,
+        title: l.t('fitLogWater'),
+        unit: 'ml',
+        quickValues: const [250, 500, 750],
+        min: 1,
+        max: 5000,
+        errorText: l.t('fitInvalidWater'),
+        onSave: (v) => ref.read(fitServiceProvider).logWater(v.round()),
+      );
+
+  static void _askSteps(BuildContext context, WidgetRef ref,
+          AppLocalizations l, FitnessProfile profile) =>
+      showNumberSheet(
+        context,
+        title: l.t('fitLogSteps'),
+        helper: l.t('fitStepsTotalHint'),
+        unit: l.t('fitStepsUnit'),
+        min: 1,
+        max: 100000,
+        errorText: l.t('fitInvalidSteps'),
+        onSave: (v) => ref
+            .read(fitServiceProvider)
+            .logSteps(v.round(), profile.stepTarget),
+      );
 }
 
-class _WorkoutCard extends ConsumerWidget {
-  const _WorkoutCard({required this.plan});
+/// Empat kad log: dua sebaris, tinggi ikut kandungan supaya teks besar muat.
+class _LogGrid extends StatelessWidget {
+  const _LogGrid({required this.cards});
 
-  final DailyPlan plan;
+  final List<Widget> cards;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: [
+          for (var i = 0; i < cards.length; i += 2) ...[
+            if (i > 0) const SizedBox(height: 10),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: cards[i]),
+                  const SizedBox(width: 10),
+                  Expanded(child: cards[i + 1]),
+                ],
+              ),
+            ),
+          ],
+        ],
+      );
+}
+
+/// Rekod makanan hari ini, setiap satu boleh dibatalkan.
+class _TodayLogs extends ConsumerWidget {
+  const _TodayLogs({required this.logs});
+
+  final List<Map<String, dynamic>> logs;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final mm = context.mm;
+    return FitSectionCard(
+      title: l.t('fitTodayLogs'),
+      child: Column(
+        children: [
+          for (final log in logs)
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    loggedFoodName(l, log['menuName'] as String?),
+                    style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: mm.onCard),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '${log['caloriesEstimate'] ?? 0} kcal',
+                  style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: mm.onCardMuted),
+                ),
+                IconButton(
+                  tooltip: l.t('fitRemoveLog'),
+                  onPressed: () {
+                    ref.read(fitServiceProvider).removeMeal(log);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(l.t('fitLogRemoved'))));
+                  },
+                  icon: Icon(Icons.delete_outline,
+                      size: 20, color: mm.iconMuted),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Gerakan yang sudah ditanda siap hari ini (kekal semasa app terbuka).
+final _ticksProvider = StateProvider<({String key, Set<String> done})>(
+    (ref) => (key: '', done: const {}));
+
+class _WorkoutCard extends ConsumerWidget {
+  const _WorkoutCard({required this.plan, required this.metrics});
+
+  final DailyPlan plan;
+  final DailyMetrics metrics;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final mm = context.mm;
+    final done = metrics.workoutCompleted;
+    final skipped = metrics.workoutSkipped && !done;
+    final day = ref.watch(fitDayProvider);
+    final key = '$day ${plan.moodId}';
+    final ticks = ref.watch(_ticksProvider);
+    final ticked = ticks.key == key ? ticks.done : const <String>{};
+    final blocks = [...plan.warmup, ...plan.main, ...plan.cooldown];
+
+    void toggle(String id) {
+      ref.read(_ticksProvider.notifier).state = (
+        key: key,
+        done: ticked.contains(id)
+            ? ({...ticked}..remove(id))
+            : {...ticked, id},
+      );
+    }
+
     return FitSectionCard(
       title: l.t('fitWorkoutToday'),
       trailing: TextButton.icon(
@@ -291,48 +459,81 @@ class _WorkoutCard extends ConsumerWidget {
           Text(
             resolveSportMoodTitle(l,
                 moodId: plan.moodId, legacyName: plan.workoutName),
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            style: TextStyle(
+                fontSize: 20, fontWeight: FontWeight.w800, color: mm.onCard),
           ),
           const SizedBox(height: 4),
           Text(
-            '${plan.durationMinutes} min - '
+            '${CoachText('fitMinutes', {'n': plan.durationMinutes}).of(l)} · '
             '${resolveIntensityLabel(l, plan.intensity)}',
-            style: const TextStyle(
-              color: AppColors.mutedText,
+            style: TextStyle(
+              color: mm.onCardMuted,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 10),
           Text(l.t(plan.coachNoteKey ?? 'fitCoachNoteDefault'),
-              style: const TextStyle(height: 1.4, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 12),
-          ...[
-            ...plan.warmup,
-            ...plan.main,
-            ...plan.cooldown,
-          ].map((b) => _BlockRow(block: b)),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => showWorkoutFeedbackSheet(context, ref, plan),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primaryRed,
-                    minimumSize: const Size(0, 44),
-                  ),
-                  icon: const Icon(Icons.check_circle_outline),
-                  label: Text(l.t('fitFinishWorkout')),
-                ),
+              style: TextStyle(
+                  height: 1.4,
+                  fontWeight: FontWeight.w600,
+                  color: mm.onCard)),
+          for (final a in plan.adjustments) ...[
+            const SizedBox(height: 8),
+            CoachNote(icon: Icons.tune, text: a.of(l)),
+          ],
+          const SizedBox(height: 8),
+          for (final (i, b) in blocks.indexed)
+            _BlockRow(
+              block: b,
+              done: done || ticked.contains('$i'),
+              onTap: done || plan.isRestDay ? null : () => toggle('$i'),
+            ),
+          const SizedBox(height: 10),
+          if (done)
+            _Status(
+                icon: Icons.check_circle,
+                color: AppColors.healthyGreen,
+                text: l.t('fitWorkoutDoneToday'))
+          else if (plan.isRestDay)
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () =>
+                    ref.read(trainAnywayProvider.notifier).state = day,
+                style:
+                    OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                child: Text(l.t('fitTrainAnyway'),
+                    textAlign: TextAlign.center),
               ),
+            )
+          else ...[
+            if (skipped) ...[
+              _Status(
+                  icon: Icons.schedule,
+                  color: mm.iconMuted,
+                  text: l.t('fitWorkoutSkippedToday')),
+              const SizedBox(height: 10),
             ],
-          ),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => showWorkoutFeedbackSheet(context, ref, plan),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primaryRed,
+                  minimumSize: const Size(0, 48),
+                ),
+                icon: const Icon(Icons.check_circle_outline),
+                label: Text(l.t('fitFinishWorkout'),
+                    textAlign: TextAlign.center),
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           // Prompt 12: penafian keselamatan (bukan nasihat perubatan).
           Text(
             l.t('fitSafetyNote'),
-            style: const TextStyle(
-                fontSize: 11, color: AppColors.mutedText, height: 1.3),
+            style: TextStyle(
+                fontSize: 12, color: mm.onCardMuted, height: 1.35),
           ),
         ],
       ),
@@ -340,39 +541,80 @@ class _WorkoutCard extends ConsumerWidget {
   }
 }
 
+class _Status extends StatelessWidget {
+  const _Status({required this.icon, required this.color, required this.text});
+
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(text,
+                style: TextStyle(
+                    height: 1.35,
+                    fontWeight: FontWeight.w700,
+                    color: context.mm.onCard)),
+          ),
+        ],
+      );
+}
+
 class _BlockRow extends StatelessWidget {
-  const _BlockRow({required this.block});
+  const _BlockRow({required this.block, required this.done, this.onTap});
 
   final WorkoutBlock block;
+  final bool done;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.check, size: 17, color: AppColors.healthyGreen),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                text: resolveWorkoutBlockName(l, block),
-                style: const TextStyle(fontWeight: FontWeight.w800),
-                children: [
-                  TextSpan(
-                    text: ' - ${resolveWorkoutBlockDetail(l, block)}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.mutedText,
+    final mm = context.mm;
+    return Semantics(
+      checked: done,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(
+            children: [
+              Icon(done ? Icons.check_circle : Icons.circle_outlined,
+                  size: 21,
+                  color: done ? AppColors.healthyGreen : mm.iconMuted),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: Text.rich(
+                    TextSpan(
+                      text: resolveWorkoutBlockName(l, block),
+                      style: TextStyle(
+                          fontWeight: FontWeight.w800, color: mm.onCard),
+                      children: [
+                        TextSpan(
+                          text: '\n${resolveWorkoutBlockDetail(l, block)}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            height: 1.35,
+                            fontWeight: FontWeight.w500,
+                            color: mm.onCardMuted,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -397,10 +639,15 @@ class _SampleToday extends StatelessWidget {
         ),
         FitSectionCard(
           title: l.t('fitNutritionTargets'),
-          child: const Column(
+          child: Column(
             children: [
-              TargetBar(label: 'kcal', value: 1450, target: 1900, unit: 'kcal'),
-              TargetBar(label: 'Protein', value: 98, target: 125, unit: 'g'),
+              TargetBar(
+                  label: l.t('fitCalories'),
+                  value: 1450,
+                  target: 1900,
+                  unit: 'kcal'),
+              TargetBar(
+                  label: l.t('fitProtein'), value: 98, target: 125, unit: 'g'),
             ],
           ),
         ),

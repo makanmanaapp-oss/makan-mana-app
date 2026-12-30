@@ -12,6 +12,7 @@ import 'price_category_strings.dart';
 import 'promotion_strings.dart';
 import 'saved_places_strings.dart';
 import 'shop_hours_strings.dart';
+import 'coach_strings.dart';
 import 'sport_strings_en.dart';
 import 'sport_strings_ms.dart';
 import 'sport_strings_ta.dart';
@@ -155,6 +156,7 @@ class AppLocalizations {
       ...ThreadsStrings.ms,
       ...FunStrings.ms,
       ...UiStrings.ms,
+      ...CoachStrings.ms,
       ...kPlaceCardStringsMs,
       ...kCorrectionStringsMs,
       ...kRestaurantDetailStringsMs,
@@ -1589,6 +1591,7 @@ class AppLocalizations {
       ...ThreadsStrings.en,
       ...FunStrings.en,
       ...UiStrings.en,
+      ...CoachStrings.en,
       ...kPlaceCardStringsEn,
       ...kCorrectionStringsEn,
       ...kRestaurantDetailStringsEn,
@@ -2987,6 +2990,7 @@ class AppLocalizations {
       ...ThreadsStrings.zh,
       ...FunStrings.zh,
       ...UiStrings.zh,
+      ...CoachStrings.zh,
       ...kPlaceCardStringsZh,
       ...kCorrectionStringsZh,
       ...kRestaurantDetailStringsZh,
@@ -4312,6 +4316,7 @@ class AppLocalizations {
       ...ThreadsStrings.ta,
       ...FunStrings.ta,
       ...UiStrings.ta,
+      ...CoachStrings.ta,
       ...kPlaceCardStringsTa,
       ...kCorrectionStringsTa,
       ...kRestaurantDetailStringsTa,
