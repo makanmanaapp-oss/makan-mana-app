@@ -113,7 +113,8 @@ class WallComments extends ConsumerWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                 decoration: BoxDecoration(
-                  color: AppColors.threadsSurface,
+                  // Permukaan sama putih dengan latar dalam mod cerah.
+                  color: AppColors.threadsBorder.withValues(alpha: 0.45),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text.rich(

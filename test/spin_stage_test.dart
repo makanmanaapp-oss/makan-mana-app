@@ -287,7 +287,13 @@ void main() {
         t.platformDispatcher.textScaleFactorTestValue = 1.6;
         addTearDown(t.view.reset);
         addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
-        await _show(t, _app(_Home(() async => _shops), locale: Locale(lang)));
+        await _show(
+            t,
+            _app(
+              _Home(() async => _shops,
+                  shape: SpinShape.values[lang.codeUnits.first % 7]),
+              locale: Locale(lang),
+            ));
         await t.tap(find.text('spin'));
         await _run(t, 0.4);
         expect(t.takeException(), isNull);
