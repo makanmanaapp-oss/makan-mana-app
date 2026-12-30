@@ -427,7 +427,9 @@ class CloudSuggestionService {
         if (existing != null && existing['placeId'] != placeId) return false;
         rejectActionId = existing?['actionId'] as String? ?? newRequestId();
         if (!await rejectOutbox.save({'actionId': rejectActionId,
-          'placeId': placeId, 'reason': existing?['reason'] ?? reason})) return false;
+          'placeId': placeId, 'reason': existing?['reason'] ?? reason})) {
+          return false;
+        }
         eventId = 'reject:$rejectActionId';
       }
       final callable = _functions.httpsCallable(

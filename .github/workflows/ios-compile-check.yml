@@ -10,6 +10,8 @@ on:
       - claude/hopeful-shannon-tx3whv
     paths:
       - "ios/**"
+      - "lib/**"
+      - "test/**"
       - "pubspec.lock"
       - ".github/workflows/ios-compile-check.yml"
 
@@ -55,11 +57,11 @@ jobs:
           plutil -lint "$app/PrivacyInfo.xcprivacy"
           plutil -extract NSPrivacyCollectedDataTypes raw "$app/PrivacyInfo.xcprivacy"
 
-  mac-pictures:
-    # The strict picture tests have a separate macOS baseline. This only redraws
-    # it into a downloadable artifact; a person compares it before committing.
+  mac-tests:
+    # The same strict steps Codemagic runs on its Mac before it builds, picture
+    # tests included, so a failure shows up here first.
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -68,9 +70,15 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: flutter test --no-pub --update-goldens test/home_redesign_viewport_test.dart test/profile_redesign_test.dart
-      - uses: actions/upload-artifact@v4
+      - run: flutter analyze --no-pub lib test scripts ops
+      - run: flutter test --no-pub
+      - run: python3 ios/scripts/validate_pbxproj.py ios/Runner.xcodeproj/project.pbxproj
+      - run: python3 -m unittest discover -s ios/scripts/tests -p "test_*.py"
+      # Only for a person to compare; never committed from here.
+      - if: failure()
+        run: flutter test --no-pub --update-goldens test/home_redesign_viewport_test.dart test/profile_redesign_test.dart
+      - if: failure()
+        uses: actions/upload-artifact@v4
         with:
           name: macos-goldens
           path: test/goldens/macos
-          if-no-files-found: error
