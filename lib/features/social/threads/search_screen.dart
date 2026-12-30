@@ -370,15 +370,22 @@ class _ThreadSearchScreenState extends ConsumerState<ThreadSearchScreen> {
           // Sentuhan pertama pada hasil bermaksud carian itu digunakan.
           child: Listener(
             onPointerDown: (_) => _remember(),
-            child: _list([
-              if (all || _show == _Show.people) ..._people(l, all ? 3 : null),
-              if (all || _show == _Show.groups) ..._groups(l, all ? 3 : null),
-              if (all || _show == _Show.posts) ..._posts(l),
-            ]),
+            child: _list(_rows(l, all)),
           ),
         ),
       ],
     );
+  }
+
+  List<Widget Function()> _rows(AppLocalizations l, bool all) {
+    final others = [
+      if (all || _show == _Show.people) ..._people(l, all ? 3 : null),
+      if (all || _show == _Show.groups) ..._groups(l, all ? 3 : null),
+    ];
+    return [
+      ...others,
+      if (all || _show == _Show.posts) ..._posts(l, alone: others.isEmpty),
+    ];
   }
 
   Widget _list(List<Widget Function()> rows) => ListView.builder(
@@ -521,7 +528,8 @@ class _ThreadSearchScreenState extends ConsumerState<ThreadSearchScreen> {
     ];
   }
 
-  List<Widget Function()> _posts(AppLocalizations l) {
+  /// [alone]: tiada orang atau grup dijumpai, jadi "tiada hasil" itu benar.
+  List<Widget Function()> _posts(AppLocalizations l, {required bool alone}) {
     final feed = ref.watch(publicFeedProvider);
     final head = feed.valueOrNull;
     if (head == null) {
@@ -544,8 +552,8 @@ class _ThreadSearchScreenState extends ConsumerState<ThreadSearchScreen> {
     final query = ThreadQuery.parse(_query);
     final hits =
         searchThreads(_visible(read), query, now: DateTime.now(), sort: _sort);
-    final alone = hits.posts.length < _enough || hits.near;
-    if (alone &&
+    final few = hits.posts.length < _enough || hits.near;
+    if (few &&
         head.isNotEmpty &&
         !older.done &&
         !older.failed &&
@@ -556,7 +564,7 @@ class _ThreadSearchScreenState extends ConsumerState<ThreadSearchScreen> {
       });
     }
     final looking = older.busy ||
-        (alone &&
+        (few &&
             head.isNotEmpty &&
             !older.done &&
             !older.failed &&
@@ -564,7 +572,7 @@ class _ThreadSearchScreenState extends ConsumerState<ThreadSearchScreen> {
     final highlight = query.highlights;
     return [
       if (hits.posts.isEmpty) ...[
-        if (!looking) () => _quiet(_nothing(l)),
+        if (!looking && alone) () => _quiet(_nothing(l)),
       ] else ...[
         () => _heading(
               l.t('threadsPosts'),

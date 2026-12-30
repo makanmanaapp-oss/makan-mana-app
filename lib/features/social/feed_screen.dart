@@ -119,6 +119,7 @@ class FeedScreen extends ConsumerWidget {
                     labelColor: AppColors.threadsText,
                     unselectedLabelColor: AppColors.threadsMuted,
                     indicatorColor: AppColors.primaryRed,
+                    dividerColor: AppColors.threadsBorder,
                     onTap: (index) {
                       if (!DefaultTabController.of(context).indexIsChanging) {
                         ref.read(_toTopProvider(index).notifier).state++;
@@ -260,7 +261,10 @@ class _FeedListState extends ConsumerState<_FeedList>
 
   bool _onScroll(ScrollNotification n) {
     if (n.metrics.axis != Axis.vertical) return false;
-    if (n is ScrollUpdateNotification && n.dragDetails != null) _touched = true;
+    if (n is ScrollUpdateNotification &&
+        (n.dragDetails != null || n.metrics.pixels > 120)) {
+      _touched = true;
+    }
     if (n.metrics.extentAfter < 900) _loadOlderAlone();
     return false;
   }
@@ -272,6 +276,7 @@ class _FeedListState extends ConsumerState<_FeedList>
   }
 
   void _showWaiting() {
+    _touched = true; // Yang baharu kekal di atas, tidak disusun semula.
     setState(_order.release);
     _toTop();
   }
@@ -338,6 +343,7 @@ class _FeedListState extends ConsumerState<_FeedList>
             following:
                 ref.watch(myFollowingIdsProvider).valueOrNull ?? const {},
             tasteWords: _tasteWords(),
+            myUid: ref.watch(currentUidProvider),
           ),
         _FeedSource.following => head,
         _FeedSource.trending => rankTrending(head, now: now),

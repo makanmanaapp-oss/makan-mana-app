@@ -48,6 +48,10 @@ class ThreadsStrings {
     'threadsAway': '{km} km dari anda',
     'threadsSignIn': 'Log masuk untuk melihat siaran.',
     'threadsMuted': 'Pengguna ini disenyapkan.',
+    'threadsCommentQueued':
+        'Talian lemah. Komen anda akan dihantar apabila talian pulih.',
+    'threadsDeleteComment': 'Padam komen ini?',
+    'threadsSend': 'Hantar',
     'threadsPostDeleted': 'Siaran dipadam.',
   };
   static const en = <String, String>{
@@ -97,6 +101,10 @@ class ThreadsStrings {
     'threadsAway': '{km} km from you',
     'threadsSignIn': 'Sign in to see posts.',
     'threadsMuted': 'This user is muted.',
+    'threadsCommentQueued':
+        'Weak connection. Your comment will be sent when you are back online.',
+    'threadsDeleteComment': 'Delete this comment?',
+    'threadsSend': 'Send',
     'threadsPostDeleted': 'Post deleted.',
   };
   static const zh = <String, String>{
@@ -146,6 +154,10 @@ class ThreadsStrings {
     'threadsAway': '距离您 {km} 公里',
     'threadsSignIn': '登录后即可查看帖子。',
     'threadsMuted': '已将该用户静音。',
+    'threadsCommentQueued':
+        '网络不佳。恢复连接后会自动发送您的评论。',
+    'threadsDeleteComment': '删除这条评论？',
+    'threadsSend': '发送',
     'threadsPostDeleted': '帖子已删除。',
   };
   static const ta = <String, String>{
@@ -195,6 +207,10 @@ class ThreadsStrings {
     'threadsAway': 'உங்களிடமிருந்து {km} கி.மீ.',
     'threadsSignIn': 'பதிவுகளைக் காண உள்நுழையவும்.',
     'threadsMuted': 'இந்தப் பயனர் முடக்கப்பட்டார்.',
+    'threadsCommentQueued':
+        'இணைப்பு பலவீனமாக உள்ளது. இணைப்பு திரும்பியதும் உங்கள் கருத்து அனுப்பப்படும்.',
+    'threadsDeleteComment': 'இந்தக் கருத்தை நீக்கவா?',
+    'threadsSend': 'அனுப்பு',
     'threadsPostDeleted': 'பதிவு நீக்கப்பட்டது.',
   };
 }

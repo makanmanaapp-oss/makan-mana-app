@@ -24,6 +24,7 @@ List<FeedPostData> rankForYou(
   required DateTime now,
   Set<String> following = const {},
   Set<String> tasteWords = const {},
+  String myUid = '',
 }) {
   final scores = <String, double>{};
   for (final p in posts) {
@@ -32,6 +33,10 @@ List<FeedPostData> rankForYou(
     if (following.contains(d['authorUid'])) score *= 1.5;
     if (tasteWords.isNotEmpty && _mentions(d, tasteWords)) score *= 1.3;
     score *= 1 + math.min(.6, .15 * math.log(1 + engagementOf(d)));
+    // Siaran yang baru saya hantar mesti kelihatan di atas.
+    if (myUid.isNotEmpty && d['authorUid'] == myUid && _hoursOld(p, now) < .5) {
+      score += 10;
+    }
     scores[p.id] = score;
   }
   final left = [...posts]..sort((a, b) {

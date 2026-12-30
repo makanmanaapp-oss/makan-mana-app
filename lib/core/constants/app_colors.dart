@@ -55,4 +55,8 @@ class AppColors {
   /// #tag, @nama dan pautan dalam siaran.
   static Color get threadsLink =>
       threadsDark ? const Color(0xFF8AB8FF) : const Color(0xFF1F5FBF);
+
+  /// Nama kedai dalam siaran: kuning jenama tidak cukup jelas pada putih.
+  static Color get threadsPlace =>
+      threadsDark ? warmYellow : const Color(0xFF8A5A00);
 }

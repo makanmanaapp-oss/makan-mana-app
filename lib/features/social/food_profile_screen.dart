@@ -9,7 +9,6 @@ import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/makan_avatar.dart';
 import 'food_profile.dart';
-import 'comment_sheet.dart';
 import 'post_card.dart';
 import 'post_media.dart';
 import 'public_profile_auto.dart';
@@ -977,7 +976,9 @@ class _ReplyTile extends ConsumerWidget {
     if (parentGone && hideWhenParentGone) return const SizedBox.shrink();
 
     return InkWell(
-      onTap: parent == null ? null : () => showCommentsSheet(context, postId),
+      onTap: parent == null
+          ? null
+          : () => context.push('/social/post/$postId', extra: parent),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
         child: Column(

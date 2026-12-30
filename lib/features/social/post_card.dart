@@ -794,27 +794,35 @@ class _PostCardState extends ConsumerState<PostCard> {
                               size: 15, color: AppColors.primaryRed),
                         ),
                       ],
-                      Flexible(
-                        child: GestureDetector(
-                          onTap: _openProfile,
-                          child: Text(
-                            name,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15,
-                              color: AppColors.threadsText,
+                      // Nama mengambil semua ruang selebihnya, supaya masa
+                      // dan menu sebaris pada setiap kad.
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: GestureDetector(
+                                onTap: _openProfile,
+                                child: Text(
+                                  name,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15,
+                                    color: AppColors.threadsText,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                            if (_visIcon() != null) ...[
+                              const SizedBox(width: 6),
+                              Icon(_visIcon(),
+                                  size: 13, color: AppColors.threadsMuted),
+                            ],
+                          ],
                         ),
                       ),
-                      if (_visIcon() != null) ...[
-                        const SizedBox(width: 6),
-                        Icon(_visIcon(),
-                            size: 13, color: AppColors.threadsMuted),
-                      ],
-                      const Spacer(),
+                      const SizedBox(width: 8),
                       _timestampLabel(context),
                       InkWell(
                         onTap: _moreMenu,
@@ -852,8 +860,8 @@ class _PostCardState extends ConsumerState<PostCard> {
                               padding: const EdgeInsets.symmetric(vertical: 2),
                               child: Text(
                                 '📍 ${l.t('checkinBadge')} $placeName',
-                                style: const TextStyle(
-                                  color: AppColors.warmYellow,
+                                style: TextStyle(
+                                  color: AppColors.threadsPlace,
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -866,8 +874,8 @@ class _PostCardState extends ConsumerState<PostCard> {
                           visualDensity: VisualDensity.compact,
                           onPressed: () =>
                               openCheckinPlaceInMaps(context, _checkinPlace()),
-                          icon: const Icon(Icons.directions_outlined,
-                              size: 18, color: AppColors.warmYellow),
+                          icon: Icon(Icons.directions_outlined,
+                              size: 18, color: AppColors.threadsPlace),
                         ),
                       ]),
                     ],

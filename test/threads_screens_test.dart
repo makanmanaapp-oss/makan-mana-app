@@ -561,6 +561,11 @@ void main() {
       expect(
           tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus,
           isTrue);
+      // Papan kekunci mesti bersambung ke kotak ini, bukan sekadar fokus.
+      expect(tester.testTextInput.hasAnyClients, isTrue);
+      tester.testTextInput.enterText('Setuju');
+      await _settle(tester);
+      expect(find.widgetWithText(TextField, 'Setuju'), findsOneWidget);
       await tester.tap(find.byTooltip(_t('threadsCancelReply')));
       await _settle(tester);
       expect(reply, findsNothing);

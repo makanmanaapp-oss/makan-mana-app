@@ -64,6 +64,12 @@ Untuk kemas kini 0.2.2 (102):
 >
 > EN: New Explore map: opens where you are, shows how many places are in view, and updates by itself as you move or drag the map.
 
+Untuk kemas kini 0.2.3 (103):
+
+> BM: Feed Makan kini boleh dicari: siaran, orang, grup dan #tag. Balas komen terus, buka setiap siaran pada halamannya sendiri, dan lihat siaran tentang kedai yang benar-benar dekat.
+>
+> EN: Search the food feed: posts, people, groups and #tags. Reply to comments, open each post on its own page, and see posts about places that are really near you.
+
 ## Gambar
 
 Dilukis daripada skrin sebenar aplikasi dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo ini):

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -116,6 +118,8 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
     final name = ref.read(myDisplayNameProvider).valueOrNull ?? 'Foodie';
     final parentId = _answering?.id;
     setState(() => _sending = true);
+    // Selepas ini SDK sudah menyimpan komen itu pada telefon.
+    var kept = false;
     try {
       final myDoc = ref.read(myUserDocProvider).valueOrNull;
       // ISSUE 005: medan denormalisasi untuk tab Balasan profil awam.
@@ -126,6 +130,7 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
           .get()
           .timeout(const Duration(seconds: 10));
       final parentVis = parentSnap.data()?['visibility'] as String? ?? 'public';
+      kept = true;
       await FirebaseFirestore.instance
           .collection('feed_posts')
           .doc(widget.postId)
@@ -146,13 +151,14 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
         if (parentId != null) 'parentCommentId': parentId,
         'createdAt': FieldValue.serverTimestamp(),
       }).timeout(const Duration(seconds: 15));
-      _controller.clear();
-      if (!mounted) return;
-      setState(() => _answering = null);
-      _focus.unfocus();
-      if (parentId == null) _toEnd();
-    } catch (_) {
-      if (mounted) {
+      _sent(reply: parentId != null);
+    } catch (e) {
+      if (kept && e is TimeoutException) {
+        // Talian lemah: komen sudah beratur dan sudah kelihatan dalam senarai.
+        // Berkata "gagal" akan membuat orang menghantarnya dua kali.
+        _sent(reply: parentId != null);
+        if (mounted) _say('threadsCommentQueued');
+      } else if (mounted) {
         final l = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('📡 ${l.t('postFailed')}')),
@@ -161,6 +167,14 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
     } finally {
       if (mounted) setState(() => _sending = false);
     }
+  }
+
+  void _sent({required bool reply}) {
+    if (!mounted) return;
+    _controller.clear();
+    setState(() => _answering = null);
+    _focus.unfocus();
+    if (!reply) _toEnd();
   }
 
   void _toEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -192,7 +206,7 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(l.t('deletePost')),
+        title: Text(l.t('threadsDeleteComment')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -309,7 +323,7 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
     final l = AppLocalizations.of(context);
     return Padding(
       key: ValueKey('comment-${c.id}'),
-      padding: EdgeInsets.fromLTRB(reply ? 62 : 20, 0, 8, 6),
+      padding: EdgeInsets.fromLTRB(reply ? 62 : 20, 0, 20, 6),
       child: Consumer(builder: (context, ref, _) {
         final author = _author(ref, c);
         final uid = author.uid;
@@ -340,34 +354,42 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
                   children: [
                     Row(
                       children: [
-                        Flexible(
-                          child: GestureDetector(
-                            onTap: open,
-                            child: Text(
-                              author.displayName,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 13.5,
-                                color: AppColors.threadsText,
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: GestureDetector(
+                                  onTap: open,
+                                  child: Text(
+                                    author.displayName,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 13.5,
+                                      color: AppColors.threadsText,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                              const SizedBox(width: 8),
+                              // Threads Fix 1: penghurai masa jujur bersama.
+                              Text(
+                                relativePostTime(l, c.data['createdAt'],
+                                    pending: c.pending),
+                                style: TextStyle(
+                                    color: AppColors.threadsMuted,
+                                    fontSize: 12),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        // Threads Fix 1: penghurai masa jujur bersama.
-                        Text(
-                          relativePostTime(l, c.data['createdAt'],
-                              pending: c.pending),
-                          style: TextStyle(
-                              color: AppColors.threadsMuted, fontSize: 12),
-                        ),
-                        const Spacer(),
                         IconButton(
                           onPressed: () => _options(c),
                           tooltip: l.t('threadsCommentOptions'),
                           visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          alignment: Alignment.centerRight,
                           icon: Icon(Icons.more_horiz,
                               size: 18, color: AppColors.threadsMuted),
                         ),
@@ -503,6 +525,10 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    // Disediakan sekarang: komen pertama yang dihantar mesti membawa nama
+    // sebenar, bukan "Foodie" kerana profil belum sempat dibaca.
+    ref.watch(myDisplayNameProvider);
+    ref.watch(myUserDocProvider);
     final comments = ref.watch(commentsProvider(widget.postId));
     final post = ref.watch(postByIdProvider(widget.postId)).valueOrNull;
     final live = comments.valueOrNull;
@@ -565,6 +591,7 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
         children: [
           if (_answering case final to?)
             Row(
+              key: const ValueKey('answering'),
               children: [
                 Expanded(
                   child: Text(
@@ -588,7 +615,10 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
                 ),
               ],
             ),
+          // Kunci: tanpa ini kotak teks dibina semula apabila baris "Membalas"
+          // muncul, dan papan kekunci terputus daripadanya.
           Row(
+            key: const ValueKey('input'),
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Expanded(
@@ -626,7 +656,7 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
               ),
               IconButton(
                 onPressed: _sending ? null : _send,
-                tooltip: l.t('replyAction'),
+                tooltip: l.t('threadsSend'),
                 icon: _sending
                     ? const SizedBox(
                         height: 18,
