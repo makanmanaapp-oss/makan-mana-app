@@ -175,7 +175,7 @@ class _ThreadSearchScreenState extends ConsumerState<ThreadSearchScreen> {
         backgroundColor: AppColors.threadsBg,
         foregroundColor: AppColors.threadsText,
         surfaceTintColor: Colors.transparent,
-        titleSpacing: 0,
+        titleSpacing: Navigator.canPop(context) ? 0 : 16,
         title: Padding(
           padding: const EdgeInsets.only(right: 16),
           child: TextField(
