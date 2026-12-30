@@ -33,6 +33,11 @@ class AppPrefs {
   Future<void> setSpinShape(String value) =>
       _prefs.setString(_kSpinShape, value);
 
+  /// Hidangan pelan makan yang dipilih, berasingan bagi setiap akaun.
+  String? mealPlanFor(String uid) => _prefs.getString('mealPlan_$uid');
+  Future<void> setMealPlanFor(String uid, String json) =>
+      _prefs.setString('mealPlan_$uid', json);
+
   String get spinTheme => _prefs.getString(_kSpinTheme) ?? 'magicPlate';
   Future<void> setSpinTheme(String value) =>
       _prefs.setString(_kSpinTheme, value);

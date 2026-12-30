@@ -135,6 +135,16 @@ const _shareLeft = {
   'supper': 0.10,
 };
 
+/// Bahagian daripada BAKI hari ini yang patut dimakan pada waktu makan ini.
+double slotShareOfLeft(String slot) => _slotShare[slot]! / _shareLeft[slot]!;
+
+/// Kalori yang sesuai untuk satu waktu makan. Baki hari dibahagi ikut waktu
+/// makan yang belum lalu.
+double idealMealCalories(String slot, {required int target, int eaten = 0}) =>
+    ((target - eaten) * slotShareOfLeft(slot))
+        .clamp(target * 0.08, target * 0.45)
+        .toDouble();
+
 /// Susun hidangan untuk waktu makan sekarang. Pantang ditapis dahulu; selebihnya
 /// disusun ikut baki kalori, protein, bajet dan kedai yang ada berdekatan.
 DishAdvice adviseDishes({
@@ -155,10 +165,7 @@ DishAdvice adviseDishes({
 }) {
   final slot = TimeSlotUtils.forHour(now.hour);
   final day = caloriesTarget ?? 2000;
-  final left = day - caloriesEaten;
-  // Baki hari dibahagi ikut waktu makan yang belum lalu.
-  final ideal = (left * _slotShare[slot]! / _shareLeft[slot]!)
-      .clamp(day * 0.08, day * 0.45);
+  final ideal = idealMealCalories(slot, target: day, eaten: caloriesEaten);
   final proteinGap =
       proteinTarget == null ? 0 : (proteinTarget - proteinEaten).clamp(0, 400);
 

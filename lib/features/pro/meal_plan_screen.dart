@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,9 +13,21 @@ import '../../core/entitlement/plan_tier.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
-import '../../core/utils/shop_labels.dart';
-import 'meal_plan_service.dart';
 import '../../core/widgets/app_states.dart';
+import '../coach/coach_providers.dart';
+import '../coach/coach_text.dart';
+import '../coach/dish_card.dart';
+import '../coach/dish_week.dart';
+import '../coach/dishes.dart';
+import '../coach/foods.dart';
+import '../coach/meal_habits.dart';
+import '../fit/fit_log_sheets.dart';
+import '../fit/fit_models.dart';
+import '../fit/fit_providers.dart';
+import '../fit/fit_service.dart';
+import '../fit/fit_widgets.dart';
+import '../../models/place_summary.dart';
+import 'meal_plan_service.dart';
 
 /// 🗓️ Meal Plan (Pro): pelan makan diperibadikan dari konteks + Food Memory
 /// + tempat berdekatan sebenar. Free/Plus = preview terkunci (Prompt 11).
@@ -26,6 +40,8 @@ class MealPlanScreen extends ConsumerStatefulWidget {
 
 class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
   int _seed = 0;
+  late PlanPins _pins = _load();
+  final _rejected = <String, Set<String>>{};
   bool _viewLogged = false;
   int _generatedSeed = -1;
 
@@ -41,9 +57,8 @@ class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
         sourceScreen: 'meal_plan',
         metadata: {
           'userPlan': ent.plan.id,
-          'accessLevel': ent.canUseFeature(FeatureId.mealPlan)
-              ? 'full'
-              : 'preview',
+          'accessLevel':
+              ent.canUseFeature(FeatureId.mealPlan) ? 'full' : 'preview',
         },
       );
       if (!ent.canUseFeature(FeatureId.mealPlan)) {
@@ -88,127 +103,387 @@ class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
             IconButton(
               tooltip: l.t('regeneratePlan'),
               icon: const Icon(Icons.refresh),
-              onPressed: () => setState(() => _seed++),
+              onPressed: () => setState(() {
+                _seed++;
+                _pins = {};
+                _rejected.clear();
+              }),
             ),
         ],
       ),
+      // Hidangan tidak bergantung pada kedai: lokasi yang gagal hanya
+      // menghilangkan cadangan kedai.
       body: nearbyAsync.when(
         loading: () => AppLoadingState(message: l.t('mpLoading')),
-        error: (e, st) => AppErrorState(
-          message: l.t('mpError'),
-          onRetry: () => ref.invalidate(nearbyPlacesProvider),
-          retryLabel: l.t('retry'),
+        error: (_, __) => _plan(l, const []),
+        data: (outcome) => _plan(l, outcome.places),
+      ),
+    );
+  }
+
+  Widget _plan(AppLocalizations l, List<PlaceSummary> places) {
+    final canUse =
+        ref.watch(entitlementProvider).canUseFeature(FeatureId.mealPlan);
+    final now = DateTime.now();
+    final ctx = ref.watch(makanManaUserContextProvider);
+    final shops = ref.watch(coachShopsProvider).valueOrNull ?? const [];
+    final targets = ref.watch(nutritionTargetsProvider);
+    final eaten =
+        ref.watch(todayMetricsProvider).valueOrNull ?? const DailyMetrics();
+    final dishes = planDishWeek(
+      now: now,
+      seed: _seed,
+      limits: ref.watch(fitFoodLimitsProvider),
+      pinned: canUse ? _pins : const {},
+      rejected: _rejected,
+      doneToday: caloriesBySlot(
+              ref.watch(todayMealLogsProvider).valueOrNull ?? const [])
+          .keys
+          .toSet(),
+      eatenToday: eaten.caloriesIn,
+      proteinToday: eaten.proteinG,
+      caloriesTarget: targets?.calories,
+      proteinTarget: targets?.proteinG,
+      budgetMax:
+          ref.watch(fitProfileProvider).valueOrNull?.budgetMax ?? ctx.budgetMax,
+      lighter: ref.watch(wantsLighterProvider),
+      nearby: shops,
+    );
+    final result = buildMealPlan(
+      ctx,
+      places,
+      seed: _seed,
+      now: now,
+      dishes: dishes,
+      tags: {for (final s in shops) s.place.placeId: s.tags},
+    );
+    if (!canUse) {
+      return _PreviewPlan(
+        l: l,
+        result: result,
+        onUnlock: _openPaywall,
+      );
+    }
+    // Simpan hanya selepas sasaran dan pantang selesai dimuat, supaya
+    // pelan tidak dikunci pada nilai lalai.
+    if (!ref.watch(fitProfileProvider).isLoading &&
+        !ref.watch(loadedUserProfileProvider).isLoading) {
+      _keep(pinsOf(dishes, now));
+    }
+    // Log meal_plan_generated sekali per penjanaan (seed berubah).
+    if (_generatedSeed != _seed) {
+      _generatedSeed = _seed;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref.read(eventLoggerProvider).logEvent(
+          EventType.mealPlanGenerated,
+          sourceScreen: 'meal_plan',
+          metadata: {
+            'planDays': result.days.length,
+            'slotsCount': result.slotsCount,
+            'confidence': result.confidence,
+            'starter': result.starter,
+            'usedBrain': result.usedBrain,
+            'usedRecentMeals': result.usedRecentMeals,
+          },
+        );
+      });
+    }
+    return MealWeekView(
+      result: result,
+      today: now,
+      targets: targets,
+      eatenToday: eaten.caloriesIn,
+      onChange: (day, item) => _change(now, day, item),
+      onLog: _log,
+    );
+  }
+
+  String get _uid => ref.read(currentUidProvider);
+
+  void _keep(PlanPins pins) {
+    final json = jsonEncode(pins);
+    if (json == jsonEncode(_pins)) return;
+    _pins = pins;
+    ref.read(appPrefsProvider).setMealPlanFor(_uid, json);
+  }
+
+  PlanPins _load() {
+    try {
+      final saved = ref.read(appPrefsProvider).mealPlanFor(_uid);
+      return saved == null
+          ? {}
+          : {
+              for (final e in (jsonDecode(saved) as Map).entries)
+                '${e.key}': {
+                  for (final d in (e.value as Map).entries)
+                    '${d.key}': '${d.value}'
+                }
+            };
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Hidangan lain untuk satu waktu makan; yang lain tidak berubah.
+  void _change(DateTime now, int day, MealPlanItem item) {
+    final date =
+        FitService.dateKey(DateTime(now.year, now.month, now.day + day));
+    final slot = item.slot;
+    setState(() => (_rejected['$date|$slot'] ??= {}).add(item.dish!.id));
+  }
+
+  void _log(MealPlanItem item) {
+    final service = ref.read(fitServiceProvider);
+    showLoggedSnack(
+      context,
+      service,
+      service.logPlate([Portion(foodById(item.dish!.id)!)],
+          mealTime: item.slot, source: 'coach'),
+    );
+  }
+}
+
+// Spec ikon: slot waktu guna ikon universal (bukan emoji).
+const _slotIcon = {
+  'slotBreakfast': Icons.wb_twilight,
+  'slotLunch': Icons.wb_sunny_outlined,
+  'slotTea': Icons.local_cafe_outlined,
+  'slotDinner': Icons.nightlight_outlined,
+};
+
+/// Pelan seminggu: ringkasan, kemudian satu kad bagi setiap hari.
+@visibleForTesting
+class MealWeekView extends StatelessWidget {
+  const MealWeekView({
+    super.key,
+    required this.result,
+    required this.today,
+    required this.onChange,
+    required this.onLog,
+    this.targets,
+    this.eatenToday = 0,
+  });
+
+  final MealPlanResult result;
+  final DateTime today;
+  final NutritionTargets? targets;
+  final int eatenToday;
+  final void Function(int day, MealPlanItem item) onChange;
+  final void Function(MealPlanItem item) onLog;
+
+  static int _sum(List<MealPlanItem> day, int Function(Dish d) of) =>
+      day.fold(0, (s, i) => s + (i.dish == null ? 0 : of(i.dish!)));
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final mm = context.mm;
+    final target = targets?.calories;
+    // Hari ini mungkin sudah separuh jalan; purata daripada hari penuh sahaja.
+    final full = result.days
+        .where((d) => {for (final i in d) i.slot}
+            .containsAll(const {'breakfast', 'lunch', 'dinner'}))
+        .toList();
+    int average(int Function(Dish d) of) => full.isEmpty
+        ? 0
+        : (full.fold(0, (s, d) => s + _sum(d, of)) / full.length).round();
+    final kcal = average((d) => d.calories);
+    final cost = average((d) => d.price) * 7;
+    final cautions = {
+      for (final d in result.days)
+        for (final i in d) ...i.cautionKeys.where((c) => c != 'mpCheckHours')
+    };
+    final muted =
+        TextStyle(fontSize: 12.5, height: 1.45, color: mm.onCardMuted);
+
+    if (result.slotsCount == 0) {
+      return AppEmptyState(title: l.t('coachNoDish'));
+    }
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      children: [
+        FitSectionCard(
+          title: l.t('mpWeekTitle'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (kcal > 0)
+                Text(
+                  CoachText(target == null ? 'mpWeekKcalOnly' : 'mpWeekKcal', {
+                    'a': coachNumber(kcal),
+                    if (target != null) 'b': coachNumber(target),
+                  }).of(l),
+                  style: TextStyle(
+                      fontSize: 14,
+                      height: 1.4,
+                      fontWeight: FontWeight.w700,
+                      color: mm.onCard),
+                ),
+              if (cost > 0) ...[
+                const SizedBox(height: 4),
+                Text(CoachText('mpWeekCost', {'n': coachNumber(cost)}).of(l),
+                    style: TextStyle(
+                        fontSize: 13.5, height: 1.4, color: mm.onCard)),
+              ],
+              const SizedBox(height: 6),
+              Text(l.t('mpKept'), style: muted),
+            ],
+          ),
         ),
-        data: (outcome) {
-          final ctx = ref.watch(makanManaUserContextProvider);
-          final result = buildMealPlan(ctx, outcome.places,
-              seed: _seed, now: DateTime.now());
-          if (result.isEmpty || result.slotsCount == 0) {
-            return AppEmptyState(
-              title: l.t('mpEmpty'),
-              ctaLabel: l.t('spinNow'),
-              onCta: () => context.go(RoutePaths.home),
-            );
-          }
-          if (!canUse) {
-            return _PreviewPlan(
-              l: l,
-              result: result,
-              onUnlock: _openPaywall,
-            );
-          }
-          // Log meal_plan_generated sekali per penjanaan (seed berubah).
-          if (_generatedSeed != _seed) {
-            _generatedSeed = _seed;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              ref.read(eventLoggerProvider).logEvent(
-                EventType.mealPlanGenerated,
-                sourceScreen: 'meal_plan',
-                metadata: {
-                  'planDays': result.days.length,
-                  'slotsCount': result.slotsCount,
-                  'confidence': result.confidence,
-                  'starter': result.starter,
-                  'usedBrain': result.usedBrain,
-                  'usedRecentMeals': result.usedRecentMeals,
-                },
-              );
-            });
-          }
-          return _FullPlan(l: l, result: result, ref: ref);
-        },
+        for (final (i, day) in result.days.indexed)
+          if (day.isNotEmpty) _day(context, l, i, day),
+        for (final (icon, text) in [
+          (Icons.storefront_outlined, l.t('mpShopNote')),
+          for (final c in cautions) (Icons.info_outline, l.t(c)),
+          (Icons.health_and_safety_outlined, l.t('mpDisclaimer')),
+        ]) ...[
+          CoachNote(icon: icon, text: text),
+          const SizedBox(height: 8),
+        ],
+      ],
+    );
+  }
+
+  Widget _day(BuildContext context, AppLocalizations l, int index,
+      List<MealPlanItem> day) {
+    final mm = context.mm;
+    final eaten = index == 0 ? eatenToday : 0;
+    final total = eaten + _sum(day, (d) => d.calories);
+    final target = targets?.calories;
+    final rest = target == null ? 0 : target - total;
+    final muted = TextStyle(fontSize: 12.5, height: 1.4, color: mm.onCardMuted);
+    final date = DateTime(today.year, today.month, today.day + index);
+    return FitSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 2,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  switch (index) {
+                    0 => l.t('dayToday'),
+                    1 => l.t('dayTomorrow'),
+                    _ =>
+                      MaterialLocalizations.of(context).formatMediumDate(date),
+                  },
+                  style: TextStyle(
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w800,
+                      color: mm.onCard),
+                ),
+                Text(
+                  target == null
+                      ? '${coachNumber(total)} kcal'
+                      : CoachText('mpDayTotal', {
+                          'a': coachNumber(total),
+                          'b': coachNumber(target),
+                        }).of(l),
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: mm.onCard),
+                ),
+              ],
+            ),
+          ),
+          if (eaten > 0)
+            Text(CoachText('mpEatenIn', {'n': coachNumber(eaten)}).of(l),
+                style: muted),
+          for (final item in day) ...[
+            Divider(height: 21, color: mm.border),
+            _DishSlot(
+              item: item,
+              onChange: () => onChange(index, item),
+              onLog: index == 0 ? () => onLog(item) : null,
+            ),
+          ],
+          if (rest >= 80) ...[
+            Divider(height: 21, color: mm.border),
+            Text(
+                CoachText(rest > target! * 0.25 ? 'mpDayRestBig' : 'mpDayRest',
+                    {'n': coachNumber(rest)}).of(l),
+                style: muted),
+          ],
+        ],
       ),
     );
   }
 }
 
-const _dayKeys = ['dayToday', 'dayTomorrow', 'dayAfter'];
-// Spec ikon: slot waktu guna ikon universal (bukan emoji).
-const _slotIcon = {
-  'slotBreakfast': Icons.wb_twilight,
-  'slotLunch': Icons.wb_sunny_outlined,
-  'slotDinner': Icons.nightlight_outlined,
-};
+class _DishSlot extends StatelessWidget {
+  const _DishSlot({required this.item, required this.onChange, this.onLog});
 
-class _FullPlan extends StatelessWidget {
-  const _FullPlan({required this.l, required this.result, required this.ref});
-  final AppLocalizations l;
-  final MealPlanResult result;
-  final WidgetRef ref;
+  final MealPlanItem item;
+  final VoidCallback onChange;
+  final VoidCallback? onLog;
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+    final l = AppLocalizations.of(context);
+    final mm = context.mm;
+    final d = item.dish!;
+    final name = d.nameFor(l.locale.languageCode);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Banjar keyakinan / starter (jujur).
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppColors.softYellow,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Text(
-            result.starter
-                ? l.t('mpStarterNote')
-                : '${l.t('fmConfidence')}: '
-                    '${(result.confidence * 100).round()}%',
-            style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-                color: AppColors.darkText),
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(_slotIcon[item.slotKey],
+              size: 22, color: AppColors.primaryRed),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(mealSlotLabel(l, item.slot),
+                  style: TextStyle(fontSize: 12, color: mm.onCardMuted)),
+              Text(name,
+                  style: TextStyle(
+                      fontSize: 14.5,
+                      height: 1.35,
+                      fontWeight: FontWeight.w800,
+                      color: mm.onCard)),
+              const SizedBox(height: 2),
+              Text(
+                CoachText('coachDishNumbers',
+                    {'cal': d.calories, 'p': d.protein, 'rm': d.price}).of(l),
+                style: TextStyle(
+                    fontSize: 12.5, height: 1.4, color: mm.onCardMuted),
+              ),
+              if (item.place case final p?) ...[
+                ShopLine(
+                    shop: p,
+                    textKey: 'mpShopKm',
+                    onTap: () => openShop(context, p)),
+                if (item.cautionKeys.contains('mpCheckHours'))
+                  Text(l.t('mpCheckHours'),
+                      style: TextStyle(
+                          fontSize: 12, height: 1.35, color: mm.onCardMuted)),
+              ],
+              if (onLog != null)
+                TextButton.icon(
+                  onPressed: onLog,
+                  style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 44),
+                      padding: const EdgeInsetsDirectional.only(end: 10)),
+                  icon: const Icon(Icons.check, size: 18),
+                  label: Text(l.t('coachAteThis')),
+                ),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
-        for (var d = 0; d < result.days.length; d++)
-          if (result.days[d].isNotEmpty) ...[
-          Text(
-            l.t(_dayKeys[d.clamp(0, _dayKeys.length - 1)]),
-            style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: context.mm.onCard),
-          ),
-          const SizedBox(height: 10),
-          ...result.days[d].map((item) => _SlotCard(
-                l: l,
-                item: item,
-                onTap: item.isIdea
-                    ? null
-                    : () {
-                        ref
-                            .read(currentSuggestionProvider.notifier)
-                            .state = item.place;
-                        context.push('/restaurant/${item.place!.placeId}');
-                      },
-              )),
-          const SizedBox(height: 8),
-        ],
-        const SizedBox(height: 8),
-        Text(
-          l.t('mpDisclaimer'),
-          style: TextStyle(
-              fontSize: 11.5, color: context.mm.onCardMuted, height: 1.3),
+        IconButton(
+          tooltip: CoachText('mpChangeDish', {'name': name}).of(l),
+          onPressed: onChange,
+          icon: const Icon(Icons.swap_horiz,
+              size: 22, color: AppColors.primaryRed),
         ),
       ],
     );
@@ -231,7 +506,40 @@ class _PreviewPlan extends StatelessWidget {
         Text(l.t('mpPreviewTitle'),
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
-        if (sample != null) _SlotCard(l: l, item: sample, onTap: null),
+        if (sample?.dish case final d?)
+          FitSectionCard(
+            child: Row(
+              children: [
+                Icon(_slotIcon[sample!.slotKey],
+                    size: 22, color: AppColors.primaryRed),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(d.nameFor(l.locale.languageCode),
+                          style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                              color: context.mm.onCard)),
+                      const SizedBox(height: 2),
+                      Text(
+                        CoachText('coachDishNumbers', {
+                          'cal': d.calories,
+                          'p': d.protein,
+                          'rm': d.price,
+                        }).of(l),
+                        style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.4,
+                            color: context.mm.onCardMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         const SizedBox(height: 12),
         // Slot terkunci (blur konsep — tunjuk nilai, sekat penuh).
         Container(
@@ -243,13 +551,14 @@ class _PreviewPlan extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Icon(Icons.lock_outline,
-                  size: 30, color: context.mm.iconMuted),
+              Icon(Icons.lock_outline, size: 30, color: context.mm.iconMuted),
               const SizedBox(height: 8),
               Text(l.t('mpPreviewLocked'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                      fontSize: 13.5, color: context.mm.onCardMuted, height: 1.4)),
+                      fontSize: 13.5,
+                      color: context.mm.onCardMuted,
+                      height: 1.4)),
             ],
           ),
         ),
@@ -264,114 +573,4 @@ class _PreviewPlan extends StatelessWidget {
       ],
     );
   }
-}
-
-class _SlotCard extends StatelessWidget {
-  const _SlotCard({required this.l, required this.item, this.onTap});
-  final AppLocalizations l;
-  final MealPlanItem item;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final title = item.isIdea ? l.t(item.ideaKey ?? 'mpIdeaGeneric') : item.place!.name;
-    final subtitle = [
-      l.t(item.slotKey),
-      if (withShopStatus(l, item.place?.placeId, item.cuisine)
-          case final type when type.isNotEmpty)
-        type,
-      if (item.budgetText.isNotEmpty) item.budgetText,
-      if (item.place case final p? when p.distanceKm > 0)
-        '${p.distanceKm.toStringAsFixed(1)}\u00a0km',
-    ].join(' • ');
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: context.mm.card,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.mm.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            InkWell(
-              onTap: onTap,
-              child: Row(
-                children: [
-                  Icon(_slotIcon[item.slotKey] ?? Icons.restaurant_outlined,
-                      size: 24, color: AppColors.primaryRed),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w700, fontSize: 14.5),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
-                        Text(subtitle,
-                            style: TextStyle(
-                                fontSize: 12,
-                                height: 1.35,
-                                color: context.mm.onCardMuted),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis),
-                      ],
-                    ),
-                  ),
-                  if (!item.isIdea)
-                    Icon(Icons.chevron_right,
-                        size: 20, color: context.mm.iconMuted),
-                ],
-              ),
-            ),
-            // Sebab (mesra, tanpa istilah teknikal).
-            if (item.reasonKeys.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: item.reasonKeys
-                    .map((k) => _pill(l.t(k), AppColors.softYellow))
-                    .toList(),
-              ),
-            ],
-            // Amaran jujur (tidak mendakwa selamat/halal).
-            for (final c in item.cautionKeys) ...[
-              const SizedBox(height: 6),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.info_outline,
-                      size: 15, color: context.mm.iconMuted),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(l.t(c),
-                        style: TextStyle(
-                            fontSize: 11.5, color: context.mm.onCardMuted)),
-                  ),
-                ],
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _pill(String text, Color color) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration:
-            BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)),
-        // Pill sentiasa kuning pucat → teks WAJIB gelap (dua-dua mod).
-        child: Text(text,
-            style: const TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                color: AppColors.darkText)),
-      );
 }

@@ -88,6 +88,12 @@ Untuk kemas kini 0.2.6 (106):
 >
 > EN: New coaches. Fit Coach plans workouts around your days, equipment and injuries. The food coach suggests what to eat now based on your allergies, budget and records, and shows your 7-day eating pattern.
 
+Untuk kemas kini 0.2.7 (107):
+
+> BM: Kiraan kalori yang lebih tepat. Pilih daripada lebih 300 makanan Malaysia, separuh atau dua kali ganda pun boleh. Sasaran kalori belajar daripada rekod berat anda. Meal Plan kini 7 hari penuh, dan imbasan gambar boleh dibetulkan sebelum disimpan.
+>
+> EN: Better calorie counting. Pick from over 300 Malaysian foods, in half or double portions. Your calorie target learns from your weight records. Meal Plan now covers a full 7 days, and photo scans can be corrected before saving.
+
 ## Gambar
 
 Dilukis daripada skrin sebenar aplikasi dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo ini):

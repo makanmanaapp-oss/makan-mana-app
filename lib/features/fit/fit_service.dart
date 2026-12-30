@@ -7,6 +7,7 @@ import '../../core/utils/time_slot_utils.dart';
 import '../../models/event_log.dart';
 import '../../repositories/event_repository.dart';
 import '../coach/dish_advisor.dart';
+import '../coach/foods.dart';
 import 'fit_advice.dart';
 import 'fit_models.dart';
 import 'workout_engine.dart';
@@ -84,6 +85,12 @@ class FitService {
     );
   }
 
+  /// Guna sasaran daripada rekod badan sendiri; 1 = kembali kepada formula.
+  void useEnergyFactor(double factor) {
+    updateProfileFields({'energyFactor': factor});
+    logEvent('fit_energy_target_changed', metadata: {'factor': factor});
+  }
+
   void selectSportMood(String moodId) {
     updateProfileFields({'selectedSportMood': moodId});
     _fireAndForget(
@@ -157,9 +164,10 @@ class FitService {
     );
   }
 
-  /// Rekod makanan atau minuman. Memulangkan rekod itu untuk [removeMeal],
-  /// atau null jika tidak dapat disimpan (belum log masuk).
-  Map<String, dynamic>? logMeal({
+  /// Rekod makanan atau minuman yang nombornya diisi sendiri. Memulangkan
+  /// rekod itu untuk [removeMeals], atau null jika tidak dapat disimpan
+  /// (belum log masuk).
+  List<Map<String, dynamic>>? logMeal({
     required String menuName,
     required int calories,
     required int proteinG,
@@ -173,38 +181,100 @@ class FitService {
     bool isDrink = false,
     String mealTime = 'lunch',
     String? notes,
-  }) {
-    if (!_ready) return null;
-    final now = DateTime.now();
-    final doc = _db.collection('meal_logs').doc();
-    final log = {
-      'userId': uid,
-      'date': dateKey(now),
-      'mealTime': mealTime,
-      'source': source,
-      'placeId': placeId,
-      'placeNameSnapshot': placeName,
-      'menuName': menuName,
-      'caloriesEstimate': calories,
-      'proteinEstimate': proteinG,
-      'carbsEstimate': carbsG,
-      'fatEstimate': fatG,
-      'isHealthy': isHealthy,
-      'isDrink': isDrink,
-      'sugaryDrink': sugaryDrink,
-      'notes': notes,
-    };
-    _fireAndForget(
-        doc.set({...log, 'createdAt': FieldValue.serverTimestamp()}),
-        'mealLog');
-    _touchMetrics(mealTotals(log).map(
-        (k, v) => MapEntry(k, FieldValue.increment(v))));
-    logEvent('meal_logged', metadata: {
-      'source': source,
-      'calories': calories,
-      'protein': proteinG,
-    });
-    return {...log, 'id': doc.id};
+    DateTime? day,
+  }) =>
+      _writeMeals([
+        {
+          'mealTime': mealTime,
+          'source': source,
+          'placeId': placeId,
+          'placeNameSnapshot': placeName,
+          'menuName': menuName,
+          'caloriesEstimate': calories,
+          'proteinEstimate': proteinG,
+          'carbsEstimate': carbsG,
+          'fatEstimate': fatG,
+          'isHealthy': isHealthy,
+          'isDrink': isDrink,
+          'sugaryDrink': sugaryDrink,
+          'notes': notes,
+        }
+      ], day);
+
+  /// Rekod satu pinggan daripada senarai makanan.
+  List<Map<String, dynamic>>? logPlate(
+    List<Portion> items, {
+    required String mealTime,
+    String source = 'quick_log',
+    DateTime? day,
+  }) =>
+      _writeMeals(plateLogs(items, mealTime: mealTime, source: source), day);
+
+  /// Semua makanan dalam satu pinggan ialah SATU hidangan; setiap minuman
+  /// ialah satu rekod sendiri, kerana minuman bukan hidangan.
+  static List<Map<String, dynamic>> plateLogs(List<Portion> items,
+      {required String mealTime, required String source}) {
+    Map<String, dynamic> log(List<Portion> part, {required bool drink}) {
+      final t = plateTotals(part);
+      return {
+        'mealTime': mealTime,
+        'source': source,
+        'menuName': part.map((i) => i.food.canonicalName).join(' + '),
+        'caloriesEstimate': t.calories,
+        'proteinEstimate': t.protein,
+        'carbsEstimate': t.carbs,
+        'fatEstimate': t.fat,
+        'isHealthy': !drink && plateBalanced(part),
+        'isDrink': drink,
+        'sugaryDrink': drink && part.any((i) => i.food.sugary),
+        'items': [for (final i in part) i.toMap()],
+      };
+    }
+
+    final foods = [for (final i in items) if (!i.food.isDrink) i];
+    return [
+      if (foods.isNotEmpty) log(foods, drink: false),
+      for (final i in items)
+        if (i.food.isDrink) log([i], drink: true),
+    ];
+  }
+
+  /// Rekod dan jumlah hari itu ditulis SERENTAK: kedua-duanya masuk, atau
+  /// kedua-duanya tidak. Dahulu dua tulisan berasingan boleh berbeza.
+  List<Map<String, dynamic>>? _writeMeals(
+      List<Map<String, dynamic>> logs, DateTime? day) {
+    if (!_ready || logs.isEmpty) return null;
+    final when = day ?? DateTime.now();
+    final batch = _db.batch();
+    final written = <Map<String, dynamic>>[];
+    final totals = <String, int>{};
+    for (final log in logs) {
+      final doc = _db.collection('meal_logs').doc();
+      final data = {'userId': uid, 'date': dateKey(when), ...log};
+      batch.set(doc, {...data, 'createdAt': FieldValue.serverTimestamp()});
+      mealTotals(data)
+          .forEach((k, v) => totals[k] = (totals[k] ?? 0) + v);
+      written.add({...data, 'id': doc.id});
+    }
+    batch.set(
+      _metricsDoc(when),
+      {
+        'userId': uid,
+        'date': dateKey(when),
+        for (final e in totals.entries) e.key: FieldValue.increment(e.value),
+        'updatedAt': FieldValue.serverTimestamp(),
+      },
+      SetOptions(merge: true),
+    );
+    _fireAndForget(batch.commit(), 'mealLog');
+    for (final log in logs) {
+      logEvent('meal_logged', metadata: {
+        'source': log['source'],
+        'calories': log['caloriesEstimate'],
+        'protein': log['proteinEstimate'],
+      });
+    }
+    return written;
   }
 
   /// Sumbangan satu rekod kepada jumlah harian. Minuman bukan satu hidangan.
@@ -222,7 +292,10 @@ class FitService {
     }..removeWhere((_, v) => v == 0);
   }
 
-  /// Batalkan rekod hari ini: tolak daripada jumlah dan sembunyikan.
+  void removeMeals(Iterable<Map<String, dynamic>> logs) =>
+      logs.forEach(removeMeal);
+
+  /// Batalkan satu rekod: tolak daripada jumlah hari itu dan sembunyikan.
   void removeMeal(Map<String, dynamic> log) {
     final id = log['id'] as String?;
     final day = log['date'] as String?;
@@ -314,7 +387,8 @@ class FitService {
 
   /// Rekod hidangan yang dicadangkan sebagai SUDAH dimakan. Kedai tidak
   /// disimpan: cadangan kedai ialah tempat untuk dicuba, bukan bukti dimakan.
-  Map<String, dynamic>? logDish(DishPick pick, FitnessProfile? profile) {
+  List<Map<String, dynamic>>? logDish(
+      DishPick pick, FitnessProfile? profile) {
     final d = pick.dish;
     if (_ready) {
       _fireAndForget(
@@ -337,16 +411,8 @@ class FitService {
     }
     logEvent('menu_recommendation_accepted',
         metadata: {'menu': d.canonicalName, 'fitScore': pick.score});
-    return logMeal(
-      menuName: d.canonicalName,
-      calories: d.calories,
-      proteinG: d.protein,
-      carbsG: d.carbs,
-      fatG: d.fat,
-      source: 'coach',
-      isHealthy: d.balanced,
-      mealTime: TimeSlotUtils.now(),
-    );
+    return logPlate([Portion(foodById(d.id)!)],
+        source: 'coach', mealTime: TimeSlotUtils.now());
   }
 
   /// Metrik beberapa hari, dibaca serentak. Dokumen sehari bersaiz kecil.

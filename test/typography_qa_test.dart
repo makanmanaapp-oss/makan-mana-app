@@ -342,7 +342,9 @@ void main() {
     //   merentas 4 bahasa.
     // Avatar makanan, bentuk spin dan dinding grup: +68 kunci merentas 4 bahasa.
     // Coach Fit dan Coach Makanan: +190 kunci merentas 4 bahasa.
-    expect(msKeys, hasLength(2468));
+    // Kiraan kalori, log pinggan, pelan 7 hari dan hub Pro: +121 kunci merentas
+    //   4 bahasa.
+    expect(msKeys, hasLength(2589));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {

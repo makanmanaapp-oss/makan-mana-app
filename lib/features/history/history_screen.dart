@@ -281,8 +281,7 @@ class _FitnessTab extends ConsumerWidget {
                                 const SizedBox(width: 9),
                                 Expanded(
                                   child: Text(
-                                    loggedFoodName(
-                                        l, m['menuName'] as String?),
+                                    loggedFoodName(l, m),
                                     style: TextStyle(
                                         fontSize: 13,
                                         color: context.mm.onCard,

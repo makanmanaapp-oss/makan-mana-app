@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../models/meal.dart';
+import '../fit/fit_models.dart';
 import '../fit/fit_providers.dart';
 import '../fit/fit_service.dart';
 import '../wallet/wallet_models.dart';
@@ -115,4 +116,13 @@ final foodHistoryProvider =
 final ownWeeklyBudgetProvider = Provider.autoDispose<double?>((ref) {
   final b = ref.watch(budgetProfileProvider).valueOrNull;
   return b != null && b.isSet ? b.weeklyBudget : null;
+});
+
+/// Sasaran kalori untuk menilai seminggu makan. Tiada untuk orang yang tidak
+/// patut dinilai begitu (bawah 18, mengandung, kurus, penyakit tertentu).
+final weekCaloriesTargetProvider = Provider.autoDispose<int?>((ref) {
+  final p = ref.watch(fitProfileProvider).valueOrNull;
+  return p == null || !canLearnTarget(p)
+      ? null
+      : NutritionTargets.fromProfile(p).calories;
 });

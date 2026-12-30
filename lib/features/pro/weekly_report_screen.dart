@@ -11,7 +11,11 @@ import '../../core/entitlement/entitlement.dart';
 import '../../core/entitlement/plan_tier.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/app_states.dart';
+import '../coach/coach_text.dart';
 import '../coach/dish_card.dart';
+import '../coach/foods.dart';
+import '../fit/fit_charts.dart';
+import '../fit/fit_providers.dart';
 import '../fit/fit_widgets.dart';
 import 'coach_screen.dart';
 import 'food_coach.dart';
@@ -73,17 +77,24 @@ class WeeklyReportScreen extends ConsumerWidget {
   }
 }
 
-class _Report extends StatelessWidget {
+class _Report extends ConsumerWidget {
   const _Report({required this.data});
 
   final FoodHistory data;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final today = ref.watch(fitDayProvider);
+    final target = ref.watch(weekCaloriesTargetProvider);
+    final days = [
+      for (var i = 6; i >= 0; i--)
+        DateTime(today.year, today.month, today.day - i)
+    ];
     final l = AppLocalizations.of(context);
     final mm = context.mm;
     final week = data.now;
     final rating = week.rating;
+    final names = MaterialLocalizations.of(context).narrowWeekdays;
 
     Widget facts() => Column(
           children: [
@@ -136,6 +147,51 @@ class _Report extends StatelessWidget {
             ],
           ),
         ),
+        if (week.topCalories.isNotEmpty) ...[
+          FitSectionCard(
+            title: l.t('cfKcalChart'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  label: [
+                    for (final d in days)
+                      '${names[d.weekday % 7]} ${week.caloriesOn(d)} kcal'
+                  ].join(', '),
+                  child: WeeklyBarChart(
+                    values: [
+                      for (final d in days) week.caloriesOn(d).toDouble()
+                    ],
+                    dayLabels: [for (final d in days) names[d.weekday % 7]],
+                    target: target?.toDouble(),
+                    todayIndex: 6,
+                  ),
+                ),
+                if (target != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    CoachText('cfKcalLine', {'n': coachNumber(target)}).of(l),
+                    style: TextStyle(
+                        fontSize: 12.5, height: 1.4, color: mm.onCardMuted),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          FitSectionCard(
+            title: l.t('cfTopKcal'),
+            child: _Counts(
+              unit: ' kcal',
+              rows: [
+                for (final e in week.topCalories.take(5))
+                  MapEntry(
+                      foodByName(e.key)?.nameFor(l.locale.languageCode) ??
+                          e.key,
+                      e.value)
+              ],
+            ),
+          ),
+        ],
         FitSectionCard(title: l.t('cfMoreFacts'), child: facts()),
         if (week.places.isNotEmpty)
           FitSectionCard(
@@ -160,8 +216,9 @@ class _Report extends StatelessWidget {
 
 /// Senarai kiraan dengan jalur; nama panjang turun baris, tidak dipotong.
 class _Counts extends StatelessWidget {
-  const _Counts({required this.rows, this.onTap});
+  const _Counts({required this.rows, this.onTap, this.unit = ''});
 
+  final String unit;
   final List<MapEntry<String, int>> rows;
   final VoidCallback? Function(String name)? onTap;
 
@@ -190,7 +247,7 @@ class _Counts extends StatelessWidget {
                                 color: mm.onCard)),
                       ),
                       const SizedBox(width: 12),
-                      Text('${r.value}',
+                      Text('${coachNumber(r.value)}$unit',
                           style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w800,

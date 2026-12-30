@@ -14,8 +14,10 @@ import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/widgets/app_states.dart';
 import '../../core/widgets/mm_icons.dart';
 import '../coach/coach_providers.dart';
+import '../coach/coach_text.dart';
 import '../coach/dish_advisor.dart';
 import '../coach/dish_card.dart';
+import '../coach/meal_habits.dart';
 import '../fit/fit_log_sheets.dart';
 import '../fit/fit_models.dart';
 import '../fit/fit_providers.dart';
@@ -293,7 +295,9 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
       now: data.now,
       before: data.before,
       weeklyBudget: ref.watch(ownWeeklyBudgetProvider),
+      caloriesTarget: ref.watch(weekCaloriesTargetProvider),
     );
+    final swaps = ref.watch(swapIdeasProvider);
     return [
       FitSectionCard(
         title: l.t('cfWeekTitle'),
@@ -319,6 +323,19 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
           ],
         ),
       ),
+      if (swaps.isNotEmpty)
+        FitSectionCard(
+          title: l.t('cfSwapTitle'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, s) in swaps.indexed) ...[
+                if (i > 0) Divider(height: 21, color: context.mm.border),
+                _SwapRow(idea: s),
+              ],
+            ],
+          ),
+        ),
       Wrap(
         spacing: 10,
         runSpacing: 4,
@@ -404,6 +421,53 @@ class _InsightRow extends StatelessWidget {
   }
 }
 
+class _SwapRow extends StatelessWidget {
+  const _SwapRow({required this.idea});
+
+  final SwapIdea idea;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final mm = context.mm;
+    final code = l.locale.languageCode;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.swap_horiz, size: 20, color: mm.iconMuted),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                CoachText('cfSwapFrom', {
+                  'from': idea.from.nameFor(code),
+                  'to': idea.to.nameFor(code),
+                }).of(l),
+                style: TextStyle(
+                    fontSize: 14,
+                    height: 1.35,
+                    fontWeight: FontWeight.w800,
+                    color: mm.onCard),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                CoachText('cfSwapSaves', {
+                  'n': idea.times,
+                  'k': coachNumber(idea.perWeek),
+                }).of(l),
+                style: TextStyle(
+                    fontSize: 13, height: 1.45, color: mm.onCardMuted),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Nombor minggu ini bersebelahan minggu lepas. Nombor yang tiada rekod
 /// ditunjuk sebagai "belum ada", bukan kosong atau anggaran.
 class FoodWeekNumbers extends StatelessWidget {
@@ -418,6 +482,8 @@ class FoodWeekNumbers extends StatelessWidget {
     final none = l.t('cfNone');
     String meals(FoodWeek w) => w.mealCount == 0 ? none : '${w.mealCount}';
     String spend(FoodWeek w) => w.paid == 0 ? none : 'RM${money(w.spend)}';
+    String calories(FoodWeek w) =>
+        w.averageCalories == 0 ? none : coachNumber(w.averageCalories);
     String balanced(FoodWeek w) =>
         w.judged == 0 ? none : '${w.balanced}/${w.judged}';
 
@@ -448,6 +514,8 @@ class FoodWeekNumbers extends StatelessWidget {
       children: [
         row('', l.t('cfThis7'), l.t('cfPrev7'), head: true),
         row(l.t('cfMeals'), meals(now), meals(before)),
+        if (now.averageCalories + before.averageCalories > 0)
+          row(l.t('cfKcalLabel'), calories(now), calories(before)),
         row(l.t('statSpend'), spend(now), spend(before)),
         row(l.t('cfBalancedLabel'), balanced(now), balanced(before)),
       ],

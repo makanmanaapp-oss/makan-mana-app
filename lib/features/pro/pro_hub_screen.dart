@@ -7,6 +7,13 @@ import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers.dart';
+import '../coach/coach_text.dart';
+import '../coach/meal_habits.dart';
+import '../fit/energy_card.dart';
+import '../fit/fit_log_sheets.dart';
+import '../fit/fit_models.dart';
+import '../fit/fit_providers.dart';
+import '../fit/fit_widgets.dart';
 
 /// Hub Pro 👑: pusat semua alat AI Food Coach.
 /// Bukan Pro: semua kad kelihatan (preview) tapi tap -> paywall.
@@ -32,6 +39,13 @@ class ProHubScreen extends ConsumerWidget {
     }
 
     final tools = [
+      (
+        Icons.fitness_center_outlined,
+        l.t('hubFit'),
+        l.t('hubFitDesc'),
+        () => open('/fit/today'),
+        false,
+      ),
       (
         Icons.insights,
         l.t('proReportTitle'),
@@ -100,7 +114,8 @@ class ProHubScreen extends ConsumerWidget {
                   color: AppColors.darkText,
                 ),
               ),
-            ),
+            )
+          else ...const [_TodayCard(), _MonthCard()],
           ...tools.map((t) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
@@ -179,6 +194,145 @@ class ProHubScreen extends ConsumerWidget {
                   ),
                 ),
               )),
+        ],
+      ),
+    );
+  }
+}
+
+/// Baki kalori hari ini dan tiga perkara yang paling kerap dibuat.
+class _TodayCard extends ConsumerWidget {
+  const _TodayCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final targets = ref.watch(nutritionTargetsProvider);
+    final profile = ref.watch(fitProfileProvider);
+    final today =
+        ref.watch(todayMetricsProvider).valueOrNull ?? const DailyMetrics();
+    final logs = ref.watch(todayMealLogsProvider).valueOrNull ?? const [];
+    final style = OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 46),
+        padding: const EdgeInsets.symmetric(horizontal: 14));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (targets != null)
+          EnergyCard(
+            targets: targets,
+            today: today,
+            next: nextMeal(
+              now: DateTime.now(),
+              logs: logs,
+              caloriesTarget: targets.calories,
+              caloriesEaten: today.caloriesIn,
+              proteinTarget: targets.proteinG,
+              proteinEaten: today.proteinG,
+            ),
+          )
+        // Hanya ajak mengisi profil apabila memang pasti ia belum ada.
+        else if (profile.hasValue && profile.value == null)
+          FitSectionCard(
+            title: l.t('hubQuick'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.t('hubNoTarget'),
+                    style: TextStyle(
+                        fontSize: 13.5,
+                        height: 1.45,
+                        color: context.mm.onCard)),
+                const SizedBox(height: 10),
+                FilledButton(
+                  onPressed: () => context.push('/fit/onboarding'),
+                  style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primaryRed,
+                      minimumSize: const Size(48, 46)),
+                  child: Text(l.t('hubSetFit')),
+                ),
+              ],
+            ),
+          ),
+        Wrap(
+          spacing: 10,
+          runSpacing: 4,
+          children: [
+            FilledButton.icon(
+              onPressed: () => showMealLogSheet(context, ref),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primaryRed,
+                minimumSize: const Size(48, 46),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+              ),
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(l.t('hubLog')),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => context.push('/pro/scan'),
+              style: style,
+              icon: const Icon(Icons.photo_camera_outlined, size: 18),
+              label: Text(l.t('hubScan')),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+}
+
+/// Apa yang sudah terkumpul dalam 28 hari; disorok sehingga ada isinya.
+class _MonthCard extends ConsumerWidget {
+  const _MonthCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final days = [
+      for (final (_, m) in ref.watch(recentMetricsProvider).valueOrNull ??
+          const <(DateTime, DailyMetrics)>[])
+        m
+    ];
+    final food = days.where((m) => m.caloriesIn > 0).toList();
+    final workouts = days.where((m) => m.workoutCompleted).length;
+    if (food.isEmpty && workouts == 0) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    final mm = context.mm;
+    // Hari dengan satu hidangan sahaja akan merendahkan purata.
+    final full = food.where((m) => m.mealCount >= 2).toList();
+    final average = full.isEmpty
+        ? null
+        : (full.fold(0, (s, m) => s + m.caloriesIn) / full.length).round();
+    return FitSectionCard(
+      title: l.t('hubMonth'),
+      child: Column(
+        children: [
+          for (final (label, value) in [
+            (l.t('hubMonthDays'), '${food.length}/${days.length}'),
+            if (average != null)
+              (l.t('hubMonthKcal'), '${coachNumber(average)} kcal'),
+            (l.t('hubMonthWorkout'), '$workouts'),
+          ])
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(label,
+                        style: TextStyle(
+                            fontSize: 13.5,
+                            height: 1.35,
+                            color: mm.onCardMuted)),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(value,
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: mm.onCard)),
+                ],
+              ),
+            ),
         ],
       ),
     );

@@ -1,4 +1,5 @@
-/// Hidangan biasa di Malaysia dengan anggaran nutrisi purata.
+/// Hidangan biasa di Malaysia dengan anggaran nutrisi purata, disemak dengan
+/// senarai kalori KKM (lihat [kFoods] dalam foods.dart).
 ///
 /// Senarai ini ditulis sendiri, bukan menu mana-mana kedai. [has] ialah bahan
 /// yang BIASANYA ada (sengaja ditulis lebih daripada kurang) supaya alahan
@@ -62,7 +63,7 @@ const List<Dish> kDishes = [
     'Grilled chicken + half rice + vegetables',
     '烤鸡 + 半份饭 + 蔬菜',
     'கிரில் சிக்கன் + அரை சோறு + காய்கறி',
-  ], 540, 45, 48, 15,
+  ], 510, 45, 48, 15,
       price: 13,
       slots: _main,
       cuisines: {'malay', 'indonesian', 'western'},
@@ -82,7 +83,7 @@ const List<Dish> kDishes = [
     'Chicken soup + half rice',
     '鸡汤 + 半份饭',
     'சிக்கன் சூப் + அரை சோறு',
-  ], 430, 32, 45, 10,
+  ], 400, 32, 45, 10,
       price: 9,
       slots: _any,
       cuisines: {'malay', 'thai'},
@@ -102,7 +103,7 @@ const List<Dish> kDishes = [
     'Chicken tom yam + white rice',
     '鸡肉冬炎汤 + 白饭',
     'சிக்கன் டாம்யம் + வெள்ளை சோறு',
-  ], 560, 34, 62, 16,
+  ], 530, 34, 62, 16,
       price: 11,
       slots: {'lunch', 'dinner', 'supper'},
       cuisines: {'thai'},
@@ -143,7 +144,7 @@ const List<Dish> kDishes = [
     'Chicken noodle soup',
     '鸡丝汤面',
     'சிக்கன் நூடுல் சூப்',
-  ], 460, 26, 58, 12,
+  ], 420, 26, 52, 12,
       price: 8,
       slots: _any,
       cuisines: {'malay', 'chinese'},
@@ -153,7 +154,7 @@ const List<Dish> kDishes = [
     'Plain nasi lemak + egg',
     '椰浆饭 + 鸡蛋',
     'நாசி லெமாக் + முட்டை',
-  ], 680, 18, 82, 30,
+  ], 480, 15, 60, 20,
       price: 6,
       slots: {'breakfast', 'supper'},
       cuisines: {'malay', 'mamak'},
@@ -164,7 +165,7 @@ const List<Dish> kDishes = [
     'Mamak fried noodles',
     '嘛嘛炒面',
     'மாமாக் மீ கோரேங்',
-  ], 750, 22, 92, 30,
+  ], 600, 20, 78, 23,
       price: 8,
       slots: {'lunch', 'dinner', 'supper'},
       cuisines: {'mamak', 'indian_muslim'},
@@ -175,7 +176,7 @@ const List<Dish> kDishes = [
     'Egg roti + dhal',
     '鸡蛋煎饼 + 豆糊',
     'முட்டை ரொட்டி + பருப்பு',
-  ], 480, 16, 58, 20,
+  ], 430, 14, 52, 18,
       price: 5,
       slots: {'breakfast', 'supper'},
       cuisines: {'mamak', 'indian_muslim', 'indian'},
@@ -186,7 +187,7 @@ const List<Dish> kDishes = [
     'Chicken kebab, extra chicken less mayo',
     '鸡肉卷饼，多肉少蛋黄酱',
     'சிக்கன் கெபாப், அதிக சிக்கன் குறைந்த மயோ',
-  ], 520, 35, 48, 18,
+  ], 450, 32, 44, 16,
       price: 12,
       slots: {'lunch', 'tea', 'dinner', 'supper'},
       cuisines: {'arab', 'middle_eastern', 'turkish', 'western'},
@@ -217,7 +218,7 @@ const List<Dish> kDishes = [
     'Chicken rice bowl + egg',
     '鸡肉盖饭 + 鸡蛋',
     'சிக்கன் ரைஸ் பவுல் + முட்டை',
-  ], 590, 40, 64, 16,
+  ], 560, 40, 64, 16,
       price: 15,
       slots: _main,
       cuisines: {'korean', 'japanese', 'cafe'},
@@ -237,7 +238,7 @@ const List<Dish> kDishes = [
     'Beef kuey teow soup',
     '牛肉粿条汤',
     'மாட்டிறைச்சி குவே தியாவ் சூப்',
-  ], 450, 28, 56, 10,
+  ], 430, 28, 56, 10,
       price: 10,
       slots: _any,
       cuisines: {'malay', 'thai', 'chinese', 'vietnamese'},
@@ -247,7 +248,7 @@ const List<Dish> kDishes = [
     'Grilled chicken burger, no cheese',
     '烤鸡汉堡，不加芝士',
     'கிரில் சிக்கன் பர்கர், சீஸ் இல்லாமல்',
-  ], 560, 32, 52, 22,
+  ], 430, 26, 42, 17,
       price: 12,
       slots: {'lunch', 'tea', 'dinner', 'supper'},
       cuisines: {'western', 'american', 'fast_food', 'street_food'},
@@ -278,7 +279,7 @@ const List<Dish> kDishes = [
     'Chicken porridge',
     '鸡肉粥',
     'சிக்கன் கஞ்சி',
-  ], 320, 22, 44, 6,
+  ], 270, 20, 36, 5,
       price: 7,
       slots: _light,
       cuisines: {'malay', 'chinese', 'indonesian', 'fast_food'},
@@ -288,7 +289,7 @@ const List<Dish> kDishes = [
     'Chapati + dhal, 2 pieces',
     '印度薄饼 + 豆糊，2 片',
     'சப்பாத்தி + பருப்பு, 2',
-  ], 400, 15, 64, 9,
+  ], 460, 16, 74, 11,
       price: 6,
       slots: {'breakfast', 'lunch', 'dinner', 'supper'},
       cuisines: {'indian', 'mamak', 'indian_muslim'},
@@ -298,7 +299,7 @@ const List<Dish> kDishes = [
     'Idli + sambar, 3 pieces',
     '蒸米糕 + 豆汤，3 个',
     'இட்லி + சாம்பார், 3',
-  ], 290, 11, 56, 3,
+  ], 360, 12, 66, 5,
       price: 6,
       slots: {'breakfast', 'tea', 'supper'},
       cuisines: {'indian'},
@@ -377,7 +378,7 @@ const List<Dish> kDishes = [
     'Boiled corn',
     '水煮玉米',
     'வேகவைத்த சோளம்',
-  ], 150, 5, 32, 2,
+  ], 170, 5, 32, 2,
       price: 4,
       slots: {'tea', 'supper'},
       cuisines: {'street_food'}),
@@ -422,6 +423,13 @@ const List<({Dish drink, bool sugary})> kDrinks = [
     sugary: true,
   ),
 ];
+
+Dish? dishById(String? id) {
+  for (final d in kDishes) {
+    if (d.id == id) return d;
+  }
+  return null;
+}
 
 /// Hidangan atau minuman daripada nama Melayu yang disimpan dalam rekod.
 Dish? dishByName(String? name) {

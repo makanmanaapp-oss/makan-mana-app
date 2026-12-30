@@ -6,6 +6,7 @@ import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/widgets/mm_icons.dart';
+import '../coach/coach_text.dart';
 import 'fit_providers.dart';
 
 /// Kad seksyen putih standard Monitor.
@@ -234,9 +235,12 @@ class MetricCard extends StatelessWidget {
     required this.value,
     required this.label,
     this.color = AppColors.primaryRed,
+    this.target,
     this.onTap,
   });
 
+  /// Sasaran hari ini, dipapar sebagai jalur dan "daripada ...".
+  final ({int done, int goal})? target;
   final IconData icon;
   final String value;
   final String label;
@@ -246,9 +250,14 @@ class MetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mm = context.mm;
+    final t = target;
+    final of = t == null
+        ? null
+        : CoachText('enOfTarget', {'n': coachNumber(t.goal)})
+            .of(AppLocalizations.of(context));
     return Semantics(
       button: onTap != null,
-      label: '$label, $value',
+      label: [label, value, if (of != null) of].join(', '),
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
@@ -295,6 +304,21 @@ class MetricCard extends StatelessWidget {
                   fontWeight: FontWeight.w600),
               overflow: TextOverflow.ellipsis,
             ),
+            if (t != null) ...[
+              const SizedBox(height: 7),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: t.goal <= 0 ? 1 : (t.done / t.goal).clamp(0, 1),
+                  minHeight: 6,
+                  backgroundColor: mm.border.withValues(alpha: 0.6),
+                  valueColor: AlwaysStoppedAnimation(color),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(of!,
+                  style: TextStyle(fontSize: 12, color: mm.onCardMuted)),
+            ],
           ],
         ),
           ),

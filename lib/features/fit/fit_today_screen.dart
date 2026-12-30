@@ -10,12 +10,12 @@ import '../coach/coach_providers.dart';
 import '../coach/coach_text.dart';
 import '../coach/dish_advisor.dart';
 import '../coach/dish_card.dart';
-import '../coach/dishes.dart';
+import '../coach/meal_habits.dart';
+import 'energy_card.dart';
 import 'fit_advice.dart';
 import 'fit_charts.dart';
 import 'fit_log_sheets.dart';
 import 'fit_models.dart';
-import 'fit_profile_validation.dart';
 import 'fit_providers.dart';
 import 'fit_widgets.dart';
 import 'sport_mood_display.dart';
@@ -136,7 +136,7 @@ class FitTodayScreen extends ConsumerWidget {
             moreProtein: profile.mainGoal == 'muscleGain',
             recentDishIds: {
               for (final m in logs)
-                if (dishByName(m['menuName'] as String?) case final d?) d.id
+                for (final p in portionsOf(m)) p.food.id
             },
             // Kedai berdekatan ialah tambahan: gagal dibaca = tidak dipapar.
             nearby: ref.watch(coachShopsProvider).valueOrNull ?? const [],
@@ -203,48 +203,20 @@ class FitTodayScreen extends ConsumerWidget {
           ),
           if (trainNow) _WorkoutCard(plan: plan, metrics: metrics),
           if (targets != null)
-            FitSectionCard(
-              title: l.t('fitNutritionTargets'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TargetBar(
-                    label: l.t('fitCalories'),
-                    value: metrics.caloriesIn,
-                    target: targets.calories,
-                    unit: 'kcal',
-                    color: AppColors.primaryRed,
-                  ),
-                  TargetBar(
-                    label: l.t('fitProtein'),
-                    value: metrics.proteinG,
-                    target: targets.proteinG,
-                    unit: 'g',
-                    color: AppColors.healthyGreen,
-                  ),
-                  TargetBar(
-                    label: _pascal(l.t('fitStepsUnit')),
-                    value: metrics.steps,
-                    target: profile.stepTarget,
-                    unit: '',
-                    color: const Color(0xFF0EA5E9),
-                  ),
-                  TargetBar(
-                    label: l.t('fitWater'),
-                    value: metrics.waterMl,
-                    target: targets.waterMl,
-                    unit: 'ml',
-                    color: const Color(0xFF3B82F6),
-                  ),
-                  for (final c in targets.cautions) ...[
-                    const SizedBox(height: 10),
-                    CoachNote(
-                        icon: Icons.health_and_safety_outlined,
-                        text: c.of(l)),
-                  ],
-                ],
+            EnergyCard(
+              targets: targets,
+              today: metrics,
+              next: nextMeal(
+                now: now,
+                logs: logs,
+                caloriesTarget: targets.calories,
+                caloriesEaten: metrics.caloriesIn,
+                proteinTarget: targets.proteinG,
+                proteinEaten: metrics.proteinG,
               ),
+              onHow: () => showEnergyMath(context, profile, targets),
             ),
+          const EnergyTrendCard(onlyOffer: true),
           _LogGrid(cards: [
             MetricCard(
               icon: Icons.restaurant_menu,
@@ -256,6 +228,9 @@ class FitTodayScreen extends ConsumerWidget {
               icon: Icons.water_drop_outlined,
               value: '${coachNumber(metrics.waterMl)} ml',
               label: l.t('fitWater'),
+              target: targets == null
+                  ? null
+                  : (done: metrics.waterMl, goal: targets.waterMl),
               color: const Color(0xFF3B82F6),
               onTap: () => _askWater(context, ref, l),
             ),
@@ -263,6 +238,7 @@ class FitTodayScreen extends ConsumerWidget {
               icon: Icons.directions_walk,
               value: coachNumber(metrics.steps),
               label: _pascal(l.t('fitStepsUnit')),
+              target: (done: metrics.steps, goal: profile.stepTarget),
               color: const Color(0xFF0EA5E9),
               onTap: () => _askSteps(context, ref, l, profile),
             ),
@@ -271,17 +247,7 @@ class FitTodayScreen extends ConsumerWidget {
               value: '${profile.weightKg.toStringAsFixed(1)} kg',
               label: l.t('fitWeight'),
               color: AppColors.warningOrange,
-              onTap: () => showNumberSheet(
-                context,
-                title: l.t('fitLogWeight'),
-                unit: 'kg',
-                min: FitProfileBounds.weightMinKg,
-                max: FitProfileBounds.weightMaxKg,
-                errorText: l.t('fitInvalidWeight'),
-                onSave: (v) => ref
-                    .read(fitServiceProvider)
-                    .addBodyMeasurement(weightKg: v),
-              ),
+              onTap: () => askWeight(context, ref),
             ),
           ]),
           const SizedBox(height: 14),
@@ -300,7 +266,7 @@ class FitTodayScreen extends ConsumerWidget {
                 },
               ),
             ),
-          if (logs.isNotEmpty) _TodayLogs(logs: logs),
+          if (logs.isNotEmpty) TodayMealsCard(logs: logs),
         ],
       ),
     );
@@ -361,58 +327,6 @@ class _LogGrid extends StatelessWidget {
           ],
         ],
       );
-}
-
-/// Rekod makanan hari ini, setiap satu boleh dibatalkan.
-class _TodayLogs extends ConsumerWidget {
-  const _TodayLogs({required this.logs});
-
-  final List<Map<String, dynamic>> logs;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final mm = context.mm;
-    return FitSectionCard(
-      title: l.t('fitTodayLogs'),
-      child: Column(
-        children: [
-          for (final log in logs)
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    loggedFoodName(l, log['menuName'] as String?),
-                    style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: mm.onCard),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '${log['caloriesEstimate'] ?? 0} kcal',
-                  style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: mm.onCardMuted),
-                ),
-                IconButton(
-                  tooltip: l.t('fitRemoveLog'),
-                  onPressed: () {
-                    ref.read(fitServiceProvider).removeMeal(log);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l.t('fitLogRemoved'))));
-                  },
-                  icon: Icon(Icons.delete_outline,
-                      size: 20, color: mm.iconMuted),
-                ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
 }
 
 /// Gerakan yang sudah ditanda siap hari ini (kekal semasa app terbuka).
@@ -637,19 +551,16 @@ class _SampleToday extends StatelessWidget {
             Expanded(child: CoachInsightCard(text: l.t('fitCoachTeaser'))),
           ],
         ),
-        FitSectionCard(
-          title: l.t('fitNutritionTargets'),
-          child: Column(
-            children: [
-              TargetBar(
-                  label: l.t('fitCalories'),
-                  value: 1450,
-                  target: 1900,
-                  unit: 'kcal'),
-              TargetBar(
-                  label: l.t('fitProtein'), value: 98, target: 125, unit: 'g'),
-            ],
-          ),
+        const EnergyCard(
+          targets: NutritionTargets(
+              calories: 1900,
+              proteinG: 125,
+              carbsG: 215,
+              fatG: 55,
+              waterMl: 2400),
+          today: DailyMetrics(
+              caloriesIn: 1260, proteinG: 78, carbsG: 142, fatG: 38),
+          next: (slot: 'dinner', calories: 600, protein: 45),
         ),
       ],
     );

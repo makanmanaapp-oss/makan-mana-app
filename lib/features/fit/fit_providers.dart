@@ -8,6 +8,8 @@ import '../../core/entitlement/plan_tier.dart';
 import '../../core/providers.dart';
 import '../coach/coach_providers.dart';
 import '../coach/dish_advisor.dart';
+import '../coach/meal_habits.dart';
+import 'energy_trend.dart';
 import 'fit_models.dart';
 import 'fit_profile_validation.dart';
 import 'fit_service.dart';
@@ -179,6 +181,87 @@ final todayMealLogsProvider =
             for (final d in snap.docs)
               if (!gone.contains(d.id)) {...d.data(), 'id': d.id}
           ]);
+});
+
+/// Metrik 28 hari SEBELUM hari ini. Dibaca sekali sehari; dibaca semula
+/// apabila rekod semalam berubah.
+final recentMetricsProvider =
+    FutureProvider<List<(DateTime, DailyMetrics)>>((ref) async {
+  final uid = ref.watch(currentUidProvider);
+  final day = ref.watch(fitDayProvider);
+  if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) return const [];
+  return ref.watch(fitServiceProvider).readDays([
+    for (var i = kTrendDays; i >= 1; i--)
+      DateTime(day.year, day.month, day.day - i)
+  ]);
+});
+
+/// Log makanan 14 hari terakhir termasuk hari ini (live), tanpa yang
+/// dibatalkan. Sumber untuk "Kerap dimakan" dan cadangan tukar.
+final recentMealLogsProvider =
+    StreamProvider.autoDispose<List<Map<String, dynamic>>>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
+    return Stream.value(const []);
+  }
+  final day = ref.watch(fitDayProvider);
+  final today = ref.watch(todayMetricsProvider
+      .select((m) => (m.valueOrNull?.removedLogs ?? const {}).join(',')));
+  final gone = {
+    ...today.split(','),
+    for (final (_, m)
+        in ref.watch(recentMetricsProvider).valueOrNull ??
+            const <(DateTime, DailyMetrics)>[])
+      ...m.removedLogs,
+  };
+  return FirebaseFirestore.instance
+      .collection('meal_logs')
+      .where('userId', isEqualTo: uid)
+      .where('date', whereIn: [
+        for (var i = 0; i < 14; i++)
+          FitService.dateKey(DateTime(day.year, day.month, day.day - i))
+      ])
+      .snapshots()
+      .map((snap) => [
+            for (final d in snap.docs)
+              if (!gone.contains(d.id)) {...d.data(), 'id': d.id}
+          ]);
+});
+
+final foodHabitsProvider = Provider.autoDispose<List<FoodHabit>>((ref) =>
+    foodHabits(ref.watch(recentMealLogsProvider).valueOrNull ?? const []));
+
+/// Pertukaran yang lebih ringan. Kosong jika pengguna tidak patut mengurangkan
+/// kalori: bawah 18, mengandung, kurus, sakit tertentu, atau menambah otot.
+final swapIdeasProvider = Provider.autoDispose<List<SwapIdea>>((ref) =>
+    ref.watch(wantsLighterProvider)
+        ? swapIdeas(
+            ref.watch(foodHabitsProvider), ref.watch(fitFoodLimitsProvider))
+        : const []);
+
+final wantsLighterProvider = Provider<bool>((ref) {
+  final p = ref.watch(fitProfileProvider).valueOrNull;
+  return p != null && canLearnTarget(p) && p.mainGoal != 'muscleGain';
+});
+
+/// Sasaran yang belajar daripada rekod; null jika tidak sesuai ditawarkan.
+final energyTrendProvider = Provider.autoDispose<EnergyTrend?>((ref) {
+  final p = ref.watch(fitProfileProvider).valueOrNull;
+  final days = ref.watch(recentMetricsProvider).valueOrNull;
+  final body = ref.watch(bodyEntriesProvider).valueOrNull;
+  if (p == null || days == null || body == null || !canLearnTarget(p)) {
+    return null;
+  }
+  return readEnergyTrend(
+    profile: p,
+    today: ref.watch(fitDayProvider),
+    days: days,
+    weights: [
+      for (final e in body)
+        if (dayFromKey(e['date'] as String?) case final d?)
+          (d, (e['weightKg'] as num?)?.toDouble() ?? 0)
+    ],
+  );
 });
 
 /// Sesi workout terkini (perlukan indeks userId + createdAt DESC).

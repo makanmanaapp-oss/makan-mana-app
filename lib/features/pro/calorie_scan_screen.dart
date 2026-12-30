@@ -12,6 +12,10 @@ import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/widgets/mm_icons.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/time_slot_utils.dart';
+import '../coach/meal_habits.dart';
+import '../fit/fit_log_sheets.dart';
+import '../fit/fit_sheet_parts.dart';
 import 'calorie_scan_result.dart';
 
 /// 📸 Calorie Scan (Pro): snap makanan -> Vertex AI Gemini analisis makanan &
@@ -48,6 +52,12 @@ class _CalorieScanScreenState extends ConsumerState<CalorieScanScreen> {
   String? _error;
   String? _validationError;
 
+  /// Hasil gagal: tawarkan cuba lagi dan senarai makanan.
+  bool _failed = false;
+  double _portion = 1;
+  final _removed = <int>{};
+  String _slot = TimeSlotUtils.now();
+
   final _nameCtl = TextEditingController();
   final _servingCtl = TextEditingController();
   final _calCtl = TextEditingController();
@@ -74,12 +84,24 @@ class _CalorieScanScreenState extends ConsumerState<CalorieScanScreen> {
     super.dispose();
   }
 
+  CalorieScanResult? get _shown =>
+      _result?.adjusted(portion: _portion, removed: _removed);
+
   String _newScanId() =>
       '${DateTime.now().microsecondsSinceEpoch}_scan';
 
   void _applyResult(CalorieScanResult r) {
-    final draft = ScanEditDraft.fromResult(r);
     _result = r;
+    _portion = 1;
+    _removed.clear();
+    _slot = TimeSlotUtils.now();
+    _applyShown();
+  }
+
+  /// Kira semula selepas bahagian atau senarai makanan berubah.
+  void _applyShown() {
+    final r = _shown!;
+    final draft = ScanEditDraft.fromResult(r);
     _draft = draft;
     _logged = false;
     _editing = false;
@@ -105,6 +127,7 @@ class _CalorieScanScreenState extends ConsumerState<CalorieScanScreen> {
           _result = null;
           _draft = null;
           _error = null;
+          _failed = false;
           _logged = false;
           _editing = false;
         });
@@ -118,7 +141,11 @@ class _CalorieScanScreenState extends ConsumerState<CalorieScanScreen> {
   Future<void> _scan() async {
     if (_image == null) return;
     final l = AppLocalizations.of(context);
-    setState(() => _scanning = true);
+    setState(() {
+      _scanning = true;
+      _error = null;
+      _failed = false;
+    });
     try {
       final bytes = await _image!.readAsBytes();
       final res = await FirebaseFunctions.instanceFor(
@@ -148,6 +175,7 @@ class _CalorieScanScreenState extends ConsumerState<CalorieScanScreen> {
       if (mounted) {
         setState(() {
           _scanning = false;
+          _failed = true;
           _error = l.t('scanFailed');
         });
       }
@@ -166,10 +194,11 @@ class _CalorieScanScreenState extends ConsumerState<CalorieScanScreen> {
   }
 
   void _cancelEdit() {
-    // Restore the previous (original) values.
-    final r = _result;
-    if (r != null) _applyResult(r);
-    setState(() => _editing = false);
+    // Kembali kepada nilai sebelum menyunting.
+    setState(() {
+      if (_result != null) _applyShown();
+      _editing = false;
+    });
   }
 
   String _validationMessage(AppLocalizations l, ScanEditError e) {
@@ -200,7 +229,7 @@ class _CalorieScanScreenState extends ConsumerState<CalorieScanScreen> {
       _saving = true;
     });
     try {
-      final payload = d.toSavePayload();
+      final payload = d.toSavePayload(mealTime: _slot);
       final Map<String, dynamic> res;
       if (widget.saveOverride != null) {
         res = await widget.saveOverride!(payload);
@@ -246,7 +275,11 @@ class _CalorieScanScreenState extends ConsumerState<CalorieScanScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final r = _result;
+    final base = _result;
+    final r = _shown;
+    // Membuang semua makanan menjadikan jumlah 0: hasil kekal di skrin supaya
+    // tanda itu boleh dikembalikan.
+    final found = base != null && base.hasFood;
 
     return Scaffold(
       appBar: AppBar(title: Text(l.t('proScanTitle'))),
@@ -304,25 +337,120 @@ class _CalorieScanScreenState extends ConsumerState<CalorieScanScreen> {
             ),
           ],
           if (_error != null)
-            Center(
-              child: Text(
-                _error!,
-                style: TextStyle(color: context.mm.onCardMuted),
-              ),
+            Text(
+              _error!,
+              textAlign: TextAlign.center,
+              style: TextStyle(height: 1.4, color: context.mm.onCard),
             ),
-          if (r != null && r.hasFood) ...[
+          if (_failed) ...[
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: _scanning ? null : _scan,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primaryRed,
+                minimumSize: const Size(0, 48),
+              ),
+              icon: const Icon(Icons.refresh, size: 20),
+              label: Text(l.t('retry')),
+            ),
+            const SizedBox(height: 8),
+            _pickFromList(l),
+          ],
+          if (r != null && found) ...[
             _caloriesCard(l, r),
             const SizedBox(height: 12),
             if (_editing) _editForm(l) else _resultView(l, r),
           ],
-          if (r != null && !r.hasFood)
+          if (base != null && !found) ...[
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: 8, bottom: 12),
               child: Text(l.t('scanNoFood'),
-                  style: TextStyle(color: context.mm.onCardMuted)),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(height: 1.4, color: context.mm.onCard)),
             ),
+            _pickFromList(l),
+          ],
         ],
       ),
+    );
+  }
+
+  Widget _pickFromList(AppLocalizations l, [String key = 'logBackToList']) =>
+      OutlinedButton.icon(
+        onPressed: () => showMealLogSheet(context, ref),
+        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+        icon: const Icon(Icons.list, size: 20),
+        label: Text(l.t(key), textAlign: TextAlign.center),
+      );
+
+  /// Bahagian yang dimakan, makanan yang dikesan dan waktu makan.
+  Widget _adjust(AppLocalizations l) {
+    final mm = context.mm;
+    final items = _result!.items;
+    final heading = TextStyle(
+        fontSize: 13, fontWeight: FontWeight.w700, color: mm.onCard);
+    void change(VoidCallback f) => setState(() {
+          f();
+          _applyShown();
+        });
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.t('scanPortion'), style: heading),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final (n, label) in [
+              (0.5, l.t('scanPortionHalf')),
+              (1.0, l.t('scanPortionAll')),
+              (1.5, '×1½'),
+              (2.0, '×2'),
+            ])
+              ChoiceChip(
+                label: Text(label),
+                selected: _portion == n,
+                onSelected: (_) => change(() => _portion = n),
+              ),
+          ],
+        ),
+        // Satu makanan sahaja sudah ditunjuk oleh jumlah di atas.
+        if (items.length > 1) ...[
+          const SizedBox(height: 12),
+          Text(l.t('scanItems'), style: heading),
+          const SizedBox(height: 2),
+          Text(l.t('scanItemsHint'),
+              style: TextStyle(
+                  fontSize: 12.5, height: 1.4, color: mm.onCardMuted)),
+          for (final (i, f) in items.indexed)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: !_removed.contains(i),
+              onChanged: (v) => change(
+                  () => v == true ? _removed.remove(i) : _removed.add(i)),
+              title: Text(f.name.isEmpty ? '-' : f.name,
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: mm.onCard)),
+              secondary: Text('${f.calories} kcal',
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: mm.onCardMuted)),
+            ),
+        ],
+        const SizedBox(height: 12),
+        SheetChoice(
+          icon: Icons.schedule,
+          tooltip: l.t('logSlotPick'),
+          labels: [for (final s in kMealSlots) mealSlotLabel(l, s)],
+          value: kMealSlots.indexOf(_slot),
+          onChanged: (i) => setState(() => _slot = kMealSlots[i]),
+        ),
+        const SizedBox(height: 14),
+      ],
     );
   }
 
@@ -434,7 +562,8 @@ class _CalorieScanScreenState extends ConsumerState<CalorieScanScreen> {
               _macroChip(l, l.t('macroFat'), r.fat),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 14),
+          if (!_logged) _adjust(l),
           // Estimate + safety disclosure — beside the final result, not hidden.
           Container(
             padding: const EdgeInsets.all(12),
@@ -486,7 +615,8 @@ class _CalorieScanScreenState extends ConsumerState<CalorieScanScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: FilledButton.icon(
-                  onPressed: (_logged || _saving) ? null : _save,
+                  onPressed:
+                      (_logged || _saving || !r.hasFood) ? null : _save,
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primaryRed,
                     minimumSize: const Size(0, 48),
@@ -499,6 +629,11 @@ class _CalorieScanScreenState extends ConsumerState<CalorieScanScreen> {
               ),
             ],
           ),
+          if (!_logged) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+                width: double.infinity, child: _pickFromList(l, 'scanWrong')),
+          ],
         ],
       );
 

@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/widgets/app_states.dart';
 import '../coach/coach_text.dart';
+import 'energy_card.dart';
 import 'fit_charts.dart';
 import 'fit_models.dart';
 import 'fit_providers.dart';
@@ -247,6 +248,7 @@ class _MonitorBody extends ConsumerWidget {
                   ],
                 ),
         ),
+        if (!preview) const EnergyTrendCard(),
         FitSectionCard(
           title: l.t('fitWeeklyReport'),
           child: Column(

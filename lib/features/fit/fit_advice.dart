@@ -4,6 +4,8 @@ import '../coach/coach_text.dart';
 import 'fit_models.dart';
 import 'workout_engine.dart';
 
+export '../coach/foods.dart' show looksBalanced;
+
 enum FitAction { logMeal, logWater, logSteps, workout }
 
 /// Satu perkara paling berguna untuk dibuat sekarang.
@@ -221,13 +223,4 @@ FitWeek buildFitWeek({
         : null,
     tips: tips.take(3).toList(),
   );
-}
-
-/// Hidangan nampak seimbang berdasarkan nombor yang diisi; null jika nombor
-/// tidak cukup untuk menilai.
-bool? looksBalanced({required int calories, int protein = 0, int fat = 0}) {
-  if (calories <= 0 || (protein == 0 && fat == 0)) return null;
-  return calories <= 750 &&
-      protein * 4 >= calories * 0.12 &&
-      fat * 9 <= calories * 0.38;
 }

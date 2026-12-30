@@ -1,6 +1,7 @@
 import '../../models/meal.dart';
 import '../coach/coach_text.dart';
 import '../coach/dishes.dart';
+import '../coach/meal_habits.dart';
 import '../fit/workout_engine.dart' show dayFromKey, daysBetween;
 import '../wallet/wallet_models.dart';
 
@@ -13,6 +14,9 @@ class FoodMoment {
   final String slot;
   String placeId = '', placeName = '', cuisine = '';
   final foods = <String>{};
+
+  /// Kalori setiap makanan dan minuman dalam waktu makan ini.
+  final kcalOf = <String, int>{};
   int calories = 0;
   double spend = 0;
   int sweetDrinks = 0;
@@ -62,11 +66,19 @@ List<FoodMoment> mergeFoodMoments({
     if (day == null || removedLogs.contains(x['id'])) continue;
     final m = at(day, x['mealTime'] as String?);
     m.calories += (x['caloriesEstimate'] as num?)?.round() ?? 0;
+    final parts = portionsOf(x);
+    for (final p in parts) {
+      final name = p.food.canonicalName;
+      // Rekod tanpa pecahan (imbasan, isi sendiri) ada kalorinya sendiri.
+      final kcal = x['items'] is List
+          ? p.calories
+          : (x['caloriesEstimate'] as num?)?.round() ?? 0;
+      m.kcalOf[name] = (m.kcalOf[name] ?? 0) + kcal;
+    }
     if (x['sugaryDrink'] == true) m.sweetDrinks++;
     if (x['isDrink'] == true) continue;
     m.isMeal = true;
-    final food = x['menuName'] as String? ?? '';
-    if (food.isNotEmpty) m.foods.add(food);
+    m.foods.addAll([for (final p in parts) p.food.canonicalName]);
     place(m, x['placeId'] as String?, x['placeNameSnapshot'] as String?);
     if (x['isHealthy'] is bool) {
       m.balanced = (m.balanced ?? true) && x['isHealthy'] == true;
@@ -106,6 +118,32 @@ class FoodWeek {
   late final int balanced = meals.where((m) => m.balanced == true).length;
   late final int sweetDrinks = moments.fold(0, (s, m) => s + m.sweetDrinks);
   late final int late_ = meals.where((m) => m.slot == 'supper').length;
+
+  /// Jumlah kalori hari itu; 0 = tiada kalori direkod.
+  int caloriesOn(DateTime day) => moments
+      .where((m) => daysBetween(m.day, day) == 0)
+      .fold(0, (s, m) => s + m.calories);
+
+  /// Hari yang sekurang-kurangnya dua hidangannya ada kalori. Hari yang
+  /// separuh direkod akan menjadikan purata terlalu rendah.
+  late final List<DateTime> fullDays = [
+    for (final day in {for (final m in meals) m.day})
+      if (meals.where((m) => m.day == day && m.calories > 0).length >= 2) day
+  ];
+  int get averageCalories => fullDays.isEmpty
+      ? 0
+      : (fullDays.fold(0, (s, d) => s + caloriesOn(d)) / fullDays.length)
+          .round();
+
+  /// Makanan yang menyumbang kalori paling banyak.
+  late final List<MapEntry<String, int>> topCalories = () {
+    final sum = <String, int>{};
+    for (final m in moments) {
+      m.kcalOf.forEach((k, v) => sum[k] = (sum[k] ?? 0) + v);
+    }
+    return sum.entries.where((e) => e.value > 0).toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+  }();
 
   /// Berapa jenis makanan atau tempat yang berlainan.
   late final int variety = {
@@ -171,6 +209,7 @@ List<FoodInsight> foodInsights({
   required FoodWeek now,
   required FoodWeek before,
   double? weeklyBudget,
+  int? caloriesTarget,
 }) {
   if (now.mealCount < 3) {
     return [
@@ -199,6 +238,23 @@ List<FoodInsight> foodInsights({
           CoachText('cfSpendOk',
               {'a': money(now.spend), 'b': money(weeklyBudget)}),
           good: true));
+    }
+  }
+  if (caloriesTarget != null && now.fullDays.length >= 4) {
+    final ratio = now.averageCalories / caloriesTarget;
+    final args = {
+      'a': coachNumber(now.averageCalories),
+      if (ratio > 1.1) 'd': now.fullDays.length,
+      'b': coachNumber(caloriesTarget),
+    };
+    if (ratio > 1.1) {
+      out.add(FoodInsight(CoachText('cfKcalOver', args),
+          action: CoachAction.lighter));
+    } else if (ratio < 0.7) {
+      out.add(FoodInsight(CoachText('cfKcalLow', args),
+          action: CoachAction.logMeal));
+    } else if (ratio >= 0.9) {
+      out.add(FoodInsight(CoachText('cfKcalGood', args), good: true));
     }
   }
   if (now.sweetDrinks >= 4) {

@@ -48,7 +48,18 @@ class ScanBounds {
   static const int nameMaxLen = 120;
 }
 
+/// Satu makanan yang dikesan dalam gambar, dengan kalorinya sendiri.
+class ScannedFood {
+  const ScannedFood(this.name, this.calories);
+
+  final String name;
+  final int calories;
+}
+
 class CalorieScanResult {
+  /// Setiap makanan dalam gambar; kosong jika model tidak mengasingkannya.
+  final List<ScannedFood> items;
+
   /// Stable id for this result; reused as the idempotency actionId on save.
   final String scanId;
   final List<String> foodNames;
@@ -72,9 +83,45 @@ class CalorieScanResult {
     required this.fat,
     required this.note,
     required this.isHealthy,
+    this.items = const [],
   });
 
   bool get hasFood => calories > 0;
+
+  /// Hasil yang sama selepas pengguna membuang makanan yang salah
+  /// ([removed]: kedudukan dalam [items]) dan memilih bahagian yang dimakan.
+  /// Makro tidak diberi satu demi satu, jadi ia dikecilkan ikut kalori.
+  CalorieScanResult adjusted(
+      {double portion = 1, Set<int> removed = const {}}) {
+    if (portion == 1 && removed.isEmpty) return this;
+    final kept = [
+      for (final (i, f) in items.indexed)
+        if (!removed.contains(i)) f
+    ];
+    int sum(Iterable<ScannedFood> l) => l.fold(0, (s, f) => s + f.calories);
+    final all = sum(items);
+    final share = (removed.isEmpty || all == 0 ? 1 : sum(kept) / all) * portion;
+    MacroValue macro(MacroValue m) => m.grams == null
+        ? m
+        : MacroValue((m.grams! * share).round(), EstimateSource.user);
+    final names = [
+      for (final f in kept)
+        if (f.name.isNotEmpty) f.name
+    ];
+    return CalorieScanResult(
+      scanId: scanId,
+      items: items,
+      foodNames: names,
+      mealName: removed.isEmpty ? mealName : names.take(3).join(' + '),
+      calories: (calories * share).round(),
+      calorieSource: EstimateSource.user,
+      protein: macro(protein),
+      carbs: macro(carbs),
+      fat: macro(fat),
+      note: removed.isEmpty ? note : null,
+      isHealthy: isHealthy,
+    );
+  }
 
   /// Parse the raw `scanCalories` result. Absent macros stay `not estimated`.
   factory CalorieScanResult.fromApi(
@@ -94,6 +141,16 @@ class CalorieScanResult {
         : 0;
     return CalorieScanResult(
       scanId: scanId,
+      items: [
+        for (final f in foods)
+          ScannedFood(
+            (f['name'] as String? ?? '').trim(),
+            switch (f['calories']) {
+              final num n when n.isFinite && n > 0 => n.round(),
+              _ => 0,
+            },
+          )
+      ],
       foodNames: names,
       mealName: names.isEmpty ? '' : names.take(3).join(' + '),
       calories: calories,
@@ -181,7 +238,8 @@ class ScanEditDraft {
   }
 
   /// Build the save payload (assumes validate() == none). Provenance preserved.
-  Map<String, dynamic> toSavePayload() {
+  /// [mealTime]: waktu makan kami; pelayan menamakan "tea" sebagai "snack".
+  Map<String, dynamic> toSavePayload({String mealTime = 'lunch'}) {
     return {
       'actionId': original.scanId,
       'menuName': mealName.trim(),
@@ -191,7 +249,7 @@ class ScanEditDraft {
       'carbs': _parseMacro(carbs),
       'fat': _parseMacro(fat),
       'isHealthy': original.isHealthy,
-      'mealTime': 'lunch',
+      'mealTime': mealTime == 'tea' ? 'snack' : mealTime,
       'calorieSource':
           (int.tryParse(calories.trim()) == original.calories)
               ? original.calorieSource.key

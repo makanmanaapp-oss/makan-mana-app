@@ -14,6 +14,7 @@ import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../core/services/purchase_service.dart';
 import '../../core/widgets/mm_icons.dart';
+import '../coach/coach_text.dart';
 
 /// Paywall (Prompt 10): papar Free/Plus/Pro, copy & harga betul, event
 /// paywall_viewed / upgrade_clicked. CTA berbayar menggunakan StoreKit /
@@ -366,13 +367,16 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             upgradeLabel: l.t('upgradePro'),
             onUpgrade: () => _purchase('pro'),
             features: [
-              l.t('proBenefitHealthyMode'),
-              l.t('proBenefitDietGoal'),
-              l.t('proBenefitCalorieScan'),
-              l.t('proBenefitWeeklyReport'),
-              l.t('proBenefitMealPlan'),
-              l.t('proBenefitFoodCoach'),
               l.t('proBenefitFitCoach'),
+              l.t('proBenefitLearnTarget'),
+              l.t('proBenefitFoodList'),
+              l.t('proBenefitCalorieScan'),
+              l.t('proBenefitMealPlan'),
+              l.t('proBenefitWeeklyReport'),
+              CoachText('proBenefitCoachAdvice',
+                  {'name': l.t('proBenefitFoodCoach')}).of(l),
+              l.t('proBenefitDietGoal'),
+              l.t('proBenefitHealthyMode'),
               l.t('proBenefitFoodMemory'),
             ],
           ),

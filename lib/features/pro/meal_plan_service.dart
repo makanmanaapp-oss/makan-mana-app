@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../../core/models/makanmana_user_context.dart';
 import '../../models/place_summary.dart';
+import '../coach/dishes.dart';
 
 /// Satu cadangan slot dalam Meal Plan (Prompt 11).
 /// [place] null bermakna "idea meal" (tiada tempat sebenar berdekatan).
@@ -15,9 +16,15 @@ class MealPlanItem {
     this.reasonKeys = const [],
     this.cautionKeys = const [],
     this.score = 0,
+    this.dish,
   });
 
-  final String slotKey; // slotBreakfast | slotLunch | slotDinner
+  /// Hidangan yang dirancang. [place] ialah kedai yang jenisnya sepadan.
+  final Dish? dish;
+  final String slotKey; // slotBreakfast | slotLunch | slotTea | slotDinner
+
+  /// breakfast | lunch | tea | dinner.
+  String get slot => slotKey.substring(4).toLowerCase();
   final PlaceSummary? place;
   final String? ideaKey; // kunci l10n idea bila tiada tempat
   final String cuisine;
@@ -139,20 +146,36 @@ const _healthyCuisineHints = [
 ];
 
 /// Jam waktu makan tamat; selaras dengan TimeSlotUtils.
-const _slotEnds = {'slotBreakfast': 11, 'slotLunch': 15, 'slotDinner': 22};
+const _slotEnds = {
+  'slotBreakfast': 11,
+  'slotLunch': 15,
+  'slotTea': 18,
+  'slotDinner': 22,
+};
 
 /// Penjana Meal Plan deterministik (Prompt 11): skor calon ikut konteks,
 /// elak ulangan & tempat baru ditolak, hasilkan sebab + amaran jujur.
 /// TIDAK menyentuh skor getSuggestions. TIDAK mendakwa kalori/perubatan.
+///
+/// [dishes]: hidangan setiap hari ikut waktu makan (planDishWeek). Kedai untuk
+/// hidangan itu mesti sejenis ([tags]: ID kedai -> jenis masakannya); jika
+/// tiada, hidangan dipapar tanpa kedai. Waktu tanpa hidangan dilangkau.
 MealPlanResult buildMealPlan(
   MakanManaUserContext context,
   List<PlaceSummary> candidates, {
-  int days = 3,
+  int days = 7,
   int seed = 0,
   DateTime? now,
+  List<Map<String, Dish>>? dishes,
+  Map<String, Set<String>> tags = const {},
 }) {
   final inputs = MealPlanInputs.fromContext(context);
-  final slotKeys = ['slotBreakfast', 'slotLunch', 'slotDinner'];
+  final slotKeys = [
+    'slotBreakfast',
+    'slotLunch',
+    if (dishes != null) 'slotTea',
+    'slotDinner',
+  ];
   final random = Random(seed);
 
   // Kolam calon: bukan tempat yang baru ditolak. Kedai yang tutup SEKARANG
@@ -172,8 +195,20 @@ MealPlanResult buildMealPlan(
       // Waktu makan hari ini yang sudah lepas tidak dirancang.
       if (today && now.hour >= _slotEnds[slot]!) continue;
       final eatingNow = today && now.hour >= _slotEnds[slot]! - 4;
+      final dish = dishes?[day][slot.substring(4).toLowerCase()];
+      if (dishes != null && dish == null) continue;
       // Skor setiap calon untuk slot ini.
-      final scored = pool.where((p) => p.isOpen || !eatingNow).map((p) {
+      final scored = pool
+          .where((p) =>
+              (p.isOpen || !eatingNow) &&
+              (dish == null ||
+                  dish.cuisines.any((tags[p.placeId] ??
+                          p.cuisine
+                              .toLowerCase()
+                              .split(RegExp('[^a-z_]+'))
+                              .toSet())
+                      .contains)))
+          .map((p) {
         var score = _scorePlace(p, inputs, slot);
         // Penalti ulangan dalam pelan (kecuali toleransi tinggi).
         if (usedInPlan.contains(p.placeId)) {
@@ -186,14 +221,16 @@ MealPlanResult buildMealPlan(
       MealPlanItem item;
       if (scored.isEmpty || scored.first.value <= -30) {
         // Tiada calon sesuai -> idea meal (bukan restoran palsu).
-        item = _mealIdea(inputs, slot);
+        item = dish != null
+            ? MealPlanItem(slotKey: slot, dish: dish)
+            : _mealIdea(inputs, slot);
       } else {
         // Ambil dari 2 teratas (kocok ringan untuk regenerate).
         final topN = scored.take(min(2, scored.length)).toList();
         final chosen = topN[random.nextInt(topN.length)];
         usedInPlan.add(chosen.key.placeId);
         item = _placeItem(chosen.key, inputs, slot, chosen.value,
-            checkHours: !chosen.key.isOpen);
+            checkHours: !chosen.key.isOpen, dish: dish);
       }
       dayItems.add(item);
       totalSlots++;
@@ -247,7 +284,7 @@ int _scorePlace(PlaceSummary p, MealPlanInputs i, String slot) {
 
 MealPlanItem _placeItem(
     PlaceSummary p, MealPlanInputs i, String slot, int score,
-    {bool checkHours = false}) {
+    {bool checkHours = false, Dish? dish}) {
   final cuisine = p.cuisine.toLowerCase();
   // Part B — sebab dari backend unified (matchReasonKeys) DAHULU; fallback slot.
   final reasons = <String>[...p.matchReasonKeys];
@@ -277,6 +314,7 @@ MealPlanItem _placeItem(
 
   return MealPlanItem(
     slotKey: slot,
+    dish: dish,
     place: p,
     cuisine: p.cuisine,
     budgetText: p.priceEstimate,

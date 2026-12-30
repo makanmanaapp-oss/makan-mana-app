@@ -113,7 +113,7 @@ class _DishRow extends ConsumerWidget {
           ),
         ],
         if (pick.shop != null)
-          _ShopLine(shop: pick.shop!, onTap: () => openShop(context, pick.shop!)),
+          ShopLine(shop: pick.shop!, onTap: () => openShop(context, pick.shop!)),
         if (onAte != null)
           Align(
             alignment: AlignmentDirectional.centerEnd,
@@ -137,8 +137,16 @@ void openShop(BuildContext context, PlaceSummary shop) {
   context.push('/restaurant/${shop.placeId}');
 }
 
-class _ShopLine extends StatelessWidget {
-  const _ShopLine({required this.shop, required this.onTap});
+/// Kedai yang jenisnya sepadan; ketik untuk membuka profilnya.
+class ShopLine extends StatelessWidget {
+  const ShopLine({
+    super.key,
+    required this.shop,
+    required this.onTap,
+    this.textKey = 'coachShopNear',
+  });
+
+  final String textKey;
 
   final PlaceSummary shop;
   final VoidCallback onTap;
@@ -161,7 +169,7 @@ class _ShopLine extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  CoachText('coachShopNear', {
+                  CoachText(textKey, {
                     'name': shop.name,
                     'km': shop.distanceKm.toStringAsFixed(1),
                   }).of(l),

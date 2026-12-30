@@ -201,8 +201,11 @@ class WeeklyBarChart extends StatelessWidget {
     this.target,
     this.color = AppColors.primaryRed,
     this.height = 130,
+    this.todayIndex,
   });
 
+  /// Bar hari ini; tidak diberi = minggu bermula Isnin.
+  final int? todayIndex;
   final List<double> values;
   final List<String> dayLabels;
   final double? target;
@@ -221,7 +224,7 @@ class WeeklyBarChart extends StatelessWidget {
           labels: dayLabels,
           target: target,
           color: color,
-          todayIndex: DateTime.now().weekday - 1,
+          todayIndex: todayIndex ?? DateTime.now().weekday - 1,
           labelColor: mm.onCard,
           labelMuted: mm.onCardMuted,
           emptyBarColor: mm.border,

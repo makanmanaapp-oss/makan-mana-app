@@ -32,6 +32,7 @@ class FitnessProfile {
     this.stepTarget = 8000,
     this.waterTargetMl = 2500,
     this.selectedSportMood,
+    this.energyFactor = 1,
   });
 
   final double heightCm;
@@ -59,6 +60,12 @@ class FitnessProfile {
   final int waterTargetMl;
   final String? selectedSportMood;
 
+  /// Pelarasan tenaga daripada rekod pengguna sendiri; 1 = ikut formula.
+  final double energyFactor;
+
+  FitnessProfile withEnergyFactor(double factor) =>
+      copyWith(energyFactor: factor);
+
   /// Salinan dengan jawapan borang; medan lain (contohnya ukuran badan)
   /// dikekalkan supaya menyimpan borang tidak memadamnya.
   FitnessProfile copyWith({
@@ -79,6 +86,7 @@ class FitnessProfile {
     int? budgetMax,
     int? stepTarget,
     String? selectedSportMood,
+    double? energyFactor,
   }) =>
       FitnessProfile(
         heightCm: heightCm ?? this.heightCm,
@@ -108,6 +116,7 @@ class FitnessProfile {
         stepTarget: stepTarget ?? this.stepTarget,
         waterTargetMl: waterTargetMl,
         selectedSportMood: selectedSportMood ?? this.selectedSportMood,
+        energyFactor: energyFactor ?? this.energyFactor,
       );
 
   Map<String, dynamic> toMap() => {
@@ -135,6 +144,7 @@ class FitnessProfile {
         'stepTarget': stepTarget,
         'waterTargetMl': waterTargetMl,
         'selectedSportMood': selectedSportMood,
+        'energyFactor': energyFactor,
       };
 
   static FitnessProfile? fromMap(Map<String, dynamic>? m) {
@@ -168,8 +178,23 @@ class FitnessProfile {
       stepTarget: (m['stepTarget'] as num?)?.toInt() ?? 8000,
       waterTargetMl: (m['waterTargetMl'] as num?)?.toInt() ?? 2500,
       selectedSportMood: m['selectedSportMood'] as String?,
+      energyFactor:
+          (d(m['energyFactor']) ?? 1).clamp(kFactorMin, kFactorMax).toDouble(),
     );
   }
+}
+
+/// Had pelarasan tenaga daripada rekod pengguna.
+const kFactorMin = 0.8, kFactorMax = 1.25;
+
+/// Orang yang sasarannya tidak patut diubah oleh app: bawah 18, mengandung,
+/// berat sudah rendah, atau ada penyakit yang doktor beri sasaran sendiri.
+bool canLearnTarget(FitnessProfile p) {
+  final bmi = p.weightKg / (p.heightCm * p.heightCm / 10000);
+  return p.age >= 18 &&
+      bmi >= 18.5 &&
+      !p.medicalConditions.any(
+          const {'pregnancy', 'diabetes', 'kidney', 'heart'}.contains);
 }
 
 /// Sasaran nutrisi harian dikira dari profil.
@@ -181,7 +206,22 @@ class NutritionTargets {
     required this.fatG,
     required this.waterMl,
     this.cautions = const [],
+    this.basal = 0,
+    this.activity = 1,
+    this.maintenance = 0,
+    this.goalChange = 0,
+    this.restChange = 0,
   });
+
+  /// Langkah kiraan, untuk diterangkan kepada pengguna: tenaga berehat, faktor
+  /// latihan, tenaga sehari, perubahan ikut matlamat dan hari rehat.
+  final int basal, maintenance, goalChange, restChange;
+  final double activity;
+
+  /// Perubahan berat seminggu yang dijangka jika sasaran ini diikuti.
+  double get kgPerWeek => maintenance == 0
+      ? 0
+      : (calories - restChange - maintenance) * 7 / 7700;
 
   final int calories;
   final int proteinG;
@@ -243,8 +283,16 @@ class NutritionTargets {
     final rest = trainingDay || young || pregnant || under ? 0 : -100;
     final lowest = [bmr, female ? 1200.0 : 1400.0]
         .reduce((a, b) => a > b ? a : b);
-    final calories = (bmr * activity + goal + rest)
-        .clamp(lowest, lowest > 4200 ? lowest : 4200.0);
+    // Dibundarkan kepada 10 kcal: anggaran ini tidak setepat satu kalori.
+    final maintenance =
+        (bmr * activity * (canLearnTarget(p) ? p.energyFactor : 1) / 10)
+                .round() *
+            10;
+    final calories = ((maintenance + goal + rest)
+                    .clamp(lowest, lowest > 4200 ? lowest : 4200.0) /
+                10)
+            .ceil() *
+        10;
 
     // Protein ikut berat; untuk berat tinggi, ikut berat yang dilaraskan
     // supaya sasarannya munasabah.
@@ -267,12 +315,17 @@ class NutritionTargets {
     final waterMl = (weight * 35).clamp(young ? 1500 : 2000, 4000).round();
 
     return NutritionTargets(
-      calories: calories.round(),
+      calories: calories,
       proteinG: proteinG,
       carbsG: carbsG,
       fatG: fatG,
       waterMl: waterMl,
       cautions: cautions,
+      basal: bmr.round(),
+      activity: activity,
+      maintenance: maintenance,
+      goalChange: goal,
+      restChange: rest,
     );
   }
 }
