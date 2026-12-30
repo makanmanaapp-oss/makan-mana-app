@@ -106,7 +106,7 @@ class OwnDataGroup {
     double fit(double span, double room) =>
         span <= 0 ? double.infinity : math.log(room / span) / math.ln2;
     final z = math.min(fit(east - west, width), fit(south - north, height));
-    return z.clamp(zoom + 1, math.min(zoom + 4, maxZoom)).toDouble();
+    return math.min(z.clamp(zoom + 1, zoom + 4), maxZoom);
   }
 
   static const maxZoom = 18.0;
@@ -192,6 +192,63 @@ List<OwnDataGroup> _merge(List<OwnDataGroup> groups, double zoom, double gap) {
   }
   return out;
 }
+
+/// Jejari bulatan bernombor mengikut bilangan kedai di dalamnya.
+const ownDataGroupRadii = <(int from, double radius)>[
+  (0, 17),
+  (10, 20),
+  (100, 24),
+  (1000, 28),
+];
+
+/// Tengah gambar pin berada sejauh ini di atas titik kedainya.
+const ownDataPinCentre = 34.0;
+
+/// Apa yang diketuk pada peta. Dikira sendiri kerana enjin peta mengabaikan
+/// ketukan pin selagi jubin petanya belum habis dimuat, iaitu pada talian
+/// perlahan. Jika bertindih, yang tengahnya paling dekat dengan jari dipilih.
+OwnDataGroup? tappedGroup(
+  Iterable<OwnDataGroup> groups,
+  double lat,
+  double lng,
+  double zoom,
+) {
+  final tap = mapPixel(lat, lng, zoom);
+  OwnDataGroup? best;
+  var least = double.infinity;
+  for (final g in groups) {
+    final at = mapPixel(g.latitude, g.longitude, zoom);
+    final dx = tap.x - at.x, dy = tap.y - at.y;
+    double from(double up) => math.sqrt(dx * dx + math.pow(dy + up, 2));
+    double score;
+    if (g.count > 1) {
+      final radius = ownDataGroupRadii.lastWhere((r) => g.count >= r.$1).$2 + 6;
+      score = from(0) / radius;
+    } else if (g.marks.single.name == null) {
+      score = from(0) / 22;
+    } else {
+      score = from(ownDataPinCentre) / 26;
+      if (score > 1 && from(0) <= 18) score = 1;
+      // Nama di bawah pin juga boleh diketuk, jika tiada pin lain di situ.
+      if (score > 1 && dx.abs() <= 40 && dy > 0 && dy <= 28) {
+        score = 2 + dy / 28;
+        if (zoom >= ownDataNamesFrom && score < least) {
+          best = g;
+          least = score;
+        }
+        continue;
+      }
+    }
+    if (score <= 1 && score < least) {
+      best = g;
+      least = score;
+    }
+  }
+  return best;
+}
+
+/// Nama kedai ditulis di bawah pin mulai zum ini.
+const ownDataNamesFrom = 15.5;
 
 /// 1,430 — koma ribuan sama dalam semua bahasa aplikasi.
 String formatCount(int n) => n

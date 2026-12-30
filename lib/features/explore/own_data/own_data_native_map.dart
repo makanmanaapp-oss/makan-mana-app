@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -37,13 +36,12 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
   Future<void> _updates = Future.value();
 
   /// Kumpulan yang sedang dilukis dan zum ketika ia dikira.
-  Map<String, OwnDataGroup> _drawn = const {};
+  List<OwnDataGroup> _drawn = const [];
   double _groupedAt = -1;
   final _images = <String, bool>{}; // false: gambarnya gagal, guna titik.
   double get _zoom => _map?.cameraPosition?.zoom ?? 12;
 
   /// Nama kedai dipaparkan apabila ada ruang untuknya.
-  static const _namesFrom = 15.5;
 
   @override
   void initState() {
@@ -130,13 +128,11 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
     List<Object> radius(double extra) => [
           'step',
           ['get', 'n'],
-          17 + extra,
-          10,
-          20 + extra,
-          100,
-          24 + extra,
-          1000,
-          28 + extra,
+          ownDataGroupRadii.first.$2 + extra,
+          for (final (from, radius) in ownDataGroupRadii.skip(1)) ...[
+            from,
+            radius + extra,
+          ],
         ];
     await map.addSource(
       OwnDataNativeMap._shops,
@@ -170,6 +166,7 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
         ['get', 't'],
         'd'
       ],
+      enableInteraction: false,
     );
     await map.addSymbolLayer(
       OwnDataNativeMap._shops,
@@ -201,6 +198,7 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
         ['get', 't'],
         'p'
       ],
+      enableInteraction: false,
     );
     // Titik biru di atas pin tetapi di bawah nombor, supaya jumlah terbaca.
     await map.addCircleLayer(
@@ -245,6 +243,7 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
         circleStrokeWidth: 2.5,
       ),
       filter: isGroup,
+      enableInteraction: false,
     );
     await map.addSymbolLayer(
       OwnDataNativeMap._shops,
@@ -272,7 +271,7 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
 
   /// Gambar pin ditambah kepada peta hanya apabila mula diperlukan.
   Future<void> _addPins(MapLibreMapController map) async {
-    for (final g in _drawn.values) {
+    for (final g in _drawn) {
       final m = g.single;
       if (m == null || m.name == null || _images.containsKey(_icon(m))) {
         continue;
@@ -317,9 +316,8 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
   Map<String, dynamic> _features() => {
         'type': 'FeatureCollection',
         'features': [
-          for (final MapEntry(key: k, value: g) in _drawn.entries)
+          for (final g in _drawn)
             _point(g.latitude, g.longitude, {
-              'k': k,
               'n': g.count,
               if (g.single case final m?) ...{
                 't': m.name != null && _images[_icon(m)] == true ? 'p' : 'd',
@@ -327,7 +325,7 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
                 'reviewed': m.reviewed,
                 if (m.name case final name?) ...{
                   'icon': _icon(m),
-                  'name': _groupedAt >= _namesFrom ? name : '',
+                  'name': _groupedAt >= ownDataNamesFrom ? name : '',
                 },
               } else ...{
                 't': 'g',
@@ -339,63 +337,25 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
         ],
       };
 
-  Future<void> _tap(Point<double> point) async {
-    final map = _map;
-    if (map == null || !mounted || map.isDisposed) return;
-    final drawn = _drawn;
-    try {
-      final hits = await map.queryRenderedFeatures(
-        point,
-        const [
-          OwnDataNativeMap._groups,
-          OwnDataNativeMap._pins,
-          OwnDataNativeMap._dots,
-        ],
-        null,
+  void _tap(LatLng at) {
+    if (!mounted || !_layered) return;
+    final zoom = _zoom;
+    final group = tappedGroup(_drawn, at.latitude, at.longitude, zoom);
+    if (group == null) return;
+    if (group.single case final one?) return widget.view.onSelect([one.id!]);
+    final wider = group.expandedZoom(zoom, context.size!, widget.view.covered);
+    final ids = group.ids;
+    if (wider == null &&
+        ids != null &&
+        group.marks.every((m) => m.name != null)) {
+      widget.view.onSelect(ids);
+    } else {
+      unawaited(
+        _moveTo(group.latitude, group.longitude, wider ?? zoom + 1)
+            .catchError((Object _) {}), // Peta ditutup di tengah gerakan.
       );
-      if (!mounted || map != _map) return;
-      final found = [
-        for (final hit in hits)
-          if (hit is Map && hit['properties'] is Map)
-            if (drawn[(hit['properties'] as Map)['k']] case final group?) group,
-      ];
-      if (found.isEmpty) return;
-      final group = found.first;
-      if (group.single case final one?) {
-        // Pin yang bertindih di titik yang sama dipilih bersama.
-        widget.view.onSelect(
-          {
-            one.id!,
-            for (final g in found)
-              if (g.single?.name != null) g.single!.id!,
-          }.toList(),
-        );
-        return;
-      }
-      final zoom = _zoom;
-      final wider =
-          group.expandedZoom(zoom, context.size!, widget.view.covered);
-      final ids = group.ids;
-      if (wider == null &&
-          ids != null &&
-          group.marks.every((m) => m.name != null)) {
-        widget.view.onSelect(ids);
-      } else {
-        await _moveTo(group.latitude, group.longitude, wider ?? zoom + 1);
-      }
-    } catch (_) {
-      // Ketukan yang gagal tidak menjejaskan peta; senarai masih boleh dipakai.
     }
   }
-
-  void _onFeature(
-    Point<double> point,
-    LatLng at,
-    String id,
-    String layerId,
-    Annotation? annotation,
-  ) =>
-      unawaited(_tap(point));
 
   void _sync() {
     final token = ++_render;
@@ -409,10 +369,7 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
         return;
       }
       _groupedAt = _zoom;
-      final groups = groupMarks(widget.view.marks, _groupedAt);
-      _drawn = {
-        for (final (i, g) in groups.indexed) '$token-$i': g,
-      };
+      _drawn = groupMarks(widget.view.marks, _groupedAt);
       await _addPins(map);
       if (!mounted || map.isDisposed) return;
       if (_layered) {
@@ -458,10 +415,9 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
       gestureRecognizers: {
         Factory<OneSequenceGestureRecognizer>(() => EagerGestureRecognizer()),
       },
-      onMapCreated: (map) {
-        _map = map;
-        map.onFeatureTapped.add(_onFeature);
-      },
+      onMapCreated: (map) => _map = map,
+      // Tiada lapisan yang menerima ketukan sendiri; lihat [tappedGroup].
+      onMapClick: (_, at) => _tap(at),
       onStyleLoadedCallback: () {
         if (!mounted) return;
         _ready = true;
@@ -486,7 +442,6 @@ class _OwnDataNativeMapState extends State<OwnDataNativeMap> {
     _render++;
     _cameraRead++;
     _deadline?.cancel();
-    _map?.onFeatureTapped.remove(_onFeature);
     _map = null;
     super.dispose();
   }

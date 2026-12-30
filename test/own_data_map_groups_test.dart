@@ -132,6 +132,25 @@ void main() {
     }
   });
 
+  test('a circle can be opened at every zoom the map allows', () {
+    const size = Size(390, 780), covered = EdgeInsets.only(bottom: 300);
+    for (var step = 40; step <= 190; step++) {
+      final zoom = step / 10;
+      final p = mapPixel(3, 101, zoom), near = mapPoint(p.x + 22, p.y, zoom);
+      for (final marks in [
+        [mark(3, 101), mark(near.latitude, near.longitude)],
+        [mark(3, 101, count: 9)],
+        [mark(3, 101, id: 'a'), mark(3, 101, id: 'b')],
+      ]) {
+        final next =
+            groupMarks(marks, zoom).single.expandedZoom(zoom, size, covered);
+        if (next == null) continue; // Disenaraikan terus.
+        expect(next, greaterThan(zoom), reason: '$zoom');
+        expect(next, lessThanOrEqualTo(OwnDataGroup.maxZoom));
+      }
+    }
+  });
+
   test('the counted area is only the map between the search box and the list',
       () {
     const size = Size(400, 800);
@@ -160,6 +179,73 @@ void main() {
     final c = mapPixel(camera.latitude, camera.longitude, zoom);
     expect(c.y - centre.y, closeTo(100, .01));
     expect(c.x, closeTo(centre.x, .01));
+  });
+
+  group('a tap finds what the finger is on', () {
+    const zoom = 16.0;
+    OwnDataMark shop(double lat, double lng, {String? name = 'Kedai'}) =>
+        OwnDataMark(latitude: lat, longitude: lng, id: '$lat', name: name);
+    OwnDataGroup? tapAt(
+      List<OwnDataGroup> all,
+      double lat,
+      double lng,
+      double dx,
+      double dy, [
+      double at = zoom,
+    ]) {
+      final p = mapPixel(lat, lng, at), q = mapPoint(p.x + dx, p.y + dy, at);
+      return tappedGroup(all, q.latitude, q.longitude, at);
+    }
+
+    test('the picture, the tip and the name of a pin', () {
+      final all = groupMarks([shop(3, 101)], zoom);
+      for (final (dx, dy) in [
+        (0.0, -34.0), // Tengah gambar.
+        (17.0, -48.0),
+        (-22.0, -34.0),
+        (0.0, 0.0), // Hujung pin.
+        (30.0, 14.0), // Nama.
+      ]) {
+        expect(tapAt(all, 3, 101, dx, dy), all.single, reason: '$dx,$dy');
+      }
+      for (final (dx, dy) in [
+        (30.0, -34.0),
+        (0.0, -65.0),
+        (45.0, 14.0),
+        (0.0, 32.0),
+      ]) {
+        expect(tapAt(all, 3, 101, dx, dy), isNull, reason: '$dx,$dy');
+      }
+      // Nama belum ditulis pada zum ini.
+      expect(tapAt(groupMarks([shop(3, 101)], 15), 3, 101, 30, 14, 15), isNull);
+      expect(tappedGroup(const [], 3, 101, zoom), isNull);
+    });
+
+    test('a circle over its whole size, a plain dot with a margin', () {
+      final big = groupMarks([mark(3, 101, count: 5000)], zoom);
+      expect(tapAt(big, 3, 101, 33, 0), big.single);
+      expect(tapAt(big, 3, 101, 36, 0), isNull);
+      final small = groupMarks([mark(3, 101, count: 2)], zoom);
+      expect(tapAt(small, 3, 101, 0, 22), small.single);
+      expect(tapAt(small, 3, 101, 0, 26), isNull);
+      final dot = groupMarks([shop(3, 101, name: null)], zoom);
+      expect(tapAt(dot, 3, 101, 15, 15), dot.single);
+      expect(tapAt(dot, 3, 101, 0, -34), isNull);
+    });
+
+    test('of two that overlap, the one closest to the finger', () {
+      final a = mapPixel(3, 101, zoom);
+      final b = mapPoint(a.x + 40, a.y + 8, zoom);
+      final marks = [shop(3, 101), shop(b.latitude, b.longitude)];
+      for (final list in [marks, marks.reversed.toList()]) {
+        final all = groupMarks(list, zoom);
+        expect(all, hasLength(2));
+        expect(tapAt(all, 3, 101, 15, -34)!.latitude, 3);
+        expect(tapAt(all, 3, 101, 26, -30)!.latitude, isNot(3));
+        // Gambar pin kedua menang ke atas nama pin pertama.
+        expect(tapAt(all, 3, 101, 38, 4)!.latitude, isNot(3));
+      }
+    });
   });
 
   test('counts stay readable', () {
