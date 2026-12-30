@@ -20,15 +20,18 @@ class CheckinPlaceService {
   static const _maxTerm = 80, _maxResults = 8;
 
   /// [near] menyusun kedai terdekat dahulu. Lokasi yang sudah diketahui sahaja;
-  /// carian ini tidak pernah meminta kebenaran lokasi.
+  /// carian ini tidak pernah meminta kebenaran lokasi. [withinKm] mengehadkan
+  /// carian di sekeliling [near].
   Future<List<CheckinPlace>> search(
     String query, {
     String languageCode = 'ms',
     ({double latitude, double longitude})? near,
+    double? withinKm,
+    int limit = _maxResults,
   }) async {
     final clean = query.trim();
     if (clean.length < 2) return const [];
-    if (settings.enabled) return _own(clean, near);
+    if (settings.enabled) return _own(clean, near, withinKm, limit);
     final result = await FirebaseFunctions.instanceFor(
             region: AppConstants.functionsRegion)
         .httpsCallable('searchCheckinPlaces',
@@ -45,6 +48,8 @@ class CheckinPlaceService {
   Future<List<CheckinPlace>> _own(
     String term,
     ({double latitude, double longitude})? near,
+    double? withinKm,
+    int limit,
   ) async {
     final connection = client ?? http.Client();
     try {
@@ -56,8 +61,9 @@ class CheckinPlaceService {
         {
           'p_lat': near?.latitude,
           'p_lng': near?.longitude,
-          'p_radius_m': null,
-          'p_limit': _maxResults,
+          'p_radius_m':
+              near == null || withinKm == null ? null : withinKm * 1000,
+          'p_limit': limit,
           'p_term': term.length > _maxTerm ? term.substring(0, _maxTerm) : term,
           'p_seed': null,
         },

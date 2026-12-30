@@ -51,4 +51,8 @@ class AppColors {
       threadsDark ? const Color(0xFFF5F7FA) : darkText;
   static Color get threadsMuted =>
       threadsDark ? const Color(0xFFC8CDD5) : mutedText;
+
+  /// #tag, @nama dan pautan dalam siaran.
+  static Color get threadsLink =>
+      threadsDark ? const Color(0xFF8AB8FF) : const Color(0xFF1F5FBF);
 }

@@ -15,10 +15,15 @@ class NotificationDestinationResolver {
     String? destinationId,
     String? deepLink,
   }) {
-    if (_isSafeInternalRoute(deepLink)) return deepLink;
-
     final normalizedType = type?.trim() ?? '';
     final id = destinationId?.trim() ?? '';
+    // Pelayan menghantar pautan umum '/social' bersama ID siaran. Pautan umum
+    // itu membuka feed sahaja, jadi ID siaran yang dikehendaki diutamakan.
+    final generic = deepLink == RoutePaths.social &&
+        id.isNotEmpty &&
+        _aboutPost.contains(normalizedType);
+    if (!generic && _isSafeInternalRoute(deepLink)) return deepLink;
+
     switch (normalizedType) {
       case 'social_reaction':
       case 'social_comment':
@@ -32,7 +37,9 @@ class NotificationDestinationResolver {
       case 'socialMention':
       case 'socialRepost':
       case 'socialQuote':
-        return id.isNotEmpty ? '/social/post/$id' : RoutePaths.social;
+        return id.isNotEmpty
+            ? '/social/post/${Uri.encodeComponent(id)}'
+            : RoutePaths.social;
       case 'social_follow':
       case 'socialFollow':
         return id.isNotEmpty ? '/u/$id' : null;
@@ -95,6 +102,12 @@ class NotificationDestinationResolver {
         return null;
     }
   }
+
+  static const _aboutPost = {
+    'social_reaction', 'social_comment', 'social_reply', 'social_mention', //
+    'social_repost', 'social_quote', 'socialReaction', 'socialComment', //
+    'socialReply', 'socialMention', 'socialRepost', 'socialQuote',
+  };
 
   static bool _isSafeInternalRoute(String? value) {
     if (value == null || !value.startsWith('/') || value.startsWith('//')) {

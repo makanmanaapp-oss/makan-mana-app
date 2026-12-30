@@ -64,6 +64,8 @@ import '../features/social/food_profile_screen.dart';
 import '../features/social/media_viewer_screen.dart';
 import '../features/social/my_activity_screen.dart';
 import '../features/social/social_providers.dart';
+import '../features/social/threads/post_screen.dart';
+import '../features/social/threads/search_screen.dart';
 import '../features/tongtong/tongtong_screens.dart';
 import '../features/wallet/wallet_models.dart';
 import '../features/wallet/wallet_screens.dart';
@@ -267,6 +269,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         // ?tab=groups → buka terus tab Grup (inbox jemputan) untuk group_invite.
         builder: (context, state) => FeedScreen(
           initialTab: FeedScreen.tabIndexFor(state.uri.queryParameters['tab']),
+        ),
+      ),
+      GoRoute(
+        path: '/social/search',
+        builder: (context, state) =>
+            ThreadSearchScreen(query: state.uri.queryParameters['q'] ?? ''),
+      ),
+      GoRoute(
+        path: '/social/post/:postId',
+        builder: (context, state) => PostScreen(
+          postId: state.pathParameters['postId'] ?? '',
+          initial:
+              state.extra is FeedPostData ? state.extra as FeedPostData : null,
         ),
       ),
       // Front Page Redesign 1 — Notification Center.

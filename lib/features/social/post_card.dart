@@ -22,13 +22,33 @@ import 'saved_posts.dart';
 import 'social_providers.dart';
 import 'social_time.dart';
 import 'social_ui.dart';
+import 'threads/post_text.dart';
 import 'visibility.dart';
 
 /// Kad siaran gaya Threads: tiada kotak, avatar kiri, aksi ringkas bawah.
 class PostCard extends ConsumerStatefulWidget {
-  const PostCard({super.key, required this.post});
+  const PostCard({
+    super.key,
+    required this.post,
+    this.expanded = false,
+    this.highlight = const [],
+    this.distanceKm,
+    this.onReply,
+  });
 
   final FeedPostData post;
+
+  /// Halaman siaran: teks penuh, dan ketikan tidak membuka halaman lagi.
+  final bool expanded;
+
+  /// Perkataan carian untuk ditonjolkan dalam teks.
+  final List<String> highlight;
+
+  /// Jarak ke kedai yang disebut, jika diketahui.
+  final double? distanceKm;
+
+  /// Menggantikan sheet komen apabila butang balas ditekan.
+  final VoidCallback? onReply;
 
   @override
   ConsumerState<PostCard> createState() => _PostCardState();
@@ -165,6 +185,23 @@ class _PostCardState extends ConsumerState<PostCard> {
     }
   }
 
+  /// Buka halaman siaran ini, dengan semua balasannya.
+  void _openThread(String postId) => context.push('/social/post/$postId',
+      extra: postId == widget.post.id ? widget.post : null);
+
+  /// Jalankan tindakan pelayan dan beritahu hasil sebenar, bukan andaian.
+  Future<void> _tell(Future<void> Function() action, String doneKey) async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    var key = doneKey;
+    try {
+      await action();
+    } catch (_) {
+      key = 'actionFailed';
+    }
+    messenger?.showSnackBar(SnackBar(content: Text(l.t(key))));
+  }
+
   /// Buka media viewer skrin penuh pada indeks gambar yang ditap (SP8).
   void _openMedia([int index = 0]) {
     context.push('/post/${widget.post.id}/media?i=$index', extra: widget.post);
@@ -193,9 +230,11 @@ class _PostCardState extends ConsumerState<PostCard> {
         ],
       ),
     );
-    if (confirm == true) {
-      await ref.read(socialServiceProvider).deletePost(widget.post.id);
-    }
+    if (confirm != true || !mounted) return;
+    await _tell(
+      () => ref.read(socialServiceProvider).deletePost(widget.post.id),
+      'threadsPostDeleted',
+    );
   }
 
   /// WAVE 3D Gate 2 — a restaurant post is authored by the RESTAURANT.
@@ -558,25 +597,27 @@ class _PostCardState extends ConsumerState<PostCard> {
                         metadata: postEventMetadata(widget.post.id, data,
                             sourceScreen: 'feed'),
                       );
-                  ref.read(socialServiceProvider).reportContent(
-                        targetType: 'post',
-                        targetId: widget.post.id,
-                        targetUid: data['authorUid'] as String?,
-                      );
                   Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(SnackBar(content: Text(l.t('reportSent'))));
+                  _tell(
+                    () => ref.read(socialServiceProvider).reportContent(
+                          targetType: 'post',
+                          targetId: widget.post.id,
+                          targetUid: data['authorUid'] as String?,
+                        ),
+                    'reportSent',
+                  );
                 },
               ),
               ListTile(
                 leading: const Icon(Icons.volume_off_outlined),
                 title: Text(l.t('mute')),
                 onTap: () {
+                  Navigator.pop(ctx);
                   final au = data['authorUid'] as String?;
                   if (au != null) {
-                    ref.read(socialServiceProvider).muteUser(au);
+                    _tell(() => ref.read(socialServiceProvider).muteUser(au),
+                        'threadsMuted');
                   }
-                  Navigator.pop(ctx);
                 },
               ),
               ListTile(
@@ -585,11 +626,12 @@ class _PostCardState extends ConsumerState<PostCard> {
                 title: Text(l.t('block'),
                     style: const TextStyle(color: AppColors.primaryRed)),
                 onTap: () {
+                  Navigator.pop(ctx);
                   final au = data['authorUid'] as String?;
                   if (au != null) {
-                    ref.read(socialServiceProvider).blockUser(au);
+                    _tell(() => ref.read(socialServiceProvider).blockUser(au),
+                        'blockedProfileNote');
                   }
-                  Navigator.pop(ctx);
                 },
               ),
             ],
@@ -717,6 +759,7 @@ class _PostCardState extends ConsumerState<PostCard> {
         .contains(widget.post.id);
 
     return GestureDetector(
+      onTap: widget.expanded ? null : () => _openThread(widget.post.id),
       onLongPress: _maybeDelete,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -882,6 +925,18 @@ class _PostCardState extends ConsumerState<PostCard> {
                       ),
                     ],
                   ],
+                  if (widget.distanceKm case final km?) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      l.t('threadsAway').replaceFirst('{km}',
+                          km < 10 ? km.toStringAsFixed(1) : '${km.round()}'),
+                      style: TextStyle(
+                        color: AppColors.threadsMuted,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                   // Siaran rating: bintang + kedai yang dinilai.
                   if (data['type'] == 'review' &&
                       data['reviewRating'] != null) ...[
@@ -927,13 +982,15 @@ class _PostCardState extends ConsumerState<PostCard> {
                     ),
                   if (text != null && text.isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    Text(
+                    PostText(
                       text,
                       style: TextStyle(
                         fontSize: 15,
                         height: 1.35,
                         color: AppColors.threadsText,
                       ),
+                      highlight: widget.highlight,
+                      collapseTo: widget.expanded ? null : 8,
                     ),
                   ],
                   if (const {
@@ -983,53 +1040,71 @@ class _PostCardState extends ConsumerState<PostCard> {
                   // dan kiraan KEKAL sama (freeze Fix 1/2).
                   Row(
                     children: [
-                      SocialActionButton(
-                        icon: liked ? Icons.favorite : Icons.favorite_border,
-                        color: liked
-                            ? AppColors.primaryRed
-                            : AppColors.threadsText,
-                        semanticLabel:
-                            l.t(liked ? 'unlikeAction' : 'likeAction'),
-                        label: '${likeCount < 0 ? 0 : likeCount}',
-                        onTap: _toggleLike,
+                      // Kiraan besar pada skrin kecil dengan teks besar
+                      // mengecilkan baris ini, bukan terkeluar dari tepi.
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SocialActionButton(
+                                icon: liked
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
+                                color: liked
+                                    ? AppColors.primaryRed
+                                    : AppColors.threadsText,
+                                semanticLabel:
+                                    l.t(liked ? 'unlikeAction' : 'likeAction'),
+                                label: '${likeCount < 0 ? 0 : likeCount}',
+                                onTap: _toggleLike,
+                              ),
+                              const SizedBox(width: 10),
+                              SocialActionButton(
+                                icon: Icons.mode_comment_outlined,
+                                color: AppColors.threadsText,
+                                semanticLabel: l.t('replyAction'),
+                                label:
+                                    '${(data['commentCount'] as num?)?.toInt() ?? 0}',
+                                onTap: () {
+                                  ref.read(eventLoggerProvider).logEvent(
+                                        EventType.postCommentOpened,
+                                        sourceScreen: 'feed',
+                                        metadata: postEventMetadata(
+                                            widget.post.id, data,
+                                            sourceScreen: 'feed'),
+                                      );
+                                  if (widget.onReply case final reply?) {
+                                    reply();
+                                  } else {
+                                    showCommentsSheet(context, widget.post.id);
+                                  }
+                                },
+                              ),
+                              const SizedBox(width: 10),
+                              // SP8: repost/quote — kiraan sebenar dari pelayan.
+                              SocialActionButton(
+                                icon: Icons.repeat,
+                                color: AppColors.threadsText,
+                                semanticLabel: l.t('repostAction'),
+                                label:
+                                    '${((data['repostCount'] as num?)?.toInt() ?? 0) + ((data['quoteCount'] as num?)?.toInt() ?? 0)}',
+                                onTap: () => showRepostSheet(context, ref,
+                                    post: widget.post),
+                              ),
+                              const SizedBox(width: 10),
+                              SocialActionButton(
+                                icon: Icons.send_outlined,
+                                color: AppColors.threadsText,
+                                semanticLabel: l.t('shareAction'),
+                                onTap: _sharePost,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      const SizedBox(width: 10),
-                      SocialActionButton(
-                        icon: Icons.mode_comment_outlined,
-                        color: AppColors.threadsText,
-                        semanticLabel: l.t('replyAction'),
-                        label:
-                            '${(data['commentCount'] as num?)?.toInt() ?? 0}',
-                        onTap: () {
-                          ref.read(eventLoggerProvider).logEvent(
-                                EventType.postCommentOpened,
-                                sourceScreen: 'feed',
-                                metadata: postEventMetadata(
-                                    widget.post.id, data,
-                                    sourceScreen: 'feed'),
-                              );
-                          showCommentsSheet(context, widget.post.id);
-                        },
-                      ),
-                      const SizedBox(width: 10),
-                      // SP8: repost/quote — kiraan sebenar dari pelayan.
-                      SocialActionButton(
-                        icon: Icons.repeat,
-                        color: AppColors.threadsText,
-                        semanticLabel: l.t('repostAction'),
-                        label:
-                            '${((data['repostCount'] as num?)?.toInt() ?? 0) + ((data['quoteCount'] as num?)?.toInt() ?? 0)}',
-                        onTap: () =>
-                            showRepostSheet(context, ref, post: widget.post),
-                      ),
-                      const SizedBox(width: 10),
-                      SocialActionButton(
-                        icon: Icons.send_outlined,
-                        color: AppColors.threadsText,
-                        semanticLabel: l.t('shareAction'),
-                        onTap: _sharePost,
-                      ),
-                      const Spacer(),
                       SocialActionButton(
                         icon: saved ? Icons.bookmark : Icons.bookmark_border,
                         color: saved

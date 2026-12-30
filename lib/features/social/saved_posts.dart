@@ -53,8 +53,10 @@ final mySavedRefsProvider =
 /// gagal dibaca — pemanggil mesti kendalikan error/null dengan mesra.
 final postByIdProvider = StreamProvider.autoDispose
     .family<FeedPostData?, String>((ref, postId) {
-  if (!ref.watch(firebaseReadyProvider) || postId.isEmpty) {
-    return Stream.value(null);
+  if (postId.isEmpty) return Stream.value(null);
+  // Pelayan yang tidak menjawab bukan "siaran sudah dipadam".
+  if (!ref.watch(firebaseReadyProvider)) {
+    return Stream.error(const FeedBackendUnavailable(), StackTrace.current);
   }
   return FirebaseFirestore.instance
       .collection('feed_posts')
@@ -62,6 +64,9 @@ final postByIdProvider = StreamProvider.autoDispose
       .snapshots()
       .map((snap) {
     final data = snap.data();
+    if (data == null && snap.metadata.isFromCache) {
+      throw const FeedBackendUnavailable(); // Luar talian, belum pernah dibaca.
+    }
     if (data == null || data['status'] == 'deleted') return null;
     return FeedPostData(
         id: snap.id, data: data, pending: snap.metadata.hasPendingWrites);

@@ -78,26 +78,27 @@ void main() {
       expect(rules, contains("request.resource.data.status == 'active'"));
     });
 
-    test('BALASAN: tiada laluan cipta balasan berasingan hari ini', () {
-      // Trigger menyokong parentCommentId secara defensif, tetapi tiada
-      // penulis (Flutter atau backend) yang mencipta komen POST dengan
-      // medan itu. Jika satu ditambah kelak, ia MESTI guna laluan create
-      // yang sama (yang sudah distem aktif) atau ujian ini gagal.
+    test('BALASAN: ditulis melalui laluan create yang sama sahaja', () {
+      // Balasan kepada komen membawa parentCommentId (trigger pelayan sudah
+      // membacanya). Ia MESTI guna laluan create yang sama, yang sudah
+      // distem aktif — tiada penulis kedua di mana-mana dalam lib/.
       //
       // SKOP: komen POST sahaja — fail yang menyentuh subkoleksi
       // feed_posts/{postId}/comments. Domain menu_comments (Wave 3C) juga
       // menggunakan parentCommentId secara sah untuk balasan rasmi kedai;
       // ia BUKAN komen post dan tidak termasuk dalam kontrak ini.
-      final dir = Directory('lib');
-      var writers = 0;
-      for (final f in dir.listSync(recursive: true).whereType<File>()) {
-        if (!f.path.endsWith('.dart')) continue;
-        final s = f.readAsStringSync();
-        if (!s.contains("collection('comments')")) continue;
-        if (s.contains("'parentCommentId'")) writers++;
-      }
-      expect(writers, 0,
-          reason: 'tiada penulis parentCommentId pada komen post dalam lib/');
+      final add = sheet.split('.add({')[1].split('})')[0];
+      expect(add, contains("'parentCommentId': parentId"));
+      final writers = [
+        for (final f
+            in Directory('lib').listSync(recursive: true).whereType<File>())
+          if (f.path.endsWith('.dart'))
+            if (f.readAsStringSync() case final s
+                when s.contains("collection('comments')") &&
+                    s.contains("'parentCommentId':"))
+              f.uri.pathSegments.last,
+      ];
+      expect(writers, ['comment_sheet.dart']);
     });
   });
 

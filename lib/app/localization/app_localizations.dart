@@ -16,6 +16,7 @@ import 'sport_strings_en.dart';
 import 'sport_strings_ms.dart';
 import 'sport_strings_ta.dart';
 import 'sport_strings_zh.dart';
+import 'threads_strings.dart';
 
 /// Localization ringkas berasaskan map untuk ms / en / zh / ta.
 /// Guna: AppLocalizations.of(context).t('kunci')
@@ -149,6 +150,7 @@ class AppLocalizations {
       ...SavedPlacesStrings.ms,
       ...PriceCategoryStrings.ms,
       ...CommunityStrings.ms,
+      ...ThreadsStrings.ms,
       ...kPlaceCardStringsMs,
       ...kCorrectionStringsMs,
       ...kRestaurantDetailStringsMs,
@@ -1580,6 +1582,7 @@ class AppLocalizations {
       ...SavedPlacesStrings.en,
       ...PriceCategoryStrings.en,
       ...CommunityStrings.en,
+      ...ThreadsStrings.en,
       ...kPlaceCardStringsEn,
       ...kCorrectionStringsEn,
       ...kRestaurantDetailStringsEn,
@@ -2975,6 +2978,7 @@ class AppLocalizations {
       ...SavedPlacesStrings.zh,
       ...PriceCategoryStrings.zh,
       ...CommunityStrings.zh,
+      ...ThreadsStrings.zh,
       ...kPlaceCardStringsZh,
       ...kCorrectionStringsZh,
       ...kRestaurantDetailStringsZh,
@@ -4297,6 +4301,7 @@ class AppLocalizations {
       ...SavedPlacesStrings.ta,
       ...PriceCategoryStrings.ta,
       ...CommunityStrings.ta,
+      ...ThreadsStrings.ta,
       ...kPlaceCardStringsTa,
       ...kCorrectionStringsTa,
       ...kRestaurantDetailStringsTa,

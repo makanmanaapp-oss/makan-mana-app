@@ -95,6 +95,7 @@ class EventType {
   static const postMoreOpened = 'post_more_opened';
   static const postReportTapped = 'post_report_tapped';
   static const postNotInterested = 'post_not_interested';
+  static const feedSearched = 'feed_searched';
 
   // J. Social Prompt 4: unified composer + check-in
   static const composerOpened = 'composer_opened';

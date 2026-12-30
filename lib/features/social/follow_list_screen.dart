@@ -7,7 +7,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/makan_avatar.dart';
 import 'food_profile.dart';
-import 'social_providers.dart';
+import 'food_profile_screen.dart' show FollowButton;
 
 /// Senarai pengikut atau yang diikuti.
 class FollowListScreen extends ConsumerWidget {
@@ -64,10 +64,8 @@ class FollowRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
     final myUid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
     final p = ref.watch(publicProfileProvider(uid)).valueOrNull;
-    final following = ref.watch(isFollowingProvider(uid)).valueOrNull ?? false;
     if (p == null) return const SizedBox.shrink();
 
     return ListTile(
@@ -87,33 +85,7 @@ class FollowRow extends ConsumerWidget {
           : null,
       trailing: uid == myUid
           ? null
-          : SizedBox(
-              height: 34,
-              child: following
-                  ? OutlinedButton(
-                      onPressed: () =>
-                          ref.read(socialServiceProvider).unfollowUser(uid),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(72, 34),
-                        foregroundColor: AppColors.threadsText,
-                        side: BorderSide(color: AppColors.threadsBorder),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                      ),
-                      child: Text(l.t('following'),
-                          style: const TextStyle(fontSize: 12.5)),
-                    )
-                  : FilledButton(
-                      onPressed: () =>
-                          ref.read(socialServiceProvider).followUser(uid),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primaryRed,
-                        minimumSize: const Size(72, 34),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                      ),
-                      child: Text(l.t('follow'),
-                          style: const TextStyle(fontSize: 12.5)),
-                    ),
-            ),
+          : FollowButton(uid: uid, isMe: false),
     );
   }
 }

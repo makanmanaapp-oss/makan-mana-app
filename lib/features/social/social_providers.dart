@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../../core/services/social_service.dart';
 import 'food_profile.dart';
+import 'social_time.dart';
 
 final socialServiceProvider = Provider<SocialService>(
   (ref) => SocialService(firebaseReady: ref.watch(firebaseReadyProvider)),
@@ -45,6 +46,38 @@ Stream<T> _stillLoading<T>() => Stream<T>.fromFuture(Completer<T>().future);
 bool _legacyAutoHidden(Map<String, dynamic> data, String myUid) =>
     data['type'] == 'auto' &&
     (myUid.isEmpty || data['authorUid'] != myUid);
+
+/// Penapis klien yang sama untuk setiap senarai siaran awam.
+bool isListablePost(Map<String, dynamic> data, String myUid) =>
+    data['status'] != 'deleted' &&
+    data['groupId'] == null &&
+    !_legacyAutoHidden(data, myUid);
+
+/// Beberapa strim siaran menjadi satu, terkini dahulu. Hanya memancar selepas
+/// setiap strim menjawab, supaya senarai separuh siap tidak dipapar; satu yang
+/// gagal bermaksud senarai itu gagal.
+Stream<List<FeedPostData>> mergePostStreams(
+    List<Stream<List<FeedPostData>>> streams) {
+  if (streams.length == 1) return streams.single;
+  final latest = List<List<FeedPostData>?>.filled(streams.length, null);
+  final subscriptions = <StreamSubscription<List<FeedPostData>>>[];
+  late final StreamController<List<FeedPostData>> out;
+  out = StreamController(
+    onListen: () {
+      for (final (i, stream) in streams.indexed) {
+        subscriptions.add(stream.listen((posts) {
+          latest[i] = posts;
+          if (latest.contains(null)) return;
+          out.add([for (final part in latest) ...part!]
+            ..sort((a, b) => comparePostRecencyDesc(
+                a.data['createdAt'], b.data['createdAt'])));
+        }, onError: out.addError));
+      }
+    },
+    onCancel: () => Future.wait(subscriptions.map((s) => s.cancel())),
+  );
+  return out.stream;
+}
 
 /// WAVE 3C — sempadan bacaan kitaran hayat siaran.
 ///
@@ -101,7 +134,6 @@ final publicFeedProvider =
 });
 
 /// Feed "Following": siaran daripada pengguna yang saya ikut.
-/// Firestore `in` had 30 - ambil 30 pertama yang diikuti.
 final followingFeedProvider =
     StreamProvider.autoDispose<List<FeedPostData>>((ref) {
   // Backend tak tersedia = TIADA jawapan, bukan "tiada siaran" (lihat
@@ -116,10 +148,13 @@ final followingFeedProvider =
   if (ids == null) return _stillLoading();
   if (ids.isEmpty) return Stream.value(const []);
   final myUid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
-  final slice = ids.take(30).toList();
+  final authors = ids.toList()..sort();
+  // Had `whereIn` ialah 30 orang bagi satu query, jadi yang ke-31 dan
+  // seterusnya memerlukan query sendiri; dahulu mereka langsung tidak muncul.
   // SP9.2B: semasa beta, following feed HANYA post public dari orang
   // diikut (followers_only dimatikan → owner-only; query luas gagal).
-  return FirebaseFirestore.instance
+  Stream<List<FeedPostData>> read(List<String> slice) => FirebaseFirestore
+      .instance
       .collection('feed_posts')
       .where('authorUid', whereIn: slice)
       .where('visibility', isEqualTo: 'public')
@@ -128,14 +163,18 @@ final followingFeedProvider =
       .orderBy('createdAt', descending: true)
       .limit(60)
       .snapshots()
-      .map((snap) => snap.docs
-          .map((d) => FeedPostData(id: d.id, data: d.data(), pending: d.metadata.hasPendingWrites))
-          .where((p) =>
-              p.data['status'] != 'deleted' &&
-              p.data['groupId'] == null &&
-              !_legacyAutoHidden(p.data, myUid))
-          .take(50)
-          .toList());
+      .map((snap) => [
+            for (final d in snap.docs)
+              if (isListablePost(d.data(), myUid))
+                FeedPostData(
+                    id: d.id,
+                    data: d.data(),
+                    pending: d.metadata.hasPendingWrites),
+          ]);
+  return mergePostStreams([
+    for (var i = 0; i < authors.length; i += 30)
+      read(authors.skip(i).take(30).toList()),
+  ]).map((posts) => posts.take(50).toList());
 });
 
 /// Feed "Trending": siaran awam paling banyak like.
@@ -345,7 +384,8 @@ final myGroupIdsProvider = StreamProvider<Set<String>>((ref) {
 /// Komen sesebuah post (100 terawal, susunan kronologi).
 final commentsProvider = StreamProvider.autoDispose
     .family<List<FeedPostData>, String>((ref, postId) {
-  if (!ref.watch(firebaseReadyProvider)) return Stream.value(const []);
+  // Pelayan yang tidak menjawab bukan "belum ada komen".
+  if (!ref.watch(firebaseReadyProvider)) return _backendUnavailable();
   return FirebaseFirestore.instance
       .collection('feed_posts')
       .doc(postId)
@@ -360,6 +400,29 @@ final commentsProvider = StreamProvider.autoDispose
           .where((c) => c.data['status'] != 'deleted')
           .toList());
 });
+
+/// Bilangan komen dalam satu bacaan [commentsProvider].
+const kCommentsPerRead = 100;
+
+/// Komen selepas [after] apabila perbualan lebih panjang daripada satu bacaan.
+final laterCommentsProvider =
+    Provider<Future<List<FeedPostData>> Function(String postId, Object after)>(
+        (ref) => (postId, after) async {
+              final snap = await FirebaseFirestore.instance
+                  .collection('feed_posts')
+                  .doc(postId)
+                  .collection('comments')
+                  .where('status', isEqualTo: kCommentStatusActive)
+                  .orderBy('createdAt', descending: false)
+                  .startAfter([after])
+                  .limit(kCommentsPerRead)
+                  .get()
+                  .timeout(const Duration(seconds: 12));
+              return [
+                for (final d in snap.docs)
+                  FeedPostData(id: d.id, data: d.data()),
+              ];
+            });
 
 /// Dokumen users/{uid} penuh pengguna semasa (nama, username, photoUrl).
 final myUserDocProvider = StreamProvider<Map<String, dynamic>?>((ref) {

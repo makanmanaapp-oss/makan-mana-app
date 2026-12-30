@@ -298,8 +298,8 @@ class EmbeddedOriginalCard extends ConsumerWidget {
     final authorUid = d['authorUid'] as String? ?? '';
 
     return GestureDetector(
-      onTap: interactive && authorUid.isNotEmpty
-          ? () => context.push('/u/$authorUid')
+      onTap: interactive
+          ? () => context.push('/social/post/$originalPostId')
           : null,
       child: _frame(
         child: Column(
@@ -314,6 +314,9 @@ class EmbeddedOriginalCard extends ConsumerWidget {
                   presetId: embedAuthor.avatarPreset,
                   displayName: name,
                   emoji: d['emoji'] as String?,
+                  onTap: interactive && authorUid.isNotEmpty
+                      ? () => context.push('/u/$authorUid')
+                      : null,
                 ),
                 const SizedBox(width: 8),
                 Flexible(

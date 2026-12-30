@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -9,14 +11,23 @@ import '../../app/localization/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
+import '../../core/providers/makanmana_user_context_provider.dart';
 import '../dm/dm_service.dart';
 import '../groups/group_activity.dart';
 import '../groups/group_providers.dart';
+import '../taste/taste_taxonomy.dart';
 import 'compose_sheet.dart';
 import 'food_profile.dart';
-import 'post_card.dart';
 import 'social_providers.dart';
+import 'social_time.dart';
 import 'social_ui.dart';
+import 'threads/feed_parts.dart';
+import 'threads/nearby_feed.dart';
+import 'threads/post_text.dart';
+import 'threads/thread_item.dart';
+import 'threads/thread_pages.dart';
+import 'threads/thread_rank.dart';
+import 'threads/threads_text.dart';
 
 /// Feed Makan V4: 5 tab fokus makanan (Threads/X style).
 /// Untuk Anda • Mengikuti • Berdekatan • Trending • Grup.
@@ -50,243 +61,459 @@ class FeedScreen extends ConsumerWidget {
     return DefaultTabController(
       length: 5,
       initialIndex: initialTab.clamp(0, 4),
-      child: Scaffold(
-        backgroundColor: AppColors.threadsBg,
-        appBar: AppBar(
-          backgroundColor: AppColors.threadsBg,
-          foregroundColor: AppColors.threadsText,
-          surfaceTintColor: Colors.transparent,
-          title: Text(
-            l.t('feedTitle'),
-            style: TextStyle(
-                color: AppColors.threadsText, fontWeight: FontWeight.w800),
-          ),
-          actions: [
-            // SP7: pintu masuk DM inbox + badge belum baca.
-            Consumer(builder: (context, ref, _) {
-              final unread = ref.watch(dmTotalUnreadProvider);
-              return IconButton(
-                tooltip: l.t('dmTitle'),
-                onPressed: () => context.push('/dm'),
-                icon: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    const Icon(Icons.send_outlined),
-                    if (unread > 0)
-                      Positioned(
-                        right: -5,
-                        top: -5,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 4, vertical: 1),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryRed,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text('$unread',
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.w800)),
+      child: Builder(
+          builder: (context) => Scaffold(
+                backgroundColor: AppColors.threadsBg,
+                appBar: AppBar(
+                  backgroundColor: AppColors.threadsBg,
+                  foregroundColor: AppColors.threadsText,
+                  surfaceTintColor: Colors.transparent,
+                  title: Text(
+                    l.t('feedTitle'),
+                    style: TextStyle(
+                        color: AppColors.threadsText,
+                        fontWeight: FontWeight.w800),
+                  ),
+                  actions: [
+                    IconButton(
+                      tooltip: l.t('threadsSearch'),
+                      onPressed: () => context.push(threadSearchRoute()),
+                      icon: const Icon(Icons.search),
+                    ),
+                    // SP7: pintu masuk DM inbox + badge belum baca.
+                    Consumer(builder: (context, ref, _) {
+                      final unread = ref.watch(dmTotalUnreadProvider);
+                      return IconButton(
+                        tooltip: l.t('dmTitle'),
+                        onPressed: () => context.push('/dm'),
+                        icon: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            const Icon(Icons.send_outlined),
+                            if (unread > 0)
+                              Positioned(
+                                right: -5,
+                                top: -5,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 4, vertical: 1),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryRed,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text('$unread',
+                                      style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w800)),
+                                ),
+                              ),
+                          ],
                         ),
-                      ),
+                      );
+                    }),
+                  ],
+                  bottom: TabBar(
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
+                    labelColor: AppColors.threadsText,
+                    unselectedLabelColor: AppColors.threadsMuted,
+                    indicatorColor: AppColors.primaryRed,
+                    onTap: (index) {
+                      if (!DefaultTabController.of(context).indexIsChanging) {
+                        ref.read(_toTopProvider(index).notifier).state++;
+                      }
+                    },
+                    tabs: [
+                      Tab(text: l.t('feedForYou')),
+                      Tab(text: l.t('feedFollowing')),
+                      Tab(text: l.t('feedNearby')),
+                      Tab(text: l.t('feedTrending')),
+                      Tab(text: l.t('groupsTab')),
+                    ],
+                  ),
+                ),
+                // HOTFIX 4.4: compose FAB (pensel) HANYA pada tab feed. Pada tab GRUP,
+                // sembunyikan — tab Grup ada CTA "Create Group" sendiri; elak DUA FAB
+                // bertindih di sudut bawah kanan.
+                floatingActionButton: Builder(
+                  builder: (context) {
+                    final tab = DefaultTabController.of(context);
+                    return AnimatedBuilder(
+                      animation: tab,
+                      builder: (context, _) {
+                        if (tab.index == 4) return const SizedBox.shrink();
+                        return FloatingActionButton(
+                          heroTag: 'composeFeed',
+                          onPressed: () => showComposeSheet(context),
+                          backgroundColor: AppColors.primaryRed,
+                          tooltip: l.t('typePost'),
+                          child: const Icon(Icons.edit, color: Colors.white),
+                        );
+                      },
+                    );
+                  },
+                ),
+                // THREADS REDESIGN: inline "What are you eating today?" composer bar
+                // REMOVED — For You now begins directly with feed content (compose via
+                // the pencil FAB only). No placeholder, no dead space.
+                body: const TabBarView(
+                  children: [
+                    _FeedList(source: _FeedSource.forYou, tab: 0),
+                    _FeedList(source: _FeedSource.following, tab: 1),
+                    NearbyFeed(),
+                    _FeedList(source: _FeedSource.trending, tab: 3),
+                    _GroupsTab(),
                   ],
                 ),
-              );
-            }),
-          ],
-          bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            labelColor: AppColors.threadsText,
-            unselectedLabelColor: AppColors.threadsMuted,
-            indicatorColor: AppColors.primaryRed,
-            tabs: [
-              Tab(text: l.t('feedForYou')),
-              Tab(text: l.t('feedFollowing')),
-              Tab(text: l.t('feedNearby')),
-              Tab(text: l.t('feedTrending')),
-              Tab(text: l.t('groupsTab')),
-            ],
-          ),
-        ),
-        // HOTFIX 4.4: compose FAB (pensel) HANYA pada tab feed. Pada tab GRUP,
-        // sembunyikan — tab Grup ada CTA "Create Group" sendiri; elak DUA FAB
-        // bertindih di sudut bawah kanan.
-        floatingActionButton: Builder(
-          builder: (context) {
-            final tab = DefaultTabController.of(context);
-            return AnimatedBuilder(
-              animation: tab,
-              builder: (context, _) {
-                if (tab.index == 4) return const SizedBox.shrink();
-                return FloatingActionButton(
-                  heroTag: 'composeFeed',
-                  onPressed: () => showComposeSheet(context),
-                  backgroundColor: AppColors.primaryRed,
-                  tooltip: l.t('typePost'),
-                  child: const Icon(Icons.edit, color: Colors.white),
-                );
-              },
-            );
-          },
-        ),
-        // THREADS REDESIGN: inline "What are you eating today?" composer bar
-        // REMOVED — For You now begins directly with feed content (compose via
-        // the pencil FAB only). No placeholder, no dead space.
-        body: const TabBarView(
-          children: [
-            _FeedList(source: _FeedSource.forYou),
-            _FeedList(source: _FeedSource.following),
-            _FeedList(source: _FeedSource.nearby),
-            _FeedList(source: _FeedSource.trending),
-            _GroupsTab(),
-          ],
-        ),
-      ),
+              )),
     );
   }
 }
 
-enum _FeedSource { forYou, following, nearby, trending }
+/// Ketikan pada tab yang sudah terbuka: naik ke atas.
+final _toTopProvider = StateProvider.autoDispose.family<int, int>((_, __) => 0);
+
+enum _FeedSource { forYou, following, trending }
 
 /// Provider di sebalik setiap tab. Dipakai oleh "Cuba Lagi" supaya tekanan
 /// butang benar-benar melanggan semula — bukan sekadar melukis semula ralat
 /// yang sama.
-ProviderOrFamily _providerFor(_FeedSource source) => switch (source) {
+ProviderBase<AsyncValue<List<FeedPostData>>> _providerFor(_FeedSource source) =>
+    switch (source) {
       _FeedSource.forYou => publicFeedProvider,
       _FeedSource.following => followingFeedProvider,
-      _FeedSource.nearby => publicFeedProvider,
       _FeedSource.trending => trendingFeedProvider,
     };
 
-/// Senarai feed generik + penapisan blok/mute.
-class _FeedList extends ConsumerWidget {
-  const _FeedList({required this.source});
+/// Senarai feed: tidak melompat semasa dibaca, memuat siaran lama ketika
+/// ditatal, dan boleh ditarik untuk dikemas kini.
+class _FeedList extends ConsumerStatefulWidget {
+  const _FeedList({required this.source, required this.tab});
 
   final _FeedSource source;
+  final int tab;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final asyncPosts = switch (source) {
-      _FeedSource.forYou => ref.watch(publicFeedProvider),
-      _FeedSource.following => ref.watch(followingFeedProvider),
-      _FeedSource.trending => ref.watch(trendingFeedProvider),
-      _FeedSource.nearby => ref.watch(publicFeedProvider),
+  ConsumerState<_FeedList> createState() => _FeedListState();
+}
+
+class _FeedListState extends ConsumerState<_FeedList>
+    with AutomaticKeepAliveClientMixin {
+  final _scroll = ScrollController();
+  final _order = FeedOrder();
+
+  /// Siaran yang ditolak keluar daripada 50 teratas oleh siaran baharu.
+  var _pushedOut = <String, FeedPostData>{};
+  List<FeedPostData> _head = const [];
+
+  /// Selepas pengguna menatal, susunan tidak lagi dikira semula.
+  bool _touched = false;
+  String _ranked = '';
+
+  _FeedSource get _source => widget.source;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  bool get _reading => _scroll.hasClients && _scroll.offset > 120;
+
+  OlderPostsState _watchOlder() => switch (_source) {
+        _FeedSource.forYou => ref.watch(olderPublicPostsProvider),
+        _FeedSource.following => ref.watch(olderFollowingPostsProvider),
+        _FeedSource.trending => const OlderPostsState(done: true),
+      };
+
+  OlderPosts? get _older => switch (_source) {
+        _FeedSource.trending => null,
+        _FeedSource.following => ref.read(olderFollowingPostsProvider.notifier),
+        _FeedSource.forYou => ref.read(olderPublicPostsProvider.notifier),
+      };
+
+  void _loadOlder() {
+    if (_head.isNotEmpty) unawaited(_older?.more(after: _head.last));
+  }
+
+  /// Muat sendiri semasa menatal. Selepas kegagalan, tunggu "Cuba Lagi".
+  void _loadOlderAlone() => _afterBuild(() {
+        if (!ref.read(_olderState).failed) _loadOlder();
+      });
+
+  /// Kedudukan tatal boleh berubah semasa layout, ketika provider belum boleh
+  /// diubah.
+  void _afterBuild(VoidCallback run) {
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) run();
+      });
+    } else {
+      run();
+    }
+  }
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    if (n is ScrollUpdateNotification && n.dragDetails != null) _touched = true;
+    if (n.metrics.extentAfter < 900) _loadOlderAlone();
+    return false;
+  }
+
+  void _toTop() {
+    if (!_scroll.hasClients) return;
+    _scroll.animateTo(0,
+        duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+  }
+
+  void _showWaiting() {
+    setState(_order.release);
+    _toTop();
+  }
+
+  Future<void> _refresh() async {
+    _older?.reset();
+    _pushedOut = {};
+    _touched = false;
+    _ranked = '';
+    ref.invalidate(_providerFor(_source));
+    if (_source == _FeedSource.trending) ref.invalidate(publicFeedProvider);
+    try {
+      await ref
+          .read(switch (_source) {
+            _FeedSource.forYou => publicFeedProvider.future,
+            _FeedSource.following => followingFeedProvider.future,
+            _FeedSource.trending => trendingFeedProvider.future,
+          })
+          .timeout(const Duration(seconds: 12));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context).t('staleDataNotice'))));
+    }
+  }
+
+  /// Simpan siaran yang jatuh daripada 50 teratas semata-mata kerana umurnya.
+  /// Yang hilang sebelum giliran umurnya sudah dipadam, jadi tidak disimpan.
+  void _remember(List<FeedPostData> head) {
+    if (identical(head, _head)) return;
+    if (head.length >= 45) {
+      final now = {for (final p in head) p.id};
+      final oldest = resolvePostCreatedAt(head.last.data).value;
+      for (final p in _head) {
+        final at = resolvePostCreatedAt(p.data).value;
+        if (!now.contains(p.id) &&
+            at != null &&
+            oldest != null &&
+            !at.isAfter(oldest)) {
+          _pushedOut[p.id] = p;
+        }
+      }
+    }
+    _head = head;
+  }
+
+  Set<String> _tasteWords() {
+    final ids = ref
+        .watch(makanManaUserContextProvider.select((c) => c.favoriteCuisines));
+    return {
+      for (final c in kAllCuisines)
+        if (ids.contains(c.id)) ...{foldText(c.ms), foldText(c.en)},
     };
+  }
+
+  /// ID mengikut susunan yang sepatutnya dipapar jika senarai baru dibuka.
+  List<String> _rank(List<FeedPostData> head) {
+    final now = DateTime.now();
+    return [
+      for (final p in switch (_source) {
+        _FeedSource.forYou => rankForYou(
+            head,
+            now: now,
+            following:
+                ref.watch(myFollowingIdsProvider).valueOrNull ?? const {},
+            tasteWords: _tasteWords(),
+          ),
+        _FeedSource.following => head,
+        _FeedSource.trending => rankTrending(head, now: now),
+      })
+        p.id,
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final l = AppLocalizations.of(context);
+    ref.listen(_toTopProvider(widget.tab), (_, __) => _toTop());
+    final asyncPosts = ref.watch(_providerFor(_source));
     // valueOrNull, bukan value: `.value` melontar pada ralat, jadi bacaan
     // sekatan/senyap yang ditolak akan meruntuhkan senarai feed menjadi kotak
     // ralat kelabu - kecacatan yang sama seperti tab Grup.
-    final blocked = ref.watch(myBlockedIdsProvider).valueOrNull ?? const {};
-    final muted = ref.watch(myMutedIdsProvider).valueOrNull ?? const {};
+    final hidden = {
+      ...?ref.watch(myBlockedIdsProvider).valueOrNull,
+      ...?ref.watch(myMutedIdsProvider).valueOrNull,
+    };
 
-    return asyncPosts.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      // HOTFIX 4.2: JANGAN papar ralat Firestore mentah ($e) kepada pengguna.
-      //
-      // FEED MAKAN: bacaan yang GAGAL kini dilaporkan sebagai kegagalan FEED
-      // dengan jalan keluar. Dulu ia memakai l.t('profileError') ("Profile tak
-      // dapat dibuka.") — menyalahkan profil untuk kegagalan feed — dan tiada
-      // cara untuk mencuba semula, jadi pengguna tersekat sehingga app dimulakan
-      // semula.
-      error: (e, _) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('😕', style: TextStyle(fontSize: 34)),
-            const SizedBox(height: 10),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: Text(
-                l.t('feedUnavailable'),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    color: AppColors.threadsMuted,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600),
-              ),
-            ),
-            const SizedBox(height: 4),
-            TextButton(
-              onPressed: () => ref.invalidate(_providerFor(source)),
-              child: Text(l.t('retryAction')),
-            ),
-          ],
+    // Siaran yang sudah dibaca kekal dipapar walaupun kemas kini gagal.
+    final posts = asyncPosts.valueOrNull;
+    if (posts == null) {
+      return asyncPosts.when(
+        data: (_) => const SizedBox.shrink(),
+        loading: () => const Center(child: CircularProgressIndicator()),
+        // HOTFIX 4.2: JANGAN papar ralat Firestore mentah ($e) kepada pengguna.
+        //
+        // FEED MAKAN: bacaan yang GAGAL dilaporkan sebagai kegagalan FEED
+        // dengan jalan keluar (Cuba Lagi).
+        error: (e, _) => FeedMessage(
+          emoji: '😕',
+          text: l.t(isDenied(e) && ref.read(currentUidProvider).isEmpty
+              ? 'threadsSignIn'
+              : 'feedUnavailable'),
+          button: l.t('retryAction'),
+          onTap: () => ref.invalidate(_providerFor(_source)),
         ),
-      ),
-      data: (all) {
-        var posts = all
-            .where((p) =>
-                !blocked.contains(p.data['authorUid']) &&
-                !muted.contains(p.data['authorUid']))
-            .toList();
-        if (source == _FeedSource.nearby) {
-          posts = posts
-              .where((p) =>
-                  (p.data['placeName'] as String?)?.isNotEmpty ?? false)
-              .toList();
+      );
+    }
+    _remember(posts);
+    final older = _watchOlder();
+    // "Trending" menilai siaran terkini juga: yang baru popular hari ini belum
+    // tentu dalam senarai suka terbanyak sepanjang masa.
+    final head = _source == _FeedSource.trending
+        ? joinPosts(
+            posts, ref.watch(publicFeedProvider).valueOrNull ?? const [])
+        : posts;
+    bool visible(FeedPostData p) => !hidden.contains(p.data['authorUid']);
+    final byId = <String, FeedPostData>{
+      for (final p in older.posts)
+        if (visible(p)) p.id: p,
+      for (final p in _pushedOut.values)
+        if (visible(p)) p.id: p,
+    };
+    final olderIds = [
+      ..._pushedOut.keys.where(byId.containsKey),
+      for (final p in older.posts)
+        if (byId.containsKey(p.id)) p.id,
+    ];
+    final fresh = <String>{};
+    for (final p in head) {
+      if (visible(p) && fresh.add(p.id)) byId[p.id] = p;
+    }
+
+    final ranked = _rank([for (final id in fresh) byId[id]!]);
+    if (!_touched && !_reading) {
+      // Kedudukan berubah hanya apabila siaran, orang yang diikuti atau selera
+      // berubah; satu suka tidak menyusun semula apa yang sedang dilihat.
+      final basis = '${([...fresh]..sort()).join(',')}'
+          '|${ref.read(myFollowingIdsProvider).valueOrNull?.length}'
+          '|${_source == _FeedSource.forYou ? _tasteWords().length : 0}';
+      if (basis != _ranked) {
+        _ranked = basis;
+        _order.reset(ranked);
+      }
+    }
+    final trending = _source == _FeedSource.trending;
+    _order.update(
+      fresh: trending ? const [] : fresh,
+      older: trending ? ranked : olderIds,
+      hold: _reading,
+    );
+    final ids = [
+      for (final id in _order.shown)
+        if (byId.containsKey(id)) id,
+    ];
+    if (ids.isNotEmpty && !trending) {
+      // Senarai pendek tidak boleh ditatal, jadi muat siaran lama terus.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted &&
+            _scroll.hasClients &&
+            _scroll.position.extentAfter < 900) {
+          _loadOlderAlone();
         }
-        if (posts.isEmpty) {
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 60),
-                child: Column(
-                  children: [
-                    Text(_emptyEmoji(), style: const TextStyle(fontSize: 52)),
-                    const SizedBox(height: 14),
-                    Text(_emptyText(l),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            color: AppColors.threadsMuted,
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600)),
-                  ],
-                ),
+      });
+    }
+
+    return Stack(
+      alignment: Alignment.topCenter,
+      children: [
+        RefreshIndicator(
+          onRefresh: _refresh,
+          color: AppColors.primaryRed,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            child: ids.isEmpty
+                ? FeedMessage(emoji: _emptyEmoji(), text: _emptyText(l))
+                // FIX 2 (Part 3): senarai MALAS — ListView.builder membina
+                // hanya kad KELIHATAN. Kunci stabil ValueKey(p.id) mengekalkan
+                // identiti kad apabila senarai berubah.
+                : ListView.builder(
+                    controller: _scroll,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
+                    itemCount: ids.length + 1,
+                    findChildIndexCallback: (key) {
+                      final at = ids.indexOf((key as ValueKey<String>).value);
+                      return at < 0 ? null : at;
+                    },
+                    itemBuilder: (context, index) {
+                      if (index == ids.length) {
+                        return FeedFooter(
+                          state: older,
+                          onMore: _loadOlder,
+                          showEnd: !trending && ids.length > 10,
+                        );
+                      }
+                      final p = byId[ids[index]]!;
+                      return ThreadItem(
+                        key: ValueKey(p.id),
+                        post: p,
+                        follow: !fresh.contains(p.id),
+                      );
+                    },
+                  ),
+          ),
+        ),
+        if (_order.waiting.isNotEmpty)
+          Positioned(
+            top: 10,
+            child: FilledButton.icon(
+              onPressed: _showWaiting,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primaryRed,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                shape: const StadiumBorder(),
+                elevation: 3,
               ),
-            ],
-          );
-        }
-        // FIX 2 (Part 3): senarai MALAS — ListView.builder membina hanya kad
-        // KELIHATAN (dulu ListView(children:) membina KESEMUA ~50 kad + imej +
-        // strim pengarang + carousel serentak, dan membina semula semuanya
-        // setiap kali stream feed memancar semula, cth. satu 'like'). Kunci
-        // stabil ValueKey(post.id) pada item — identiti kad kekal betul apabila
-        // senarai berubah (elak kitar-semula salah / lompat kad).
-        return ListView.builder(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
-          itemCount: posts.length,
-          itemBuilder: (context, index) {
-            final p = posts[index];
-            return Column(
-              key: ValueKey(p.id),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                PostCard(post: p),
-                Divider(
-                    height: 1,
-                    thickness: 0.6,
-                    color: AppColors.threadsBorder),
-              ],
-            );
-          },
-        );
-      },
+              icon: const Icon(Icons.arrow_upward, size: 18),
+              label: Text(l
+                  .t('threadsNewPosts')
+                  .replaceFirst('{n}', '${_order.waiting.length}')),
+            ),
+          ),
+      ],
     );
   }
 
-  String _emptyEmoji() => switch (source) {
+  ProviderListenable<OlderPostsState> get _olderState =>
+      _source == _FeedSource.following
+          ? olderFollowingPostsProvider
+          : olderPublicPostsProvider;
+
+  String _emptyEmoji() => switch (_source) {
         _FeedSource.following => '👥',
-        _FeedSource.nearby => '📍',
         _FeedSource.trending => '🔥',
         _FeedSource.forYou => '🍽️',
       };
 
-  String _emptyText(AppLocalizations l) => switch (source) {
+  String _emptyText(AppLocalizations l) => switch (_source) {
         _FeedSource.following => l.t('followingEmpty'),
-        _FeedSource.nearby => l.t('nearbyEmpty'),
         _FeedSource.trending => l.t('trendingEmpty'),
         _FeedSource.forYou => l.t('feedEmpty'),
       };
@@ -378,10 +605,15 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
                     decoration: InputDecoration(hintText: l.t('groupName')),
                   ),
                   const SizedBox(height: 8),
-                  _privacyOption(l, setLocal, current: privacy, value: 'public',
-                      icon: Icons.public, onPick: () => privacy = 'public'),
+                  _privacyOption(l, setLocal,
+                      current: privacy,
+                      value: 'public',
+                      icon: Icons.public,
+                      onPick: () => privacy = 'public'),
                   const SizedBox(height: 6),
-                  _privacyOption(l, setLocal, current: privacy, value: 'private',
+                  _privacyOption(l, setLocal,
+                      current: privacy,
+                      value: 'private',
                       icon: Icons.lock_outline,
                       onPick: () => privacy = 'private'),
                 ],
@@ -393,13 +625,11 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
                 child: Text(l.t('cancelAction')),
               ),
               ElevatedButton(
-                onPressed: () => Navigator.pop(
-                    dialogContext,
-                    (
-                      name: nameController.text.trim(),
-                      privacy: privacy,
-                      image: pickedImage
-                    )),
+                onPressed: () => Navigator.pop(dialogContext, (
+                  name: nameController.text.trim(),
+                  privacy: privacy,
+                  image: pickedImage
+                )),
                 style:
                     ElevatedButton.styleFrom(minimumSize: const Size(88, 40)),
                 child: Text(l.t('createGroup')),
@@ -423,8 +653,8 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
         await service.uploadGroupImageV2(id, result.image!);
       } catch (_) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l.t('photoUploadFailed'))));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l.t('photoUploadFailed'))));
         }
       }
     }
@@ -458,7 +688,8 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
           children: [
             Icon(icon,
                 size: 20,
-                color: selected ? AppColors.primaryRed : AppColors.threadsMuted),
+                color:
+                    selected ? AppColors.primaryRed : AppColors.threadsMuted),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -548,8 +779,8 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
           style: TextStyle(color: AppColors.threadsText, fontSize: 14.5),
           decoration: InputDecoration(
             isDense: true,
-            prefixIcon: Icon(Icons.search,
-                color: AppColors.threadsMuted, size: 20),
+            prefixIcon:
+                Icon(Icons.search, color: AppColors.threadsMuted, size: 20),
             suffixIcon: _query.isEmpty
                 ? null
                 : IconButton(
@@ -562,8 +793,7 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
                     },
                   ),
             hintText: l.t('searchGroupHint'),
-            hintStyle:
-                TextStyle(color: AppColors.threadsMuted, fontSize: 14),
+            hintStyle: TextStyle(color: AppColors.threadsMuted, fontSize: 14),
             filled: true,
             fillColor: AppColors.threadsSurface,
             contentPadding:
@@ -631,15 +861,14 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
   /// Query bermakna: HANYA grup AWAM sepadan (client-side match atas set awam
   /// terbatas dari discoverGroupsProvider — bounded, tiada indeks/deploy baharu).
   /// Grup PERIBADI bukan-ahli tak pernah masuk set ini; grup dipadam ditapis.
-  Widget _searchResults(BuildContext context, WidgetRef ref,
-      AppLocalizations l, String query, Set<String> myIds) {
+  Widget _searchResults(BuildContext context, WidgetRef ref, AppLocalizations l,
+      String query, Set<String> myIds) {
     final discoverAsync = ref.watch(discoverGroupsProvider);
     if (discoverAsync.isLoading && !discoverAsync.hasValue) {
       return const Center(child: CircularProgressIndicator());
     }
     final results = (discoverAsync.valueOrNull ?? const <GroupData>[])
-        .where((g) =>
-            !g.isDeleted && g.name.toLowerCase().contains(query))
+        .where((g) => !g.isDeleted && g.name.toLowerCase().contains(query))
         .toList();
     if (results.isEmpty) {
       return _emptyState(l.t('noGroupSearchResults'), null);
@@ -648,8 +877,8 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
       children: [
         _sectionLabel(l.t('searchResultsLabel')),
-        ...results.map(
-            (g) => _groupTile(context, ref, g, myIds.contains(g.id))),
+        ...results
+            .map((g) => _groupTile(context, ref, g, myIds.contains(g.id))),
       ],
     );
   }
@@ -731,15 +960,14 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
                       await service.respondGroupInvite(inv.id, accept: false);
                     },
                     child: Text(l.t('declineAction'),
-                        style:
-                            TextStyle(color: AppColors.threadsMuted)),
+                        style: TextStyle(color: AppColors.threadsMuted)),
                   ),
                   FilledButton(
                     onPressed: () async {
                       await service.respondGroupInvite(inv.id, accept: true);
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text(l.t('inviteAccepted'))));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l.t('inviteAccepted'))));
                         context.push('/groups/${inv.groupId}');
                       }
                     },
@@ -762,8 +990,7 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
     // SP5: grup SAYA papar aktiviti (undian aktif / bil belum selesai /
     // snippet terkini) — dikira dari stream sedia ada, tiada kiraan palsu.
     // Grup teroka kekal ringkas (elak banyak listener).
-    final stats =
-        isMember ? ref.watch(groupQuickStatsProvider(g.id)) : null;
+    final stats = isMember ? ref.watch(groupQuickStatsProvider(g.id)) : null;
     final infoParts = <String>[
       '${g.memberCount} ${l.t('membersLabel')}',
       if (stats != null && stats.activePollCount > 0)
@@ -849,5 +1076,4 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
       ),
     );
   }
-
 }

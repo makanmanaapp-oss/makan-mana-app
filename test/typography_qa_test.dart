@@ -338,7 +338,9 @@ void main() {
     // Pilih kawasan seluruh negara: +2 kunci (carian pekan) merentas 4 bahasa.
     // Explore baharu + gambar hiasan: +25 kunci (6 teks, 19 jenis makanan)
     //   merentas 4 bahasa.
-    expect(msKeys, hasLength(2147));
+    // Feed Makan: +47 kunci (carian, halaman siaran, balasan, berdekatan)
+    //   merentas 4 bahasa.
+    expect(msKeys, hasLength(2194));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {
