@@ -216,6 +216,21 @@ void main() {
       expect(find.byType(SpinStage), findsNothing);
     });
 
+    testWidgets('skrin di belakang tidak dilukis semasa berputar', (t) async {
+      final shops = Completer<List<SpinShop>?>();
+      await _show(t, _app(_Home(() => shops.future)));
+      await t.tap(find.text('spin'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 300));
+      await t.pump(const Duration(milliseconds: 50));
+      expect(find.byType(SpinStage), findsOneWidget);
+      expect(find.text('spin'), findsNothing, reason: 'di luar pentas');
+      expect(find.text('spin', skipOffstage: false), findsOneWidget);
+      shops.complete(_shops);
+      await t.pump(const Duration(seconds: 3));
+      await t.pumpAndSettle();
+    });
+
     testWidgets('sentuhan melangkau putaran', (t) async {
       await _show(t, _app(_Home(() async => _shops)));
       await t.tap(find.text('spin'));

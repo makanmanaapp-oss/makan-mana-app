@@ -32,8 +32,8 @@ import 'spin_shape.dart';
   }
 
   final route = PageRouteBuilder<void>(
-    opaque: false,
-    barrierColor: null,
+    // Legap: skrin di belakang berhenti dilukis sebaik sahaja pentas terbuka,
+    // jadi setiap bingkai putaran melukis pentas sahaja.
     transitionDuration: const Duration(milliseconds: 220),
     reverseTransitionDuration: const Duration(milliseconds: 180),
     pageBuilder: (_, __, ___) =>
@@ -174,9 +174,8 @@ class _SpinStageState extends ConsumerState<SpinStage>
               center: const Alignment(0, -0.25),
               radius: 1.1,
               colors: [
-                Color.lerp(_colors.deep, const Color(0xFF000000), 0.42)!
-                    .withValues(alpha: 0.97),
-                dark.withValues(alpha: 0.97),
+                Color.lerp(_colors.deep, const Color(0xFF000000), 0.42)!,
+                dark,
               ],
             ),
           ),
