@@ -1,4 +1,6 @@
 // Logik tulen Feed Makan: teks, carian, susunan, halaman lama dan balasan.
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:makan_mana/core/notifications/notification_destination.dart';
@@ -492,6 +494,21 @@ void main() {
       await places.locate(posts, here);
       expect(places.state.failed, isFalse);
       expect(places.state.distanceOf(posts.single.data, here), isNotNull);
+    });
+
+    test('kedai yang sudah dijumpai muncul sebelum yang lambat', () async {
+      final slow = Completer<List<CheckinPlace>>();
+      final places = ThreadPlaces((name, near, {required everywhere}) =>
+          name == 'ZUS Coffee' ? Future.value(found) : slow.future);
+      final fast = about('ZUS Coffee', 'Jalan Satu, Shah Alam');
+      final done = places.locate([about('Lambat', 'X'), fast], here);
+      await Future<void>.delayed(Duration.zero);
+      expect(places.state.busy, isTrue);
+      expect(places.state.distanceOf(fast.data, here), isNotNull);
+      slow.complete(const []);
+      await done;
+      expect(places.state.busy, isFalse);
+      expect(places.state.distanceOf(fast.data, here), isNotNull);
     });
 
     test('lebih banyak kedai daripada satu pusingan masih selesai', () async {
