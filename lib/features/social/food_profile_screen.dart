@@ -8,6 +8,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/makan_avatar.dart';
+import '../groups/wall_share.dart';
 import 'food_profile.dart';
 import 'post_card.dart';
 import 'post_media.dart';
@@ -61,7 +62,17 @@ class _FoodProfileScreenState extends ConsumerState<FoodProfileScreen> {
   bool get _isMe =>
       widget.uid == (ref.read(authRepositoryProvider).currentUser?.uid ?? '');
 
-  Future<void> _shareProfile(FoodProfile p) async {
+  /// Ke dinding grup, Feed Makan atau aplikasi lain.
+  Future<void> _shareProfile(FoodProfile p) {
+    final share = WallShare.profile(p);
+    Future<void> outside() => _shareOutside(p);
+    return share.valid && p.exists
+        ? showWallShareSheet(context, share, otherApps: outside)
+        : outside();
+  }
+
+  Future<void> _shareOutside(FoodProfile p) async {
+    if (!mounted) return;
     final l = AppLocalizations.of(context);
     ref.read(eventLoggerProvider).logEvent(
       EventType.postShared,
@@ -167,7 +178,7 @@ class _FoodProfileScreenState extends ConsumerState<FoodProfileScreen> {
                     fontWeight: FontWeight.w700))
             : null,
         actions: [
-          if (isMe)
+          if (isMe || (!blocked && profileAsync.valueOrNull?.exists == true))
             IconButton(
               tooltip: l.t('shareProfileAction'),
               icon: const Icon(Icons.ios_share_outlined, size: 21),

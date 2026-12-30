@@ -73,6 +73,22 @@ class TasteDeck {
     return _engine._summary(pick);
   }
 
+  /// Kedai lain yang turut boleh terpilih, untuk dipaparkan semasa spin
+  /// berputar. Yang tidak sesuai dengan pengguna tidak pernah disertakan.
+  List<({String name, String kind})> others(String placeId, int count) {
+    final found = <String, ({String name, String kind})>{};
+    for (final shop in _shops) {
+      if (found.length == count) break;
+      if (shop.id == placeId || !_ranker.suits(shop) || _ranker.resting(shop)) {
+        continue;
+      }
+      final seen = _engine._summary(_ranker.score(shop));
+      found.putIfAbsent(
+          seen.name, () => (name: seen.name, kind: seen.cuisine));
+    }
+    return found.values.toList();
+  }
+
   /// Kembalikan kad yang belum dilihat.
   void putBack(PlaceSummary place) =>
       _drawn.removeWhere((s) => s.id == place.placeId);

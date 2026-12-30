@@ -18,7 +18,9 @@ import 'threads/comment_tree.dart';
 import 'threads/post_text.dart';
 
 /// Sheet komen gaya Threads: senarai + input di bawah.
-Future<void> showCommentsSheet(BuildContext context, String postId) {
+/// Dengan [write], kotak menulis terus dibuka.
+Future<void> showCommentsSheet(BuildContext context, String postId,
+    {bool write = false}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -53,7 +55,7 @@ Future<void> showCommentsSheet(BuildContext context, String postId) {
             ),
             const SizedBox(height: 6),
             Divider(height: 1, color: AppColors.threadsBorder),
-            Expanded(child: CommentThread(postId: postId)),
+            Expanded(child: CommentThread(postId: postId, autofocus: write)),
           ],
         ),
       ),
@@ -69,6 +71,7 @@ class CommentThread extends ConsumerStatefulWidget {
     required this.postId,
     this.header,
     this.focus,
+    this.autofocus = false,
   });
 
   final String postId;
@@ -76,6 +79,7 @@ class CommentThread extends ConsumerStatefulWidget {
 
   /// Fokus kotak komen, jika pemanggil mahu membukanya sendiri.
   final FocusNode? focus;
+  final bool autofocus;
 
   @override
   ConsumerState<CommentThread> createState() => _CommentThreadState();
@@ -625,6 +629,7 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
                 child: TextField(
                   controller: _controller,
                   focusNode: _focus,
+                  autofocus: widget.autofocus,
                   maxLength: 300,
                   minLines: 1,
                   maxLines: 4,

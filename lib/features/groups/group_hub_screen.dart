@@ -8,7 +8,9 @@ import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/app_states.dart';
+import '../social/comment_sheet.dart';
 import '../social/compose_sheet.dart';
+import '../social/food_profile.dart';
 import '../social/post_card.dart';
 import '../social/social_providers.dart';
 import '../social/social_ui.dart';
@@ -17,6 +19,10 @@ import 'group_bills_screen.dart';
 import 'group_polls.dart';
 import 'group_providers.dart';
 import 'group_status.dart';
+import 'member_identity.dart';
+import 'shop_finder.dart';
+import 'wall_comments.dart';
+import 'wall_share.dart';
 
 /// Group Hub V5 (Social Prompt 5): hab keputusan makan —
 /// header aktiviti + quick actions + Feed/Undian/Bil/Ahli.
@@ -71,6 +77,10 @@ class _GroupHubScreenState extends ConsumerState<GroupHubScreen>
       metadata: {'groupId': widget.groupId, 'actionType': action},
     );
     switch (action) {
+      case 'shop':
+        _shareShop();
+      case 'profile':
+        _shareMe();
       case 'post':
         showComposeSheet(context, groupId: widget.groupId);
       case 'checkin':
@@ -90,6 +100,38 @@ class _GroupHubScreenState extends ConsumerState<GroupHubScreen>
         );
         context.push('/groups/${widget.groupId}/bills/create');
     }
+  }
+
+  /// Cari kedai, kemudian kongsi ke dinding ini dengan nota.
+  Future<void> _shareShop() async {
+    final group = ref.read(groupProvider(widget.groupId)).valueOrNull;
+    final place = await showShopFinder(context);
+    if (place == null || group == null || !mounted) return;
+    final share = WallShare.found(place);
+    if (share.valid) await showWallShareSheet(context, share, toGroup: group);
+  }
+
+  Future<void> _shareMe() async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final uid = ref.read(authRepositoryProvider).currentUser?.uid ?? '';
+    final group = ref.read(groupProvider(widget.groupId)).valueOrNull;
+    FoodProfile? me;
+    try {
+      me = await ref
+          .read(publicProfileProvider(uid).future)
+          .timeout(const Duration(seconds: 8));
+    } catch (e) {
+      debugPrint('MakanMana: profil sendiri tidak dapat dibaca: $e');
+    }
+    if (!mounted || group == null) return;
+    final share = me == null || !me.exists ? null : WallShare.profile(me);
+    if (share == null || !share.valid) {
+      messenger
+          .showSnackBar(SnackBar(content: Text(l.t('wallShareFailed'))));
+      return;
+    }
+    await showWallShareSheet(context, share, toGroup: group);
   }
 
   @override
@@ -237,8 +279,8 @@ class _GroupHeader extends StatelessWidget {
     // bergradien+berbingkai. Identiti duduk terus atas kanvas supaya nama grup
     // guna kontras penuh (threadsText), dibenarkan 2 baris (tiada potong), dan
     // skrin terasa hidup/komuniti, bukan dashboard-card.
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+    final identity = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -338,14 +380,27 @@ class _GroupHeader extends StatelessWidget {
               ],
             ),
           ],
+        ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(0, 2, 0, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          identity,
           // Aksi cipta teras rapat dengan identiti — chip padat, bukan 4 butang
-          // gergasi berbingkai, bukan dalam kad gelap.
-          if (canPost) ...[
-            const SizedBox(height: 14),
+          // gergasi berbingkai, bukan dalam kad gelap. Baris ini sampai ke tepi
+          // skrin supaya jelas boleh dileret.
+          if (canPost)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(16, 14, 8, 0),
               child: Row(
                 children: [
+                  _actionChip(l, Icons.storefront_outlined,
+                      l.t('wallShareShop'), 'shop',
+                      main: true),
                   _actionChip(
                       l, Icons.edit_outlined, l.t('typePost'), 'post'),
                   _actionChip(l, Icons.place_outlined, l.t('typeCheckin'),
@@ -354,10 +409,11 @@ class _GroupHeader extends StatelessWidget {
                       l, Icons.poll_outlined, l.t('typePoll'), 'poll'),
                   _actionChip(l, Icons.receipt_long_outlined,
                       l.t('typeBill'), 'bill'),
+                  _actionChip(l, Icons.person_outline,
+                      l.t('wallShareMyProfile'), 'profile'),
                 ],
               ),
             ),
-          ],
         ],
       ),
     );
@@ -385,7 +441,8 @@ class _GroupHeader extends StatelessWidget {
       );
 
   Widget _actionChip(
-          AppLocalizations l, IconData icon, String label, String action) =>
+          AppLocalizations l, IconData icon, String label, String action,
+          {bool main = false}) =>
       Padding(
         padding: const EdgeInsets.only(right: 8),
         child: InkWell(
@@ -395,17 +452,24 @@ class _GroupHeader extends StatelessWidget {
             padding:
                 const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
             decoration: BoxDecoration(
-              color: AppColors.primaryRed,
+              color:
+                  main ? AppColors.primaryRed : AppColors.threadsSurface,
               borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                  color: main
+                      ? AppColors.primaryRed
+                      : AppColors.threadsBorder),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 15, color: Colors.white),
+                Icon(icon,
+                    size: 15,
+                    color: main ? Colors.white : AppColors.primaryRed),
                 const SizedBox(width: 5),
                 Text(label,
-                    style: const TextStyle(
-                        color: Colors.white,
+                    style: TextStyle(
+                        color: main ? Colors.white : AppColors.threadsText,
                         fontWeight: FontWeight.w800,
                         fontSize: 12.5)),
               ],
@@ -629,9 +693,7 @@ class _GroupFeedTab extends ConsumerWidget {
       );
     }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
-      children: [
+    final top = <Widget>[
         // Ada siaran dalam cache, tetapi bacaan terbaharu gagal: kekalkan
         // kandungan, tandakan ia mungkin lama.
         if (postsAsync.hasError && posts.isNotEmpty)
@@ -680,25 +742,26 @@ class _GroupFeedTab extends ConsumerWidget {
                 Text(group?.emoji ?? '🍜',
                     style: const TextStyle(fontSize: 52)),
                 const SizedBox(height: 12),
-                Text(l.t('groupFeedEmpty'),
+                Text(l.t('wallEmpty'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        color: AppColors.threadsMuted,
-                        fontWeight: FontWeight.w600)),
+                        color: AppColors.threadsText,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800)),
                 // PART 9: keadaan kosong RINGAN — JANGAN ulang 4 butang cipta
                 // (aksi Post/Check-in/Undian/Bil sudah ada dalam rel header).
                 // Satu CTA utama sahaja supaya tidak berulang & tidak berat.
                 if (canPost) ...[
                   const SizedBox(height: 8),
-                  Text(l.t('groupFeedEmptyHint'),
+                  Text(l.t('wallEmptyNote'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           color: AppColors.threadsMuted, fontSize: 12.5)),
                   const SizedBox(height: 16),
                   FilledButton.icon(
-                    onPressed: () => onQuickAction('post'),
-                    icon: const Icon(Icons.edit_outlined, size: 18),
-                    label: Text(l.t('typePost')),
+                    onPressed: () => onQuickAction('shop'),
+                    icon: const Icon(Icons.storefront_outlined, size: 18),
+                    label: Text(l.t('wallShareShop')),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primaryRed,
                       foregroundColor: Colors.white,
@@ -708,16 +771,37 @@ class _GroupFeedTab extends ConsumerWidget {
                 ],
               ],
             ),
-          )
-        else
-          ...posts.expand((p) => [
-                PostCard(post: p, key: ValueKey(p.id)),
-                Divider(
-                    height: 1,
-                    thickness: 0.6,
-                    color: AppColors.threadsBorder),
-              ]),
-      ],
+          ),
+    ];
+    // Siaran dibina apabila ia hampir kelihatan sahaja: dinding yang panjang
+    // tidak lagi melukis kelima-lima puluh kad serentak.
+    return ListView.builder(
+      key: PageStorageKey('dinding-$groupId'),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+      itemCount: top.length + posts.length,
+      findChildIndexCallback: (key) {
+        final at = posts.indexWhere((p) => ValueKey(p.id) == key);
+        return at < 0 ? null : top.length + at;
+      },
+      itemBuilder: (context, i) {
+        if (i < top.length) return top[i];
+        final post = posts[i - top.length];
+        return Column(
+          key: ValueKey(post.id),
+          children: [
+            PostCard(post: post),
+            WallComments(
+              post: post,
+              canComment: canPost,
+              onOpen: ({required write}) => write
+                  ? showCommentsSheet(context, post.id, write: true)
+                  : context.push('/social/post/${post.id}', extra: post),
+            ),
+            Divider(
+                height: 1, thickness: 0.6, color: AppColors.threadsBorder),
+          ],
+        );
+      },
     );
   }
 
@@ -945,7 +1029,9 @@ class _GroupMembersTab extends ConsumerWidget {
             ? '${l.t('joinedLabel')} '
                 '${joined.toDate().day}/${joined.toDate().month}/${joined.toDate().year}'
             : null;
-        return ListTile(
+        return MemberIdentity(
+          member: m,
+          builder: (context, face, name) => ListTile(
           minVerticalPadding: 10,
           onTap: uid.isEmpty
               ? null
@@ -957,21 +1043,11 @@ class _GroupMembersTab extends ConsumerWidget {
                       );
                   context.push('/u/$uid');
                 },
-          leading: CircleAvatar(
-            radius: 22,
-            backgroundColor: AppColors.softYellow,
-            backgroundImage: m['photoUrl'] != null
-                ? NetworkImage(m['photoUrl'] as String)
-                : null,
-            child: m['photoUrl'] == null
-                ? const Icon(Icons.person_outline,
-                    size: 20, color: AppColors.darkText)
-                : null,
-          ),
+          leading: face,
           title: Row(
             children: [
               Flexible(
-                child: Text((m['displayName'] as String?) ?? 'Foodie',
+                child: Text(name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -1029,6 +1105,7 @@ class _GroupMembersTab extends ConsumerWidget {
                   ],
                 )
               : null,
+          ),
         );
         }),
       ],

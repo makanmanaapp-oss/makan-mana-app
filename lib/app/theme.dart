@@ -130,6 +130,7 @@ class AppTheme {
       onSurface: AppColors.darkText,
       surfaceContainerHighest: AppColors.softYellow,
       outline: AppColors.softBorder,
+      outlineVariant: AppColors.softBorder,
     );
 
     final base = ThemeData(
@@ -233,6 +234,7 @@ class AppTheme {
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppColors.cardWhite,
+        dragHandleColor: Color(0xFFCFCBC4),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
@@ -266,6 +268,7 @@ class AppTheme {
       onSurface: Color(0xFFF5F7FA),
       surfaceContainerHighest: Color(0xFF1E2229),
       outline: Color(0xFF2C313A),
+      outlineVariant: Color(0xFF2C313A),
     );
 
     final base = ThemeData(
@@ -375,6 +378,7 @@ class AppTheme {
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: mm.card,
+        dragHandleColor: const Color(0xFF4A505B),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),

@@ -14,6 +14,7 @@ import '../social/social_providers.dart';
 import '../social/social_ui.dart';
 import 'group_providers.dart';
 import 'invite_members_sheet.dart';
+import 'member_identity.dart';
 
 /// Tetapan grup: maklumat, pin, urus ahli & peranan.
 class GroupSettingsScreen extends ConsumerStatefulWidget {
@@ -286,7 +287,7 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
                   ),
                   const Divider(height: 28),
                 ],
-                Text('${l.t('membersLabel')} (${members.length})',
+                Text('${l.t('groupTabMembers')} (${members.length})',
                     style: const TextStyle(
                         fontWeight: FontWeight.w800, fontSize: 15)),
                 const SizedBox(height: 8),
@@ -463,22 +464,16 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
   ) {
     final l = AppLocalizations.of(context);
     final uid = m['uid'] as String;
-    final name = (m['displayName'] as String?) ?? 'Foodie';
     final role = (m['role'] as String?) ?? 'member';
     final myUid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
 
-    return ListTile(
+    return MemberIdentity(
+      member: m,
+      radius: 20,
+      builder: (context, face, name) => ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(
-        radius: 20,
-        backgroundColor: AppColors.softYellow,
-        backgroundImage:
-            m['photoUrl'] != null ? NetworkImage(m['photoUrl'] as String) : null,
-        child: m['photoUrl'] == null
-            ? const Icon(Icons.person_outline,
-                    size: 18, color: AppColors.darkText)
-            : null,
-      ),
+      leading: face,
+      onTap: uid.isEmpty ? null : () => context.push('/u/$uid'),
       title: Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
       subtitle: Text(_roleLabel(l, role),
           style: TextStyle(fontSize: 12, color: context.mm.onCardMuted)),
@@ -508,6 +503,7 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
               ],
             )
           : null,
+      ),
     );
   }
 

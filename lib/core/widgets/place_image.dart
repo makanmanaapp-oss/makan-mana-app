@@ -128,10 +128,9 @@ class PlaceImage extends StatelessWidget {
     // Gambar 4:3 yang menutup kotak: nyahkod sebesar yang dipaparkan sahaja.
     final wanted = (w > h * 4 / 3 ? w : h * 4 / 3) *
         MediaQuery.devicePixelRatioOf(context);
-    final picture = Image.asset(
-      ShopPicture.of(name, category).asset,
+    final picture = Image(
+      image: pictureOf(name, category, wanted),
       fit: BoxFit.cover,
-      cacheWidth: wanted > 0 ? wanted.ceil().clamp(1, assetWidth) : null,
       excludeFromSemantics: true,
       errorBuilder: (_, __, ___) => _monogram(constraints),
     );
@@ -184,6 +183,18 @@ class PlaceImage extends StatelessWidget {
 
   /// Lebar fail gambar hiasan.
   static const assetWidth = 960;
+
+  /// Gambar hiasan kedai itu, dinyahkod untuk kotak selebar [pixels]. Lebar
+  /// dibundarkan ke atas kepada beberapa saiz sahaja: senarai, kad dan muat awal
+  /// berkongsi gambar yang sama dalam ingatan.
+  static ImageProvider pictureOf(String name, String? category, double pixels) {
+    const step = assetWidth ~/ 6;
+    final steps = pixels.isFinite ? (pixels / step).ceil().clamp(1, 6) : 6;
+    return ResizeImage(
+      AssetImage(ShopPicture.of(name, category).asset),
+      width: steps * step,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import '../../core/constants/app_constants.dart';
 import '../../core/own_data/own_data_place.dart';
 import '../../core/own_data/own_data_repository.dart';
+import '../explore/own_data/own_data_areas.dart';
 import 'checkin_place.dart';
 
 /// Carian tempat untuk composer sahaja: kedai MakanMana, tiada pembekal luar.
@@ -44,6 +45,14 @@ class CheckinPlaceService {
         .map((item) => CheckinPlace.fromMap(Map<Object?, Object?>.from(item)))
         .toList();
   }
+
+  /// Kedai di sekeliling [near], yang terdekat dahulu. Kosong tanpa data sendiri.
+  Future<List<CheckinPlace>> nearby(
+    ({double latitude, double longitude}) near, {
+    double withinKm = 3,
+    int limit = 12,
+  }) async =>
+      settings.enabled ? _own('', near, withinKm, limit) : const [];
 
   Future<List<CheckinPlace>> _own(
     String term,
@@ -89,14 +98,19 @@ class CheckinPlaceService {
     final id = text('canonical_place_id'), name = text('display_name');
     final branch = text('branch_name'), address = text('address');
     if (id.isEmpty || name.isEmpty) return null;
+    final lat = (row['latitude'] as num?)?.toDouble();
+    final lng = (row['longitude'] as num?)?.toDouble();
     return CheckinPlace(
       placeId: id,
       provider: 'makanmana',
       name: branch.isEmpty || name.contains(branch) ? name : '$name ($branch)',
-      areaLabel: address,
+      // Banyak kedai senama tanpa alamat: nama pekan membezakannya.
+      areaLabel: address.isEmpty && lat != null && lng != null
+          ? ownDataAreaNear(lat, lng) ?? ''
+          : address,
       address: address,
-      lat: (row['latitude'] as num?)?.toDouble(),
-      lng: (row['longitude'] as num?)?.toDouble(),
+      lat: lat,
+      lng: lng,
       source: 'makanmana_shared',
       // Kedai data terbuka ditanda jelas sebagai belum disahkan.
       verified: row['review_state'] == 'reviewed' &&

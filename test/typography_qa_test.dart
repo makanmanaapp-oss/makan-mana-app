@@ -340,7 +340,8 @@ void main() {
     //   merentas 4 bahasa.
     // Feed Makan: +50 kunci (carian, halaman siaran, balasan, berdekatan)
     //   merentas 4 bahasa.
-    expect(msKeys, hasLength(2197));
+    // Avatar makanan, bentuk spin dan dinding grup: +68 kunci merentas 4 bahasa.
+    expect(msKeys, hasLength(2265));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {

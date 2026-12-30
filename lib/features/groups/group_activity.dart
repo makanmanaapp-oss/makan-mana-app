@@ -58,7 +58,12 @@ GroupQuickStats computeGroupStats({
     if (p['type'] == 'checkin' && place.isNotEmpty) {
       latest = '$name · $place';
     } else if (text.isNotEmpty) {
-      latest = '$name: ${text.length > 40 ? '${text.substring(0, 40)}…' : text}';
+      latest =
+          '$name: ${text.length > 40 ? '${text.substring(0, 40)}…' : text}';
+    } else if (p['payload']
+        case {'card': 'place' || 'profile', 'headline': final String shared}) {
+      // Kad kedai atau profil tanpa nota.
+      latest = '$name · $shared';
     } else {
       latest = name;
     }
@@ -74,8 +79,8 @@ GroupQuickStats computeGroupStats({
 
 /// Stats live satu grup — gabung provider sedia ada (autoDispose,
 /// stream dikongsi dengan tab hub jadi tiada bacaan tambahan besar).
-final groupQuickStatsProvider = Provider.autoDispose
-    .family<GroupQuickStats, String>((ref, groupId) {
+final groupQuickStatsProvider =
+    Provider.autoDispose.family<GroupQuickStats, String>((ref, groupId) {
   // `AsyncValue.value` MELONTAR pada keadaan ralat (riverpod 2.6.1,
   // common.dart:493) - jadi `.value ?? const []` ialah penjaga PALSU dan
   // melontar semula bacaan yang ditolak. Satu bacaan grup yang ditolak

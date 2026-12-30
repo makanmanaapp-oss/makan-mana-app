@@ -11,6 +11,7 @@ class AppPrefs {
   static const _kOnboardingDone = 'onboardingDone';
   static const _kProfileJson = 'profileJson';
   static const _kSpinTheme = 'spinTheme';
+  static const _kSpinShape = 'spinShape';
 
   String? get language => _prefs.getString(_kLanguage);
   Future<void> setLanguage(String code) => _prefs.setString(_kLanguage, code);
@@ -26,6 +27,11 @@ class AppPrefs {
   String? get profileJson => _prefs.getString(_kProfileJson);
   Future<void> setProfileJson(String json) =>
       _prefs.setString(_kProfileJson, json);
+
+  /// Bentuk spin pilihan pengguna; kosong bermaksud kejutan setiap kali.
+  String get spinShape => _prefs.getString(_kSpinShape) ?? '';
+  Future<void> setSpinShape(String value) =>
+      _prefs.setString(_kSpinShape, value);
 
   String get spinTheme => _prefs.getString(_kSpinTheme) ?? 'magicPlate';
   Future<void> setSpinTheme(String value) =>

@@ -112,13 +112,24 @@ void Function(String key) _messenger(BuildContext context) {
 }
 
 class _Message extends StatelessWidget {
-  const _Message(this.text);
+  const _Message(this.text, {this.retry});
   final String text;
+  final VoidCallback? retry;
   @override
   Widget build(BuildContext context) => Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(text, textAlign: TextAlign.center),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(text, textAlign: TextAlign.center),
+              if (retry != null)
+                TextButton(
+                  onPressed: retry,
+                  child: Text(AppLocalizations.of(context).t('retryAction')),
+                ),
+            ],
+          ),
         ),
       );
 }
@@ -142,7 +153,8 @@ class _OutletsTabState extends ConsumerState<_OutletsTab> {
         : ref.watch(visitedOutletsProvider).valueOrNull;
     return ref.watch(savedOutletsProvider).when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, __) => _Message(l.t('savedLoadError')),
+          error: (_, __) => _Message(l.t('savedLoadError'),
+              retry: () => ref.invalidate(savedOutletsProvider)),
           data: (outlets) {
             if (outlets.isEmpty) return _Message(l.t('savedEmptyOutlets'));
             bool been(SavedOutlet o) => visited!.contains(o.canonicalId);
@@ -419,7 +431,10 @@ class _LinksTabState extends ConsumerState<_LinksTab>
               child: Center(child: CircularProgressIndicator()),
             ),
           ],
-          error: (_, __) => [_Message(l.t('savedLoadError'))],
+          error: (_, __) => [
+            _Message(l.t('savedLoadError'),
+                retry: () => ref.invalidate(savedLinksProvider)),
+          ],
           data: (list) => _list(l, list),
         ),
       ],

@@ -327,6 +327,32 @@ void main() {
       expect(found.first.isManual, isFalse);
     });
 
+    test('shops without an address get the name of their town', () async {
+      Map<String, Object?>? asked;
+      Map<String, Object?> row(String id, double lat, double lng) => {
+            'canonical_place_id': id,
+            'display_name': 'Nasi Kandar',
+            'address': '',
+            'latitude': lat,
+            'longitude': lng,
+            'review_state': 'source',
+          };
+      final service = CheckinPlaceService(_on, client: MockClient((r) async {
+        asked = jsonDecode(r.body) as Map<String, Object?>;
+        return http.Response(
+            jsonEncode([
+              row('src-1', 3.072, 101.530),
+              row('src-2', 5.500, 103.000),
+            ]),
+            200);
+      }));
+      final near = await service.nearby((latitude: 3.07, longitude: 101.53));
+      expect([for (final p in near) (p.areaLabel, p.address)],
+          [('Shah Alam', ''), ('', '')]);
+      expect(asked!['p_term'], '');
+      expect(asked!['p_radius_m'], 3000);
+    });
+
     test('an outage is an error, so the composer keeps the typed name',
         () async {
       final service = CheckinPlaceService(_on,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/widgets/mm_icons.dart';
+import '../../core/widgets/place_image.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/entitlement/entitlement.dart';
 import '../../core/entitlement/plan_tier.dart';
@@ -16,6 +18,9 @@ import '../../core/providers.dart';
 import '../account/account_status_guard.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
 import '../saved_places/share_intake.dart';
+import '../spin/spin_painters.dart' show SpinShop;
+import '../spin/spin_shape.dart';
+import '../spin/spin_stage.dart';
 import '../suggestions/spin_controller.dart';
 
 /// Rangka utama app: 4 tab + butang Spin tengah (aksi utama MakanMana).
@@ -28,32 +33,60 @@ class AppShell extends ConsumerWidget {
 
   final StatefulNavigationShell navigationShell;
 
+  /// Sedang menyemak had tanpa pentas yang menutup butang: abaikan ketikan lagi.
+  static bool _asking = false;
+
   Future<void> _startSpin(BuildContext context, WidgetRef ref) async {
+    if (_asking) return;
     final l = AppLocalizations.of(context);
     final controller = ref.read(spinControllerProvider);
 
-    // Animasi Magic Plate berjalan serentak dengan logik spin
-    // (semak had harian, rekod sesi + suggestion, log events).
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => _SpinDialog(
-        label: l.t('spinning'),
-        ringColor: _themeRing(ref.read(spinThemeProvider)),
-      ),
+    // Pentas spin berputar serentak dengan logik spin (semak had harian, rekod
+    // sesi + suggestion, log events) dan mendarat apabila kedai sudah dipilih.
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final spin = controller.spin(mood: ref.read(selectedMoodProvider));
+    // Had hari ini nampaknya sudah habis: tanya dahulu, jangan putar sia-sia.
+    // Jika tekaan itu lapuk (hari sudah bertukar), pentas dibuka seperti biasa.
+    if (ref.read(dailyUsageProvider).valueOrNull?.canSpin == false) {
+      _asking = true;
+      final known = await spin.then<SpinOutcome?>((o) => o,
+          onError: (Object _) => null);
+      _asking = false;
+      if (!context.mounted) return;
+      if (known?.blocked ?? false) return _showSpinLimit(context, ref);
+    }
+    final stage = openSpinStage(
+      context,
+      shape: ref.read(spinShapeProvider.notifier).next(math.Random()),
+      shops: spin.then((outcome) {
+        // Gambar kad dimuat semasa berputar, supaya kad muncul lengkap.
+        if (outcome.place case final place? when context.mounted) {
+          final screen = MediaQuery.of(context);
+          precacheImage(
+            PlaceImage.pictureOf(place.name, place.cuisine,
+                screen.size.width * screen.devicePixelRatio),
+            context,
+            onError: (_, __) {},
+          );
+        }
+        return _shopsOf(outcome, controller);
+      }),
     );
-
-    final results = await Future.wait<Object?>([
-      controller.spin(mood: ref.read(selectedMoodProvider)),
-      Future<void>.delayed(const Duration(milliseconds: 2200)),
-    ]);
-    final outcome = results.first as SpinOutcome;
+    final finished = await stage.done;
+    var outcome = const SpinOutcome.unavailable();
+    try {
+      outcome = await spin;
+    } catch (e) {
+      debugPrint('MakanMana: spin gagal: $e');
+    }
 
     // Segarkan penunjuk "spin hari ni" di Home.
     ref.invalidate(dailyUsageProvider);
 
-    if (!context.mounted) return;
-    Navigator.of(context, rootNavigator: true).pop();
+    // Pengguna keluar semasa berputar: jangan buka apa-apa kemudian.
+    if (!finished || !context.mounted) return;
+    final opensCard = !outcome.hasNoSuggestion && !outcome.blocked;
+    if (!opensCard && stage.route.isActive) navigator.removeRoute(stage.route);
 
     // WAVE 4A — pelayan tidak menghasilkan cadangan. Dahulu spin memutar
     // restoran REKAAN dan merekodkannya sebagai cadangan sebenar; kini
@@ -75,29 +108,7 @@ class AppShell extends ConsumerWidget {
     }
 
     if (outcome.blocked) {
-      // Prompt 10: had spin Free dicapai -> event + paywall Plus (unlimited).
-      final ent = ref.read(entitlementProvider);
-      ref.read(eventLoggerProvider).logEvent(
-        EventType.quotaLimitReached,
-        sourceScreen: SourceScreen.spinButton,
-        metadata: {
-          'limitType': 'daily_spin',
-          'userPlan': ent.plan.id,
-        },
-      );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.t('spinLimitReached'))),
-      );
-      context.push(
-        RoutePaths.paywall,
-        extra: PaywallArgs(
-          featureId: FeatureId.unlimitedSpin,
-          requiredPlan: PlanTier.plus,
-          userPlan: ent.plan,
-          sourceScreen: SourceScreen.spinButton,
-          trigger: 'spin_limit',
-        ),
-      );
+      _showSpinLimit(context, ref);
     } else {
       // Prompt 7: serah sesi spin (sessionId/suggestionId + calon) kepada
       // gelung tindakan supaya Accept/Reject di skrin cadangan kekal betul.
@@ -117,7 +128,58 @@ class AppShell extends ConsumerWidget {
             );
       }
       context.push(RoutePaths.suggestion);
+      // Kad dibuka di atas pentas, kemudian pentas dibuang di belakangnya:
+      // Home tidak sempat berkelip di antara keduanya.
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+      if (stage.route.isActive) navigator.removeRoute(stage.route);
     }
+  }
+
+  void _showSpinLimit(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    // Prompt 10: had spin Free dicapai -> event + paywall Plus (unlimited).
+    final ent = ref.read(entitlementProvider);
+    ref.read(eventLoggerProvider).logEvent(
+      EventType.quotaLimitReached,
+      sourceScreen: SourceScreen.spinButton,
+      metadata: {
+        'limitType': 'daily_spin',
+        'userPlan': ent.plan.id,
+      },
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l.t('spinLimitReached'))),
+    );
+    context.push(
+      RoutePaths.paywall,
+      extra: PaywallArgs(
+        featureId: FeatureId.unlimitedSpin,
+        requiredPlan: PlanTier.plus,
+        userPlan: ent.plan,
+        sourceScreen: SourceScreen.spinButton,
+        trigger: 'spin_limit',
+      ),
+    );
+  }
+
+  /// Kedai yang ditunjukkan pada pentas: yang terpilih dahulu, kemudian yang
+  /// lain dalam susunan yang sama.
+  static List<SpinShop>? _shopsOf(
+      SpinOutcome outcome, SpinController controller) {
+    final place = outcome.place;
+    if (outcome.blocked || outcome.hasNoSuggestion || place == null) {
+      return null;
+    }
+    final others = controller.deck?.others(place.placeId, 7) ??
+        [
+          for (final p in controller.remoteCandidates)
+            if (p.placeId != place.placeId) (name: p.name, kind: p.cuisine),
+        ].take(7);
+    return [
+      (name: place.name, food: spinFoodOf(place.name, place.cuisine)),
+      for (final o in others)
+        (name: o.name, food: spinFoodOf(o.name, o.kind)),
+    ];
   }
 
   @override
@@ -173,6 +235,7 @@ class AppShell extends ConsumerWidget {
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () => _startSpin(context, ref),
+                      onLongPress: () => showSpinShapeSheet(context),
                       child: Transform.translate(
                         offset: const Offset(0, -10),
                         child: Builder(builder: (builderContext) {
@@ -231,19 +294,6 @@ class AppShell extends ConsumerWidget {
         return const [Color(0xFF059669), Color(0xFF0EA5E9)]; // hijau-biru
       default:
         return const [AppColors.primaryRed, AppColors.deepSambalRed];
-    }
-  }
-
-  Color _themeRing(String theme) {
-    switch (theme) {
-      case 'rodaMisteri':
-        return const Color(0xFFF0ABFC);
-      case 'shuffleCard':
-        return AppColors.warmYellow;
-      case 'nearbyRadar':
-        return const Color(0xFF6EE7B7);
-      default:
-        return AppColors.warmYellow;
     }
   }
 
@@ -418,88 +468,5 @@ class _KeepAliveBranchState extends State<_KeepAliveBranch>
   Widget build(BuildContext context) {
     super.build(context);
     return widget.child;
-  }
-}
-
-class _SpinDialog extends StatefulWidget {
-  const _SpinDialog({
-    required this.label,
-    this.ringColor = AppColors.warmYellow,
-  });
-
-  final String label;
-  final Color ringColor;
-
-  @override
-  State<_SpinDialog> createState() => _SpinDialogState();
-}
-
-class _SpinDialogState extends State<_SpinDialog>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller =
-        AnimationController(vsync: this, duration: const Duration(seconds: 1))
-          ..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            height: 108,
-            width: 108,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              // Dark: permukaan elevated charcoal (ZIP), Bright: putih.
-              color: context.isDarkMode
-                  ? context.mm.elevatedCard
-                  : AppColors.cardWhite,
-              border: Border.all(color: widget.ringColor, width: 3),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.25),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: RotationTransition(
-              turns: _controller,
-              child: const Center(
-                child: MmIcon(
-                  MmIconType.spin,
-                  size: 52,
-                  color: AppColors.primaryRed,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          Text(
-            widget.label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

@@ -8,6 +8,8 @@ import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/makan_avatar.dart';
+import '../groups/wall_cards.dart';
+import '../groups/wall_share.dart';
 import '../../models/place_summary.dart';
 import '../groups/bill_attach.dart';
 import 'checkin_utils.dart';
@@ -149,7 +151,13 @@ class _PostCardState extends ConsumerState<PostCard> {
 
   /// Kongsi melalui OS share sheet. Ini "Share", BUKAN repost —
   /// tiada dokumen/kiraan dicipta (model repost = prompt akan datang).
-  Future<void> _sharePost() async {
+  /// Siaran awam boleh dikongsi ke grup saya; yang lain hanya ke luar app.
+  Future<void> _sharePost() => canShareToWall(data)
+      ? showWallShareSheet(context, WallShare.post(widget.post.id),
+          otherApps: _shareOutside)
+      : _shareOutside();
+
+  Future<void> _shareOutside() async {
     ref.read(eventLoggerProvider).logEvent(
           EventType.postShared,
           sourceScreen: 'feed',
@@ -323,6 +331,12 @@ class _PostCardState extends ConsumerState<PostCard> {
   Widget _shareCard(AppLocalizations l) {
     final postType = data['postType'] as String?;
     final payload = (data['payload'] as Map?)?.cast<String, dynamic>() ?? {};
+    if (WallShare.read(payload) case final share?) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: WallCard(share: share),
+      );
+    }
     final (emoji, title) = switch (postType) {
       'suggestion_result' => ('✨', l.t('shareCardSuggestion')),
       'budget_insight' => ('💸', l.t('shareCardBudget')),
@@ -341,9 +355,7 @@ class _PostCardState extends ConsumerState<PostCard> {
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1E1E1E), Color(0xFF262626)],
-        ),
+        color: AppColors.threadsSurface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.threadsBorder),
       ),
@@ -356,7 +368,7 @@ class _PostCardState extends ConsumerState<PostCard> {
               const SizedBox(width: 6),
               Text(title,
                   style: const TextStyle(
-                      color: AppColors.warmYellow,
+                      color: AppColors.primaryRed,
                       fontWeight: FontWeight.w800,
                       fontSize: 12)),
             ],

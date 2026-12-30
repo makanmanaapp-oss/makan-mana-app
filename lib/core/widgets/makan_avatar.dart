@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
+import 'food_avatar.dart';
 
 /// SP10: avatar default bertema MakanMana.
 ///
@@ -84,8 +85,7 @@ MakanAvatarPreset? avatarPresetOf(String? id) {
   return null;
 }
 
-/// Fallback deterministik: gradient ikut hash nama + inisial.
-/// Digunakan bila TIADA photo & TIADA preset tetapi ada nama sebenar.
+/// Gradient tetap ikut nama, dipakai oleh cover dan monogram.
 const List<List<Color>> _fallbackGradients = [
   [AppColors.primaryRed, Color(0xFFFF6B45)],
   [AppColors.warmYellow, Color(0xFFF59E0B)],
@@ -99,7 +99,7 @@ List<Color> fallbackGradientFor(String name) =>
 /// Avatar seragam MakanMana. Keutamaan:
 /// 1. [photoUrl] (gambar dimuat naik sendiri)
 /// 2. [presetId] (avatar default bertema)
-/// 3. Inisial + gradient deterministik (jika ada [displayName])
+/// 3. Watak makanan tetap ikut [displayName] ([FoodAvatarSpec.of])
 /// 4. Emoji 😋 atas kuning lembut (kelakuan lama — serasi penuh)
 class MakanAvatar extends StatelessWidget {
   const MakanAvatar({
@@ -156,17 +156,7 @@ class MakanAvatar extends StatelessWidget {
     }
     final name = (displayName ?? '').trim();
     if (name.isNotEmpty && name != 'Foodie') {
-      return _gradientCircle(
-        fallbackGradientFor(name),
-        Text(
-          name.characters.first.toUpperCase(),
-          style: TextStyle(
-            fontSize: radius * 0.9,
-            fontWeight: FontWeight.w800,
-            color: Colors.white,
-          ),
-        ),
-      );
+      return FoodAvatar(spec: FoodAvatarSpec.of(name), radius: radius);
     }
     // Kelakuan lama: emoji atas kuning lembut.
     return CircleAvatar(

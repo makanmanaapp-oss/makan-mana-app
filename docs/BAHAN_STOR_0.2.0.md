@@ -70,6 +70,12 @@ Untuk kemas kini 0.2.3 (103):
 >
 > EN: Search the food feed: posts, people, groups and #tags. Reply to comments, open each post on its own page, and see posts about places that are really near you.
 
+Untuk kemas kini 0.2.4 (104):
+
+> BM: Spin kini ada tujuh bentuk: tudung saji, roda, papan menu, kad, radar, kotak kejutan dan teh tarik. Cipta avatar makanan anda sendiri. Kongsi kedai atau profil makan terus ke dinding grup dan bincang di ruangan komen.
+>
+> EN: Spin now comes in seven shapes, from a food cover to pulled tea. Make your own food avatar. Share a shop or a food profile to your group's wall and talk it over in the comments.
+
 ## Gambar
 
 Dilukis daripada skrin sebenar aplikasi dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo ini):

@@ -1,12 +1,15 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../models/place_summary.dart';
+import 'localization/app_localizations.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/entitlement/entitlement.dart';
 import '../core/events/event_types.dart';
 import '../core/own_data/own_data_place.dart' show MealTime;
+import '../core/widgets/food_avatar.dart';
 import '../features/add_shop/add_shop_screen.dart';
 import '../features/admin/admin_screen.dart';
 import '../features/auth/login_screen.dart';
@@ -77,6 +80,7 @@ import '../features/notifications/notification_screen.dart';
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: RoutePaths.splash,
+    errorBuilder: (context, state) => const _LostPage(),
     routes: [
       GoRoute(
         path: RoutePaths.splash,
@@ -513,3 +517,43 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+/// Pautan lama atau tersalah: mesej biasa dan jalan pulang, bukan ralat teknikal.
+class _LostPage extends StatelessWidget {
+  const _LostPage();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            children: [
+              const FoodAvatar(
+                spec: FoodAvatarSpec(
+                    food: AvatarFood.rotiCanai,
+                    eyes: AvatarEyes.mengantuk,
+                    mouth: AvatarMouth.kagum),
+                radius: 56,
+              ),
+              const SizedBox(height: 20),
+              Text(
+                l.t('pageLost'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () => context.go(RoutePaths.home),
+                child: Text(l.t('backHome')),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

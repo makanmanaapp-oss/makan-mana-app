@@ -28,6 +28,8 @@ import 'package:makan_mana/features/home/home_screen.dart';
 import 'package:makan_mana/features/profile/extras_screens.dart';
 import 'package:makan_mana/features/restaurant/restaurant_detail_screen.dart';
 import 'package:makan_mana/features/shop_hours/shop_hours_panel.dart';
+import 'package:makan_mana/features/paywall/paywall_screen.dart';
+import 'package:makan_mana/features/spin/spin_stage.dart';
 import 'package:makan_mana/features/suggestions/suggestion_action_controller.dart';
 import 'package:makan_mana/features/suggestions/suggestion_repository.dart';
 import 'package:makan_mana/features/suggestions/suggestion_screen.dart';
@@ -526,6 +528,35 @@ void main() {
       expect(server.asked[0]['p_seed'], isNot(server.asked[1]['p_seed']));
     });
 
+    test('names shown while spinning are only shops that suit the user',
+        () async {
+      final server = _Server([
+        for (var i = 0; i < 30; i++)
+          _row('src-$i', [i.isEven ? 'rice' : 'seafood'], name: 'Kedai$i'),
+      ]);
+      final c = container(server,
+          profile: const UserProfile(uid: 'guest', allergies: ['seafood']));
+      final spin = c.read(spinControllerProvider);
+      final out = await spin.spin();
+      final others = spin.deck!.others(out.place!.placeId, 7);
+      expect(others, hasLength(7));
+      final names = {for (final o in others) o.name};
+      expect(names, hasLength(7));
+      expect(names, isNot(contains(out.place!.name)));
+      for (final name in names) {
+        expect(int.parse(name.substring(5)).isEven, isTrue, reason: name);
+      }
+    });
+
+    test('a spin that was walked out of finishes before the next one',
+        () async {
+      final c = container(_Server(some(60)));
+      final spin = c.read(spinControllerProvider);
+      final both = await Future.wait([spin.spin(), spin.spin()]);
+      expect(both.map((o) => o.place!.placeId).toSet(), hasLength(2));
+      expect((await c.read(dailyUsageProvider.future)).spinUsed, 2);
+    });
+
     test('a deck has 15 cards at most, and the next day shops may return',
         () async {
       var now = _now;
@@ -858,6 +889,8 @@ void main() {
     final c = ProviderContainer(overrides: [
       ...overrides(server),
       ownDataRepositoryProvider.overrideWithValue(shops),
+      // Tiada Google Play di sini: skrin Plus dibuka tanpa aliran belian.
+      purchaseResultsProvider.overrideWith((ref) => const Stream.empty()),
     ]);
     addTearDown(c.dispose);
     final router = c.read(routerProvider)..go(RoutePaths.home);
@@ -910,6 +943,37 @@ void main() {
     expect(find.byType(RestaurantDetailScreen), findsNothing);
     expect(s().place!.placeId, liked.placeId);
     expect((await c.read(dailyUsageProvider.future)).spinUsed, 1);
+
+    // Had habis: terus ke skrin Plus, tanpa pentas yang memutar sia-sia.
+    router.pop();
+    await settle(4);
+    for (var i = 0; i < 2; i++) {
+      await c.read(usageRepositoryProvider).incrementSpin('', 'free');
+    }
+    c.invalidate(dailyUsageProvider);
+    await settle(2);
+    expect(c.read(dailyUsageProvider).value!.canSpin, isFalse);
+    // Dua ketikan pantas membuka satu skrin Plus sahaja.
+    await t.tap(find.bySemanticsLabel(l.t('spinShort')).last);
+    await t.tap(find.bySemanticsLabel(l.t('spinShort')).last);
+    var staged = false;
+    for (var i = 0; i < 12; i++) {
+      await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)));
+      await t.pump(const Duration(milliseconds: 60));
+      staged = staged || find.byType(SpinStage).evaluate().isNotEmpty;
+    }
+    expect(staged, isFalse);
+    expect(find.byType(PaywallScreen, skipOffstage: false), findsOneWidget);
+
+    // Pautan yang tidak wujud: mesej biasa dan jalan pulang.
+    router.go('/tiada-halaman-ini');
+    await settle(3);
+    expect(find.text(l.t('pageLost')), findsOneWidget);
+    expect(find.textContaining('GoException'), findsNothing);
+    await t.tap(find.text(l.t('backHome')));
+    await settle(4);
+    expect(find.byType(HomeScreen), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     await settle(8);
   });

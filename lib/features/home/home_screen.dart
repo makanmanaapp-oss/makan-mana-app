@@ -856,7 +856,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       usage.unlimited
                                           ? '${l.t('spinShort')} ∞'
                                           : '${l.t('spinShort')} '
-                                              '${usage.spinUsed}'
+                                              '${usage.spinUsed.clamp(0, usage.spinLimit)}'
                                               '/${usage.spinLimit}',
                                       maxLines: 1,
                                       style: TextStyle(
@@ -1411,7 +1411,7 @@ class _HeroPickCard extends StatelessWidget {
                             size: 14, color: Colors.white),
                         const SizedBox(width: 5),
                         Flexible(
-                          child: Text(l.t('aiPickTitle'),
+                          child: Text(l.t('featuredShopEditorial'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(

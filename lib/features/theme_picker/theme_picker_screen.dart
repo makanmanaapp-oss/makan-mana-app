@@ -10,9 +10,10 @@ import '../../core/entitlement/entitlement.dart';
 import '../../core/entitlement/plan_tier.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/mm_icons.dart';
+import '../spin/spin_stage.dart';
 
-/// Pemilih tema Spin (Profile > App Style > Spin Theme).
-/// Milestone 1: Magic Plate sahaja aktif; lain berkunci (Plus - Milestone 5).
+/// Gaya spin (Profil > App Style): bentuk untuk semua orang, dan empat warna
+/// yang tiga daripadanya memerlukan Plus.
 class ThemePickerScreen extends ConsumerStatefulWidget {
   const ThemePickerScreen({super.key});
 
@@ -26,7 +27,7 @@ class _ThemePickerScreenState extends ConsumerState<ThemePickerScreen> {
     final l = AppLocalizations.of(context);
     final prefs = ref.watch(appPrefsProvider);
     final active = ref.watch(spinThemeProvider);
-    // Free: Magic Plate sahaja. Plus/Pro: semua 4 tema.
+    // Percuma: merah sahaja. Plus/Pro: semua empat warna.
     final ent = ref.watch(entitlementProvider);
     final plusOk = ent.isPlusOrAbove;
 
@@ -63,7 +64,12 @@ class _ThemePickerScreenState extends ConsumerState<ThemePickerScreen> {
       appBar: AppBar(title: Text(l.t('spinThemeTitle'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        children: themes.map((t) {
+        children: [
+          _heading(l.t('spinShapeTitle'), l.t('spinShapeNote')),
+          const SpinShapeGrid(),
+          const SizedBox(height: 26),
+          _heading(l.t('spinColorTitle'), null),
+          ...themes.map((t) {
           final selected = active == t.$1;
           final locked = t.$4;
           return Padding(
@@ -163,8 +169,29 @@ class _ThemePickerScreenState extends ConsumerState<ThemePickerScreen> {
               ),
             ),
           );
-        }).toList(),
+          }),
+        ],
       ),
     );
   }
+
+  Widget _heading(String title, String? note) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title,
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: context.mm.onCard)),
+            if (note != null) ...[
+              const SizedBox(height: 3),
+              Text(note,
+                  style: TextStyle(
+                      fontSize: 13, color: context.mm.onCardMuted)),
+            ],
+          ],
+        ),
+      );
 }

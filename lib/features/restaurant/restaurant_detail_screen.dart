@@ -41,6 +41,7 @@ import 'canonical/restaurant_detail_view_model.dart';
 import 'canonical/restaurant_profile_v2_adapter.dart';
 import '../place_corrections/correction_providers.dart';
 import '../place_corrections/correction_snapshot.dart';
+import '../groups/wall_share.dart';
 import '../place_corrections/report_entry_sheet.dart';
 import '../promotions/promotion.dart';
 import 'canonical/restaurant_detail_flags.dart';
@@ -147,7 +148,17 @@ class _RestaurantDetailScreenState
     return _canonicalProfileFuture!;
   }
 
-  Future<void> _share(BuildContext context, PlaceSummary place) async {
+  /// Ke dinding grup, Feed Makan atau aplikasi lain.
+  Future<void> _share(BuildContext context, PlaceSummary place) {
+    final share = WallShare.place(place);
+    Future<void> outside() => _shareOutside(context, place);
+    return share.valid
+        ? showWallShareSheet(context, share, otherApps: outside)
+        : outside();
+  }
+
+  Future<void> _shareOutside(BuildContext context, PlaceSummary place) async {
+    if (!context.mounted) return;
     // Selesaikan sebelum jurang async - context mungkin hilang selepas await.
     final l = AppLocalizations.of(context);
     final copiedMessage = l.t('copiedToClipboard');

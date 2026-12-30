@@ -17,6 +17,7 @@ import '../../core/widgets/mm_icons.dart';
 import '../../core/widgets/place_image.dart';
 import '../../core/widgets/primary_cta_button.dart';
 import '../../models/place_summary.dart';
+import '../groups/wall_share.dart';
 import 'suggestion_action_controller.dart';
 import 'swipe_card.dart';
 
@@ -279,7 +280,24 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
     final place = s.place ?? ref.watch(currentSuggestionProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.t('aiPickTitle'))),
+      appBar: AppBar(
+        // Tajuk penuh, dikecilkan sedikit jika tidak muat di sebelah ikon.
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(l.t('aiPickTitle')),
+        ),
+        actions: [
+          // Tanya kawan dahulu: hantar kedai ini ke dinding grup.
+          if (!s.noMore && place != null)
+            if (WallShare.place(place) case final share when share.valid)
+              IconButton(
+                tooltip: l.t('shareAction'),
+                icon: const Icon(Icons.ios_share_outlined),
+                onPressed: () => showWallShareSheet(context, share),
+              ),
+        ],
+      ),
       body: (s.noMore || place == null)
           ? _NoMoreState(
               onIncreaseRadius: () {

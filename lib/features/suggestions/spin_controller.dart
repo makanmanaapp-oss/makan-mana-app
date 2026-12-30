@@ -125,10 +125,20 @@ class SpinController {
   Future<void> logAppEvent(String type) =>
       _ref.read(eventRepositoryProvider).log(_event(type));
 
+  Future<void> _before = Future<void>.value();
+
+  /// Satu spin pada satu masa: yang ditinggalkan semasa berputar selesai dahulu,
+  /// supaya sesinya tidak menimpa sesi yang baharu.
+  Future<SpinOutcome> spin({String? mood}) {
+    final run = _before.then((_) => _spin(mood: mood));
+    _before = run.then((_) {}, onError: (Object _) {});
+    return run;
+  }
+
   /// Cuba spin. Pulangkan blocked jika had percuma habis.
   /// Cuba Cloud Function dahulu (pelayan = penguat kuasa sebenar);
   /// fallback ke logik tempatan jika Functions belum sedia.
-  Future<SpinOutcome> spin({String? mood}) async {
+  Future<SpinOutcome> _spin({String? mood}) async {
     _deck = null;
     if (_ref.read(ownTasteProvider)) return _spinOwn(mood);
     // LOCATION CONSISTENCY HOTFIX — lokasi dari konteks AUTHORITATIF yang SAMA

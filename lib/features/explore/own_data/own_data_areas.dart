@@ -322,6 +322,21 @@ String ownDataStateNear(double latitude, double longitude) {
   return found;
 }
 
+/// Nama pekan bagi titik itu, atau null jika tiada pekan dalam kira-kira 8 km.
+String? ownDataAreaNear(double latitude, double longitude) {
+  const reach = 8 / 111;
+  var best = reach * reach;
+  String? found;
+  for (final areas in ownDataAreasByState.values) {
+    for (final (name, lat, lng) in areas) {
+      final dy = lat - latitude, dx = lng - longitude;
+      final far = dy * dy + dx * dx;
+      if (far < best) (best, found) = (far, name);
+    }
+  }
+  return found;
+}
+
 /// Pilih pekan: taip namanya, atau buka negerinya. Negeri di sekitar [near]
 /// di atas sekali dan sudah terbuka. Null jika ditutup tanpa memilih.
 Future<OwnDataArea?> pickOwnDataArea(
