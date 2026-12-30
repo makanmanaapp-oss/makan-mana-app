@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show min;
 
 import 'package:flutter/material.dart';
 
@@ -113,7 +114,9 @@ class _DynamicLocalHeroState extends State<DynamicLocalHero>
     // DefaultTextStyle — termasuk fontFamily aplikasi yang lebih lebar), jika
     // tidak ukuran guna font lalai sempit & tersilap "muat" pada 27.
     final defaultStyle = DefaultTextStyle.of(context).style;
-    const minSize = 20.0; // jangan jadi teks kecil-tak-boleh-baca
+    // Jangan jadi teks kecil-tak-boleh-baca: 20 pada SKRIN. Tetapan teks besar
+    // sudah membesarkannya, jadi lantai sebelum skala boleh turun sekadar itu.
+    final minSize = min(20.0, 20.0 * 20.0 / scaler.scale(20)).clamp(12.0, 20.0);
     for (double s = base; s > minSize; s -= 1) {
       final tp = TextPainter(
         text: TextSpan(

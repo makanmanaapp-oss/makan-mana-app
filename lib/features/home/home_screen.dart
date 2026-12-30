@@ -1698,7 +1698,8 @@ class _MoodTile extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 80,
+          // Melebar bersama teks besar, supaya nama tidak patah di tengah.
+          width: MediaQuery.textScalerOf(context).scale(80).clamp(80.0, 120.0),
           // Compact mood cards: 84 → 72 dp (-14.3%), still comfortably
           // above the 48 dp minimum touch target.
           constraints: const BoxConstraints(minHeight: 72),

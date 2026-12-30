@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:makan_mana/app/localization/app_localizations.dart';
 import 'package:makan_mana/features/home/home_local_hero.dart';
@@ -284,6 +285,36 @@ void main() {
           await tester.pumpWidget(const SizedBox());
         });
       }
+    }
+
+    for (final s in [1.0, 1.2, 1.3]) {
+      testWidgets('the whole headline shows on a small phone @${s}x',
+          (tester) async {
+        final plan = LocalHeroPhrasePlan(
+            appLanguagePhrase: _languageHero('en'), localStatePhrase: null);
+        await tester.pumpWidget(MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(s)),
+            child: Scaffold(
+              body: SizedBox(
+                // Fon ujian selebar saiznya; "today?" ialah enam aksara.
+                width: 12 * 20,
+                child: DynamicLocalHero(
+                  plan: plan,
+                  style: const TextStyle(fontSize: 27, height: 1.12),
+                  languageSpan: TextSpan(text: plan.appLanguagePhrase),
+                ),
+              ),
+            ),
+          ),
+        ));
+        final text = find.text('What to eat today?', findRichText: true);
+        final shown = tester.renderObject<RenderParagraph>(text);
+        expect(shown.didExceedMaxLines, isFalse);
+        expect(shown.textScaler.scale(shown.text.style!.fontSize!),
+            greaterThanOrEqualTo(19));
+        await tester.pumpWidget(const SizedBox());
+      });
     }
   });
 }
