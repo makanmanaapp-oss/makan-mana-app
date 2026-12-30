@@ -90,14 +90,14 @@ RestaurantDetailViewModel _vm({
   FreshnessSummary freshness = FreshnessSummary.unknown,
   ProvenanceSummary? provenance,
   String address = 'Jalan Ampang 55000 Kuala Lumpur',
+  CardImageModel image = const CardImageModel(),
 }) =>
     RestaurantDetailViewModel(
       placeId: 'stable-place-123',
       title: 'Nasi Kandar Pelita',
       subtitle: 'Mamak',
       sourceMode: sourceMode,
-      gallery: const DetailGallery(
-          images: [DetailImageItem(image: CardImageModel())]),
+      gallery: DetailGallery(images: [DetailImageItem(image: image)]),
       businessState: businessState,
       hours: DetailHours(model: hours),
       rating: rating ?? const CardRatingModel(rating: 4.3, reviewCount: 88),
@@ -494,10 +494,20 @@ void main() {
 
     testWidgets('label semantik imej wujud', (t) async {
       final handle = t.ensureSemantics();
+      // Label imej boleh bergabung dengan teks lencana — padan substring.
+      final photo = find.bySemanticsLabel(RegExp(_en('placePhotoSemantic')));
+      final drawing = find.bySemanticsLabel(RegExp(_en('shopPictureLabel')));
+      // Tiada gambar kedai: gambar hiasan tidak disebut sebagai gambar kedai.
       await _pump(t, CanonicalRestaurantDetailScreen(vm: _vm()));
-      // Label imej boleh bergabung dengan teks monogram — padan substring.
-      expect(find.bySemanticsLabel(RegExp(_en('placePhotoSemantic'))),
-          findsWidgets);
+      expect(drawing, findsWidgets);
+      expect(photo, findsNothing);
+      await _pump(
+          t,
+          CanonicalRestaurantDetailScreen(
+              key: UniqueKey(),
+              vm: _vm(
+                  image: const CardImageModel(url: 'https://x.test/a.jpg'))));
+      expect(photo, findsWidgets);
       handle.dispose();
     });
   });

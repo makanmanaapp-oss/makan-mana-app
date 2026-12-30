@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/app_localizations.dart';
+import '../../../app/theme.dart';
 import '../../../core/own_data/own_data_place.dart';
 import '../../../core/utils/map_navigation.dart';
 import '../../../core/utils/place_display_format.dart';
@@ -85,15 +86,16 @@ class OwnPlaceCard extends StatelessWidget {
       if (_priceText(l, place) case final price?) price,
       if (place.halalStatus != 'unknown') l.t(halalLabelKey(place.halalStatus)),
     ];
+    // Telefon kecil perlu ruang untuk nama kedai.
+    final picture =
+        compact || MediaQuery.sizeOf(context).width < 360 ? 64.0 : 84.0;
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
         side: BorderSide(
-          color: selected
-              ? theme.colorScheme.primary
-              : theme.colorScheme.outlineVariant,
+          color: selected ? theme.colorScheme.primary : context.mm.border,
           width: selected ? 2 : 1,
         ),
       ),
@@ -105,9 +107,9 @@ class OwnPlaceCard extends StatelessWidget {
             children: [
               PlaceImage(
                 name: place.name,
-                photoUrl: null,
-                width: 64,
-                height: 64,
+                category: place.category,
+                width: picture,
+                height: picture,
                 borderRadius: 14,
                 monogramFontSize: 20,
               ),
@@ -197,6 +199,14 @@ class OwnPlaceDetailContent extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        PlaceImage(
+          name: place.name,
+          category: place.category,
+          height: 160,
+          width: double.infinity,
+          borderRadius: 18,
+        ),
+        const SizedBox(height: 14),
         Text(place.name, style: theme.textTheme.headlineSmall),
         if (place.branch != null) Text(place.branch!),
         if (!place.reviewed)

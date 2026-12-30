@@ -1148,6 +1148,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 children: [
                                   PlaceImage(
                                     name: meal.placeNameSnapshot,
+                                    category: meal.cuisine,
                                     height: 40,
                                     width: 40,
                                     borderRadius: 12,
@@ -1488,6 +1489,7 @@ class _HeroPickCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(18),
                   child: PlaceImage(
                     name: place.name,
+                    category: place.cuisine,
                     photoUrl: place.photoUrl,
                     // AI Pick visual: 150×110 → 166×110 (+10.7% area),
                     // retaining the proven narrow-phone text width.
@@ -1562,6 +1564,7 @@ class _NearbyCard extends StatelessWidget {
                       const BorderRadius.vertical(top: Radius.circular(20)),
                   child: PlaceImage(
                     name: place.name,
+                    category: place.cuisine,
                     photoUrl: place.photoUrl,
                     height: 92,
                     width: double.infinity,

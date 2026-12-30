@@ -657,6 +657,7 @@ class _RestaurantDetailScreenState
           //    dikendali oleh PlaceImage; peraturan fallback kanonikal kekal.
           PlaceImage(
             name: place.name,
+            category: place.cuisine,
             photoUrl: place.photoUrl,
             width: double.infinity,
             height: 160,

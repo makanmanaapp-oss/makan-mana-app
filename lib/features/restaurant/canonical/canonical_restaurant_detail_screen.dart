@@ -1037,6 +1037,7 @@ class _CanonicalRestaurantDetailBodyState
               child: PlaceCardImage(
                 model: CardImageModel(url: item.imageUrl),
                 title: item.name,
+                shop: false,
                 width: 56,
                 height: 56,
                 borderRadius: 10,

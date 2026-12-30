@@ -8,7 +8,7 @@ import 'package:makan_mana/features/saved_places/save_outlet_button.dart';
 import 'package:makan_mana/features/vouches/place_vouch_panel.dart';
 
 import 'own_data_fixtures.dart';
-import 'own_data_map_screen_test.dart' show MapProbe, mount;
+import 'own_data_map_screen_test.dart' show MapProbe, mount, showOwnPlace;
 
 void main() {
   FakeOwnDataRepository repo() => FakeOwnDataRepository()
@@ -18,10 +18,16 @@ void main() {
   testWidgets('kad menggantikan senarai dan boleh kembali', (t) async {
     final probe = MapProbe();
     await mount(t, repo(), probe);
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('own-data-expand')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('own-data-term')), findsNothing);
+    expect(find.byKey(const Key('own-data-types')), findsNothing);
     expect(find.byKey(const Key('own-data-map-credit')), findsOneWidget);
+    expect(find.byKey(const Key('own-data-search-expanded')), findsNothing);
+    probe.view!.onViewport(const OwnDataBounds(3.1, 3.25, 101.6, 101.7));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('own-data-carousel')), findsNothing);
     await t.tap(find.byKey(const Key('own-data-search-expanded')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('own-data-carousel')), findsOneWidget);
@@ -46,16 +52,13 @@ void main() {
   testWidgets('jarak hanya dipaparkan selepas lokasi diminta', (t) async {
     await mount(t, repo(), MapProbe(),
         locate: () async => (latitude: 3.15, longitude: 101.69));
-    await t.ensureVisible(find.byKey(const Key('own-data-search')));
-    await t.tap(find.byKey(const Key('own-data-search')));
-    await t.pumpAndSettle();
+    await showOwnPlace(t, 'PLC-A');
     expect(find.textContaining('km'), findsNothing);
     await t.ensureVisible(find.byKey(const Key('own-data-locate')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('own-data-locate')));
     await t.pumpAndSettle();
-    await t.ensureVisible(find.byKey(const Key('own-data-search')));
-    await t.tap(find.byKey(const Key('own-data-search')));
-    await t.pumpAndSettle();
+    await showOwnPlace(t, 'PLC-A');
     expect(find.textContaining('1.1 km'), findsWidgets);
   });
 
@@ -67,8 +70,6 @@ void main() {
       ..onDetail = (id) async => id == 'PLC-A' ? ownPlace(id) : ownSource(id);
     final probe = MapProbe();
     await mount(t, r, probe);
-    await t.ensureVisible(find.byKey(const Key('own-data-search')));
-    await t.tap(find.byKey(const Key('own-data-search')));
     await t.pumpAndSettle();
     expect(probe.view!.places.map((p) => p.reviewed), [true, false]);
     expect(find.text('Not verified', skipOffstage: false), findsOneWidget);
@@ -90,8 +91,6 @@ void main() {
   testWidgets('beberapa kedai pada titik sama: pilih dahulu', (t) async {
     final r = repo(), probe = MapProbe();
     await mount(t, r, probe);
-    await t.ensureVisible(find.byKey(const Key('own-data-search')));
-    await t.tap(find.byKey(const Key('own-data-search')));
     await t.pumpAndSettle();
     probe.view!.onSelect(['PLC-B', 'PLC-A']);
     await t.pumpAndSettle();
@@ -104,7 +103,7 @@ void main() {
     expect(find.byKey(const Key('own-place-navigate')), findsOneWidget);
   });
 
-  testWidgets('pintasan kawasan hanya menggerakkan peta', (t) async {
+  testWidgets('pintasan kawasan menggerakkan peta dan terus mencari di sana', (t) async {
     final r = repo(), probe = MapProbe();
     await mount(t, r, probe);
     final chip = find.byKey(const ValueKey('own-data-area-Setia Alam'));
@@ -113,11 +112,12 @@ void main() {
     await t.tap(chip);
     await t.pumpAndSettle();
     expect(probe.view!.focus!.latitude, closeTo(3.107, .001));
-    expect(r.calls, isEmpty);
-    await t.ensureVisible(find.byKey(const Key('own-data-search')));
+    expect(r.calls.length, 1, reason: 'hanya kawasan pertama');
+    const there = OwnDataBounds(3.05, 3.15, 101.4, 101.5);
+    probe.view!.onViewport(there);
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('own-data-search')));
-    await t.pumpAndSettle();
+    expect(r.calls.last.$1, there, reason: 'kawasan yang dipilih terus dicari');
+    await showOwnPlace(t, 'PLC-A');
     expect(find.textContaining('km'), findsNothing,
         reason: 'jarak hanya dari lokasi pengguna');
   });
@@ -125,8 +125,6 @@ void main() {
   testWidgets('navigasi menawarkan Waze dan peta telefon', (t) async {
     await mount(t, repo(), MapProbe());
     await t.tap(find.byKey(const Key('own-data-expand')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('own-data-search-expanded')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('own-place-go-PLC-A')));
     await t.pumpAndSettle();
@@ -141,9 +139,9 @@ void main() {
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
       await mount(t, repo(), MapProbe(), locale: locale, scale: 1.6);
-      await t.tap(find.byKey(const Key('own-data-expand')));
+      await t.ensureVisible(find.byKey(const Key('own-data-expand')));
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('own-data-search-expanded')));
+      await t.tap(find.byKey(const Key('own-data-expand')));
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
       expect(find.byKey(const Key('own-data-carousel')), findsOneWidget);

@@ -1,9 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-/// Visual kedai profesional: foto sebenar jika ada,
-/// fallback monogram gradient (gaya merchant placeholder Grab/UberEats).
-/// Menggantikan emoji supaya app nampak matang, bukan "AI-made".
+import '../../app/localization/app_localizations.dart';
+import '../utils/shop_picture.dart';
+
+/// Gambar kedai: foto sebenar jika ada; jika tiada, gambar hiasan ikut jenis
+/// kedai ([ShopPicture]) yang dilabel pada gambar besar. Monogram hanya untuk
+/// yang bukan kedai ([shop] = false) dan jika gambar hiasan gagal dimuat.
 class PlaceImage extends StatelessWidget {
   const PlaceImage({
     super.key,
@@ -13,9 +16,17 @@ class PlaceImage extends StatelessWidget {
     this.height,
     this.borderRadius = 16,
     this.monogramFontSize,
+    this.category,
+    this.shop = true,
   });
 
   final String name;
+
+  /// Jenis kedai seperti dalam data, contohnya "Mamak". Null: ikut nama.
+  final String? category;
+
+  /// False untuk gambar yang bukan kedai, contohnya resit.
+  final bool shop;
   final String? photoUrl;
   final double? width;
   final double? height;
@@ -46,15 +57,14 @@ class PlaceImage extends StatelessWidget {
     if (words.length == 1) {
       return words.first.substring(0, 1).toUpperCase();
     }
-    return (words[0].substring(0, 1) + words[1].substring(0, 1))
-        .toUpperCase();
+    return (words[0].substring(0, 1) + words[1].substring(0, 1)).toUpperCase();
   }
 
   Widget _monogram(BoxConstraints constraints) {
     final colors = _gradients[name.hashCode.abs() % _gradients.length];
     final h = height ?? constraints.maxHeight;
-    final fontSize = monogramFontSize ??
-        ((h.isFinite ? h : 96) * 0.32).clamp(14.0, 44.0);
+    final fontSize =
+        monogramFontSize ?? ((h.isFinite ? h : 96) * 0.32).clamp(14.0, 44.0);
     return Container(
       width: width,
       height: height,
@@ -108,6 +118,73 @@ class PlaceImage extends StatelessWidget {
     );
   }
 
+  /// Tanpa foto sendiri: gambar hiasan ikut jenis kedai.
+  Widget _fallback(BuildContext context, BoxConstraints constraints) {
+    if (!shop) return _monogram(constraints);
+    double side(double? asked, double most) =>
+        asked != null && asked.isFinite ? asked : (most.isFinite ? most : 96);
+    final w = side(width, constraints.maxWidth),
+        h = side(height, constraints.maxHeight);
+    // Gambar 4:3 yang menutup kotak: nyahkod sebesar yang dipaparkan sahaja.
+    final wanted = (w > h * 4 / 3 ? w : h * 4 / 3) *
+        MediaQuery.devicePixelRatioOf(context);
+    final picture = Image.asset(
+      ShopPicture.of(name, category).asset,
+      fit: BoxFit.cover,
+      cacheWidth: wanted > 0 ? wanted.ceil().clamp(1, assetWidth) : null,
+      excludeFromSemantics: true,
+      errorBuilder: (_, __, ___) => _monogram(constraints),
+    );
+    final label = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    return SizedBox(
+      width: w,
+      height: h,
+      child: Stack(fit: StackFit.expand, children: [
+        // Dibalikkan bagi separuh kedai, supaya jiran sejenis tidak kembar.
+        ColoredBox(
+          color: const Color(0xFF3B2A20),
+          child: Transform.flip(
+            flipX: name.codeUnits.fold(0, (a, b) => a + b).isOdd,
+            child: picture,
+          ),
+        ),
+        if (label != null && w >= 100 && h >= 84)
+          Positioned(
+            left: 8,
+            bottom: 8,
+            right: 8,
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: Container(
+                key: const Key('shop-picture-label'),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.62),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  label.t('shopPictureLabel'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textScaler: MediaQuery.textScalerOf(context)
+                      .clamp(maxScaleFactor: 1.3),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 10.5,
+                    height: 1.25,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  /// Lebar fail gambar hiasan.
+  static const assetWidth = 960;
+
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
@@ -115,7 +192,9 @@ class PlaceImage extends StatelessWidget {
       child: LayoutBuilder(
         builder: (layoutContext, constraints) {
           final url = photoUrl;
-          if (url == null || url.isEmpty) return _monogram(constraints);
+          if (url == null || url.isEmpty) {
+            return _fallback(context, constraints);
+          }
           return CachedNetworkImage(
             imageUrl: url,
             width: width,
@@ -123,7 +202,7 @@ class PlaceImage extends StatelessWidget {
             fit: BoxFit.cover,
             fadeInDuration: const Duration(milliseconds: 200),
             placeholder: (c, u) => _monogram(constraints),
-            errorWidget: (c, u, e) => _monogram(constraints),
+            errorWidget: (c, u, e) => _fallback(c, constraints),
           );
         },
       ),

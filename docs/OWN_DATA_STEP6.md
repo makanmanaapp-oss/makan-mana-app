@@ -17,9 +17,17 @@ old providers as a fallback. No actual project credentials are embedded.
 - Viewport search follows the existing one-degree/100-row API limits. The UI
   requests 50 rows at a time in canonical-ID keyset order, matching PostgreSQL
   UTF-8 C collation, and caps one map session at 300 displayed places. A changed
-  viewport clears its previous rows and cursor. Moving the map does not issue
-  an outlet search: the user presses Search this area. Basemap tile traffic
+  viewport clears its previous rows and cursor. Explore searches by itself once
+  for the first area, after the user chooses an area or My location, and after a
+  filter or food picture is tapped. Moving the map by hand does not issue an
+  outlet search: the user presses Search this area. Basemap tile traffic
   still occurs when the native map is moved.
+- A shop without its own photo shows one of twenty template pictures chosen from
+  its category and name (`lib/core/utils/shop_picture.dart`, files in
+  `assets/images/shop_types/`). They were made with an image generator for this
+  app, contain no brand or person, and are labelled as illustrations in the UI
+  and for screen readers. A picture never states what a shop sells: shops that
+  say they are vegetarian get the picture without meat.
 - A MapLibre canvas loads OpenFreeMap's Liberty style. Only public own-data rows
   create red outlet pins. Basemap labels remain external cartography; they are
   not imported, treated as registered merchants, or used as recommendation data.

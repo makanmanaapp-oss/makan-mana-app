@@ -557,9 +557,6 @@ void main() {
     await tap(MealTime.lunch);
     expect(find.text(en['nightMapNote']!), findsNothing);
     expect(find.text(en['lunchMapNote']!), findsOneWidget);
-    await t.ensureVisible(find.byKey(const Key('own-data-search')));
-    await t.tap(find.byKey(const Key('own-data-search')));
-    await t.pumpAndSettle();
     expect(r.filtersUsed.last, const OwnDataAreaFilters(meal: MealTime.lunch));
     await tap(MealTime.lunch);
     expect(find.text(en['lunchMapNote']!), findsNothing);

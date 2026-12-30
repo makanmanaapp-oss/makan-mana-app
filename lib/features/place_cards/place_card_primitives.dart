@@ -25,8 +25,8 @@ const double kPlaceCardRadius = 16;
 // GAMBAR
 // ---------------------------------------------------------------------------
 
-/// Imej kad: foto diluluskan jika ada, jika tidak fallback monogram
-/// deterministik (guna PlaceImage sedia ada). Tiada emoji.
+/// Imej kad: foto diluluskan jika ada, jika tidak gambar hiasan ikut jenis
+/// kedai (guna PlaceImage sedia ada). Tiada emoji.
 class PlaceCardImage extends StatelessWidget {
   const PlaceCardImage({
     super.key,
@@ -35,9 +35,13 @@ class PlaceCardImage extends StatelessWidget {
     this.width,
     this.height,
     this.borderRadius = kPlaceCardRadius,
+    this.shop = true,
   });
 
   final CardImageModel model;
+
+  /// False untuk gambar hidangan, supaya hidangan tidak diberi gambar rekaan.
+  final bool shop;
   final String title;
   final double? width;
   final double? height;
@@ -47,10 +51,14 @@ class PlaceCardImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return Semantics(
-      label: t.t(model.semanticLabelKey),
+      label: t.t(model.hasApprovedImage || !shop
+          ? model.semanticLabelKey
+          : 'shopPictureLabel'),
       image: true,
       child: PlaceImage(
         name: title,
+        category: model.fallbackCategory,
+        shop: shop,
         photoUrl: model.hasApprovedImage ? model.url : null,
         width: width,
         height: height,

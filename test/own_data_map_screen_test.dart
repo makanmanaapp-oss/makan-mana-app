@@ -114,6 +114,23 @@ Future<ProviderContainer> mount(
   return container;
 }
 
+/// Skrol senarai Explore sehingga kad kedai itu kelihatan.
+Future<void> showOwnPlace(WidgetTester t, String id) async {
+  final card = find.byKey(ValueKey('own-place-$id'));
+  await t.scrollUntilVisible(
+    card,
+    150,
+    scrollable: find
+        .descendant(
+          of: find.byKey(const PageStorageKey('own-data-explore')),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await t.ensureVisible(card);
+  await t.pumpAndSettle();
+}
+
 void main() {
   test('map strings exist for all four languages without fallback', () {
     for (final map in [
@@ -173,21 +190,28 @@ void main() {
     },
   );
   testWidgets(
-    'pan makes no query; explicit search shows only own rows and fresh detail',
+    'opens with shops; pan makes no query; search again shows fresh detail',
     (t) async {
       final r = FakeOwnDataRepository()
         ..onArea = (_, __, ___) async => OwnDataPage([ownPlace()], null);
       final p = MapProbe();
       await mount(t, r, p);
-      expect(r.calls, isEmpty);
+      await t.pumpAndSettle();
+      expect(r.calls.length, 1, reason: 'kawasan pertama dimuat sendiri');
+      expect(find.text('1 places in this area'), findsOneWidget);
+      await showOwnPlace(t, 'PLC-A');
+      expect(find.text('Synthetic Cafe PLC-A'), findsOneWidget);
+      expect(find.byKey(const Key('own-data-search')), findsNothing);
       expect(r.detailCalls, isEmpty);
       p.view!.onViewport(const OwnDataBounds(3.1, 3.25, 101.6, 101.7));
-      await t.pump();
-      expect(r.calls, isEmpty);
+      await t.pumpAndSettle();
+      expect(r.calls.length, 1, reason: 'menggerakkan peta tidak mencari');
+      expect(find.text('Synthetic Cafe PLC-A'), findsNothing);
       await t.ensureVisible(find.byKey(const Key('own-data-search')));
       await t.tap(find.byKey(const Key('own-data-search')));
       await t.pumpAndSettle();
-      expect(r.calls.length, 1);
+      expect(r.calls.length, 2);
+      await showOwnPlace(t, 'PLC-A');
       expect(find.text('Synthetic Cafe PLC-A'), findsOneWidget);
       expect(p.view!.places.single.canonicalId, 'PLC-A');
       await t.ensureVisible(find.byKey(const ValueKey('own-place-PLC-A')));
@@ -207,42 +231,65 @@ void main() {
             throw const OwnDataException(OwnDataProblem.unavailable);
       final p = MapProbe();
       await mount(t, r, p);
-      await t.ensureVisible(find.byKey(const Key('own-data-search')));
-      await t.tap(find.byKey(const Key('own-data-search')));
       await t.pumpAndSettle();
       expect(
         find.text('Place information could not be loaded.'),
         findsOneWidget,
       );
+      expect(find.byKey(const Key('own-data-search')), findsOneWidget,
+          reason: 'boleh cuba lagi');
       expect(p.view!.places, isEmpty);
       expect(find.byType(ExploreScreen), findsNothing);
     },
   );
   testWidgets(
-    'editing search and halal filter waits for explicit area search',
+    'typing waits to be sent; a filter chip searches at once',
     (t) async {
       final repo = FakeOwnDataRepository(), probe = MapProbe();
       await mount(t, repo, probe);
+      await t.pumpAndSettle();
+      expect(repo.filtersUsed, [const OwnDataAreaFilters()]);
       final term = find.byKey(const Key('own-data-term'));
       final halal = find.byKey(const Key('own-data-halal-filter'));
-      final search = find.byKey(const Key('own-data-search'));
-      await t.ensureVisible(term);
       await t.enterText(term, 'Bangi');
-      await t.pump();
-      await t.ensureVisible(halal);
-      await t.tap(halal);
-      await t.pump();
-      expect(repo.calls, isEmpty);
-      await t.ensureVisible(search);
-      await t.tap(search);
       await t.pumpAndSettle();
+      expect(repo.calls.length, 1, reason: 'setiap huruf tidak mencari');
+      await t.testTextInput.receiveAction(TextInputAction.search);
+      await t.pumpAndSettle();
+      expect(repo.filtersUsed.last, const OwnDataAreaFilters(term: 'Bangi'));
+      await t.ensureVisible(halal);
+      await t.pumpAndSettle();
+      await t.tap(halal);
+      await t.pumpAndSettle();
+      expect(repo.calls.length, 3);
       expect(
-        repo.filtersUsed.single,
+        repo.filtersUsed.last,
         const OwnDataAreaFilters(term: 'Bangi', verifiedHalal: true),
       );
       expect(find.text('No places match this search.'), findsOneWidget);
     },
   );
+  testWidgets('a food picture filters by that type; a second tap removes it', (
+    t,
+  ) async {
+    final repo = FakeOwnDataRepository();
+    await mount(t, repo, MapProbe());
+    await t.pumpAndSettle();
+    final mamak = find.byKey(const ValueKey('own-data-type-Mamak'));
+    await t.tap(mamak);
+    await t.pumpAndSettle();
+    expect(repo.filtersUsed.last, const OwnDataAreaFilters(term: 'Mamak'));
+    expect(find.widgetWithText(TextField, 'Mamak'), findsOneWidget);
+    await t.tap(mamak);
+    await t.pumpAndSettle();
+    expect(repo.filtersUsed.last, const OwnDataAreaFilters());
+    await t.tap(mamak);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('own-data-term-clear')));
+    await t.pumpAndSettle();
+    expect(repo.filtersUsed.last, const OwnDataAreaFilters());
+    expect(repo.calls.length, 5);
+  });
   testWidgets('withdrawn detail removes pin instead of showing cached place', (
     t,
   ) async {
@@ -251,8 +298,6 @@ void main() {
     r.onDetail = (_) async => null;
     final p = MapProbe();
     await mount(t, r, p);
-    await t.ensureVisible(find.byKey(const Key('own-data-search')));
-    await t.tap(find.byKey(const Key('own-data-search')));
     await t.pumpAndSettle();
     p.view!.onSelect(['PLC-A']);
     await t.pumpAndSettle();
@@ -268,11 +313,10 @@ void main() {
       r.onDetail = (_) => d.future;
       final p = MapProbe();
       final container = await mount(t, r, p);
-      await t.ensureVisible(find.byKey(const Key('own-data-search')));
-      await t.tap(find.byKey(const Key('own-data-search')));
       await t.pumpAndSettle();
       p.view!.onSelect(['PLC-A']);
       await t.pump();
+      r.onArea = (_, __, ___) async => OwnDataPage(const [], null);
       container.read(testUid.notifier).state = 'other-account';
       await t.pump();
       await t.pump();
@@ -294,7 +338,7 @@ void main() {
     await t.tap(find.text('Try again'));
     await t.pumpAndSettle();
     expect(p.created, 2);
-    expect(r.calls, isEmpty);
+    expect(r.calls.length, 2, reason: 'peta baharu memuat kawasannya sendiri');
   });
   testWidgets('map failure before viewport still permits explicit list search',
       (t) async {
@@ -303,13 +347,15 @@ void main() {
     container.read(ownDataMapControllerProvider.notifier).clearSession();
     probe.view!.onStatus(ready: false, failed: true);
     await t.pump();
-    expect(repo.calls, isEmpty);
+    final before = repo.calls.length;
     final search = find.byKey(const Key('own-data-search'));
     await t.ensureVisible(search);
+    await t.pumpAndSettle();
     expect(find.text('Search Kuala Lumpur'), findsOneWidget);
     await t.tap(search);
     await t.pumpAndSettle();
-    expect(repo.calls.single.$1, ownDataDefaultArea);
+    expect(repo.calls.length, before + 1);
+    expect(repo.calls.last.$1, ownDataDefaultArea);
     expect(find.text('List mode. Search for places in the selected area.'),
         findsOneWidget);
   });
@@ -345,8 +391,9 @@ void main() {
           return (latitude: 3.14, longitude: 101.69);
         },
       );
+      await t.pumpAndSettle();
       expect(reads, 0);
-      expect(r.calls, isEmpty);
+      expect(r.calls.length, 1);
       await t.tap(find.byKey(const Key('own-data-locate')));
       await t.pumpAndSettle();
       expect(reads, 1);
@@ -356,7 +403,15 @@ void main() {
       await t.pumpAndSettle();
       expect(reads, 2);
       expect(p.view!.focus!.revision, greaterThan(revision));
-      expect(r.calls, isEmpty);
+      expect(r.calls.length, 1, reason: 'peta belum sampai');
+      p.view!.onViewport(const OwnDataBounds(3.0, 3.1, 101.6, 101.7));
+      await t.pumpAndSettle();
+      expect(r.calls.length, 1, reason: 'masih dalam perjalanan');
+      const there = OwnDataBounds(3.1, 3.2, 101.6, 101.7);
+      p.view!.onViewport(there);
+      await t.pumpAndSettle();
+      expect(r.calls.length, 2, reason: 'dicari sebaik sampai');
+      expect(r.calls.last.$1, there);
     },
   );
   testWidgets(

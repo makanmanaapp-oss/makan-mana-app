@@ -18,6 +18,7 @@ import 'package:makan_mana/features/saved_places/saved_places_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'own_data_fixtures.dart';
+import 'own_data_map_screen_test.dart' show showOwnPlace;
 
 const _settings = OwnDataSettings(
   enabled: true,
@@ -205,10 +206,8 @@ Future<ProviderContainer> _mount(
 }
 
 Future<void> _openDetail(WidgetTester t, String id) async {
-  await t.ensureVisible(find.byKey(const Key('own-data-search')));
-  await t.tap(find.byKey(const Key('own-data-search')));
-  await t.pumpAndSettle();
-  await t.ensureVisible(find.byKey(ValueKey('own-place-$id')));
+  await t.pumpAndSettle(); // Kedai muncul sendiri.
+  await showOwnPlace(t, id);
   await t.tap(find.byKey(ValueKey('own-place-$id')));
   await t.pumpAndSettle();
 }

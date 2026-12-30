@@ -647,6 +647,7 @@ class ExplorePlaceCard extends ConsumerWidget {
                 // PlaceImage; tiada imej ganti/rekaan.
                 PlaceImage(
                   name: place.name,
+                  category: place.cuisine,
                   photoUrl: place.photoUrl,
                   width: photo,
                   height: photo,

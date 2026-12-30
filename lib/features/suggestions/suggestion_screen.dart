@@ -468,6 +468,7 @@ class _SuggestionScreenState extends ConsumerState<SuggestionScreen> {
           ],
           PlaceImage(
             name: place.name,
+            category: place.cuisine,
             photoUrl: place.photoUrl,
             height: 210,
             width: double.infinity,
@@ -637,6 +638,7 @@ class _TasteCard extends StatelessWidget {
           children: [
             PlaceImage(
               name: place.name,
+              category: place.cuisine,
               photoUrl: place.photoUrl,
               height: (box.maxHeight * (box.maxHeight > 560 ? 0.42 : 0.32))
                   .clamp(84.0, 340.0),

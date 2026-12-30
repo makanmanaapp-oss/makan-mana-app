@@ -382,6 +382,7 @@ class _ExpenseTile extends ConsumerWidget {
                         padding: const EdgeInsets.only(right: 8),
                         child: PlaceImage(
                             name: 'F',
+                            shop: false,
                             photoUrl: e.foodPhotoUrl,
                             height: 84,
                             width: 84,
@@ -390,6 +391,7 @@ class _ExpenseTile extends ConsumerWidget {
                     if (e.receiptPhotoUrl != null)
                       PlaceImage(
                           name: 'R',
+                            shop: false,
                           photoUrl: e.receiptPhotoUrl,
                           height: 84,
                           width: 84,

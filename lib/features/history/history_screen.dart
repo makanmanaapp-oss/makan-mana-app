@@ -630,6 +630,7 @@ class _MealTile extends StatelessWidget {
         ),
         leading: PlaceImage(
           name: meal.placeNameSnapshot,
+          category: meal.cuisine,
           height: 46,
           width: 46,
           borderRadius: 13,
