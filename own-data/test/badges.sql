@@ -23,11 +23,19 @@ insert into public.admin_profiles(id,email,role,status) values('00000000-0000-40
 insert into public.users_mirror(firebase_uid,account_status) values('jahat','suspended');
 set local role service_role;
 
--- Twelve badges, three goals each, nothing reached.
-select pg_temp.ok(jsonb_array_length(r->'badges')=12 and pg_temp.brief(r) is null
-  and (select bool_and(jsonb_array_length(x->'goals')=3 and x->'reached'='[]') from jsonb_array_elements(r->'badges') x)
-  and r->'badges'->0='{"id":"kakiMakan","goals":[5,25,100],"done":0,"reached":[],"seen":0,"shown":null}','twelve badges, each with three goals') from pg_temp.sync('a') r;
+-- Twelve badges with three goals each and the special one, nothing reached.
+select pg_temp.ok(jsonb_array_length(r->'badges')=13 and pg_temp.brief(r) is null
+  and (select bool_and(jsonb_array_length(x->'goals')=case when x->>'id'='sifuSeribu' then 1 else 3 end and x->'reached'='[]') from jsonb_array_elements(r->'badges') x)
+  and r->'badges'->0='{"id":"kakiMakan","goals":[5,25,100],"done":0,"reached":[],"seen":0,"shown":null}','twelve badges, each with three goals, and the special one') from pg_temp.sync('a') r;
 select pg_temp.ok(not exists (select 1 from own_data_private.badges),'nothing is stored for nothing done');
+
+-- The special badge has one level only, at a thousand reviews; recommendations
+-- are not reviews.
+select pg_temp.ok(pg_temp.brief(pg_temp.sync('khas','{"sifuSeribu":999,"lidahJujur":999}'))='lidahJujur 999:3*, sifuSeribu 999:0','not yet at 999');
+select pg_temp.ok(pg_temp.brief(pg_temp.sync('khas','{"sifuSeribu":1000}'))='lidahJujur 999:3*, sifuSeribu 1000:1*','reached at 1,000');
+select pg_temp.ok(pg_temp.brief(pg_temp.sync('khas','{"sifuSeribu":5000}'))='lidahJujur 999:3*, sifuSeribu 5000:1*','and there is nothing above it');
+select pg_temp.ok(pg_temp.act('khas','show','{"badges":["sifuSeribu"]}')->'badges'->12->'shown'='1' and pg_temp.act('b','of','{"id":"khas"}')='{"badges":[{"id":"sifuSeribu","level":1}]}','it can be shown to others');
+select pg_temp.ok(public.own_data_mine_v1('khas','forget','{}') is not null and pg_temp.brief(pg_temp.sync('khas')) is null,'and is forgotten with the account');
 
 -- What the phone counted.
 select pg_temp.ok(pg_temp.brief(pg_temp.sync('a','{"kameraDulu":2,"jimatBijak":7,"kataOrangSedap":200}'))='kameraDulu 2:0, kataOrangSedap 200:3*, jimatBijak 7:1*','a goal is reached exactly at its number, several at once if need be');

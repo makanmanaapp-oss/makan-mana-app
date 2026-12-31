@@ -1,8 +1,9 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 import '../../core/widgets/food_badge.dart';
 
-/// KPI setiap badge untuk Pemula, Pertengahan dan Legend.
+/// KPI setiap badge untuk Pemula, Pertengahan dan Legend. Badge khas ada satu
+/// KPI sahaja.
 ///
 /// Pelayan memegang angka yang sama (`own_data_private.badge_goals`) dan
 /// menghantarnya bersama kiraan, jadi angka di sini hanya dipakai sebelum
@@ -20,9 +21,10 @@ const kBadgeGoals = <BadgeArt, List<int>>{
   BadgeArt.adilTongTong: [1, 5, 15],
   BadgeArt.ikutTakdir: [5, 25, 100],
   BadgeArt.jimatBijak: [7, 30, 100],
+  BadgeArt.sifuSeribu: [1000],
 };
 
-/// 1 Pemula, 2 Pertengahan, 3 Legend.
+/// 1 Pemula, 2 Pertengahan, 3 Legend, bagi badge biasa.
 const kBadgeLevels = 3;
 
 /// Paling banyak badge yang boleh ditunjuk pada profil makanan.
@@ -30,7 +32,20 @@ const kBadgesShown = 3;
 
 String badgeLevelKey(int level) => 'badgeLevel$level';
 
+/// "1,000", bukan "1000".
+String badgeNumber(BuildContext context, int n) =>
+    MaterialLocalizations.of(context).formatDecimal(n);
+
 extension BadgeWords on BadgeArt {
+  /// Di luar tiga kategori, dengan satu KPI besar.
+  bool get special => kBadgeGoals[this]!.length == 1;
+
+  /// Peringkat tertinggi badge ini.
+  int get levels => kBadgeGoals[this]!.length;
+  BadgeTier tierAt(int level) =>
+      level > 0 && special ? BadgeTier.khas : BadgeTier.values[level];
+  String levelKey(int level) => special ? 'badgeSpecial' : badgeLevelKey(level);
+
   String get _title => '${name[0].toUpperCase()}${name.substring(1)}';
   String get nameKey => 'badgeName$_title';
   String get howKey => 'badgeHow$_title';
@@ -70,6 +85,7 @@ class BadgeState {
   /// 0 belum, 1 Pemula, 2 Pertengahan, 3 Legend.
   int get level => reached.length;
   bool get fresh => level > seen;
+  bool get complete => level >= goals.length;
   int goalOf(int level) => goals[level - 1];
   double progressTo(int level) => (done / goalOf(level)).clamp(0, 1).toDouble();
 
@@ -90,7 +106,7 @@ class BadgeState {
   }
 }
 
-/// Kesemua dua belas badge seseorang.
+/// Semua badge seseorang: dua belas biasa, dan yang khas.
 @immutable
 class BadgeBoard {
   const BadgeBoard(this.badges);
@@ -109,8 +125,12 @@ class BadgeBoard {
 
   BadgeState operator [](BadgeArt art) => badges[art.index];
 
-  int reachedAt(int level) => badges.where((b) => b.level >= level).length;
-  bool get complete => reachedAt(kBadgeLevels) == badges.length;
+  /// Dua belas badge dengan tiga kategori.
+  Iterable<BadgeState> get regular => badges.where((b) => !b.art.special);
+  Iterable<BadgeState> get special => badges.where((b) => b.art.special);
+
+  int reachedAt(int level) => regular.where((b) => b.level >= level).length;
+  bool get complete => regular.every((b) => b.complete);
 
   /// Yang belum diraikan.
   List<BadgeState> get fresh => [
@@ -127,8 +147,8 @@ class BadgeBoard {
   /// Peringkat seterusnya yang paling hampir dicapai.
   BadgeState? get nearest {
     BadgeState? best;
-    for (final b in badges) {
-      if (b.level >= kBadgeLevels || b.done == 0) continue;
+    for (final b in regular) {
+      if (b.complete || b.done == 0) continue;
       if (best == null ||
           b.progressTo(b.level + 1) > best.progressTo(best.level + 1)) {
         best = b;

@@ -68,6 +68,11 @@ class BadgeStrings {
     'badgeNameJimatBijak': 'Jimat Bijak',
     'badgeHowJimatBijak': 'Rekod belanja makan. Setiap hari dikira sekali.',
     'badgeUnitJimatBijak': 'hari',
+    'badgeSpecial': 'Khas',
+    'badgeSpecialTitle': 'Badge khas',
+    'badgeNameSifuSeribu': 'Sifu Seribu Rasa',
+    'badgeHowSifuSeribu': 'Tulis ulasan yang diluluskan untuk kedai yang berlainan. Setiap kedai dikira sekali. Syor tidak dikira.',
+    'badgeUnitSifuSeribu': 'ulasan',
   };
 
   static const Map<String, String> en = {
@@ -133,6 +138,11 @@ class BadgeStrings {
     'badgeNameJimatBijak': 'Smart Saver',
     'badgeHowJimatBijak': 'Record what you spend on food. Each day counts once.',
     'badgeUnitJimatBijak': 'days',
+    'badgeSpecial': 'Special',
+    'badgeSpecialTitle': 'Special badge',
+    'badgeNameSifuSeribu': 'Master of 1,000 Tastes',
+    'badgeHowSifuSeribu': 'Write approved reviews for different shops. Each shop counts once. Recommendations do not count.',
+    'badgeUnitSifuSeribu': 'reviews',
   };
 
   static const Map<String, String> zh = {
@@ -198,6 +208,11 @@ class BadgeStrings {
     'badgeNameJimatBijak': '精打细算',
     'badgeHowJimatBijak': '记录饮食开销。每天只计一次。',
     'badgeUnitJimatBijak': '天',
+    'badgeSpecial': '特别',
+    'badgeSpecialTitle': '特别徽章',
+    'badgeNameSifuSeribu': '千味宗师',
+    'badgeHowSifuSeribu': '为不同店铺撰写并通过审核的评价。每家店只计一次，推荐不计入。',
+    'badgeUnitSifuSeribu': '条评价',
   };
 
   static const Map<String, String> ta = {
@@ -263,5 +278,10 @@ class BadgeStrings {
     'badgeNameJimatBijak': 'சிக்கனமானவர்',
     'badgeHowJimatBijak': 'உணவுச் செலவைப் பதிவு செய்யவும். ஒவ்வொரு நாளும் ஒருமுறை மட்டுமே கணக்கிடப்படும்.',
     'badgeUnitJimatBijak': 'நாட்கள்',
+    'badgeSpecial': 'சிறப்பு',
+    'badgeSpecialTitle': 'சிறப்பு பேட்ஜ்',
+    'badgeNameSifuSeribu': 'ஆயிரம் சுவை ஆசான்',
+    'badgeHowSifuSeribu': 'வெவ்வேறு கடைகளுக்கு அங்கீகரிக்கப்பட்ட விமர்சனங்களை எழுதவும். ஒவ்வொரு கடையும் ஒருமுறை மட்டுமே கணக்கிடப்படும். பரிந்துரைகள் கணக்கிடப்படாது.',
+    'badgeUnitSifuSeribu': 'விமர்சனங்கள்',
   };
 }

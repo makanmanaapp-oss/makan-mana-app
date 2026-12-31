@@ -235,25 +235,31 @@ void main() {
 
   group('KPI', () {
     test('sama dengan angka dalam pangkalan data', () {
-      final sql = File('supabase/migrations/20270106100000_own_data_badges.sql')
-          .readAsStringSync();
-      final rows = RegExp(r"\('(\w+)',(\d+),'\{(\d+),(\d+),(\d+)\}'\)")
-          .allMatches(sql)
-          .toList();
+      final sql = [
+        for (final name in const [
+          '20270106100000_own_data_badges',
+          '20270107100000_own_data_special_badge',
+        ])
+          File('supabase/migrations/$name.sql').readAsStringSync(),
+      ].join();
+      final rows =
+          RegExp(r"\('(\w+)',(\d+),'\{([\d,]+)\}'\)").allMatches(sql).toList();
       expect(rows, hasLength(BadgeArt.values.length));
       for (final m in rows) {
         final art = BadgeWords.read(m[1]);
         expect(art, isNotNull, reason: m[1]);
         expect(art!.index + 1, int.parse(m[2]!), reason: m[1]);
-        expect(kBadgeGoals[art], [for (var i = 3; i < 6; i++) int.parse(m[i]!)],
-            reason: m[1]);
+        expect(kBadgeGoals[art], m[3]!.split(',').map(int.parse), reason: m[1]);
       }
     });
 
     test('setiap badge ada KPI, nama dan cara dalam empat bahasa', () {
       for (final art in BadgeArt.values) {
-        final [one, two, three] = kBadgeGoals[art]!;
-        expect(one > 0 && one < two && two < three, isTrue);
+        final goals = kBadgeGoals[art]!;
+        expect(goals, hasLength(art == BadgeArt.sifuSeribu ? 1 : 3));
+        expect(goals.first, greaterThan(0));
+        expect(goals, [...goals]..sort());
+        expect(goals.toSet(), hasLength(goals.length));
         for (final lang in ['ms', 'en', 'zh', 'ta']) {
           final words = AppLocalizations.valuesForTesting(Locale(lang));
           for (final key in [art.nameKey, art.howKey, art.unitKey]) {
@@ -344,7 +350,7 @@ void main() {
           2);
     });
 
-    test('bil, belanja dan ulasan', () {
+    test('bil dan belanja', () {
       expect(
           countSettledBills([
             {
@@ -369,13 +375,6 @@ void main() {
             {},
           ]),
           2);
-      expect(
-          countReviewedShops([
-            {'placeId': 'a', 'status': 'approved'},
-            {'placeId': 'a', 'status': 'approved'},
-            {'placeId': 'b', 'status': 'pending'},
-          ]),
-          1);
     });
   });
 
@@ -406,12 +405,15 @@ void main() {
       _server.done['aku'] = {
         BadgeArt.jimatBijak: 100,
         BadgeArt.kakiMakan: 100,
+        BadgeArt.lidahJujur: 50,
       };
       final c = _container();
       await c.read(badgeBoardProvider.future);
       await _settle();
       expect(_read.single, isNot(contains(BadgeSource.spending)));
       expect(_read.single, contains(BadgeSource.posts));
+      // Lidah Jujur sudah Legend, tetapi badge khas masih dikejar.
+      expect(_read.single, contains(BadgeSource.reviews));
     });
 
     test('leretan spin tidak hilang jika rangkaian gagal', () async {
@@ -583,6 +585,51 @@ void main() {
       expect(_server.actions, isNot(contains('show')));
     });
 
+    testWidgets('badge khas 1,000 ulasan: satu KPI, di luar tiga kategori',
+        (tester) async {
+      _server.done['aku'] = {BadgeArt.sifuSeribu: 640};
+      await _pump(tester, const BadgeScreen());
+      await tester.pumpAndSettle();
+      final card = find.byKey(const Key('badge-sifuSeribu'));
+      Finder on(String text) =>
+          find.descendant(of: card, matching: find.text(text));
+      expect(card, findsOneWidget);
+      expect(on(_t('badgeSpecialTitle')), findsOneWidget);
+      expect(on('640 / 1,000 ulasan'), findsOneWidget);
+      expect(find.text('0 / 12'), findsNWidgets(3));
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+      expect(find.text(_t('badgeHowSifuSeribu')), findsOneWidget);
+      expect(find.text('1,000'), findsOneWidget);
+      expect(find.text(_t('badgeSpecial')), findsOneWidget);
+      expect(find.byKey(const Key('badge-show')), findsNothing);
+
+      // Dicapai: ucapan, kad emas bertarikh, dan boleh ditunjuk.
+      _server.done['aku'] = {BadgeArt.sifuSeribu: 1000};
+      await _pump(tester, const BadgeScreen());
+      await tester.pumpAndSettle();
+      expect(find.text('Khas · 1,000 ulasan'), findsOneWidget);
+      expect(
+          tester
+              .widget<FoodBadge>(find.descendant(
+                  of: find.byType(Dialog), matching: find.byType(FoodBadge)))
+              .tier,
+          BadgeTier.khas);
+      await tester.tap(find.text(_t('badgeClose')));
+      await tester.pumpAndSettle();
+      expect(on('640 / 1,000 ulasan'), findsNothing);
+      expect(
+          find.descendant(of: card, matching: find.byIcon(Icons.check_circle)),
+          findsOneWidget);
+      expect(find.text('0 / 12'), findsNWidgets(3));
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('badge-show')));
+      await tester.tap(find.byKey(const Key('badge-show')));
+      await tester.pumpAndSettle();
+      expect(_server.shown['aku'], [BadgeArt.sifuSeribu]);
+    });
+
     testWidgets('gagal menyimpan pilihan diberitahu', (tester) async {
       _server.done['aku'] = {BadgeArt.kakiMakan: 5};
       _server.seen['aku'] = {BadgeArt.kakiMakan: 1};
@@ -625,7 +672,7 @@ void main() {
     testWidgets('muat dalam semua bahasa, saiz dan mod gelap', (tester) async {
       _server.done['aku'] = {
         for (final (i, a) in BadgeArt.values.indexed)
-          a: kBadgeGoals[a]![i % 3] - i % 2
+          a: kBadgeGoals[a]![i % a.levels] - i % 2
       };
       for (final lang in ['ms', 'en', 'zh', 'ta']) {
         for (final (width, scale) in [
@@ -645,7 +692,11 @@ void main() {
             await tester.tap(find.byKey(Key('badge-level-$level')));
             await tester.pumpAndSettle();
           }
-          for (final art in [BadgeArt.kakiMakan, BadgeArt.kataOrangSedap]) {
+          for (final art in [
+            BadgeArt.sifuSeribu,
+            BadgeArt.kakiMakan,
+            BadgeArt.kataOrangSedap
+          ]) {
             final tile = find.byKey(Key('badge-${art.name}'));
             await tester.scrollUntilVisible(tile, 200,
                 scrollable: find.byType(Scrollable).first);
@@ -776,7 +827,8 @@ void main() {
         'jimatBijak-0',
         'jimatBijak-4',
         'x-1',
-        'jimatBijak-1-2'
+        'jimatBijak-1-2',
+        'sifuSeribu-2'
       ]) {
         expect(
             WallShare.read(

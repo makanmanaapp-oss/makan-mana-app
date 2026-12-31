@@ -25,21 +25,28 @@ class BadgePicture extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return FoodBadge(
       art: art,
-      tier: BadgeTier.values[level],
+      tier: art.tierAt(level),
       size: size,
       semanticLabel: '${l.t(art.nameKey)}, '
-          '${l.t(level == 0 ? 'badgeNotYet' : badgeLevelKey(level))}',
+          '${l.t(level == 0 ? 'badgeNotYet' : art.levelKey(level))}',
     );
   }
 }
 
+/// Emas di atas ungu, untuk kad badge khas.
+const kSpecialGold = Color(0xFFFFE27A);
+
 /// Kiraan menuju KPI, contohnya "3 / 5 malam", dengan bar.
 class BadgeKpi extends StatelessWidget {
-  const BadgeKpi(this.badge, this.level, {super.key, this.center = true});
+  const BadgeKpi(this.badge, this.level,
+      {super.key, this.center = true, this.onDark = false});
 
   final BadgeState badge;
   final int level;
   final bool center;
+
+  /// Di atas kad ungu badge khas.
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
@@ -55,20 +62,21 @@ class BadgeKpi extends StatelessWidget {
             child: LinearProgressIndicator(
               value: badge.progressTo(level),
               minHeight: 6,
-              color: AppColors.primaryRed,
-              backgroundColor: mm.border,
+              color: onDark ? kSpecialGold : AppColors.primaryRed,
+              backgroundColor: onDark ? Colors.white24 : mm.border,
             ),
           ),
         ),
         const SizedBox(height: 5),
         Text(
-          '${badge.done.clamp(0, goal)} / $goal ${l.t(badge.art.unitKey)}',
+          '${badgeNumber(context, badge.done.clamp(0, goal))} / '
+          '${badgeNumber(context, goal)} ${l.t(badge.art.unitKey)}',
           textAlign: center ? TextAlign.center : TextAlign.start,
           style: TextStyle(
               fontSize: 12.5,
               height: 1.25,
               fontWeight: FontWeight.w600,
-              color: mm.onCardMuted),
+              color: onDark ? Colors.white : mm.onCardMuted),
         ),
       ],
     );
@@ -83,10 +91,10 @@ Future<void> shareBadge(BuildContext context, BadgeArt art, int level) {
   return showWallShareSheet(
       context,
       WallShare.badge(art, level,
-          name: l.t(art.nameKey), levelName: l.t(badgeLevelKey(level))));
+          name: l.t(art.nameKey), levelName: l.t(art.levelKey(level))));
 }
 
-/// Butiran satu badge: apa yang dikira dan KPI ketiga-tiga peringkat.
+/// Butiran satu badge: apa yang dikira dan KPI setiap peringkatnya.
 Future<void> showBadgeDetail(BuildContext context, BadgeArt art) =>
     // [context] halaman di belakang: helaian kongsi dibuka selepas ini ditutup.
     showModalBottomSheet<void>(
@@ -163,7 +171,7 @@ class _BadgeDetailState extends ConsumerState<_BadgeDetail> {
           Text(
               l.t(badge.level == 0
                   ? 'badgeNotYet'
-                  : badgeLevelKey(badge.level)),
+                  : badge.art.levelKey(badge.level)),
               textAlign: TextAlign.center,
               style: const TextStyle(
                   fontSize: 14,
@@ -177,9 +185,9 @@ class _BadgeDetailState extends ConsumerState<_BadgeDetail> {
           Text(l.t('badgeKpi').replaceFirst('{unit}', l.t(badge.art.unitKey)),
               style: _heading(mm)),
           const SizedBox(height: 2),
-          for (var level = 1; level <= kBadgeLevels; level++)
+          for (var level = 1; level <= badge.goals.length; level++)
             _LevelRow(badge, level),
-          if (badge.level < kBadgeLevels) ...[
+          if (!badge.complete) ...[
             const SizedBox(height: 10),
             BadgeKpi(badge, badge.level + 1, center: false),
           ],
@@ -248,7 +256,7 @@ class _LevelRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.t(badgeLevelKey(level)),
+                  Text(l.t(badge.art.levelKey(level)),
                       style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -263,7 +271,7 @@ class _LevelRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Text('${badge.goalOf(level)}',
+            Text(badgeNumber(context, badge.goalOf(level)),
                 style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
@@ -375,8 +383,9 @@ class _NewBadges extends StatelessWidget {
                               color: mm.onCard)),
                       const SizedBox(height: 4),
                       Text(
-                          '${l.t(badgeLevelKey(one.level))} · '
-                          '${one.goalOf(one.level)} ${l.t(one.art.unitKey)}',
+                          '${l.t(one.art.levelKey(one.level))} · '
+                          '${badgeNumber(context, one.goalOf(one.level))} '
+                          '${l.t(one.art.unitKey)}',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               fontSize: 14.5,

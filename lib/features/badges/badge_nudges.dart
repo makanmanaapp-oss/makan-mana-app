@@ -18,7 +18,7 @@ enum BadgeSource {
   comments({BadgeArt.rajinSembang}),
   bills({BadgeArt.adilTongTong}),
   spending({BadgeArt.jimatBijak}),
-  reviews({BadgeArt.lidahJujur}),
+  reviews({BadgeArt.lidahJujur, BadgeArt.sifuSeribu}),
 
   /// Leretan spin: dikira dalam telefon, lihat `AppPrefs.spinLikesFor`.
   spins({BadgeArt.ikutTakdir});

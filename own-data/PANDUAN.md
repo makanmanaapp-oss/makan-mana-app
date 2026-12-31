@@ -447,6 +447,11 @@ Dua belas badge, setiap satu dengan tiga peringkat: **Pemula**, **Pertengahan** 
 | Ikut Takdir | leretan ke kanan selepas spin | 5 | 25 | 100 | telefon |
 | Jimat Bijak | hari yang direkod belanjanya | 7 | 30 | 100 | telefon |
 
+Badge khas **Sifu Seribu Rasa** berada di luar tiga kategori itu dan ada satu KPI sahaja: **1,000 ulasan**
+yang diluluskan. Pelayan Firebase (`submitReview`) hanya menyimpan satu ulasan bagi setiap kedai, meminta bukti
+makan atau check-in, dan membenarkan paling banyak 5 ulasan baharu sehari, jadi badge ini mengambil
+sekurang-kurangnya 200 hari. Syor tidak dikira.
+
 Untuk menukar KPI, tukar `own_data_private.badge_goals` melalui migrasi baharu dan `kBadgeGoals` dalam
 `lib/features/badges/badge_catalog.dart`; ujian memastikan kedua-duanya sama.
 
@@ -456,8 +461,8 @@ Untuk menukar KPI, tukar `own_data_private.badge_goals` melalui migrasi baharu d
   atau baucar berdasarkan badge.
 - "Padam akaun" turut membuang semua badge.
 
-Untuk memasangnya: jalankan migrasi `20270106100000_own_data_badges.sql`, kemudian pasang semula fungsi
-`kedai-saya`. Versi app yang lama tetap berfungsi dengan fungsi baharu itu.
+Untuk memasangnya: jalankan migrasi `20270106100000_own_data_badges.sql` dan
+`20270107100000_own_data_special_badge.sql`, kemudian pasang semula fungsi `kedai-saya`. Versi app yang lama tetap berfungsi dengan fungsi baharu itu.
 
 ## Ujian
 

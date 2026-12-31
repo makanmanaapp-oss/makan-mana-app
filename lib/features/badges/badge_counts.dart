@@ -72,13 +72,6 @@ int countSpendingDays(Iterable<BadgeDoc> expenses) => {
         if (e['dateKey'] case final String day when day.isNotEmpty) day
     }.length;
 
-int countReviewedShops(Iterable<BadgeDoc> reviews) => {
-      for (final r in reviews)
-        if (r['placeId'] case final String id
-            when id.isNotEmpty && r['status'] == 'approved')
-          id
-    }.length;
-
 /// Kira semula [sources] untuk [uid]. Sumber yang gagal dibaca tidak disertakan,
 /// jadi kiraan lama pada pelayan kekal.
 typedef BadgeFacts = Future<Map<BadgeArt, int>> Function(
@@ -150,14 +143,23 @@ final badgeFactsProvider = Provider<BadgeFacts>((ref) => (uid, sources) async {
                       .where('userId', isEqualTo: uid)
                       .limit(1000)))),
                 }),
-        of(
-            BadgeSource.reviews,
-            () async => {
-                  BadgeArt.lidahJujur: countReviewedShops(data(await read(db
+        of(BadgeSource.reviews, () async {
+          // Pelayan menyimpan satu ulasan bagi setiap kedai (`submitReview`),
+          // jadi bilangannya sudah cukup dan tiada ulasan perlu dibaca.
+          final reviews = (await db
                       .collection('place_reviews')
                       .where('authorUid', isEqualTo: uid)
-                      .limit(200)))),
-                }),
+                      .where('status', isEqualTo: 'approved')
+                      .count()
+                      .get()
+                      .timeout(const Duration(seconds: 15)))
+                  .count ??
+              0;
+          return {
+            BadgeArt.lidahJujur: reviews,
+            BadgeArt.sifuSeribu: reviews,
+          };
+        }),
       ]);
       return counts;
     });

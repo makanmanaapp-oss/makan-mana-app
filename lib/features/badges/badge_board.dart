@@ -83,12 +83,10 @@ class BadgeBoardNotifier extends AsyncNotifier<BadgeBoard?> {
       _due.clear();
       try {
         final before = state.valueOrNull;
-        // Legend ialah peringkat terakhir: tiada apa lagi untuk dibaca.
+        // Peringkat terakhir sudah dicapai: tiada apa lagi untuk dibaca.
         final open = {
           for (final s in sources)
-            if (before == null ||
-                s.arts.any((a) => before[a].level < kBadgeLevels))
-              s,
+            if (before == null || s.arts.any((a) => !before[a].complete)) s,
         };
         final counts = await ref.read(badgeFactsProvider)(uid, open);
         if (round != _round) return;
@@ -163,7 +161,7 @@ final shownBadgesProvider = FutureProvider.autoDispose
     for (final row in (answer['badges'] as List).cast<Map<String, dynamic>>())
       if (BadgeWords.read(row['id']) case final art?)
         if (row['level'] case final int level
-            when level >= 1 && level <= kBadgeLevels)
+            when level >= 1 && level <= art.levels)
           (art: art, level: level),
   ];
 });

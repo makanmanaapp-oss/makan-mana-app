@@ -51,15 +51,18 @@ class WallCard extends ConsumerWidget {
       open = l.t('wallOpenShop');
       route = '/restaurant/${Uri.encodeComponent(share.id)}';
     } else if (share.badge case final badge?) {
-      final goal = kBadgeGoals[badge.art]![badge.level - 1];
+      final goal = badgeNumber(
+          context, kBadgeGoals[badge.art]![badge.level - 1]);
       picture = ExcludeSemantics(
         child: FoodBadge(
-            art: badge.art, tier: BadgeTier.values[badge.level], size: 72),
+            art: badge.art, tier: badge.art.tierAt(badge.level), size: 72),
       );
-      kind = l.t('badgeCard');
+      kind = l.t(badge.art.special ? 'badgeSpecialTitle' : 'badgeCard');
       title = l.t(badge.art.nameKey);
-      note = '${l.t(badgeLevelKey(badge.level))} · '
-          '$goal ${l.t(badge.art.unitKey)}';
+      note = badge.art.special
+          ? '$goal ${l.t(badge.art.unitKey)}'
+          : '${l.t(badgeLevelKey(badge.level))} · '
+              '$goal ${l.t(badge.art.unitKey)}';
       open = l.t('badgeTitle');
       route = RoutePaths.badges;
     } else {

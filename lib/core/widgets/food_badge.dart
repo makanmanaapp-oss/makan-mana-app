@@ -16,18 +16,23 @@ enum BadgeArt {
   rajinSembang(Color(0xFFE4D3FF)),
   adilTongTong(Color(0xFFFFE0C2)),
   ikutTakdir(Color(0xFFD5E8C4)),
-  jimatBijak(Color(0xFFCFE3FF));
+  jimatBijak(Color(0xFFCFE3FF)),
+
+  /// Badge khas: satu KPI sahaja, 1,000 ulasan.
+  sifuSeribu(Color(0xFF55309A));
 
   const BadgeArt(this.backdrop);
   final Color backdrop;
 }
 
-/// Tahap badge: gangsa, perak, dan emas bermahkota. [locked] belum diperoleh.
+/// Tahap badge: gangsa, perak, dan emas bermahkota. [locked] belum diperoleh,
+/// dan [khas] untuk badge khas: permata biru, daun emas dan "1000".
 enum BadgeTier {
   locked([Color(0xFFE3E3E3), Color(0xFFC6C6C8), Color(0xFFABABAF)]),
   pemula([Color(0xFFF3C29A), Color(0xFFCF8A55), Color(0xFF9A5B2F)]),
   pertengahan([Color(0xFFF7FAFC), Color(0xFFBCC7D1), Color(0xFF7E8C99)]),
-  legend([Color(0xFFFFEFA6), Color(0xFFF4C033), Color(0xFFBD8512)]);
+  legend([Color(0xFFFFEFA6), Color(0xFFF4C033), Color(0xFFBD8512)]),
+  khas([Color(0xFFE2FBFF), Color(0xFF6CCBEB), Color(0xFF20649B)]);
 
   const BadgeTier(this.metal);
   final List<Color> metal;
@@ -154,7 +159,8 @@ class _BadgePainter extends CustomPainter {
       ..save()
       ..scale(size.width / 100);
     // Legend dikecilkan sedikit supaya mahkota muat di atasnya.
-    if (tier == BadgeTier.legend) {
+    final crowned = tier == BadgeTier.legend || tier == BadgeTier.khas;
+    if (crowned) {
       canvas
         ..translate(5.5, 10.4)
         ..scale(.89);
@@ -162,6 +168,7 @@ class _BadgePainter extends CustomPainter {
     const c = Offset(50, 46);
     final [light, mid, dark] = tier.metal;
 
+    if (tier == BadgeTier.khas) _laurel(canvas);
     // Bayang lembut di bawah pingat.
     canvas.drawPath(
         _scallop(c.translate(0, 3), 41, 1.7, 16),
@@ -192,8 +199,34 @@ class _BadgePainter extends CustomPainter {
     canvas.restore();
 
     _ribbon(canvas, light, mid, dark);
-    if (tier == BadgeTier.legend) _crown(canvas, light, mid, dark);
+    if (crowned) {
+      final [light, mid, dark] = BadgeTier.legend.metal;
+      _crown(canvas, light, mid, dark);
+    }
     canvas.restore();
+  }
+
+  /// Daun emas di kiri dan kanan badge khas.
+  void _laurel(Canvas canvas) {
+    const gold = Color(0xFFF4C033), edge = Color(0xFFBD8512);
+    for (final side in [-1.0, 1.0]) {
+      for (var i = 0; i < 7; i++) {
+        final a = math.pi / 2 - side * (.62 + i * .3);
+        canvas
+          ..save()
+          ..translate(50 + math.cos(a) * 43.5, 46 + math.sin(a) * 43.5)
+          ..rotate(a - side * (math.pi / 2 - .55));
+        final leaf = Path()
+          ..moveTo(-3, 0)
+          ..quadraticBezierTo(3.5, -5.4, 11, 0)
+          ..quadraticBezierTo(3.5, 5.4, -3, 0)
+          ..close();
+        canvas
+          ..drawPath(leaf, _f(gold))
+          ..drawPath(leaf, _s(edge, 1))
+          ..restore();
+      }
+    }
   }
 
   void _crown(Canvas canvas, Color light, Color mid, Color dark) {
@@ -233,7 +266,10 @@ class _BadgePainter extends CustomPainter {
     final stars = tier.index;
     final (cloth, fold) = switch (tier) {
       BadgeTier.locked => (mid, dark),
-      BadgeTier.legend => (const Color(0xFF4B2A7B), const Color(0xFF2F1752)),
+      BadgeTier.legend || BadgeTier.khas => (
+          const Color(0xFF4B2A7B),
+          const Color(0xFF2F1752)
+        ),
       _ => (_red, const Color(0xFFB4211B)),
     };
     for (final side in [-1.0, 1.0]) {
@@ -265,6 +301,20 @@ class _BadgePainter extends CustomPainter {
             RRect.fromRectAndRadius(const Rect.fromLTRB(44.8, 82, 55.2, 88.6),
                 const Radius.circular(1.6)),
             _f(_white));
+      return;
+    }
+    if (tier == BadgeTier.khas) {
+      final gold = _s(const Color(0xFFFFE27A), 2.1);
+      canvas
+        ..drawLine(const Offset(36.4, 81.4), const Offset(38.6, 80.4), gold)
+        ..drawLine(const Offset(38.6, 80.4), const Offset(38.6, 87.6), gold);
+      for (final x in [46.4, 55.0, 63.6]) {
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(
+                Rect.fromCenter(center: Offset(x, 84), width: 4.8, height: 7.2),
+                const Radius.circular(2.4)),
+            gold);
+      }
       return;
     }
     for (var i = 0; i < 3; i++) {
@@ -302,7 +352,75 @@ class _BadgePainter extends CustomPainter {
         _wheel(canvas);
       case BadgeArt.jimatBijak:
         _coinJar(canvas);
+      case BadgeArt.sifuSeribu:
+        _reviewMaster(canvas);
     }
+  }
+
+  /// Bintang ulasan yang memegang pensel, dengan sinar di belakangnya.
+  void _reviewMaster(Canvas canvas) {
+    const c = Offset(50, 46);
+    for (var i = 0; i < 12; i++) {
+      final a = i * math.pi / 6;
+      canvas.drawPath(
+          Path()
+            ..moveTo(c.dx, c.dy)
+            ..lineTo(c.dx + math.cos(a) * 40, c.dy + math.sin(a) * 40)
+            ..lineTo(
+                c.dx + math.cos(a + .26) * 40, c.dy + math.sin(a + .26) * 40)
+            ..close(),
+          _f(const Color(0xFF7A52C7)));
+    }
+    for (final (o, r) in const [
+      (Offset(26, 32), 2.6),
+      (Offset(75, 28), 3.0),
+      (Offset(24, 58), 2.0),
+    ]) {
+      canvas.drawPath(_star(o, r), _f(const Color(0xFFFFE9A8)));
+    }
+    // Bintang gemuk: garisan luar yang tebal membulatkan bucunya.
+    final star = _star(const Offset(48, 45), 21);
+    canvas
+      ..drawPath(star, _s(const Color(0xFFBD8512), 9.5))
+      ..drawPath(star, _s(const Color(0xFFFFC93C), 7))
+      ..drawPath(star, _f(const Color(0xFFFFC93C)))
+      ..drawPath(_star(const Offset(47, 43), 11),
+          _f(const Color(0xFFFFE27A).withValues(alpha: .55)));
+    _face(canvas, const Offset(48, 44), gap: 6.4, eye: 2.2, mouth: 3.6);
+    // Pensel.
+    canvas
+      ..save()
+      ..translate(68, 55)
+      ..rotate(.5);
+    const body = Rect.fromLTRB(-3.6, -17, 3.6, 7);
+    canvas
+      ..drawRRect(
+          RRect.fromRectAndRadius(const Rect.fromLTRB(-3.6, -21.5, 3.6, -15),
+              const Radius.circular(2.4)),
+          _f(const Color(0xFFFF9CB0)))
+      ..drawRect(body, _f(_red))
+      ..drawRect(const Rect.fromLTRB(-3.6, -17, -1.2, 7),
+          _f(_white.withValues(alpha: .3)))
+      ..drawRect(const Rect.fromLTRB(-3.6, -17.4, 3.6, -15),
+          _f(const Color(0xFFD5DCE3)))
+      ..drawPath(
+          Path()
+            ..moveTo(-3.6, 7)
+            ..lineTo(3.6, 7)
+            ..lineTo(0, 15)
+            ..close(),
+          _f(const Color(0xFFFFE3BF)))
+      ..drawPath(
+          Path()
+            ..moveTo(-1.5, 11.6)
+            ..lineTo(1.5, 11.6)
+            ..lineTo(0, 15)
+            ..close(),
+          _f(_ink))
+      ..restore()
+      ..drawCircle(const Offset(64.5, 53.5), 3.8, _f(const Color(0xFFFFC93C)))
+      ..drawCircle(
+          const Offset(64.5, 53.5), 3.8, _s(const Color(0xFFBD8512), 1.1));
   }
 
   /// Mangkuk nasi yang berjalan.

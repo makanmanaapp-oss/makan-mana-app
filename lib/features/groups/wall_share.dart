@@ -93,7 +93,7 @@ class WallShare {
     final parts = id.split('-');
     final art = BadgeWords.read(parts.first);
     final level = parts.length == 2 ? int.tryParse(parts.last) : null;
-    return art == null || level == null || level < 1 || level > kBadgeLevels
+    return art == null || level == null || level < 1 || level > art.levels
         ? null
         : (art: art, level: level);
   }

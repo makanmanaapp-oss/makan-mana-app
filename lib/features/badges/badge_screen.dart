@@ -57,7 +57,7 @@ class _BadgeScreenState extends ConsumerState<BadgeScreen> {
   /// Kategori pertama yang belum penuh.
   static int _working(BadgeBoard board) {
     for (var level = 1; level < kBadgeLevels; level++) {
-      if (board.reachedAt(level) < board.badges.length) return level;
+      if (board.reachedAt(level) < board.regular.length) return level;
     }
     return kBadgeLevels;
   }
@@ -112,7 +112,7 @@ class _BadgeScreenState extends ConsumerState<BadgeScreen> {
                   child: _LevelTab(
                     level: i,
                     reached: board.reachedAt(i),
-                    total: board.badges.length,
+                    total: board.regular.length,
                     selected: i == level,
                     onTap: () => setState(() => _picked = i),
                   ),
@@ -130,6 +130,10 @@ class _BadgeScreenState extends ConsumerState<BadgeScreen> {
                     color: mm.onCard))
           else if (nearest != null)
             _Nearest(nearest),
+          for (final badge in board.special) ...[
+            const SizedBox(height: 12),
+            _Special(badge),
+          ],
           const SizedBox(height: 16),
           LayoutBuilder(builder: (context, box) {
             // Tulisan besar atau telefon kecil: dua lajur, supaya nama dan KPI
@@ -143,7 +147,7 @@ class _BadgeScreenState extends ConsumerState<BadgeScreen> {
               spacing: gap,
               runSpacing: 20,
               children: [
-                for (final badge in board.badges)
+                for (final badge in board.regular)
                   SizedBox(width: width, child: _BadgeTile(badge, level)),
               ],
             );
@@ -217,13 +221,16 @@ class _LevelTab extends StatelessWidget {
                       size: 52),
                 ),
                 const SizedBox(height: 6),
-                Text(l.t(badgeLevelKey(level)),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontSize: 13.5,
-                        height: 1.2,
-                        fontWeight: FontWeight.w800,
-                        color: mm.onCard)),
+                // Satu baris: perkataan Tamil tidak boleh dipecahkan di tengah.
+                FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(l.t(badgeLevelKey(level)),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 13.5,
+                            height: 1.2,
+                            fontWeight: FontWeight.w800,
+                            color: mm.onCard))),
                 const SizedBox(height: 2),
                 Text('$reached / $total',
                     style: TextStyle(
@@ -300,6 +307,89 @@ class _Nearest extends StatelessWidget {
   }
 }
 
+/// Badge khas: di luar tiga kategori, sentiasa nampak.
+class _Special extends StatelessWidget {
+  const _Special(this.badge);
+  final BadgeState badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      child: Material(
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF5A33A0), Color(0xFF2F1752)],
+            ),
+          ),
+          child: InkWell(
+            key: Key('badge-${badge.art.name}'),
+            onTap: () => showBadgeDetail(context, badge.art),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  // Berwarna walaupun belum dicapai: inilah yang dikejar.
+                  ExcludeSemantics(
+                    child: FoodBadge(
+                        art: badge.art, tier: BadgeTier.khas, size: 84),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l.t('badgeSpecialTitle'),
+                            style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                color: kSpecialGold)),
+                        const SizedBox(height: 2),
+                        Text(l.t(badge.art.nameKey),
+                            style: const TextStyle(
+                                fontSize: 16,
+                                height: 1.25,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white)),
+                        const SizedBox(height: 8),
+                        if (badge.complete)
+                          Row(
+                            children: [
+                              const Icon(Icons.check_circle,
+                                  size: 18, color: kSpecialGold),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                    l.t('badgeDoneOn').replaceFirst('{date}',
+                                        badgeDate(context, badge.reached.last)),
+                                    style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white)),
+                              ),
+                            ],
+                          )
+                        else
+                          BadgeKpi(badge, 1, center: false, onDark: true),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _BadgeTile extends StatelessWidget {
   const _BadgeTile(this.badge, this.level);
   final BadgeState badge;
@@ -338,7 +428,8 @@ class _BadgeTile extends StatelessWidget {
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                          '${badge.goalOf(level)} ${l.t(badge.art.unitKey)}',
+                          '${badgeNumber(context, badge.goalOf(level))} '
+                          '${l.t(badge.art.unitKey)}',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               fontSize: 12.5,

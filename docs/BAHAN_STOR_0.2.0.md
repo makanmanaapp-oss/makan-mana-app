@@ -106,11 +106,11 @@ Untuk kemas kini 0.2.9 (109):
 >
 > EN: New: 90-day menu plan. A different menu every day, built around your sport, training days, calories and diet. Now 60 sports, including futsal, silat, pickleball and sepak takraw, with over 1,200 dishes to choose from.
 
-Untuk kemas kini 0.3.0 (110):
+Untuk kemas kini 0.3.1 (111):
 
-> BM: Baharu: Badge! Kumpul 12 badge comel daripada cara anda makan, daripada Kaki Makan hingga Kelawar Makan. Setiap badge ada tiga peringkat, Pemula, Pertengahan dan Legend, dengan sasaran yang jelas. Tunjuk tiga badge pilihan pada profil atau kongsi ke dinding.
+> BM: Baharu: Badge! Kumpul 12 badge comel daripada cara anda makan, daripada Kaki Makan hingga Kelawar Makan. Setiap badge ada tiga peringkat, Pemula, Pertengahan dan Legend, dengan sasaran yang jelas. Kejar juga badge khas Sifu Seribu Rasa untuk 1,000 ulasan. Tunjuk tiga badge pilihan pada profil atau kongsi ke dinding.
 >
-> EN: New: Badges! Collect 12 cute badges from the way you eat, from Food Explorer to Midnight Bat. Every badge has three levels, Beginner, Intermediate and Legend, with a clear goal. Show three favourites on your profile or share them to the wall.
+> EN: New: Badges! Collect 12 cute badges from the way you eat, from Food Explorer to Midnight Bat. Every badge has three levels, Beginner, Intermediate and Legend, with a clear goal. Chase the special Master of 1,000 Tastes badge for 1,000 reviews. Show three favourites on your profile or share them to the wall.
 
 ## Gambar
 
