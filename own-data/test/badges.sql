@@ -29,11 +29,12 @@ select pg_temp.ok(jsonb_array_length(r->'badges')=13 and pg_temp.brief(r) is nul
   and r->'badges'->0='{"id":"kakiMakan","goals":[5,25,100],"done":0,"reached":[],"seen":0,"shown":null}','twelve badges, each with three goals, and the special one') from pg_temp.sync('a') r;
 select pg_temp.ok(not exists (select 1 from own_data_private.badges),'nothing is stored for nothing done');
 
--- The special badge has one level only, at a thousand reviews; recommendations
--- are not reviews.
-select pg_temp.ok(pg_temp.brief(pg_temp.sync('khas','{"sifuSeribu":999,"lidahJujur":999}'))='lidahJujur 999:3*, sifuSeribu 999:0','not yet at 999');
-select pg_temp.ok(pg_temp.brief(pg_temp.sync('khas','{"sifuSeribu":1000}'))='lidahJujur 999:3*, sifuSeribu 1000:1*','reached at 1,000');
-select pg_temp.ok(pg_temp.brief(pg_temp.sync('khas','{"sifuSeribu":5000}'))='lidahJujur 999:3*, sifuSeribu 5000:1*','and there is nothing above it');
+-- The special badge has one level only, at a thousand reviews. Only reviews
+-- written here count (reviews.sql), so a phone cannot claim them.
+select pg_temp.ok(pg_temp.brief(pg_temp.sync('khas','{"sifuSeribu":5000,"lidahJujur":999}'))='lidahJujur 999:3*','not at the phone''s word');
+insert into own_data_private.shop_reviews(place_id,owner,author,rating,proof,status)
+  select 'lain-'||n,encode(sha256('own-data-mine:khas'),'hex'),'Khas',5,'checkin','shown' from generate_series(1,1000) n;
+select pg_temp.ok(pg_temp.brief(pg_temp.sync('khas'))='lidahJujur 1000:3*, sifuSeribu 1000:1*','reached at 1,000');
 select pg_temp.ok(pg_temp.act('khas','show','{"badges":["sifuSeribu"]}')->'badges'->12->'shown'='1' and pg_temp.act('b','of','{"id":"khas"}')='{"badges":[{"id":"sifuSeribu","level":1}]}','it can be shown to others');
 select pg_temp.ok(public.own_data_mine_v1('khas','forget','{}') is not null and pg_temp.brief(pg_temp.sync('khas')) is null,'and is forgotten with the account');
 

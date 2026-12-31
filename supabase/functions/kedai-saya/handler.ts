@@ -1,6 +1,6 @@
-// "Kedai saya": saved shops, shops been to, kept links, recommendations and
-// badges of the person who is signed in. Postgres (own_data_mine_v1 and
-// own_data_badges_v1) holds every rule; this file only proves who is asking.
+// "Kedai saya": saved shops, shops been to, kept links, recommendations, badges
+// and reviews of the person who is signed in. Postgres holds every rule; this
+// file only proves who is asking.
 
 export const PROJECT = "makanmana-c59f3";
 export const TOKEN_RULES = {
@@ -8,9 +8,9 @@ export const TOKEN_RULES = {
   audience: PROJECT,
   algorithms: ["RS256"],
 };
-const MAX_BODY = 4000;
+const MAX_BODY = 8000;
 
-type Claims = { sub?: unknown; firebase?: { sign_in_provider?: unknown } };
+type Claims = { sub?: unknown; email?: unknown; email_verified?: unknown; firebase?: { sign_in_provider?: unknown } };
 export type Deps = {
   /** Throws unless the token is signed, unexpired and meets TOKEN_RULES. */
   verify: (token: string) => Promise<Claims>;
@@ -20,10 +20,15 @@ export type Deps = {
 const reply = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
+const RULES = new Map([["shops", "own_data_mine_v1"], ["badges", "own_data_badges_v1"], ["reviews", "own_data_reviews_v1"]]);
+
 const PROBLEMS: [string, number, string][] = [
   ["own_data_mine_invalid", 400, "invalid"],
   ["own_data_mine_blocked", 403, "blocked"],
+  ["own_data_mine_not_admin", 403, "not_admin"],
   ["own_data_mine_unavailable", 404, "unavailable"],
+  ["own_data_mine_far", 409, "far"],
+  ["own_data_mine_early", 425, "early"],
   ["own_data_mine_limit", 429, "limit"],
 ];
 
@@ -31,10 +36,12 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (req.method !== "POST") return reply(405, { error: "invalid" });
 
   const token = /^Bearer (\S{1,4096})$/.exec(req.headers.get("authorization") ?? "")?.[1];
-  let uid = "";
+  let uid = "", email = "";
   try {
     const claims = token ? await deps.verify(token) : {};
     if (typeof claims.sub === "string" && claims.firebase?.sign_in_provider !== "anonymous") uid = claims.sub;
+    // Anyone can register somebody else's address; only a verified one counts.
+    if (typeof claims.email === "string" && claims.email_verified === true) email = claims.email;
   } catch { /* Answered below: whatever is wrong with the token, sign in again. */ }
   if (!uid || uid.length > 128) return reply(401, { error: "sign_in" });
 
@@ -46,11 +53,18 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     body = JSON.parse(text);
   } catch { return reply(400, { error: "invalid" }); }
   const item = body?.item ?? {}, about = body?.about ?? "shops";
-  if (about !== "shops" && about !== "badges") return reply(400, { error: "invalid" });
+  const rules = typeof about === "string" && RULES.get(about);
+  if (!rules) return reply(400, { error: "invalid" });
   if (typeof body?.action !== "string" || typeof item !== "object" || Array.isArray(item)) return reply(400, { error: "invalid" });
 
   try {
-    const res = await deps.rpc(about === "badges" ? "own_data_badges_v1" : "own_data_mine_v1", { p_uid: uid, p_action: body.action, p_item: item });
+    const res = await deps.rpc(rules, {
+      p_uid: uid,
+      // Only an admin of the Control Center may decide about reviews.
+      ...(about === "reviews" ? { p_email: email } : {}),
+      p_action: body.action,
+      p_item: item,
+    });
     const text = await res.text();
     if (res.ok) return reply(200, JSON.parse(text));
     const known = PROBLEMS.find(([code]) => text.includes(code));

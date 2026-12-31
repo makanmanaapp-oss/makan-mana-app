@@ -83,6 +83,7 @@ class CanonicalRestaurantDetailScreen extends StatelessWidget {
     this.promotions = const [],
     this.cmsCanonicalPlaceId,
     this.hoursPanel,
+    this.reviewsPanel,
   });
 
   final RestaurantDetailViewModel vm;
@@ -117,6 +118,9 @@ class CanonicalRestaurantDetailScreen extends StatelessWidget {
   /// Waktu daripada Supabase sendiri, menggantikan bahagian waktu dalam [vm].
   final Widget? hoursPanel;
 
+  /// Ulasan daripada Supabase sendiri, menggantikan isi tab ulasan.
+  final Widget? reviewsPanel;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -132,6 +136,7 @@ class CanonicalRestaurantDetailScreen extends StatelessWidget {
         promotions: promotions,
         cmsCanonicalPlaceId: cmsCanonicalPlaceId,
         hoursPanel: hoursPanel,
+        reviewsPanel: reviewsPanel,
       ),
     );
   }
@@ -148,6 +153,7 @@ class CanonicalRestaurantDetailBody extends StatefulWidget {
     this.promotions = const [],
     this.cmsCanonicalPlaceId,
     this.hoursPanel,
+    this.reviewsPanel,
     this.header,
     this.infoTop,
     this.locationCard,
@@ -193,6 +199,9 @@ class CanonicalRestaurantDetailBody extends StatefulWidget {
 
   /// See [CanonicalRestaurantDetailScreen.hoursPanel].
   final Widget? hoursPanel;
+
+  /// See [CanonicalRestaurantDetailScreen.reviewsPanel].
+  final Widget? reviewsPanel;
 
   @override
   State<CanonicalRestaurantDetailBody> createState() =>
@@ -715,6 +724,13 @@ class _CanonicalRestaurantDetailBodyState
   /// MakanMana review count. Everything below it is real approved
   /// `place_reviews` data supplied by the route — nothing is invented.
   Widget _reviewsTab(AppLocalizations t, MMColors mm) {
+    if (widget.reviewsPanel case final panel?) {
+      return SingleChildScrollView(
+        key: const Key('restaurant-reviews-tab'),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        child: panel,
+      );
+    }
     final data = widget.communityReviews;
     final canWrite = vm.actions.canRate && widget.callbacks.onRate != null;
     return SingleChildScrollView(

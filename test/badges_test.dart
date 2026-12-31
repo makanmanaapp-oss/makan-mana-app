@@ -412,8 +412,10 @@ void main() {
       await _settle();
       expect(_read.single, isNot(contains(BadgeSource.spending)));
       expect(_read.single, contains(BadgeSource.posts));
-      // Lidah Jujur sudah Legend, tetapi badge khas masih dikejar.
-      expect(_read.single, contains(BadgeSource.reviews));
+      // Lidah Jujur sudah Legend, jadi ulasan lama tidak dikira lagi; badge
+      // khas masih dikejar dan dikira oleh pelayan sendiri.
+      expect(_read.single, isNot(contains(BadgeSource.reviews)));
+      expect(_read.single, contains(BadgeSource.own));
     });
 
     test('leretan spin tidak hilang jika rangkaian gagal', () async {

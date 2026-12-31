@@ -6,8 +6,8 @@ import { handle, TOKEN_RULES } from "../../supabase/functions/kedai-saya/handler
 const { SignJWT, generateKeyPair, jwtVerify } = createRequire(new URL("../../functions/package.json", import.meta.url))("jose");
 const real = await generateKeyPair("RS256"), other = await generateKeyPair("RS256");
 
-function token({ key = real.privateKey, iss = TOKEN_RULES.issuer, aud = TOKEN_RULES.audience, exp = "1h", provider = "google.com", sub = "uid-1" } = {}) {
-  return new SignJWT({ firebase: { sign_in_provider: provider } }).setProtectedHeader({ alg: "RS256" })
+function token({ key = real.privateKey, iss = TOKEN_RULES.issuer, aud = TOKEN_RULES.audience, exp = "1h", provider = "google.com", sub = "uid-1", claims = {} } = {}) {
+  return new SignJWT({ firebase: { sign_in_provider: provider }, ...claims }).setProtectedHeader({ alg: "RS256" })
     .setIssuer(iss).setAudience(aud).setSubject(sub).setIssuedAt().setExpirationTime(exp).sign(key);
 }
 async function send({ auth, body = { action: "list" }, method = "POST", db = () => Response.json({ shops: [], links: [] }) } = {}) {
@@ -32,7 +32,15 @@ test("a request always concerns the person who signed in", async () => {
 test("badges have their own rules, for the same person", async () => {
   const r = await send({ body: { about: "badges", action: "sync", item: { counts: { kameraDulu: 3 } } } });
   assert.deepEqual([r.status, r.calls], [200, [["own_data_badges_v1", { p_uid: "uid-1", p_action: "sync", p_item: { counts: { kameraDulu: 3 } } }]]]);
-  for (const about of ["lain", 5, ["badges"]]) assert.deepEqual((await send({ body: { about, action: "sync" } })).calls, []);
+  for (const about of ["lain", 5, ["badges"], "", "constructor"]) assert.deepEqual((await send({ body: { about, action: "sync" } })).calls, []);
+});
+
+test("reviews also learn the verified email, which only an admin needs", async () => {
+  const body = { about: "reviews", action: "waiting", p_email: "admin@example.test", item: {} };
+  const email = async (claims) => (await send({ body, auth: `Bearer ${await token({ claims })}` })).calls;
+  assert.deepEqual(await email({ email: "a@example.test", email_verified: true }), [["own_data_reviews_v1", { p_uid: "uid-1", p_email: "a@example.test", p_action: "waiting", p_item: {} }]]);
+  for (const claims of [{}, { email: "a@example.test" }, { email: "a@example.test", email_verified: false }, { email: 5, email_verified: true }]) assert.equal((await email(claims))[0][1].p_email, "");
+  assert.ok(!("p_email" in (await send()).calls[0][1]));
 });
 
 test("nothing is asked without a genuine sign-in", async () => {
@@ -44,7 +52,7 @@ test("nothing is asked without a genuine sign-in", async () => {
 });
 
 test("malformed requests stop here", async () => {
-  for (const body of ["{", "null", "[]", "{}", { action: 5 }, { action: "save", item: [] }, { action: "save", item: "x" }, { action: "link", item: { url: "x".repeat(4000) } }]) {
+  for (const body of ["{", "null", "[]", "{}", { action: 5 }, { action: "save", item: [] }, { action: "save", item: "x" }, { action: "link", item: { url: "x".repeat(8000) } }]) {
     const r = await send({ body });
     assert.deepEqual([r.status, r.calls], [400, []], JSON.stringify(body).slice(0, 60));
   }
@@ -52,7 +60,7 @@ test("malformed requests stop here", async () => {
 });
 
 test("refusals keep their reason; anything else says try again, without details", async () => {
-  for (const [code, status] of [["invalid", 400], ["blocked", 403], ["unavailable", 404], ["limit", 429]]) {
+  for (const [code, status] of [["invalid", 400], ["blocked", 403], ["not_admin", 403], ["unavailable", 404], ["far", 409], ["early", 425], ["limit", 429]]) {
     const r = await send({ db: () => Response.json({ message: `own_data_mine_${code}` }, { status: 400 }) });
     assert.deepEqual([r.status, r.body], [status, { error: code }]);
   }

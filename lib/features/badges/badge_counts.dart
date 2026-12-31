@@ -143,23 +143,19 @@ final badgeFactsProvider = Provider<BadgeFacts>((ref) => (uid, sources) async {
                       .where('userId', isEqualTo: uid)
                       .limit(1000)))),
                 }),
-        of(BadgeSource.reviews, () async {
-          // Pelayan menyimpan satu ulasan bagi setiap kedai (`submitReview`),
-          // jadi bilangannya sudah cukup dan tiada ulasan perlu dibaca.
-          final reviews = (await db
-                      .collection('place_reviews')
-                      .where('authorUid', isEqualTo: uid)
-                      .where('status', isEqualTo: 'approved')
-                      .count()
-                      .get()
-                      .timeout(const Duration(seconds: 15)))
-                  .count ??
-              0;
-          return {
-            BadgeArt.lidahJujur: reviews,
-            BadgeArt.sifuSeribu: reviews,
-          };
-        }),
+        of(
+            BadgeSource.reviews,
+            () async => {
+                  BadgeArt.lidahJujur: (await db
+                              .collection('place_reviews')
+                              .where('authorUid', isEqualTo: uid)
+                              .where('status', isEqualTo: 'approved')
+                              .count()
+                              .get()
+                              .timeout(const Duration(seconds: 15)))
+                          .count ??
+                      0,
+                }),
       ]);
       return counts;
     });

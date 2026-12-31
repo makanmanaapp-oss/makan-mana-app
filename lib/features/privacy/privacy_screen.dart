@@ -40,8 +40,8 @@ class PrivacyScreen extends StatelessWidget {
     (
       '3. Apa yang pengguna lain nampak',
       'Profil awam hanya memaparkan: nama paparan, @username, avatar, '
-          'bio makanan, dan post yang anda tetapkan Awam. TIDAK '
-          'dipaparkan: alahan, data kesihatan/badan, lokasi tepat, '
+          'bio makanan, post yang anda tetapkan Awam, dan ulasan kedai '
+          'yang anda tulis. TIDAK dipaparkan: alahan, data kesihatan/badan, lokasi tepat, '
           'bajet peribadi (melainkan anda hidupkan sendiri), resit dan '
           'bukti perbelanjaan.'
     ),
@@ -55,7 +55,13 @@ class PrivacyScreen extends StatelessWidget {
           'yang anda simpan atau pernah pergi, pautan simpanan, syor, '
           'waktu kedai dan kedai baharu yang anda hantar disimpan di '
           'pangkalan data MakanMana sendiri (Supabase), tanpa nama atau '
-          'email anda. Orang lain hanya nampak jumlah syor.'
+          'email anda. Orang lain hanya nampak jumlah syor.\n\n'
+          'Ulasan kedai yang anda tulis disimpan di pangkalan data yang '
+          'sama bersama nama paparan anda, dan boleh dibaca oleh pengguna '
+          'lain yang log masuk. Anda boleh mengubah atau memadamnya pada '
+          'halaman kedai itu. Akaun anda disimpan sebagai kod, bukan nama '
+          'atau email. Pentadbir menyemak ulasan delivery dan ulasan yang '
+          'dilaporkan.'
     ),
     (
       '5. Lokasi',
@@ -64,9 +70,11 @@ class PrivacyScreen extends StatelessWidget {
           'lokasi dihantar ke pangkalan data MakanMana tanpa nama atau '
           'akaun anda, dan carian itu tidak menyimpannya. Aktiviti '
           'aplikasi direkod bersama kawasan anggaran (kira-kira 2 km), '
-          'bukan lokasi tepat. Hanya apabila anda menekan check-in, '
-          'lokasi ketika itu disimpan bersama akaun anda untuk '
-          'mengesahkan ulasan. Tanpa '
+          'bukan lokasi tepat. Apabila anda check-in untuk mengulas '
+          'sebuah kedai, lokasi ketika itu hanya dibandingkan dengan '
+          'lokasi kedai; yang disimpan ialah masa check-in, bukan lokasi '
+          'anda. (Aplikasi sebelum versi 0.3.2 menyimpan lokasi check-in '
+          'bersama akaun anda.) Tanpa '
           'kebenaran lokasi, anda masih boleh memilih kawasan pada peta. '
           'Kebenaran boleh ditarik balik di tetapan telefon bila-bila '
           'masa.'
@@ -101,7 +109,7 @@ class PrivacyScreen extends StatelessWidget {
       'Anda boleh hantar permintaan pemadaman akaun melalui Tetapan → '
           'Akaun → Padam Akaun, atau email makanmana.app@gmail.com. '
           'Permintaan disemak dan data anda (akaun, profil, keutamaan, '
-          'log) akan dipadam. Kedai simpanan, pautan, syor dan waktu kedai '
+          'log) akan dipadam. Kedai simpanan, pautan, syor, ulasan dan waktu kedai '
           'yang anda hantar dipadam serta-merta; kedai yang sudah diterima '
           'ke dalam peta kekal tanpa kaitan dengan anda. Kandungan dalam konteks kumpulan/bil '
           'bersama diproses secara selamat supaya tidak merosakkan data '

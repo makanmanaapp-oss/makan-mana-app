@@ -8,6 +8,8 @@ import '../../core/own_data/shop_hours.dart';
 import '../../core/own_data/shop_submission.dart';
 import '../../core/providers.dart';
 import '../explore/own_data/own_data_map_providers.dart';
+import '../reviews/shop_reviews.dart';
+import '../reviews/waiting_reviews_screen.dart';
 import '../shop_hours/shop_hours_form.dart';
 import '../shop_hours/shop_hours_panel.dart';
 import 'add_shop_providers.dart';
@@ -162,6 +164,29 @@ class _AddShopScreenState extends ConsumerState<AddShopScreen> {
                         onTap: () => unawaited(_review()),
                       ),
                     ),
+                  if (mine != null && mine.admin)
+                    if (ref.watch(waitingReviewsProvider).valueOrNull
+                        case final waiting? when waiting.isNotEmpty)
+                      Card(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        child: ListTile(
+                          key: const Key('add-shop-waiting-reviews'),
+                          leading: const Icon(Icons.rate_review_outlined),
+                          title: Text(
+                            l
+                                .t('shopReviewQueue')
+                                .replaceAll('{n}', '${waiting.length}'),
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => unawaited(
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const WaitingReviewsScreen(),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                   if (done) ..._thanks(l, theme) else ..._form(l, theme, guest),
                 ],
               ),

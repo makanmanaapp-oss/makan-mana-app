@@ -455,6 +455,19 @@ final myDisplayNameProvider = StreamProvider<String>((ref) {
   });
 });
 
+/// Nama yang ditulis pada ulasan dalam Supabase sendiri. Tidak pernah diambil
+/// daripada email: "Foodie" jika pengguna belum memilih nama.
+final myPublicNameProvider = FutureProvider.autoDispose<String>((ref) async {
+  final uid = ref.watch(currentUidProvider);
+  if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) return '';
+  try {
+    final me = await FirebaseFirestore.instance.doc('users/$uid').get();
+    return (me.data()?['displayName'] as String? ?? '').trim();
+  } catch (_) {
+    return '';
+  }
+});
+
 /// Social Prompt 3: "Tak berminat" — post yang pengguna sorok.
 /// Pilihan LOKAL sesi sahaja (tiada tulisan backend); kad runtuh kepada
 /// tile kecil dengan butang buat asal. Reset bila app dilancar semula.

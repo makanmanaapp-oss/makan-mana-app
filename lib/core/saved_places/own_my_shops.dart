@@ -115,6 +115,14 @@ class OwnMyShops
   ]) =>
       _ask(uid, action, item, about: 'badges');
 
+  /// Ulasan kedai (`own_data_reviews_v1`): baca, check-in, tulis, padam, lapor.
+  Future<Map<String, dynamic>> reviews(
+    String uid,
+    String action, [
+    Map<String, Object?> item = const {},
+  ]) =>
+      _ask(uid, action, item, about: 'reviews');
+
   @override
   Future<VouchSnapshot> read(String uid, String canonicalId) async =>
       _vouches(await _ask(uid, 'vouches', {'id': canonicalId}));
@@ -262,6 +270,8 @@ class OwnMyShops
       401 => ShopProblem.signIn,
       403 => ShopProblem.blocked,
       404 => ShopProblem.unavailable,
+      409 => ShopProblem.far,
+      425 => ShopProblem.early,
       429 => ShopProblem.limit,
       _ => ShopProblem.tryAgain,
     });

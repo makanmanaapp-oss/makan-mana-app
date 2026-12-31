@@ -34,6 +34,12 @@ enum ShopProblem {
   unavailable,
   exists,
   limit,
+
+  /// Ulasan: telefon tidak dekat dengan kedai.
+  far,
+
+  /// Ulasan: belum check-in, atau belum cukup lima minit.
+  early,
   tryAgain
 }
 

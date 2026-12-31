@@ -9,6 +9,7 @@ import '../../../core/own_data/own_data_place.dart';
 import '../../../core/utils/map_navigation.dart';
 import '../../../core/utils/place_display_format.dart';
 import '../../../core/widgets/place_image.dart';
+import '../../reviews/shop_review_panel.dart';
 import '../../saved_places/save_outlet_button.dart';
 import '../../shop_hours/shop_hours_panel.dart';
 import '../../vouches/place_vouch_panel.dart';
@@ -180,12 +181,31 @@ class OwnPlaceCard extends StatelessWidget {
 }
 
 /// Isi butiran satu kedai, dikongsi oleh peta dan simpanan.
-class OwnPlaceDetailContent extends ConsumerWidget {
+class OwnPlaceDetailContent extends ConsumerStatefulWidget {
   const OwnPlaceDetailContent({super.key, required this.place});
   final OwnDataPlace place;
+  @override
+  ConsumerState<OwnPlaceDetailContent> createState() => _OwnPlaceDetailState();
+}
+
+class _OwnPlaceDetailState extends ConsumerState<OwnPlaceDetailContent> {
+  final _reviews = GlobalKey();
+
+  void _toReviews() {
+    if (_reviews.currentContext case final target?) {
+      unawaited(Scrollable.ensureVisible(
+        target,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      ));
+    }
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final place = widget.place;
     final l = AppLocalizations.of(context), theme = Theme.of(context);
     Widget fact(IconData icon, String text) => Padding(
           padding: const EdgeInsets.only(top: 8),
@@ -212,6 +232,7 @@ class OwnPlaceDetailContent extends ConsumerWidget {
         const SizedBox(height: 14),
         Text(place.name, style: theme.textTheme.headlineSmall),
         if (place.branch != null) Text(place.branch!),
+        ShopReviewSummary(placeId: place.canonicalId, onTap: _toReviews),
         if (!place.reviewed)
           Container(
             key: const Key('own-place-unverified'),
@@ -258,6 +279,15 @@ class OwnPlaceDetailContent extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         SaveOutletButton(place: place),
+        const SizedBox(height: 20),
+        ShopReviewPanel(
+          key: _reviews,
+          shop: (
+            id: place.canonicalId,
+            name: place.name,
+            kind: place.category ?? '',
+          ),
+        ),
         if (canVouch(ref, hasMakanManaRecord: place.hasMakanManaRecord)) ...[
           const SizedBox(height: 20),
           PlaceVouchPanel(canonicalId: place.canonicalId),

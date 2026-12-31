@@ -17,6 +17,7 @@ dengan mesej "cuba lagi", dan bahagian lain tetap berfungsi.
 | Tambah kedai | `20261231100000_own_data_add_shop.sql` | `tambah-kedai` |
 | Simpan, pernah pergi, pautan, syor | `20270104100000_own_data_my_shops.sql` | `kedai-saya` |
 | Badge | `20270106100000_own_data_badges.sql`, `20270107100000_own_data_special_badge.sql` | `kedai-saya` (pasang semula) |
+| Ulasan kedai | `20270108100000_own_data_reviews.sql` | `kedai-saya` (pasang semula) |
 
 Kemudian naikkan nombor versi dan bina mengikut `scripts/release_provenance/README.md`.
 

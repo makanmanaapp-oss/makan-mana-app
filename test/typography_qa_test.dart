@@ -348,7 +348,8 @@ void main() {
     // 0.2.9: +363 bagi 30 sukan baharu, +32 carian sukan dan pelan 90 hari.
     // 0.3.0: +62 badge (nama, cara dan unit bagi 12 badge, tiga peringkat).
     // 0.3.1: +5 badge khas 1,000 ulasan.
-    expect(msKeys, hasLength(3084));
+    // 0.3.2: +38 ulasan kedai dalam Supabase sendiri.
+    expect(msKeys, hasLength(3122));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {

@@ -427,6 +427,26 @@ akaun disimpan sebagai cincangan). Untuk memasangnya pada projek lain: jalankan 
 `20270104100000_own_data_my_shops.sql`, kemudian pasang fungsi Supabase `kedai-saya` dengan
 `verify_jwt` dimatikan.
 
+## Ulasan kedai
+
+Setiap kedai pada peta boleh diulas dalam app: 1 hingga 5 bintang dan ayat pilihan sehingga 500 huruf. Semuanya
+disimpan dalam Supabase sendiri (`own_data_private.shop_reviews`), bukan Firestore.
+
+- **Di kedai:** tekan "Check-in & tulis ulasan" dalam 500 m dari kedai, tunggu 5 minit, kemudian tulis. Jarak
+  dikira oleh pelayan. Lokasi telefon tidak disimpan. Check-in luput selepas 12 jam.
+- **Delivery:** tidak perlu check-in, tetapi menunggu kelulusan pentadbir.
+- **Daripada rekod makan:** terus dipaparkan.
+- Satu ulasan bagi setiap orang dan kedai, paling banyak 5 ulasan baharu sehari. Mengubah ulasan tidak dikira baharu.
+- Tiga laporan daripada orang berlainan menyorokkan ulasan sehingga disemak. Selepas diluluskan, laporan tidak
+  menyorokkannya lagi melainkan ayatnya diubah.
+- Pentadbir menyemak di **Tambah kedai** (kad "ulasan menunggu semakan"). Pentadbir ialah orang yang sama seperti
+  untuk kedai baharu.
+- "Padam akaun" turut memadam ulasan, check-in dan laporan. Apabila kedai data terbuka disahkan, ulasannya
+  berpindah ke kedai yang disahkan itu.
+
+Untuk memasangnya: jalankan migrasi `20270108100000_own_data_reviews.sql`, kemudian pasang semula fungsi
+`kedai-saya`. Ulasan lama dalam Firestore tidak dipindahkan.
+
 ## Badge
 
 Dua belas badge, setiap satu dengan tiga peringkat: **Pemula**, **Pertengahan** dan **Legend**. KPI
@@ -439,7 +459,7 @@ Dua belas badge, setiap satu dengan tiga peringkat: **Pemula**, **Pertengahan** 
 | Ayam Berkokok | pagi dengan check-in, 5 hingga 9 pagi | 1 | 10 | 30 | telefon |
 | Tunai Janji | kedai yang disimpan, kemudian dikunjungi | 1 | 10 | 30 | pelayan |
 | Penjejak Gerai | kedai baharu yang ditambah dan lulus | 1 | 5 | 20 | pelayan |
-| Lidah Jujur | ulasan dan syor kedai | 3 | 15 | 50 | telefon (ulasan) dan pelayan (syor) |
+| Lidah Jujur | ulasan dan syor kedai | 3 | 15 | 50 | pelayan, dan telefon untuk ulasan lama |
 | Kamera Dulu | siaran bergambar | 3 | 15 | 50 | telefon |
 | Kata Orang Sedap | suka daripada orang lain | 10 | 50 | 200 | telefon |
 | Rajin Sembang | siaran orang lain yang dikomen | 10 | 50 | 200 | telefon |
@@ -448,9 +468,8 @@ Dua belas badge, setiap satu dengan tiga peringkat: **Pemula**, **Pertengahan** 
 | Jimat Bijak | hari yang direkod belanjanya | 7 | 30 | 100 | telefon |
 
 Badge khas **Sifu Seribu Rasa** berada di luar tiga kategori itu dan ada satu KPI sahaja: **1,000 ulasan**
-yang diluluskan. Pelayan Firebase (`submitReview`) hanya menyimpan satu ulasan bagi setiap kedai, meminta bukti
-makan atau check-in, dan membenarkan paling banyak 5 ulasan baharu sehari, jadi badge ini mengambil
-sekurang-kurangnya 200 hari. Syor tidak dikira.
+yang dipaparkan. Pelayan sendiri mengiranya daripada `shop_reviews`, jadi telefon tidak boleh mendakwanya. Dengan
+had 5 ulasan baharu sehari, badge ini mengambil sekurang-kurangnya 200 hari. Syor dan ulasan lama tidak dikira.
 
 Untuk menukar KPI, tukar `own_data_private.badge_goals` melalui migrasi baharu dan `kBadgeGoals` dalam
 `lib/features/badges/badge_catalog.dart`; ujian memastikan kedua-duanya sama.

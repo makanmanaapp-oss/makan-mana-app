@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
@@ -13,6 +15,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/mood/availability_label.dart';
 import '../../core/entitlement/entitlement.dart';
 import '../../core/own_data/own_data_place.dart' show OwnDataPlace;
+import '../../core/own_data/shop_submission.dart';
 import '../../core/entitlement/plan_tier.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
@@ -31,8 +34,10 @@ import '../explore/own_data/shop_data_credit.dart';
 import '../home/home_palette.dart';
 import '../place_migration/cohort_diagnostics_overlay.dart';
 import '../reviews/rating_page.dart';
+import '../reviews/shop_review_panel.dart';
+import '../reviews/shop_reviews.dart';
 import '../saved_places/saved_places_providers.dart'
-    show savedOutletDetailProvider;
+    show ownMyShopsProvider, savedOutletDetailProvider;
 import '../shop_hours/shop_hours_panel.dart';
 import '../vouches/place_vouch_panel.dart';
 import 'canonical/canonical_restaurant_detail_screen.dart';
@@ -440,7 +445,10 @@ class _RestaurantDetailScreenState
               // and is null when none of them carry a usable rating — it is
               // never borrowed from the external/general rating.
               communityReviews:
-                  place == null ? null : _communityReviews(ref, place.placeId),
+                  place == null || _ownReviews(place) != null
+                      ? null
+                      : _communityReviews(ref, place.placeId),
+              reviewsPanel: place == null ? null : _reviewsPanel(place),
               callbacks: RestaurantDetailCallbacks(
                 onBack: () => context.pop(),
                 // WAVE 6 — the Menu tab. Fired from the customer's tap, never from a build, so an eagerly-constructed TabBarView
@@ -517,6 +525,9 @@ class _RestaurantDetailScreenState
     // Hero → nama → metrik → waktu → aksi, kemudian tab Info | Menu | Komen.
     final palette = HomePalette.of(context);
 
+    // Kedai pada peta kita diulas dalam Supabase sendiri.
+    final reviewed = _ownReviews(place);
+
     // Check-in dinamik (semantik sama: check-in → tunggu 5 min → rate).
     final checkinAt =
         ref.read(reviewServiceProvider).checkinTime(place.placeId);
@@ -549,7 +560,10 @@ class _RestaurantDetailScreenState
                   LocationPreviewCard(place: place, source: 'restaurant_detail'),
               showProfileActions: false,
               omitHoursWithoutSchedule: true,
-              communityReviews: _communityReviews(ref, place.placeId),
+              communityReviews: reviewed == null
+                  ? _communityReviews(ref, place.placeId)
+                  : null,
+              reviewsPanel: _reviewsPanel(place),
               onOpenMenuItemComments: canonicalId == null
                   ? null
                   : (item) => showMenuCommentSheet(
@@ -646,11 +660,32 @@ class _RestaurantDetailScreenState
         : null;
   }
 
+  /// Kedai ini seperti yang diulas dalam Supabase sendiri, atau null jika ia
+  /// tiada pada peta kita (laluan lama kemudian digunakan).
+  ReviewedShop? _ownReviews(PlaceSummary place) {
+    if (ref.watch(ownMyShopsProvider) == null) return null;
+    final id = _vouchId(place);
+    if (id == null) return null;
+    if (ref.watch(currentUidProvider).isNotEmpty) {
+      if (ref.watch(shopReviewsProvider(id)).error
+          case ShopException(problem: ShopProblem.unavailable)) {
+        return null;
+      }
+    }
+    return (id: id, name: place.name, kind: place.cuisine);
+  }
+
+  Widget? _reviewsPanel(PlaceSummary place) => switch (_ownReviews(place)) {
+        final shop? => ShopReviewPanel(shop: shop),
+        null => null,
+      };
+
   /// Hero, nama, fakta ringkas, waktu dan butang tindakan di atas tab.
   Widget _legacyHeader(
       AppLocalizations l, PlaceSummary place, int? checkinMinutes) {
     final palette = HomePalette.of(context);
     final bool ownHours = ref.watch(ownDataSettingsProvider).configured;
+    final own = _ownReviews(place);
     final bool showMatch = place.matchScore > 0; // badge hanya bila autoritatif
     final bool hasRating = place.rating > 0 && place.userRatingCount > 0;
     final bool open = showsOpenNow(place);
@@ -761,6 +796,16 @@ class _RestaurantDetailScreenState
                   text: priceText,
                 ),
               // Rating komuniti MakanMana (verified) — jika autoritatif.
+              if (own != null)
+                switch (ref.watch(shopReviewsProvider(own.id)).valueOrNull) {
+                  final data? when data.count > 0 => _MetricCard(
+                      icon: Icons.star_rounded,
+                      iconColor: AppColors.warmYellow,
+                      text: reviewCountText(l, data),
+                    ),
+                  _ => const SizedBox.shrink(),
+                }
+              else
               ref
                   .watch(placeCommunityProvider(place.placeId))
                   .maybeWhen(
@@ -823,8 +868,15 @@ class _RestaurantDetailScreenState
                 tooltip: l.t('share'), label: l.t('share'),
                 onTap: () => _share(context, place),
               ),
+              // Check-in, delivery dan borang ada dalam panel ulasan.
+              if (own != null)
+                _IconAction(
+                  icon: Icons.rate_review_outlined,
+                  tooltip: l.t('writeReview'), label: l.t('shopReviewAct'),
+                  onTap: () => unawaited(showShopReviews(context, own)),
+                )
               // Check-in dinamik dlm bentuk ikon (semantik dikekalkan).
-              if (checkinMinutes == null)
+              else if (checkinMinutes == null)
                 _IconAction(
                   icon: Icons.where_to_vote_outlined,
                   tooltip: l.t('checkinAction'), label: l.t('checkinAction'),
@@ -845,6 +897,7 @@ class _RestaurantDetailScreenState
                   onTap: () => _rate(place, 'checkin'),
                 ),
               // Ordered / rate penghantaran.
+              if (own == null)
               _IconAction(
                 icon: Icons.receipt_long_outlined,
                 tooltip: l.t('deliveryRate'), label: l.t('actDelivery'),

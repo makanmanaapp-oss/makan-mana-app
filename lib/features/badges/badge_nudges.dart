@@ -6,8 +6,14 @@ import '../../core/widgets/food_badge.dart';
 
 /// Dari mana sesuatu badge dikira. Hanya sumber yang berubah dibaca semula.
 enum BadgeSource {
-  /// Pernah pergi, syor dan kedai yang ditambah: dikira oleh pelayan sendiri.
-  own({BadgeArt.tunaiJanji, BadgeArt.penjejakGerai}),
+  /// Pernah pergi, syor, ulasan dan kedai yang ditambah: dikira oleh pelayan
+  /// sendiri.
+  own({
+    BadgeArt.tunaiJanji,
+    BadgeArt.penjejakGerai,
+    BadgeArt.lidahJujur,
+    BadgeArt.sifuSeribu,
+  }),
   posts({
     BadgeArt.kakiMakan,
     BadgeArt.kelawarMakan,
@@ -18,7 +24,9 @@ enum BadgeSource {
   comments({BadgeArt.rajinSembang}),
   bills({BadgeArt.adilTongTong}),
   spending({BadgeArt.jimatBijak}),
-  reviews({BadgeArt.lidahJujur, BadgeArt.sifuSeribu}),
+
+  /// Ulasan lama dalam Firestore, dari sebelum ulasan ada dalam Supabase.
+  reviews({BadgeArt.lidahJujur}),
 
   /// Leretan spin: dikira dalam telefon, lihat `AppPrefs.spinLikesFor`.
   spins({BadgeArt.ikutTakdir});

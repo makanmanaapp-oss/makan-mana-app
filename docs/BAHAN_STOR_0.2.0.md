@@ -112,6 +112,12 @@ Untuk kemas kini 0.3.1 (111):
 >
 > EN: New: Badges! Collect 12 cute badges from the way you eat, from Food Explorer to Midnight Bat. Every badge has three levels, Beginner, Intermediate and Legend, with a clear goal. Chase the special Master of 1,000 Tastes badge for 1,000 reviews. Show three favourites on your profile or share them to the wall.
 
+Untuk kemas kini 0.3.2 (112):
+
+> BM: Baharu: Ulas kedai terus dari peta. Check-in di kedai, tunggu 5 minit, kemudian beri bintang dan tulis pendapat anda. Ulasan daripada orang yang benar-benar datang ada tanda "Check-in disahkan". Setiap ulasan membawa anda lebih dekat kepada badge Sifu Seribu Rasa.
+>
+> EN: New: Review places straight from the map. Check in at the place, wait 5 minutes, then rate it and share your thoughts. Reviews from people who were really there carry a "Verified check-in" mark. Every review brings you closer to the Master of 1,000 Tastes badge.
+
 ## Gambar
 
 Dilukis daripada skrin sebenar aplikasi dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo ini):
@@ -140,7 +146,7 @@ Dikongsi dengan pihak ketiga: **Tidak** (Firebase dan Supabase ialah pembekal pe
 |---|---|---|---|
 | Nama, email, ID pengguna | Ya | Wajib | Pengurusan akaun, fungsi aplikasi |
 | Nombor telefon | Ya | Pilihan | Pengurusan akaun |
-| Lokasi tepat | Ya. Mencari kedai: tidak disimpan. Check-in: disimpan bersama akaun | Pilihan | Fungsi aplikasi |
+| Lokasi tepat | Ya. Mencari kedai: tidak disimpan. Check-in: hanya dibandingkan dengan lokasi kedai (versi sebelum 0.3.2 menyimpannya bersama akaun) | Pilihan | Fungsi aplikasi |
 | Lokasi anggaran | Ya | Pilihan | Analitik, pemperibadian |
 | Sejarah pembelian | Ya | Pilihan | Fungsi aplikasi (langganan) |
 | Maklumat kesihatan (alahan, ukuran badan) | Ya | Pilihan | Fungsi aplikasi, pemperibadian |
@@ -185,6 +191,6 @@ bersama.
 
 ## Yang mesti dijaga selepas terbit
 
-Permintaan padam akaun masuk ke koleksi `deletion_requests`. Rekod kedai (simpanan, pautan, syor, waktu) dipadam
+Permintaan padam akaun masuk ke koleksi `deletion_requests`. Rekod kedai (simpanan, pautan, syor, waktu, ulasan) dipadam
 serta-merta oleh aplikasi, tetapi **akaun, profil dan data lain masih perlu dipadam oleh pemilik**: tiada fungsi
 pelayan yang melakukannya. Kedua-dua stor mewajibkan permintaan ini benar-benar ditunaikan.
