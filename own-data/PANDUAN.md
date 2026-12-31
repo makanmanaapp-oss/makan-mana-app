@@ -427,6 +427,38 @@ akaun disimpan sebagai cincangan). Untuk memasangnya pada projek lain: jalankan 
 `20270104100000_own_data_my_shops.sql`, kemudian pasang fungsi Supabase `kedai-saya` dengan
 `verify_jwt` dimatikan.
 
+## Badge
+
+Dua belas badge, setiap satu dengan tiga peringkat: **Pemula**, **Pertengahan** dan **Legend**. KPI
+(berapa kali perlu dibuat):
+
+| Badge | Yang dikira | Pemula | Pertengahan | Legend | Dikira oleh |
+|---|---|---|---|---|---|
+| Kaki Makan | kedai berlainan yang pernah dikunjungi | 5 | 25 | 100 | telefon dan pelayan, ikut yang lebih besar |
+| Kelawar Makan | malam dengan check-in, 12 tengah malam hingga 5 pagi | 1 | 5 | 20 | telefon |
+| Ayam Berkokok | pagi dengan check-in, 5 hingga 9 pagi | 1 | 10 | 30 | telefon |
+| Tunai Janji | kedai yang disimpan, kemudian dikunjungi | 1 | 10 | 30 | pelayan |
+| Penjejak Gerai | kedai baharu yang ditambah dan lulus | 1 | 5 | 20 | pelayan |
+| Lidah Jujur | ulasan dan syor kedai | 3 | 15 | 50 | telefon (ulasan) dan pelayan (syor) |
+| Kamera Dulu | siaran bergambar | 3 | 15 | 50 | telefon |
+| Kata Orang Sedap | suka daripada orang lain | 10 | 50 | 200 | telefon |
+| Rajin Sembang | siaran orang lain yang dikomen | 10 | 50 | 200 | telefon |
+| Adil Tong-Tong | bil Tong-Tong yang selesai | 1 | 5 | 15 | telefon |
+| Ikut Takdir | leretan ke kanan selepas spin | 5 | 25 | 100 | telefon |
+| Jimat Bijak | hari yang direkod belanjanya | 7 | 30 | 100 | telefon |
+
+Untuk menukar KPI, tukar `own_data_private.badge_goals` melalui migrasi baharu dan `kBadgeGoals` dalam
+`lib/features/badges/badge_catalog.dart`; ujian memastikan kedua-duanya sama.
+
+- Kiraan tidak pernah turun dan badge yang dicapai tidak ditarik balik. Suka dan komen sendiri tidak dikira.
+- Badge peribadi: orang lain hanya nampak hingga tiga badge yang dipilih sendiri, atau yang dikongsi ke dinding.
+- Kiraan daripada siaran, bil dan belanja dilaporkan oleh telefon, jadi jangan beri ganjaran wang
+  atau baucar berdasarkan badge.
+- "Padam akaun" turut membuang semua badge.
+
+Untuk memasangnya: jalankan migrasi `20270106100000_own_data_badges.sql`, kemudian pasang semula fungsi
+`kedai-saya`. Versi app yang lama tetap berfungsi dengan fungsi baharu itu.
+
 ## Ujian
 
 ```bash

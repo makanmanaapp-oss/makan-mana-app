@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../badges/badge_nudges.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
@@ -837,9 +838,12 @@ class _ParticipantRow extends ConsumerWidget {
               _badge(label, color)
             else
               TextButton(
-                onPressed: () => ref
-                    .read(tongTongServiceProvider)
-                    .setPaymentStatus(billId, all, p.name, 'paid'),
+                onPressed: () {
+                  ref
+                      .read(tongTongServiceProvider)
+                      .setPaymentStatus(billId, all, p.name, 'paid');
+                  ref.read(badgeNudgesProvider).add(const {BadgeSource.bills});
+                },
                 style: TextButton.styleFrom(
                   minimumSize: const Size(60, 34),
                   backgroundColor:

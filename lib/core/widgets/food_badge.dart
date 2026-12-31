@@ -22,12 +22,12 @@ enum BadgeArt {
   final Color backdrop;
 }
 
-/// Tahap badge. [locked] belum diperoleh.
+/// Tahap badge: gangsa, perak, dan emas bermahkota. [locked] belum diperoleh.
 enum BadgeTier {
   locked([Color(0xFFE3E3E3), Color(0xFFC6C6C8), Color(0xFFABABAF)]),
-  bronze([Color(0xFFF3C29A), Color(0xFFCF8A55), Color(0xFF9A5B2F)]),
-  silver([Color(0xFFF7FAFC), Color(0xFFBCC7D1), Color(0xFF7E8C99)]),
-  gold([Color(0xFFFFEFA6), Color(0xFFF4C033), Color(0xFFBD8512)]);
+  pemula([Color(0xFFF3C29A), Color(0xFFCF8A55), Color(0xFF9A5B2F)]),
+  pertengahan([Color(0xFFF7FAFC), Color(0xFFBCC7D1), Color(0xFF7E8C99)]),
+  legend([Color(0xFFFFEFA6), Color(0xFFF4C033), Color(0xFFBD8512)]);
 
   const BadgeTier(this.metal);
   final List<Color> metal;
@@ -153,6 +153,12 @@ class _BadgePainter extends CustomPainter {
     canvas
       ..save()
       ..scale(size.width / 100);
+    // Legend dikecilkan sedikit supaya mahkota muat di atasnya.
+    if (tier == BadgeTier.legend) {
+      canvas
+        ..translate(5.5, 10.4)
+        ..scale(.89);
+    }
     const c = Offset(50, 46);
     final [light, mid, dark] = tier.metal;
 
@@ -186,14 +192,50 @@ class _BadgePainter extends CustomPainter {
     canvas.restore();
 
     _ribbon(canvas, light, mid, dark);
+    if (tier == BadgeTier.legend) _crown(canvas, light, mid, dark);
     canvas.restore();
+  }
+
+  void _crown(Canvas canvas, Color light, Color mid, Color dark) {
+    Path shape(double grow) => Path()
+      ..moveTo(33 - grow, 9 + grow)
+      ..lineTo(29.5 - grow, -7 - grow)
+      ..lineTo(41, -.5 - grow)
+      ..lineTo(50, -10.4 - grow * 1.4)
+      ..lineTo(59, -.5 - grow)
+      ..lineTo(70.5 + grow, -7 - grow)
+      ..lineTo(67 + grow, 9 + grow)
+      ..quadraticBezierTo(50, 5 + grow, 33 - grow, 9 + grow)
+      ..close();
+    canvas
+      ..drawPath(shape(1.3), _f(dark))
+      ..drawPath(
+          shape(0),
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [light, mid],
+            ).createShader(const Rect.fromLTRB(29, -10, 71, 9)));
+    for (final (o, r, color) in const [
+      (Offset(50, 1.6), 2.7, _red),
+      (Offset(38.6, 3.4), 1.9, Color(0xFF2F8FD8)),
+      (Offset(61.4, 3.4), 1.9, Color(0xFF2F8FD8)),
+    ]) {
+      canvas
+        ..drawCircle(o, r, _f(color))
+        ..drawCircle(o.translate(-r * .3, -r * .35), r * .32, _f(_white));
+    }
   }
 
   /// Reben dengan satu hingga tiga bintang: tahap boleh dibaca tanpa warna.
   void _ribbon(Canvas canvas, Color light, Color mid, Color dark) {
     final stars = tier.index;
-    final cloth = tier == BadgeTier.locked ? mid : _red;
-    final fold = tier == BadgeTier.locked ? dark : const Color(0xFFB4211B);
+    final (cloth, fold) = switch (tier) {
+      BadgeTier.locked => (mid, dark),
+      BadgeTier.legend => (const Color(0xFF4B2A7B), const Color(0xFF2F1752)),
+      _ => (_red, const Color(0xFFB4211B)),
+    };
     for (final side in [-1.0, 1.0]) {
       double x(double v) => 50 + v * side;
       canvas.drawPath(
@@ -259,7 +301,7 @@ class _BadgePainter extends CustomPainter {
       case BadgeArt.ikutTakdir:
         _wheel(canvas);
       case BadgeArt.jimatBijak:
-        _piggy(canvas);
+        _coinJar(canvas);
     }
   }
 
@@ -682,48 +724,46 @@ class _BadgePainter extends CustomPainter {
         _f(const Color(0xFFFFC94D)));
   }
 
-  void _piggy(Canvas canvas) {
-    const pink = Color(0xFFFF9EB0), deep = Color(0xFFE87A90);
+  /// Balang kaca berisi syiling.
+  void _coinJar(Canvas canvas) {
+    const gold = Color(0xFFFFC94D), edge = Color(0xFFBD8512);
     canvas
-      ..drawCircle(const Offset(50, 24.6), 7.6, _f(const Color(0xFFBD8512)))
-      ..drawCircle(const Offset(50, 24), 7, _f(const Color(0xFFFFC94D)))
-      ..drawPath(_star(const Offset(50, 24), 3.8), _f(const Color(0xFFBD8512)));
-    for (final x in [38.0, 62.0]) {
-      canvas.drawRRect(
-          RRect.fromRectAndRadius(
-              Rect.fromCenter(center: Offset(x, 67), width: 8, height: 10),
-              const Radius.circular(3)),
-          _f(deep));
-    }
-    for (final s in [-1.0, 1.0]) {
-      canvas.drawPath(
-          Path()
-            ..moveTo(50 + 9 * s, 33)
-            ..lineTo(50 + 21 * s, 25)
-            ..lineTo(50 + 21 * s, 41)
-            ..close(),
-          _f(deep));
-    }
+      ..drawCircle(const Offset(50, 21.4), 6.4, _f(edge))
+      ..drawCircle(const Offset(50, 20.8), 5.8, _f(gold))
+      ..drawPath(_star(const Offset(50, 20.8), 3.1), _f(edge));
+    final glass = RRect.fromRectAndRadius(
+        const Rect.fromLTRB(29, 34, 71, 71), const Radius.circular(10));
     canvas
-      ..drawOval(const Rect.fromLTRB(26, 31, 74, 70), _f(pink))
-      ..drawRRect(
-          RRect.fromRectAndRadius(const Rect.fromLTRB(43, 32.6, 57, 35.2),
-              const Radius.circular(1.3)),
-          _f(const Color(0xFF9C3B50)))
-      ..drawOval(const Rect.fromLTRB(41, 47, 59, 59.5), _f(deep))
-      ..drawOval(
-          const Rect.fromLTRB(45, 50.4, 48, 56), _f(const Color(0xFF9C3B50)))
-      ..drawOval(
-          const Rect.fromLTRB(52, 50.4, 55, 56), _f(const Color(0xFF9C3B50)));
-    for (final s in [-1.0, 1.0]) {
+      ..drawRRect(glass, _f(const Color(0xFFEAF6FF)))
+      ..save()
+      ..clipRRect(glass);
+    for (final (x, y) in const [
+      (33.0, 69.0), (43.0, 70.0), (54.0, 70.0), (65.0, 69.0), //
+      (37.0, 62.5), (48.0, 63.5), (59.5, 62.5), (69.0, 61.5),
+      (31.0, 60.5),
+    ]) {
       canvas
-        ..drawCircle(Offset(50 + 11 * s, 44), 2.4, _f(_ink))
-        ..drawCircle(Offset(50 + 11 * s - .8, 43), .9, _f(_white))
         ..drawOval(
-            Rect.fromCenter(
-                center: Offset(50 + 16 * s, 50.6), width: 6, height: 3.6),
-            _f(_blush));
+            Rect.fromCenter(center: Offset(x, y), width: 13, height: 9.4),
+            _f(edge))
+        ..drawOval(
+            Rect.fromCenter(center: Offset(x, y - .9), width: 12, height: 8),
+            _f(gold));
     }
+    canvas
+      ..restore()
+      ..drawRRect(glass, _s(const Color(0xFF6BA6D6), 1.8))
+      ..drawLine(
+          const Offset(34.4, 41), const Offset(34.4, 52), _s(_white, 2.4))
+      ..drawRRect(
+          RRect.fromRectAndRadius(const Rect.fromLTRB(27.5, 28.6, 72.5, 36),
+              const Radius.circular(3)),
+          _f(_red))
+      ..drawRRect(
+          RRect.fromRectAndRadius(const Rect.fromLTRB(42, 30, 58, 32.4),
+              const Radius.circular(1.2)),
+          _f(const Color(0xFF7F1712)));
+    _face(canvas, const Offset(50, 45.6));
   }
 
   @override

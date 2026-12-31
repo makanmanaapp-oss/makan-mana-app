@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../badges/badge_nudges.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
@@ -691,6 +692,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
       source: widget.placeId != null ? 'restaurant_detail' : 'manual',
     );
     if (!mounted) return;
+    ref.read(badgeNudgesProvider).add(const {BadgeSource.spending});
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('${_rm(total)} ${AppLocalizations.of(context).t('walletRecorded')}')));
     context.pop();

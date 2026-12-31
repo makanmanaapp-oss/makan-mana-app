@@ -29,6 +29,12 @@ test("a request always concerns the person who signed in", async () => {
   assert.deepEqual((await send()).calls[0][1].p_item, {});
 });
 
+test("badges have their own rules, for the same person", async () => {
+  const r = await send({ body: { about: "badges", action: "sync", item: { counts: { kameraDulu: 3 } } } });
+  assert.deepEqual([r.status, r.calls], [200, [["own_data_badges_v1", { p_uid: "uid-1", p_action: "sync", p_item: { counts: { kameraDulu: 3 } } }]]]);
+  for (const about of ["lain", 5, ["badges"]]) assert.deepEqual((await send({ body: { about, action: "sync" } })).calls, []);
+});
+
 test("nothing is asked without a genuine sign-in", async () => {
   for (const auth of ["", "Bearer x", `Basic ${await token()}`, `Bearer ${await token({ key: other.privateKey })}`, `Bearer ${await token({ iss: "https://securetoken.google.com/lain" })}`,
     `Bearer ${await token({ aud: "lain" })}`, `Bearer ${await token({ exp: 1_700_000_000 })}`, `Bearer ${await token({ provider: "anonymous" })}`, `Bearer ${await token({ sub: "" })}`]) {

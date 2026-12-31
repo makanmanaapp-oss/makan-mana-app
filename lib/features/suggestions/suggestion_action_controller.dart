@@ -12,6 +12,7 @@ import '../../core/utils/time_slot_utils.dart';
 import '../../models/meal.dart';
 import '../../models/place_summary.dart';
 import '../../core/taste/taste_memory.dart';
+import '../badges/badge_nudges.dart';
 import 'taste_engine.dart';
 
 /// Asal cadangan yang sedang dipapar (menentukan tingkah laku accept/reject).
@@ -210,6 +211,12 @@ class SuggestionActionController extends StateNotifier<SuggestionActionState> {
     _settle();
     if (!_liked.add(place.placeId)) return;
     _taste.like(place);
+    final uid = _ref.read(currentUidProvider);
+    if (uid.isNotEmpty) {
+      final prefs = _ref.read(appPrefsProvider);
+      unawaited(prefs.setSpinLikesFor(uid, prefs.spinLikesFor(uid) + 1));
+      _ref.read(badgeNudgesProvider).add(const {BadgeSource.spins});
+    }
     _ref.read(eventLoggerProvider).logEvent(
           EventType.suggestionLiked,
           placeId: place.placeId,

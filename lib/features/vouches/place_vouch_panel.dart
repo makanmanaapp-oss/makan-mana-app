@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../badges/badge_nudges.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/providers.dart';
@@ -92,6 +93,9 @@ class _PlaceVouchPanelState extends ConsumerState<PlaceVouchPanel> {
     try {
       final data = await repo.set(uid, widget.canonicalId, vouch);
       if (!mounted) return;
+      ref
+          .read(badgeNudgesProvider)
+          .add(const {BadgeSource.own, BadgeSource.reviews});
       setState(() {
         _latest = (uid: uid, data: data);
         _message = switch (data.mine?.recommend) {

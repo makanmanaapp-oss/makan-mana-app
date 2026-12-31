@@ -9,6 +9,7 @@ import '../../core/saved_places/firestore_saved_places_store.dart';
 import '../../core/saved_places/own_my_shops.dart';
 import '../../core/saved_places/saved_places.dart';
 import '../../core/saved_places/visited_places.dart';
+import '../badges/badge_nudges.dart';
 import '../explore/own_data/own_data_map_providers.dart';
 
 /// Saved shops, visits, links and vouches in our own Supabase. Null while own
@@ -120,12 +121,16 @@ class SavedPlacesActions {
       _run((uid, store) => store.removeOutlet(uid, canonicalId));
 
   Future<void> setVisited(SavedOutlet outlet, {required bool visited}) =>
-      _run((uid, _) {
+      _run((uid, _) async {
         final store = ref.read(visitedPlacesStoreProvider);
         if (store == null) {
           throw const SavedPlacesError(SavedPlacesFailure.notSignedIn);
         }
-        return store.setVisited(uid, outlet, visited);
+        await store.setVisited(uid, outlet, visited);
+        ref.read(badgeNudgesProvider).add(const {
+          BadgeSource.own,
+          BadgeSource.posts,
+        });
       });
 
   Future<SaveOutcome> saveLink(String pasted) {

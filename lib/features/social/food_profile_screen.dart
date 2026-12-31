@@ -8,6 +8,8 @@ import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/makan_avatar.dart';
+import '../badges/badge_board.dart';
+import '../badges/badge_widgets.dart';
 import '../groups/wall_share.dart';
 import 'food_profile.dart';
 import 'post_card.dart';
@@ -54,6 +56,7 @@ class _FoodProfileScreenState extends ConsumerState<FoodProfileScreen> {
   Future<void> _refresh() async {
     ref.invalidate(publicProfileProvider(widget.uid));
     ref.invalidate(userPublicPostsProvider(widget.uid));
+    ref.invalidate(shownBadgesProvider(widget.uid));
     if (_isMe) ref.invalidate(myCommentsProvider);
     ref.invalidate(userPublicRepliesProvider(widget.uid));
     await Future<void>.delayed(const Duration(milliseconds: 350));
@@ -328,6 +331,7 @@ class _FoodProfileScreenState extends ConsumerState<FoodProfileScreen> {
           _actionRow(l, p, isMe),
           const SizedBox(height: 14),
           _foodIdentity(l, p),
+          ProfileBadges(uid: widget.uid, isMe: isMe),
           const SizedBox(height: 12),
         ],
       ),

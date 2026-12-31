@@ -1,7 +1,7 @@
 name: makan_mana
 description: MakanMana - AI food recommendation app untuk Malaysia.
 publish_to: "none"
-version: 0.2.9+109
+version: 0.3.0+110
 
 environment:
   sdk: ">=3.5.0 <4.0.0"

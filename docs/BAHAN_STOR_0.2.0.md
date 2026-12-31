@@ -106,6 +106,12 @@ Untuk kemas kini 0.2.9 (109):
 >
 > EN: New: 90-day menu plan. A different menu every day, built around your sport, training days, calories and diet. Now 60 sports, including futsal, silat, pickleball and sepak takraw, with over 1,200 dishes to choose from.
 
+Untuk kemas kini 0.3.0 (110):
+
+> BM: Baharu: Badge! Kumpul 12 badge comel daripada cara anda makan, daripada Kaki Makan hingga Kelawar Makan. Setiap badge ada tiga peringkat, Pemula, Pertengahan dan Legend, dengan sasaran yang jelas. Tunjuk tiga badge pilihan pada profil atau kongsi ke dinding.
+>
+> EN: New: Badges! Collect 12 cute badges from the way you eat, from Food Explorer to Midnight Bat. Every badge has three levels, Beginner, Intermediate and Legend, with a clear goal. Show three favourites on your profile or share them to the wall.
+
 ## Gambar
 
 Dilukis daripada skrin sebenar aplikasi dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo ini):

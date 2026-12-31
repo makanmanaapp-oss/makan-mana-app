@@ -4,9 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/localization/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_constants.dart';
 import '../../core/utils/shop_labels.dart';
 import '../../core/utils/shop_picture.dart';
+import '../../core/widgets/food_badge.dart';
 import '../../core/widgets/makan_avatar.dart';
+import '../badges/badge_catalog.dart';
 import '../social/live_identity.dart';
 import '../social/repost.dart';
 import 'wall_share.dart';
@@ -47,6 +50,18 @@ class WallCard extends ConsumerWidget {
       note = withShopStatus(l, share.id, share.subtitle);
       open = l.t('wallOpenShop');
       route = '/restaurant/${Uri.encodeComponent(share.id)}';
+    } else if (share.badge case final badge?) {
+      final goal = kBadgeGoals[badge.art]![badge.level - 1];
+      picture = ExcludeSemantics(
+        child: FoodBadge(
+            art: badge.art, tier: BadgeTier.values[badge.level], size: 72),
+      );
+      kind = l.t('badgeCard');
+      title = l.t(badge.art.nameKey);
+      note = '${l.t(badgeLevelKey(badge.level))} · '
+          '$goal ${l.t(badge.art.unitKey)}';
+      open = l.t('badgeTitle');
+      route = RoutePaths.badges;
     } else {
       // Nama, gambar dan @nama sentiasa yang terkini.
       final person = resolveAuthorIdentity(ref, l,

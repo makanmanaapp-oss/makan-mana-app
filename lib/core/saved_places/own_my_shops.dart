@@ -107,6 +107,14 @@ class OwnMyShops
   /// Untuk pemadaman akaun: buang semua rekod orang ini daripada Supabase.
   Future<void> forget(String uid) => _write(uid, 'forget', const {});
 
+  /// Badge orang ini (`own_data_badges_v1`): kiraan, KPI dan yang ditunjuk.
+  Future<Map<String, dynamic>> badges(
+    String uid,
+    String action, [
+    Map<String, Object?> item = const {},
+  ]) =>
+      _ask(uid, action, item, about: 'badges');
+
   @override
   Future<VouchSnapshot> read(String uid, String canonicalId) async =>
       _vouches(await _ask(uid, 'vouches', {'id': canonicalId}));
@@ -222,8 +230,9 @@ class OwnMyShops
   Future<Map<String, dynamic>> _ask(
     String uid,
     String action,
-    Map<String, Object?> item,
-  ) async {
+    Map<String, Object?> item, {
+    String? about,
+  }) async {
     final String? token;
     try {
       token = await idToken().timeout(const Duration(seconds: 10));
@@ -240,7 +249,7 @@ class OwnMyShops
         client,
         settings,
         '/functions/v1/kedai-saya',
-        {'action': action, 'item': item},
+        {if (about != null) 'about': about, 'action': action, 'item': item},
         bearer: token,
         timeout: const Duration(seconds: 12),
       );

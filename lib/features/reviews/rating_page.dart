@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../badges/badge_nudges.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
@@ -100,6 +101,7 @@ class _RatingPageState extends ConsumerState<RatingPage> {
             shareToFeed: _shareToFeed,
           );
       if (mounted) {
+        ref.read(badgeNudgesProvider).add(const {BadgeSource.reviews});
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

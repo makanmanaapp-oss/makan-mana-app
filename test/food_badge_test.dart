@@ -38,9 +38,9 @@ void main() {
         home: Center(
             child: FoodBadge(
                 art: BadgeArt.kelawarMakan,
-                tier: BadgeTier.silver,
-                semanticLabel: 'Kelawar Makan, perak'))));
-    expect(find.bySemanticsLabel('Kelawar Makan, perak'), findsOneWidget);
+                tier: BadgeTier.pertengahan,
+                semanticLabel: 'Kelawar Makan, Pertengahan'))));
+    expect(find.bySemanticsLabel('Kelawar Makan, Pertengahan'), findsOneWidget);
     handle.dispose();
   });
 }

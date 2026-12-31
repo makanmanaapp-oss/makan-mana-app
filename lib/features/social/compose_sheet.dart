@@ -17,6 +17,7 @@ import '../explore/own_data/own_data_map_providers.dart'
     show ownDataSettingsProvider;
 import '../../core/utils/time_slot_utils.dart';
 import '../../core/widgets/makan_avatar.dart';
+import '../badges/badge_nudges.dart';
 import '../groups/group_polls.dart';
 import 'checkin_utils.dart';
 import 'checkin_place.dart';
@@ -515,6 +516,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
         }
       }
       if (mounted) {
+        ref.read(badgeNudgesProvider).add(const {BadgeSource.posts});
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(isCheckin ? l.t('checkinPosted') : l.t('postSent'))));

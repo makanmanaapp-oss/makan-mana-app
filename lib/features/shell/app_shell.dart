@@ -17,6 +17,7 @@ import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../account/account_status_guard.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
+import '../badges/badge_watcher.dart';
 import '../saved_places/share_intake.dart';
 import '../spin/spin_painters.dart' show SpinShop;
 import '../spin/spin_shape.dart';
@@ -200,7 +201,7 @@ class AppShell extends ConsumerWidget {
     return Scaffold(
       body: ShareIntakeListener(
         onShared: (text) => context.push(RoutePaths.savedPlaces, extra: text),
-        child: navigationShell,
+        child: BadgeWatcher(child: navigationShell),
       ),
       bottomNavigationBar: Container(
         // Front Page Redesign 1A — bekas warm-white bersudut-atas bulat +

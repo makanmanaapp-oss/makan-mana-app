@@ -8,6 +8,8 @@ import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/providers.dart';
 import '../../models/place_summary.dart';
+import '../../core/widgets/food_badge.dart';
+import '../badges/badge_catalog.dart';
 import '../social/checkin_place.dart';
 import '../social/food_profile.dart';
 import '../social/social_providers.dart';
@@ -16,9 +18,9 @@ import 'group_providers.dart';
 import 'wall_cards.dart';
 
 /// Apa yang boleh dikongsi ke dinding grup.
-enum WallKind { place, profile, post }
+enum WallKind { place, profile, post, badge }
 
-/// Satu kad untuk dinding grup: kedai, profil makan atau siaran.
+/// Satu kad untuk dinding grup: kedai, profil makan, siaran atau badge.
 ///
 /// Kad hanya menyimpan pautan dan sedikit teks. Profil dan siaran dibaca semula
 /// daripada sumbernya setiap kali dipaparkan, jadi yang sudah dipadam atau
@@ -61,6 +63,14 @@ class WallShare {
 
   factory WallShare.post(String postId) => WallShare._(WallKind.post, postId);
 
+  /// [name] dan [levelName] hanya untuk versi app yang lama; kad ini sendiri
+  /// menulis nama badge dalam bahasa pembaca.
+  factory WallShare.badge(BadgeArt art, int level,
+          {required String name, required String levelName}) =>
+      WallShare._(WallKind.badge, '${art.name}-$level',
+          headline: _cut(name, _maxHeadline),
+          subtitle: _cut(levelName, _maxSubtitle));
+
   static const _maxHeadline = 90, _maxSubtitle = 160, _maxCategory = 40;
   static final _safeId = RegExp(r'^[A-Za-z0-9:_\-]{1,128}$');
 
@@ -74,7 +84,19 @@ class WallShare {
 
   bool get valid =>
       _safeId.hasMatch(id) &&
-      (kind != WallKind.place || headline.trim().isNotEmpty);
+      (kind != WallKind.place || headline.trim().isNotEmpty) &&
+      (kind != WallKind.badge || badge != null);
+
+  /// Badge dan peringkatnya, jika kad ini memang badge yang dikenali.
+  ({BadgeArt art, int level})? get badge {
+    if (kind != WallKind.badge) return null;
+    final parts = id.split('-');
+    final art = BadgeWords.read(parts.first);
+    final level = parts.length == 2 ? int.tryParse(parts.last) : null;
+    return art == null || level == null || level < 1 || level > kBadgeLevels
+        ? null
+        : (art: art, level: level);
+  }
 
   static String _cut(String text, int most) {
     final clean = text.replaceAll(RegExp(r'\s+'), ' ').trim();

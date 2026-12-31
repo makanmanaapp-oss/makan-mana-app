@@ -10,6 +10,7 @@ import '../core/constants/app_constants.dart';
 import '../core/entitlement/entitlement.dart';
 import '../core/events/event_types.dart';
 import '../core/own_data/own_data_place.dart' show MealTime;
+import '../features/badges/badge_screen.dart';
 import '../features/add_shop/add_shop_screen.dart';
 import '../features/admin/admin_screen.dart';
 import '../features/auth/login_screen.dart';
@@ -147,6 +148,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.addShop,
         builder: (context, state) => const AddShopScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.badges,
+        builder: (context, state) => const BadgeScreen(),
       ),
       GoRoute(
         path: RoutePaths.suggestion,

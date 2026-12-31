@@ -13,6 +13,7 @@ import '../explore/own_data/own_data_map_providers.dart'
 import '../home/home_palette.dart';
 import '../paywall/coupon_status.dart';
 import '../place_corrections/place_correction_flags.dart';
+import '../saved_places/saved_places_providers.dart';
 import '../social/social_providers.dart';
 
 /// QA-DEV23 Profile cleanup (Phase A) — presentation-only refresh into a modern
@@ -119,6 +120,9 @@ class ProfileScreen extends ConsumerWidget {
       _MenuItem(Icons.help_outline, l.t('helpLabel'),
           () => context.push('/help')),
       // Hanya apabila kedai datang dari pangkalan data sendiri.
+      if (ref.watch(ownMyShopsProvider) != null)
+        _MenuItem(Icons.workspace_premium_outlined, l.t('badgeTitle'),
+            () => context.push(RoutePaths.badges)),
       if (ref.watch(ownDataSettingsProvider).configured)
         _MenuItem(Icons.add_business_outlined, l.t('addShopTitle'),
             () => context.push(RoutePaths.addShop)),

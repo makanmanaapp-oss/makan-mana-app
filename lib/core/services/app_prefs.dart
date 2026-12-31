@@ -44,6 +44,20 @@ class AppPrefs {
   Future<void> setSportPlanFor(String uid, String sport, String json) =>
       _prefs.setString('sportPlan_${uid}_$sport', json);
 
+  /// Leretan ke kanan yang belum masuk kiraan badge, bagi setiap akaun.
+  int spinLikesFor(String uid) => _prefs.getInt('spinLikes_$uid') ?? 0;
+  Future<void> setSpinLikesFor(String uid, int value) =>
+      _prefs.setInt('spinLikes_$uid', value);
+
+  /// Bila semua sumber badge terakhir dikira.
+  DateTime? badgesCountedAt(String uid) =>
+      switch (_prefs.getInt('badgesCounted_$uid')) {
+        final ms? => DateTime.fromMillisecondsSinceEpoch(ms),
+        null => null,
+      };
+  Future<void> setBadgesCountedAt(String uid, DateTime at) =>
+      _prefs.setInt('badgesCounted_$uid', at.millisecondsSinceEpoch);
+
   String get spinTheme => _prefs.getString(_kSpinTheme) ?? 'magicPlate';
   Future<void> setSpinTheme(String value) =>
       _prefs.setString(_kSpinTheme, value);

@@ -1,6 +1,6 @@
-// "Kedai saya": saved shops, shops been to, kept links and recommendations of
-// the person who is signed in. Postgres (own_data_mine_v1) holds every rule;
-// this file only proves who is asking.
+// "Kedai saya": saved shops, shops been to, kept links, recommendations and
+// badges of the person who is signed in. Postgres (own_data_mine_v1 and
+// own_data_badges_v1) holds every rule; this file only proves who is asking.
 
 export const PROJECT = "makanmana-c59f3";
 export const TOKEN_RULES = {
@@ -39,17 +39,18 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (!uid || uid.length > 128) return reply(401, { error: "sign_in" });
 
   if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return reply(400, { error: "invalid" });
-  let body: { action?: unknown; item?: unknown };
+  let body: { about?: unknown; action?: unknown; item?: unknown };
   try {
     const text = await req.text();
     if (text.length > MAX_BODY) return reply(400, { error: "invalid" });
     body = JSON.parse(text);
   } catch { return reply(400, { error: "invalid" }); }
-  const item = body?.item ?? {};
+  const item = body?.item ?? {}, about = body?.about ?? "shops";
+  if (about !== "shops" && about !== "badges") return reply(400, { error: "invalid" });
   if (typeof body?.action !== "string" || typeof item !== "object" || Array.isArray(item)) return reply(400, { error: "invalid" });
 
   try {
-    const res = await deps.rpc("own_data_mine_v1", { p_uid: uid, p_action: body.action, p_item: item });
+    const res = await deps.rpc(about === "badges" ? "own_data_badges_v1" : "own_data_mine_v1", { p_uid: uid, p_action: body.action, p_item: item });
     const text = await res.text();
     if (res.ok) return reply(200, JSON.parse(text));
     const known = PROBLEMS.find(([code]) => text.includes(code));
