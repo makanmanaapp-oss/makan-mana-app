@@ -107,6 +107,10 @@ workflows:
         description: Unique iOS build number for App Store Connect
         type: number
         default: 113
+      ios_version:
+        description: Version shown in the App Store. Must be higher than the last released one.
+        type: string
+        default: "0.4.0"
       upload_to_testflight:
         description: Upload the signed IPA to App Store Connect/TestFlight after validation
         type: boolean
@@ -128,6 +132,18 @@ workflows:
         BUNDLE_ID: com.makanmana.apps
         APP_STORE_APP_ID: "6817102237"
     scripts:
+      - name: Check the version and build number first
+        script: |
+          set -eu
+          python3 - "${{ inputs.ios_version }}" "${{ inputs.ios_build_number }}" <<'PY'
+          import re, sys
+          version, build = sys.argv[1:]
+          if not re.fullmatch(r"\d+(\.\d+){1,2}", version):
+              raise SystemExit("ios_version must look like 0.4.0")
+          if not re.fullmatch(r"[1-9]\d*", build):
+              raise SystemExit("ios_build_number must be a whole number")
+          print(f"Building {version} ({build})")
+          PY
       - name: Resolve locked Flutter dependencies
         script: |
           set -eu
@@ -192,6 +208,7 @@ workflows:
           IOS_BUILD_NUMBER="${{ inputs.ios_build_number }}"
           : "${IOS_BUILD_NUMBER:?Owner must set a unique numeric iOS build number}"
           flutter build ipa --release --flavor prod \
+            --build-name="${{ inputs.ios_version }}" \
             --build-number="$IOS_BUILD_NUMBER" \
             --dart-define-from-file=ios/Firebase/prod/firebase-defines.json \
             --dart-define-from-file=config/own_data_prod.json \

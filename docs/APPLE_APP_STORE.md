@@ -20,11 +20,23 @@ Firebase dan Codemagic pemilik. **Jangan letak kunci, kata laluan atau fail `.p8
 5. **Notifikasi.** Firebase → Cloud Messaging: muat naik kunci APNs. App Check: daftar app iOS dengan App Attest.
 6. **Laman privasi.** Pasang `public/` yang baharu (`firebase deploy --only hosting`). Laman yang hidup sekarang masih
    versi lama.
-7. **Codemagic.** Integrasi App Store Connect bernama `makanmana-ios-owner`; kumpulan `makanmana_ios_production` dengan
-   `IOS_FIREBASE_PLIST_BASE64`; kumpulan `makanmana_own_data` dengan `OWN_DATA_PROD_JSON_BASE64`; sijil pengedaran dan
-   profil App Store dengan Push, Sign in with Apple dan App Attest.
-8. **Binaan.** Codemagic → *Makan Mana first iOS archive (manual)* → pilih branch → nombor binaan 113 (naikkan satu
-   setiap kali) → `upload_to_testflight` = true.
+7. **Codemagic, sekali sahaja.**
+   - App `makan-mana-app` → tab *codemagic.yaml* → Branch `claude/hopeful-shannon-tx3whv` → *Check for configuration
+     files*. Branch asal tiada fail itu.
+   - Kunci API: App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys. Fail `.p8`
+     hanya boleh dimuat turun sekali. Masukkan di Codemagic → Settings → Integrations → Developer Portal dengan nama
+     tepat `makanmana-ios-owner`.
+   - Sijil dan profil: Codemagic → Settings → codemagic.yaml settings → Code signing identities. *iOS certificates*:
+     jana atau muat naik sijil Apple Distribution. *iOS provisioning profiles*: Fetch profiles, pilih profil App Store
+     bagi `com.makanmana.apps`. Profil itu dibuat di developer.apple.com dengan sijil yang sama, dan App ID mesti ada
+     Push, Sign in with Apple dan App Attest.
+   - Tab *Environment variables* (tandakan Secret): `IOS_FIREBASE_PLIST_BASE64` dalam kumpulan
+     `makanmana_ios_production`, dan `OWN_DATA_PROD_JSON_BASE64` dalam kumpulan `makanmana_own_data`.
+8. **Binaan.** Start new build → branch di atas → *Makan Mana first iOS archive (manual)*:
+   - `ios_version`: mesti lebih tinggi daripada versi terakhir yang diluluskan di App Store. Kekalkan 0.4.0 jika belum
+     pernah ada versi yang lebih tinggi.
+   - `ios_build_number`: 113, naikkan satu setiap kali.
+   - `upload_to_testflight`: true. Ia masuk terus ke App Store Connect; tiada fail perlu dimuat turun.
 9. **Uji di TestFlight** pada iPhone sebenar: log masuk Apple dan Google, peta dan lokasi, notifikasi, kamera, beli dan
    pulihkan langganan, padam akaun. Langganan TestFlight ialah Sandbox, dan pelayan menolaknya sehingga langkah 10.
 10. **Akaun penyemak.** Cipta satu akaun ujian. Di Firestore, cipta dokumen `billing_runtime/testflight_sandbox`:
