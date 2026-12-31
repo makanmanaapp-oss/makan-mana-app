@@ -11,6 +11,11 @@ class ShopFactsStrings {
     'halalFilterNote':
         'Termasuk kedai yang mengaku halal sendiri. Baca label pada setiap kedai.',
     'halalChecked': 'Sijil halal disemak',
+    'halalListed': 'Ada sijil halal JAKIM',
+    'halalByJakim':
+        'Menurut Direktori Halal Malaysia, dipadankan ikut nama dan alamat kedai.',
+    'halalJakimUntil':
+        'Sijil sah hingga {until}; direktori disemak pada {checked}.',
     'halalSeen': 'Sijil halal dilihat di kedai',
     'halalClaimed': 'Kata kedai: halal',
     'halalClaimedMap': 'Dikatakan halal',
@@ -65,6 +70,11 @@ class ShopFactsStrings {
     'halalFilterNote':
         'Includes shops that say so themselves. Read the label on each shop.',
     'halalChecked': 'Halal certificate checked',
+    'halalListed': 'Has a JAKIM halal certificate',
+    'halalByJakim':
+        'According to the Halal Malaysia directory, matched by the shop\'s name and address.',
+    'halalJakimUntil':
+        'Certificate valid until {until}; directory checked on {checked}.',
     'halalSeen': 'Halal certificate seen at the shop',
     'halalClaimed': 'Shop says: halal',
     'halalClaimedMap': 'Said to be halal',
@@ -119,6 +129,9 @@ class ShopFactsStrings {
     'halalFilter': '清真',
     'halalFilterNote': '包括自称清真的店家。请看每家店的标签。',
     'halalChecked': '清真证书已核实',
+    'halalListed': '持有 JAKIM 清真证书',
+    'halalByJakim': '根据 Halal Malaysia 官方名录，按店名和地址比对。',
+    'halalJakimUntil': '证书有效期至 {until}；名录查阅于 {checked}。',
     'halalSeen': '店内有人见过清真证书',
     'halalClaimed': '店家自称清真',
     'halalClaimedMap': '据说是清真',
@@ -166,6 +179,11 @@ class ShopFactsStrings {
     'halalFilterNote':
         'தாங்களே ஹலால் என்று கூறும் கடைகளும் அடங்கும். ஒவ்வொரு கடையின் குறிப்பையும் படியுங்கள்.',
     'halalChecked': 'ஹலால் சான்றிதழ் சரிபார்க்கப்பட்டது',
+    'halalListed': 'JAKIM ஹலால் சான்றிதழ் உள்ளது',
+    'halalByJakim':
+        'Halal Malaysia பட்டியலின்படி; கடையின் பெயர், முகவரி கொண்டு பொருத்தப்பட்டது.',
+    'halalJakimUntil':
+        'சான்றிதழ் {until} வரை செல்லும்; பட்டியல் பார்த்த நாள் {checked}.',
     'halalSeen': 'கடையில் ஹலால் சான்றிதழ் காணப்பட்டது',
     'halalClaimed': 'கடை கூற்று: ஹலால்',
     'halalClaimedMap': 'ஹலால் எனக் கூறப்படுகிறது',

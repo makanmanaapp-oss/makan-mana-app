@@ -352,13 +352,17 @@ class TasteRanker {
 
     if (s.place.reviewed) add(0.05);
     // Kedai yang mengaku halal didahulukan bagi yang memerlukannya, tetapi
-    // tetap diberitahu bahawa sijilnya belum disemak.
+    // tetap diberitahu bahawa sijilnya belum disemak. Yang ada sijil dalam
+    // direktori JAKIM lebih didahulukan, tanpa amaran itu.
     final claimed = tags.contains('halal_claimed');
+    final listed = tags.contains('halal_jakim');
     final unsureHalal = tags.contains('halal_unsure') &&
         !claimed &&
         s.place.halalStatus == 'unknown';
     if (unsureHalal && profile.halalPreferred) add(-0.12);
-    if (claimed && (profile.halalRequired || profile.halalPreferred)) add(0.06);
+    if (claimed && (profile.halalRequired || profile.halalPreferred)) {
+      add(listed ? 0.1 : 0.06);
+    }
 
     reasons.sort((a, b) => b.$1.compareTo(a.$1));
     return TastePick(
@@ -368,6 +372,7 @@ class TasteRanker {
       [
         if (profile.allergies.isNotEmpty) 'allergy_data_unknown',
         if ((profile.halalRequired || profile.halalPreferred) &&
+            !listed &&
             !const {'verified_halal', 'muslim_owned'}
                 .contains(s.place.halalStatus))
           claimed ? 'halal_claimed_only' : 'halal_status_unknown',

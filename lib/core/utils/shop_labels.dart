@@ -30,6 +30,7 @@ String shopAddressText(AppLocalizations l, String address) =>
 /// seperti sijil.
 String halalLabel(AppLocalizations l, ShopHalal h) => l.t(switch (h.status) {
       HalalStatus.certified when h.checked => 'halalChecked',
+      HalalStatus.certified when h.origin == HalalOrigin.jakim => 'halalListed',
       HalalStatus.certified => 'halalSeen',
       HalalStatus.claimed when h.origin == HalalOrigin.openstreetmap =>
         'halalClaimedMap',
@@ -39,8 +40,19 @@ String halalLabel(AppLocalizations l, ShopHalal h) => l.t(switch (h.status) {
       HalalStatus.notHalal => 'ownMapNotHalal',
     });
 
+String _date(DateTime d) =>
+    '${'${d.day}'.padLeft(2, '0')}/${'${d.month}'.padLeft(2, '0')}/${d.year}';
+
 /// Siapa yang mengatakannya.
 String halalSourceText(AppLocalizations l, ShopHalal h) => switch (h.origin) {
+      HalalOrigin.jakim => [
+          l.t('halalByJakim'),
+          if ((h.expiresOn, h.checkedOn) case (final until?, final checked?))
+            l
+                .t('halalJakimUntil')
+                .replaceAll('{until}', _date(until))
+                .replaceAll('{checked}', _date(checked)),
+        ].join(' '),
       HalalOrigin.website =>
         l.t('halalByWebsite').replaceAll('{source}', h.source ?? '-'),
       HalalOrigin.page => l.t('halalByPage'),

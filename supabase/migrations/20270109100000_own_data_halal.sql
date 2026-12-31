@@ -1,6 +1,8 @@
 -- Halal status for shops that nobody of MakanMana has checked, each with where it
 -- comes from. Nothing here is guessed from a name or a menu:
---   certified    the certificate was seen in the shop
+--   certified    the certificate was seen in the shop, or the Halal Malaysia
+--                directory (JAKIM) lists one for this very premises; the
+--                directory's answer ends on the day the certificate does
 --   claimed      the shop, its company or OpenStreetMap says halal; nobody checked
 --   muslim_owned, pork_free, not_halal
 -- An admin's answer counts at once. Three equal answers of people make a status
@@ -26,20 +28,23 @@ create index halal_votes_voter_idx on own_data_private.halal_votes(voter,updated
 
 create table own_data_private.halal_sources (
   place_id text not null check (length(place_id) between 1 and 256),
-  origin text not null check (origin in ('website','page','openstreetmap')),
-  status text not null check (status in ('claimed','not_halal')),
+  origin text not null check (origin in ('jakim','website','page','openstreetmap')),
+  status text not null check (status in ('certified','claimed','not_halal')),
   source text not null check (length(source) between 1 and 120),
   checked_on date not null,
-  primary key (place_id,origin)
+  expires_on date, -- The last day of the certificate.
+  primary key (place_id,origin),
+  check ((origin='jakim')=(status='certified') and (origin='jakim')=(expires_on is not null))
 );
 
 create table public.own_data_halal (
   place_id text primary key check (length(place_id) between 1 and 256),
   status text not null check (status in ('certified','claimed','muslim_owned','pork_free','not_halal')),
-  origin text not null check (origin in ('website','page','openstreetmap','community','makanmana')),
+  origin text not null check (origin in ('jakim','website','page','openstreetmap','community','makanmana')),
   source text,
   answers integer not null default 0,
   checked_on date not null,
+  expires_on date check ((expires_on is not null)=(origin='jakim')),
   updated_at timestamptz not null default clock_timestamp()
 );
 alter table own_data_private.halal_votes enable row level security;
@@ -49,6 +54,14 @@ revoke all on own_data_private.halal_votes,own_data_private.halal_sources,public
 grant select on public.own_data_halal to anon,authenticated;
 grant select,insert,update,delete on own_data_private.halal_votes,own_data_private.halal_sources,public.own_data_halal to service_role;
 create policy public_halal on public.own_data_halal for select to anon,authenticated using (true);
+
+create function own_data_private.halal_today() returns date
+language sql stable security invoker set search_path = '' as $$ select (now() at time zone 'Asia/Kuala_Lumpur')::date $$;
+-- What every reader uses: a certificate that has ended says nothing.
+create view public.own_data_halal_now with (security_invoker=true) as
+  select * from public.own_data_halal where expires_on is null or expires_on>=(now() at time zone 'Asia/Kuala_Lumpur')::date;
+revoke all on public.own_data_halal_now from public,anon,authenticated;
+grant select on public.own_data_halal_now to anon,authenticated,service_role;
 
 create function own_data_private.halal_recount(p_place_id text) returns void
 language plpgsql security invoker set search_path = '' as $$
@@ -62,28 +75,32 @@ begin
 
   select * into v from public.own_data_halal h where h.place_id=p_place_id and h.origin='makanmana';
   if v.place_id is null then
-    if v_no>=3 and v_no>=v_yes then
-      v.status := 'not_halal'; v.origin := 'community'; v.answers := v_no; v.checked_on := current_date;
+    -- Sources that contradict each other say nothing; nor does an ended certificate.
+    select x.status,x.origin,x.source,x.checked_on,x.expires_on into v.status,v.origin,v.source,v.checked_on,v.expires_on from own_data_private.halal_sources x
+      where x.place_id=p_place_id and (x.expires_on is null or x.expires_on>=own_data_private.halal_today())
+        and (select count(distinct y.status='not_halal') from own_data_private.halal_sources y where y.place_id=p_place_id
+          and (y.expires_on is null or y.expires_on>=own_data_private.halal_today()))=1
+      order by array_position(array['jakim','website','page','openstreetmap'],x.origin) limit 1;
+    v.answers := 0;
+    if v.origin='jakim' then
+      -- People do not overrule the directory, but three who disagree silence it.
+      if v_no>=3 and v_no>=v_yes then v.status := null; end if;
+    elsif v_no>=3 and v_no>=v_yes then
+      v.status := 'not_halal'; v.origin := 'community'; v.source := null; v.answers := v_no; v.checked_on := current_date;
     elsif v_yes>=3 and v_no*3<=v_yes then
-      v.status := v_answer; v.origin := 'community'; v.answers := v_yes; v.checked_on := current_date;
-    else
-      -- Sources that contradict each other say nothing.
-      select x.status,x.origin,x.source,x.checked_on into v.status,v.origin,v.source,v.checked_on from own_data_private.halal_sources x
-        where x.place_id=p_place_id and (select count(distinct y.status) from own_data_private.halal_sources y where y.place_id=p_place_id)=1
-        order by array_position(array['website','page','openstreetmap'],x.origin) limit 1;
-      if v.status='claimed' and v_no>=2 then v.status := null; end if;
-      v.answers := 0;
-    end if;
+      v.status := v_answer; v.origin := 'community'; v.source := null; v.answers := v_yes; v.checked_on := current_date;
+    elsif v.status='claimed' and v_no>=2 then v.status := null; end if;
   end if;
 
   if v.status is null then delete from public.own_data_halal where place_id=p_place_id;
   else
-    insert into public.own_data_halal as h (place_id,status,origin,source,answers,checked_on)
-      values(p_place_id,v.status,v.origin,v.source,coalesce(v.answers,0),v.checked_on)
-      on conflict (place_id) do update set status=excluded.status,origin=excluded.origin,source=excluded.source,answers=excluded.answers,
+    insert into public.own_data_halal as h (place_id,status,origin,source,answers,checked_on,expires_on)
+      values(p_place_id,v.status,v.origin,v.source,coalesce(v.answers,0),v.checked_on,v.expires_on)
+      on conflict (place_id) do update set status=excluded.status,origin=excluded.origin,source=excluded.source,answers=excluded.answers,expires_on=excluded.expires_on,
         checked_on=case when (h.status,h.origin)=(excluded.status,excluded.origin) and h.origin='community' then h.checked_on else excluded.checked_on end,
         updated_at=clock_timestamp()
-      where (h.status,h.origin,h.source,h.answers,h.checked_on) is distinct from (excluded.status,excluded.origin,excluded.source,excluded.answers,excluded.checked_on);
+      where (h.status,h.origin,h.source,h.answers,h.checked_on,h.expires_on)
+        is distinct from (excluded.status,excluded.origin,excluded.source,excluded.answers,excluded.checked_on,excluded.expires_on);
   end if;
   -- What every list sends. An app from before this file knows only these words.
   update public.own_data_source_places s set halal=x.word from (select case
@@ -94,35 +111,40 @@ end;
 $$;
 
 create function public.own_data_halal_v1(p_place_ids text[])
-returns table(place_id text,status text,origin text,source text,answers integer,checked_on date)
+returns table(place_id text,status text,origin text,source text,answers integer,checked_on date,expires_on date)
 language sql stable security invoker set search_path = '' as $$
-  select h.place_id,h.status,h.origin,h.source,h.answers,h.checked_on from public.own_data_halal h where h.place_id=any(p_place_ids[1:100]);
+  select h.place_id,h.status,h.origin,h.source,h.answers,h.checked_on,h.expires_on from public.own_data_halal_now h where h.place_id=any(p_place_ids[1:100]);
 $$;
 
 -- Loads what one kind of source says: [{"id":"src-...","status":"claimed","source":"zuscoffee.com","checked_on":"2026-12-31"},...].
+-- The JAKIM directory: status "certified" and "expires_on", one row for each premises.
 -- Shops of that kind that are not in the list lose it.
 create function public.own_data_halal_load_v1(p_admin_id uuid,p_origin text,p_rows jsonb) returns jsonb
 language plpgsql security invoker set search_path = '' as $$
 declare v_places text[]; v_gone text[]; v_place text;
 begin
   perform public.merchant_assert_active_admin(p_admin_id);
-  if p_origin is null or p_origin not in ('website','page','openstreetmap') or jsonb_typeof(p_rows) is distinct from 'array'
+  if p_origin is null or p_origin not in ('jakim','website','page','openstreetmap') or jsonb_typeof(p_rows) is distinct from 'array'
     or jsonb_array_length(p_rows)>20000 or exists (select 1 from jsonb_array_elements(p_rows) r
-      where jsonb_typeof(r.value->'id') is distinct from 'string' or coalesce(r.value->>'status','') not in ('claimed','not_halal')
+      where jsonb_typeof(r.value->'id') is distinct from 'string' or (p_origin='jakim' and (r.value->>'status' is distinct from 'certified' or coalesce(r.value->>'expires_on','') !~ '^20\d\d-\d\d-\d\d$'))
+        or (p_origin<>'jakim' and (coalesce(r.value->>'status','') not in ('claimed','not_halal') or r.value?'expires_on'))
         or coalesce(length(r.value->>'source'),0) not between 1 and 120 or coalesce(r.value->>'checked_on','') !~ '^20\d\d-\d\d-\d\d$') then
     raise exception 'own_data_halal_invalid'; end if;
   perform pg_advisory_xact_lock(hashtextextended('own-data-halal-load',0));
   with rows as (
     select distinct on (x.place_id) x.* from (select own_data_private.hours_place(r.value->>'id') as place_id,r.value->>'status' as status,
-        r.value->>'source' as source,(r.value->>'checked_on')::date as checked_on from jsonb_array_elements(p_rows) r) x
-      where x.place_id is not null order by x.place_id,(x.status='not_halal') desc
+        r.value->>'source' as source,(r.value->>'checked_on')::date as checked_on,(r.value->>'expires_on')::date as expires_on from jsonb_array_elements(p_rows) r) x
+      where x.place_id is not null order by x.place_id,(x.status='not_halal') desc,x.expires_on desc
   ), saved as (
-    insert into own_data_private.halal_sources(place_id,origin,status,source,checked_on) select r.place_id,p_origin,r.status,r.source,r.checked_on from rows r
-      on conflict (place_id,origin) do update set status=excluded.status,source=excluded.source,checked_on=excluded.checked_on returning place_id
+    insert into own_data_private.halal_sources(place_id,origin,status,source,checked_on,expires_on)
+      select r.place_id,p_origin,r.status,r.source,r.checked_on,r.expires_on from rows r
+      on conflict (place_id,origin) do update set status=excluded.status,source=excluded.source,checked_on=excluded.checked_on,expires_on=excluded.expires_on returning place_id
   ) select coalesce(array_agg(s.place_id order by s.place_id),'{}') into v_places from saved s;
   with gone as (delete from own_data_private.halal_sources x where x.origin=p_origin and x.place_id<>all(v_places) returning x.place_id)
     select coalesce(array_agg(g.place_id order by g.place_id),'{}') into v_gone from gone g;
-  foreach v_place in array v_places||v_gone loop perform own_data_private.halal_recount(v_place); end loop;
+  -- Where a certificate ended, another source may speak again.
+  for v_place in select unnest(v_places||v_gone) union select h.place_id from public.own_data_halal h where h.expires_on<own_data_private.halal_today() loop
+    perform own_data_private.halal_recount(v_place); end loop;
   perform own_data_private.source_audit(p_admin_id,'halal_loaded',p_origin,jsonb_build_object('loaded',cardinality(v_places),'removed',cardinality(v_gone)));
   return jsonb_build_object('rows',jsonb_array_length(p_rows),'loaded',cardinality(v_places),'removed',cardinality(v_gone));
 end;
@@ -182,7 +204,7 @@ begin
             case when o.place_id is null and ov.place_id is null then 'hours' end],null) as needs
         from public.own_data_source_places s
         cross join lateral (select own_data_private.import_metres(s.latitude,s.longitude,v_lat,v_lng) as m) x
-        left join public.own_data_halal h on h.place_id=s.source_place_id
+        left join public.own_data_halal_now h on h.place_id=s.source_place_id
         left join public.own_data_hours o on o.place_id=s.source_place_id and not own_data_private.hours_empty(o.hours)
         left join own_data_private.halal_votes hv on hv.place_id=s.source_place_id and hv.voter=v_voter
         left join own_data_private.hours_votes ov on ov.place_id=s.source_place_id and ov.voter=v_hours
@@ -237,8 +259,8 @@ begin
     select distinct on (v.voter) new.canonical_place_id,v.voter,v.answer,v.updated_at from own_data_private.halal_votes v
       where v.place_id<>new.canonical_place_id and own_data_private.hours_place(v.place_id)=new.canonical_place_id order by v.voter,v.updated_at desc
     on conflict (place_id,voter) do nothing;
-  insert into own_data_private.halal_sources(place_id,origin,status,source,checked_on)
-    select distinct on (x.origin) new.canonical_place_id,x.origin,x.status,x.source,x.checked_on from own_data_private.halal_sources x
+  insert into own_data_private.halal_sources(place_id,origin,status,source,checked_on,expires_on)
+    select distinct on (x.origin) new.canonical_place_id,x.origin,x.status,x.source,x.checked_on,x.expires_on from own_data_private.halal_sources x
       where x.place_id<>new.canonical_place_id and own_data_private.hours_place(x.place_id)=new.canonical_place_id order by x.origin,x.checked_on desc
     on conflict (place_id,origin) do nothing;
   perform own_data_private.halal_recount(new.canonical_place_id);
@@ -261,15 +283,15 @@ begin
     ('own_data_meal_v1',$a$'unknown'$a$,'s.halal',1),
     ('own_data_taste_v1',$a$'unknown'$a$,'s.halal',1),
     ('own_data_map_v1',$a$'halal_status','unknown'$a$,$b$'halal_status',s.halal,'halal',(select jsonb_build_object('status',h.status,'origin',h.origin,'answers',h.answers)
-          from public.own_data_halal h where h.place_id=s.source_place_id)$b$,1),
+          from public.own_data_halal_now h where h.place_id=s.source_place_id)$b$,1),
     -- The filter "Halal": a certificate, a claim or a Muslim owner. The card says which.
-    ('own_data_area_v2','and not p_verified_halal',$b$and (not p_verified_halal or exists (select 1 from public.own_data_halal h
+    ('own_data_area_v2','and not p_verified_halal',$b$and (not p_verified_halal or exists (select 1 from public.own_data_halal_now h
           where h.place_id=s.source_place_id and h.status in ('certified','claimed','muslim_owned')))$b$,2),
-    ('own_data_map_v1','and not p_verified_halal',$b$and (not p_verified_halal or exists (select 1 from public.own_data_halal h
+    ('own_data_map_v1','and not p_verified_halal',$b$and (not p_verified_halal or exists (select 1 from public.own_data_halal_now h
           where h.place_id=s.source_place_id and h.status in ('certified','claimed','muslim_owned')))$b$,1),
-    -- The spin learns of a claim through a tag; its columns stay the same.
-    ('own_data_taste_v1','d.review_state,c.tags,',$b$d.review_state,case when exists (select 1 from public.own_data_halal h
-          where h.place_id=c.id and h.status in ('certified','claimed')) then c.tags||'{halal_claimed}'::text[] else c.tags end,$b$,1),
+    -- The spin learns of a claim, or of a listed certificate, through a tag; its columns stay the same.
+    ('own_data_taste_v1','d.review_state,c.tags,',$b$d.review_state,c.tags||coalesce((select case when h.origin='jakim' then '{halal_claimed,halal_jakim}'::text[]
+          else '{halal_claimed}'::text[] end from public.own_data_halal_now h where h.place_id=c.id and h.status in ('certified','claimed')),'{}'),$b$,1),
     -- A newer release without an address keeps the one worked out from the map.
     ('own_data_source_load_v1','address=excluded.address,',$b$address=coalesce(excluded.address,case when s.address_from is not null then s.address end),
         address_from=case when excluded.address is null then s.address_from end,$b$,1),
@@ -290,9 +312,9 @@ begin
   end loop;
 end $do$;
 
-revoke all on function own_data_private.halal_recount(text),own_data_private.halal_on_publish(),public.own_data_halal_v1(text[]),
+revoke all on function own_data_private.halal_today(),own_data_private.halal_recount(text),own_data_private.halal_on_publish(),public.own_data_halal_v1(text[]),
   public.own_data_halal_load_v1(uuid,text,jsonb),public.own_data_address_load_v1(uuid,jsonb),public.own_data_facts_v1(text,text,text,jsonb) from public,anon,authenticated;
-grant execute on function own_data_private.halal_recount(text),own_data_private.halal_on_publish(),
+grant execute on function own_data_private.halal_today(),own_data_private.halal_recount(text),own_data_private.halal_on_publish(),
   public.own_data_halal_load_v1(uuid,text,jsonb),public.own_data_address_load_v1(uuid,jsonb),public.own_data_facts_v1(text,text,text,jsonb) to service_role;
 grant execute on function public.own_data_halal_v1(text[]) to anon,authenticated,service_role;
 

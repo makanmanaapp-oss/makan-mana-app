@@ -260,6 +260,8 @@ pada satu masa. Waktu di bawah ialah waktu Malaysia.
 | Tengah hari | Buka sekurang-kurangnya 30 minit antara 12 hingga 2 petang | Esok, mulai jam 3 petang |
 | Tengah malam | Buka lepas 12 malam | Malam semalam, sehingga jam 6 pagi |
 
+Kedai serbaneka disenaraikan selepas tempat makan (juga dalam "berdekatan"), dan tidak pernah keluar dalam spin.
+
 Ada tiga jenis bukti, dan aplikasi sentiasa menyatakan yang mana satu:
 
 | Bukti | Maksud | Apa yang pengguna nampak |
@@ -434,6 +436,7 @@ MakanMana **tidak pernah meneka** halal daripada nama kedai atau jenis makanan. 
 | Yang dipaparkan | Sumber |
 |---|---|
 | Halal disahkan | Pentadbir melihat sendiri sijilnya |
+| Ada sijil halal JAKIM | Senarai yang disusun daripada Direktori Halal JAKIM, dipadankan mengikut nama, lot dan poskod, dengan tarikh tamat dan tarikh semakan |
 | Sijil halal dilihat di kedai | Tiga pengguna memberi jawapan yang sama |
 | Kata kedai: halal | Laman rasmi syarikat, atau halaman/nama kedai itu sendiri. Bukan sijil bagi cawangan itu |
 | Dikatakan halal | OpenStreetMap |
@@ -441,6 +444,8 @@ MakanMana **tidak pernah meneka** halal daripada nama kedai atau jenis makanan. 
 
 - Sijil JAKIM diberi kepada premis, bukan jenama. Jadi kenyataan sesebuah rangkaian dilabel sebagai pengakuan, dan
   halaman kedai menyediakan pautan ke portal Halal Malaysia. Jangan salin data portal itu secara automatik.
+- Sijil JAKIM hilang sendiri selepas tarikh tamatnya, dan jawapan pengguna tidak mengubahnya. Jika sekurang-kurangnya
+  tiga pengguna berkata "tidak halal" (dan tidak kurang daripada yang berkata halal), sijil itu disenyapkan sehingga disemak.
 - Jawapan pentadbir terus dipaparkan. Dua jawapan "tidak halal" membuang sesuatu pengakuan. Sumber yang bercanggah
   dibiarkan sebagai tidak diketahui.
 - Cip **Halal** pada peta memilih kedai bersijil, yang mengaku halal dan milik Muslim, dan aplikasi mengatakannya.

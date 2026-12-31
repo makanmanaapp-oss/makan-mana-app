@@ -73,6 +73,12 @@ select pg_temp.ok((select min(total)=2 and max(total)=2 and min(day)=0 and max(d
 select pg_temp.ok(pg_temp.map('breakfast',0)='2,3,5,7' and pg_temp.map('lunch',0)='4,6,7' and pg_temp.map('lunch',0,'ayam')='6' and pg_temp.map('night',0)='3','the map filter agrees');
 select pg_temp.ok((select count(*)=7 from public.own_data_area_v2(6,6.5,102,102.5)) and (select count(*)=1 from public.own_data_area_v2(6,6.5,102,102.5,p_night=>true,p_day=>0))
   and (select string_agg(night_evidence,',')='type' from public.own_data_night_v1(6.1,102.2,10000,50,0,false,0)),'calls from installed apps are unchanged');
+reset role;
+update public.own_data_source_places set primary_category='Kedai serbaneka' where source_place_id=pg_temp.id(1);
+set local role anon;
+select pg_temp.ok((select (array_agg(canonical_place_id))[1]=pg_temp.id(5) and (array_agg(canonical_place_id))[count(*)]=pg_temp.id(1) and max(total)=3
+  from public.own_data_meal_v1('lunch',6.1,102.2,10000,50,0,false,1)),'a convenience store comes after the places to eat, and still counts');
+select pg_temp.ok((select (array_agg(canonical_place_id))[count(*)]=pg_temp.id(1) from public.own_data_nearby_v1(6.1,102.2,10000,50)),'also near me');
 select pg_temp.fails('select * from public.own_data_meal_v1(null,6,102)','own_data_invalid_filter');
 select pg_temp.fails($q$select * from public.own_data_meal_v1('dinner',6,102)$q$,'own_data_invalid_filter');
 select pg_temp.fails($q$select * from public.own_data_meal_v1('lunch',6,102,60000)$q$,'own_data_invalid_viewport');

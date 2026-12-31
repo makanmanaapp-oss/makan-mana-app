@@ -351,7 +351,7 @@ void main() {
     // 0.3.2: +38 ulasan kedai dalam Supabase sendiri.
     // Halal, alamat anggaran dan kedai yang belum lengkap: +41; permulaan tiga
     //   soalan: +3.
-    expect(msKeys, hasLength(3166));
+    expect(msKeys, hasLength(3169));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {

@@ -62,6 +62,31 @@ select pg_temp.ok(pg_temp.load('openstreetmap','4 not_halal')='{"rows":1,"loaded
 select pg_temp.ok(pg_temp.load('website','')->>'removed'='2' and pg_temp.shown(4)='not_halal openstreetmap 0 not_halal','and the other source remains');
 select pg_temp.load('page','6 claimed','7 claimed','8 claimed');
 
+-- Certificates in the JAKIM directory end by themselves.
+create function pg_temp.jakim(variadic said text[]) returns jsonb language sql as $$
+  select public.own_data_halal_load_v1('00000000-0000-4000-8000-000000000001','jakim',(select jsonb_agg(jsonb_build_object('id',pg_temp.id(split_part(x,' ',1)::int),
+    'status','certified','source','halal.gov.my','checked_on','2026-12-30','expires_on',(own_data_private.halal_today()+split_part(x,' ',2)::int)::text)) from unnest(said) x)) $$;
+select pg_temp.ok(pg_temp.jakim('8 0','72 30','73 -1','74 9')->>'loaded'='4','certificates are loaded');
+select pg_temp.ok(pg_temp.shown(8)='certified jakim 0 unknown'
+  and (select expires_on=own_data_private.halal_today()+30 and source='halal.gov.my' from public.own_data_halal_v1(array[pg_temp.id(72)])),'a listed certificate, also on its last day, goes before the shop''s own page');
+select pg_temp.ok(pg_temp.shown(73)='- unknown','an ended certificate says nothing');
+select pg_temp.say(u,72,'pork_free') from unnest(array['a','b','c']) u;
+select pg_temp.say(u,74,'not_halal') from unnest(array['a','b']) u;
+select pg_temp.ok(pg_temp.shown(72)='certified jakim 0 unknown' and pg_temp.shown(74)='certified jakim 0 unknown','people do not overrule the directory');
+select pg_temp.say('c',74,'not_halal');
+select pg_temp.ok(pg_temp.shown(74)='- unknown','three who disagree silence it, without saying the opposite');
+reset role;
+update public.own_data_halal set expires_on=own_data_private.halal_today()-1 where place_id=pg_temp.id(8);
+update own_data_private.halal_sources set expires_on=own_data_private.halal_today()-1 where place_id=pg_temp.id(8) and origin='jakim';
+set local role service_role;
+select pg_temp.ok(pg_temp.shown(8)='- unknown','the day after, it is gone by itself');
+select pg_temp.load('page','6 claimed','7 claimed','8 claimed');
+select pg_temp.ok(pg_temp.shown(8)='claimed page 0 unknown','and another source speaks again at the next load');
+select pg_temp.jakim('6 5');
+select pg_temp.ok(pg_temp.shown(6)='certified jakim 0 unknown' and pg_temp.shown(72)='pork_free community 3 pork_free','what the directory drops goes away');
+select pg_temp.fails($q$select public.own_data_halal_load_v1('00000000-0000-4000-8000-000000000001','jakim','[{"id":"x","status":"certified","source":"x","checked_on":"2026-12-31"}]')$q$,'halal_invalid');
+select pg_temp.fails($q$select public.own_data_halal_load_v1('00000000-0000-4000-8000-000000000001','page','[{"id":"x","status":"claimed","source":"x","checked_on":"2026-12-31","expires_on":"2027-12-31"}]')$q$,'halal_invalid');
+
 select pg_temp.ok(pg_temp.say('bos',7,'certified','Admin@example.test ')->'halal'->>'origin'='makanmana' and pg_temp.shown(7)='certified makanmana 1 verified_halal','an admin counts at once');
 select pg_temp.say(u,7,'not_halal') from unnest(array['a','b','c','d']) u;
 select pg_temp.ok(pg_temp.shown(7)='certified makanmana 1 verified_halal','and is not outvoted');
@@ -75,12 +100,13 @@ create function pg_temp.map(p_halal boolean) returns jsonb language sql as $$
   select public.own_data_map_v1(3.2,3.24,101.4,101.5,3.2,101.45,30,0,true,'',null,p_halal) $$;
 select pg_temp.ok((pg_temp.map(false)->>'total')::int=13 and (select string_agg(x->>'halal_status'||coalesce(':'||(x->'halal'->>'status')||':'||(x->'halal'->>'origin'),''),' ' order by n)
   from jsonb_array_elements(pg_temp.map(false)->'places') with ordinality y(x,n))
-  ='unknown:certified:community muslim_owned:muslim_owned:community unknown not_halal:not_halal:openstreetmap unknown unknown:claimed:page not_halal:not_halal:community unknown:claimed:page unknown verified_halal:certified:makanmana unknown unknown unknown','the map says what and from whom');
+  ='unknown:certified:community muslim_owned:muslim_owned:community unknown not_halal:not_halal:openstreetmap unknown unknown:certified:jakim not_halal:not_halal:community unknown:claimed:page unknown verified_halal:certified:makanmana unknown unknown unknown','the map says what and from whom');
 select pg_temp.ok((select string_agg(x->>'display_name',',' order by n) from jsonb_array_elements(pg_temp.map(true)->'places') with ordinality y(x,n))='Kedai 1,Kedai 2,Kedai 6,Kedai 8,Kedai 10','the halal filter: certificate, claim or Muslim owner');
 select pg_temp.ok((select count(*)=5 from public.own_data_area_v2(3.2,3.24,101.4,101.5,'',50,'',null,true)),'the same in the area list');
 select pg_temp.ok((select halal_status from public.own_data_detail_v2(pg_temp.id(10)))='verified_halal','the shop itself');
 select pg_temp.ok((select string_agg(canonical_place_id||halal_status,',' order by distance_m)=pg_temp.id(1)||'unknown,'||pg_temp.id(2)||'muslim_owned' from public.own_data_nearby_v1(3.2,101.45,700)),'shops nearby');
 select pg_temp.ok((select array_agg('halal_claimed'=any(t.tags) order by t.distance_m)='{true,false,false,false,false,true,false,true,false,true}' from public.own_data_taste_v1(3.2,101.45,3350) t),'the spin hears of a claim');
+select pg_temp.ok((select string_agg(canonical_place_id,',')=pg_temp.id(6) from public.own_data_taste_v1(3.2,101.45,3350) t where 'halal_jakim'=any(t.tags)),'and of a listed certificate');
 set local role anon;
 select pg_temp.ok((select count(*)=1 from public.own_data_halal_v1(array[pg_temp.id(10)])),'everybody may read');
 select pg_temp.fails($q$select public.own_data_facts_v1('a','','read','{"id":"x"}')$q$,'permission denied');

@@ -263,6 +263,8 @@ void main() {
       // Pengakuan halal membantu mereka yang memerlukannya sahaja.
       expect(s(['malay', 'halal_claimed']), greaterThan(s(['malay'])));
       const any = TasteProfile(halalRequired: false);
+      expect(s(['malay', 'halal_claimed', 'halal_jakim']),
+          greaterThan(s(['malay', 'halal_claimed'])));
       expect(s(['malay', 'halal_claimed'], p: any), s(['malay'], p: any));
       expect(
           s(['malay'], hours: _monday(600, 1320)), greaterThan(s(['malay'])));
@@ -651,6 +653,13 @@ void main() {
       _row('src-kata', ['thai', 'halal_claimed'])
     ])).read(homeSuggestionProvider.future);
     expect(claimed.primary!.negativeSignals, contains('halal_claimed_only'));
+    final listed = await container(_Server([
+      _row('src-sijil', ['thai', 'halal_claimed', 'halal_jakim'])
+    ])).read(homeSuggestionProvider.future);
+    expect(
+        listed.primary!.negativeSignals,
+        isNot(anyOf(contains('halal_claimed_only'),
+            contains('halal_status_unknown'))));
     final near = await c.read(nearbyPlacesProvider.future);
     expect([for (final p in near.places) p.placeId], ['src-dekat', 'src-jauh']);
     expect(server.asked, hasLength(1), reason: 'bacaan yang sama digunakan');

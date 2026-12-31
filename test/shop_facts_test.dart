@@ -211,6 +211,11 @@ void main() {
       };
       expect(others, isNot(contains(verified)));
       expect(
+        halalLabel(
+            l, const ShopHalal(HalalStatus.certified, HalalOrigin.jakim)),
+        contains('JAKIM'),
+      );
+      expect(
         halalSourceText(
           l,
           const ShopHalal(HalalStatus.claimed, HalalOrigin.website,
@@ -250,6 +255,23 @@ void main() {
     expect(_text(t, 'shop-halal-status'), 'Kata kedai: halal');
     expect(_text(t, 'shop-halal-source'), contains('zuscoffee.com'));
     expect(_text(t, 'shop-halal-source'), contains('belum disemak'));
+    expect(find.byIcon(Icons.verified_outlined), findsNothing);
+    // Sijil dalam direktori JAKIM: sebut sumber dan kedua-dua tarikh.
+    _public = ShopHalal.read({
+      'status': 'certified',
+      'origin': 'jakim',
+      'source': 'halal.gov.my',
+      'answers': 0,
+      'checked_on': '2026-12-30',
+      'expires_on': '2028-02-15',
+    });
+    await _pump(t, _panel());
+    expect(_text(t, 'shop-halal-status'), 'Ada sijil halal JAKIM');
+    expect(
+      _text(t, 'shop-halal-source'),
+      allOf(contains('Direktori Halal Malaysia'), contains('15/02/2028'),
+          contains('30/12/2026')),
+    );
     expect(find.byIcon(Icons.verified_outlined), findsNothing);
     // Terbitan MakanMana sendiri menang.
     await _pump(t, _panel(reviewed: 'verified_halal'));

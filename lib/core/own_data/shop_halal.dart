@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 /// Apa yang diketahui tentang halal sebuah kedai. Tiada satu pun diteka
 /// daripada nama kedai atau jenis makanannya.
 enum HalalStatus {
-  /// Sijil halal dilihat di kedai.
+  /// Sijil halal dilihat di kedai, atau tersenarai dalam direktori JAKIM.
   certified('certified'),
 
   /// Kedai, syarikatnya atau OpenStreetMap kata halal; belum disemak.
@@ -22,11 +22,26 @@ enum HalalStatus {
       values.where((s) => s.wire == wire).firstOrNull;
 }
 
-enum HalalOrigin { website, page, openstreetmap, community, makanmana }
+enum HalalOrigin {
+  /// Direktori Halal Malaysia: sijil bagi premis ini, dengan tarikh tamat.
+  jakim,
+  website,
+  page,
+  openstreetmap,
+  community,
+  makanmana,
+}
 
 @immutable
 class ShopHalal {
-  const ShopHalal(this.status, this.origin, {this.source, this.answers = 0});
+  const ShopHalal(
+    this.status,
+    this.origin, {
+    this.source,
+    this.answers = 0,
+    this.checkedOn,
+    this.expiresOn,
+  });
 
   /// Null untuk apa-apa yang tidak dikenali, supaya satu perkataan baharu dari
   /// pelayan tidak mengosongkan peta.
@@ -37,11 +52,14 @@ class ShopHalal {
         HalalOrigin.values.where((o) => o.name == row['origin']).firstOrNull;
     if (status == null || origin == null) return null;
     final source = row['source'], answers = row['answers'];
+    DateTime? date(String key) => DateTime.tryParse('${row[key]}');
     return ShopHalal(
       status,
       origin,
       source: source is String ? source : null,
       answers: answers is int ? answers : 0,
+      checkedOn: date('checked_on'),
+      expiresOn: date('expires_on'),
     );
   }
 
@@ -51,6 +69,9 @@ class ShopHalal {
   /// Laman rasmi syarikat, contohnya "zuscoffee.com".
   final String? source;
   final int answers;
+
+  /// Bila sumber itu dibaca, dan hari terakhir sijil dalam direktori JAKIM.
+  final DateTime? checkedOn, expiresOn;
 
   bool get checked =>
       status == HalalStatus.certified && origin == HalalOrigin.makanmana;
