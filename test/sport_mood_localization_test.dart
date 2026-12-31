@@ -9,8 +9,8 @@ const _languages = ['ms', 'en', 'zh', 'ta'];
 
 /// Baseline dikunci oleh ISSUE 001.2 - kiraan ini tidak boleh berubah tanpa
 /// keputusan produk yang jelas.
-const _expectedMoodCount = 30;
-const _expectedBlockCount = 108;
+const _expectedMoodCount = 60;
+const _expectedBlockCount = 243;
 
 AppLocalizations _l(String code) => AppLocalizations(Locale(code));
 
@@ -20,11 +20,11 @@ List<WorkoutBlock> _allMoodBlocks() =>
 
 void main() {
   group('Sport Mood - data stabil', () {
-    test('bilangan Sport Mood kekal 30', () {
+    test('bilangan Sport Mood kekal 60', () {
       expect(kSportMoods, hasLength(_expectedMoodCount));
     });
 
-    test('bilangan blok senaman kekal pada baseline yang diaudit (108)', () {
+    test('bilangan blok senaman kekal pada baseline yang diaudit (243)', () {
       expect(_allMoodBlocks(), hasLength(_expectedBlockCount));
     });
 
@@ -62,7 +62,38 @@ void main() {
         'courtGame',
         'mobilityRecovery',
         'restDayNutrition',
-      ];
+        // 30 sukan yang ditambah dalam 0.2.9; susunan lama tidak berubah.
+      'silat',
+      'taekwondo',
+      'karate',
+      'judoGrappling',
+      'briskWalk',
+      'triathlon',
+      'crossTraining',
+      'hiitCircuit',
+      'calisthenics',
+      'futsal',
+      'sepakTakraw',
+      'netball',
+      'volleyball',
+      'fieldHockey',
+      'rugby',
+      'cricket',
+      'golf',
+      'bowling',
+      'archery',
+      'squash',
+      'tableTennis',
+      'pickleball',
+      'padel',
+      'yogaFlow',
+      'pilates',
+      'danceFitness',
+      'taiChi',
+      'rockClimbing',
+      'kayaking',
+      'mountainBiking',
+    ];
       expect(kSportMoods.map((m) => m.id).toList(), equals(expectedIds));
     });
 

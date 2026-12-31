@@ -1,10 +1,11 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
 import '../coach/coach_providers.dart';
@@ -16,8 +17,8 @@ import 'fit_providers.dart';
 import 'fit_sheet_parts.dart';
 import 'fit_widgets.dart';
 import 'meal_log_sheet.dart';
-import 'sport_mood_display.dart';
 import 'sport_moods_data.dart';
+import 'sport_picker.dart';
 
 const _timeKeys = {
   FuelTime.before: 'smBefore',
@@ -35,18 +36,20 @@ class SportMenuScreen extends ConsumerStatefulWidget {
 }
 
 class _SportMenuScreenState extends ConsumerState<SportMenuScreen> {
-  static const _firstFew = 4;
+  static const _firstFew = 4, _more = 20;
 
   String? _sport;
   FuelTime? _time;
-  final _open = <String>{};
+
+  /// Berapa hidangan yang ditunjuk dalam setiap kumpulan.
+  final _shown = <String, int>{};
 
   Future<void> _pick(String? current) async {
-    final id = await showFitSheet<String>(context, _SportPicker(current));
+    final id = await pickSport(context, current);
     if (id == null || !mounted) return;
     setState(() {
       _sport = id;
-      _open.clear();
+      _shown.clear();
     });
   }
 
@@ -70,18 +73,24 @@ class _SportMenuScreenState extends ConsumerState<SportMenuScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _SportButton(
-              icon: sport?.icon ?? Icons.sports_outlined,
-              text: sport == null
-                  ? l.t('smPickSport')
-                  : resolveSportMoodTitle(l, moodId: sport.id),
-              onTap: () => _pick(sport?.id),
-            ),
+            SportButton(sport: sport, onTap: () => _pick(sport?.id)),
             if (sport != null) ...[
               const SizedBox(height: 10),
               Text(l.t(sport.foodFocusKey),
                   style: TextStyle(
                       fontSize: 13.5, height: 1.45, color: mm.onCard)),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () =>
+                      context.push(RoutePaths.fitSportPlan, extra: sport.id),
+                  style:
+                      OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                  icon: const Icon(Icons.calendar_month_outlined, size: 20),
+                  label: Text(l.t('spOpen'), textAlign: TextAlign.center),
+                ),
+              ),
             ],
           ],
         ),
@@ -111,7 +120,7 @@ class _SportMenuScreenState extends ConsumerState<SportMenuScreen> {
                   selected: t == time,
                   onSelected: (_) => setState(() {
                     _time = t;
-                    _open.clear();
+                    _shown.clear();
                   }),
                 ),
             ],
@@ -194,12 +203,8 @@ class _SportMenuScreenState extends ConsumerState<SportMenuScreen> {
       FoodLimits limits, List<DishPick> picks) {
     if (picks.isEmpty) return const [];
     final key = titleKey ?? '';
-    final all = !pro || _open.contains(key) || picks.length <= _firstFew + 1;
-    final shown = !pro
-        ? picks.take(1)
-        : all
-            ? picks
-            : picks.take(_firstFew);
+    final shown = picks.take(pro ? _shown[key] ?? _firstFew : 1);
+    final more = pro ? min(_more, picks.length - shown.length) : 0;
     final count = CoachText('smCount', {'n': picks.length}).of(l);
     final mm = context.mm;
     return [
@@ -219,17 +224,17 @@ class _SportMenuScreenState extends ConsumerState<SportMenuScreen> {
               DishTile(
                   pick: p, macros: true, onAte: pro ? () => _ate(p) : null),
             ],
-            if (!all)
+            if (more > 0)
               SizedBox(
                 width: double.infinity,
                 child: Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: OutlinedButton(
-                    onPressed: () => setState(() => _open.add(key)),
+                    onPressed: () =>
+                        setState(() => _shown[key] = shown.length + more),
                     style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 48)),
-                    child: Text(
-                        CoachText('smShowAll', {'n': picks.length}).of(l),
+                    child: Text(CoachText('smShowMore', {'n': more}).of(l),
                         textAlign: TextAlign.center),
                   ),
                 ),
@@ -244,105 +249,5 @@ class _SportMenuScreenState extends ConsumerState<SportMenuScreen> {
     final service = ref.read(fitServiceProvider);
     showLoggedSnack(context, service,
         service.logDish(p, ref.read(fitProfileProvider).valueOrNull));
-  }
-}
-
-class _SportButton extends StatelessWidget {
-  const _SportButton(
-      {required this.icon, required this.text, required this.onTap});
-
-  final IconData icon;
-  final String text;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final mm = context.mm;
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: mm.border),
-          ),
-          child: Row(
-            children: [
-              Icon(icon, size: 22, color: AppColors.primaryRed),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(text,
-                    style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
-                        color: mm.onCard)),
-              ),
-              Icon(Icons.expand_more, color: mm.iconMuted),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SportPicker extends StatelessWidget {
-  const _SportPicker(this.selected);
-
-  final String? selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final mm = context.mm;
-    return SizedBox(
-      height: MediaQuery.sizeOf(context).height * 0.8,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-        children: [
-          SheetTitle(l.t('smPickSport')),
-          const SizedBox(height: 6),
-          Text(l.t('smPickNote'),
-              style:
-                  TextStyle(fontSize: 13, height: 1.4, color: mm.onCardMuted)),
-          for (final MapEntry(key: category, value: sports)
-              in sportMoodsByCategory().entries) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 18, bottom: 4),
-              child: Semantics(
-                header: true,
-                child: Text(resolveSportMoodCategoryLabel(l, category),
-                    style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: mm.onCardMuted)),
-              ),
-            ),
-            for (final m in sports)
-              Material(
-                type: MaterialType.transparency,
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  minTileHeight: 48,
-                  selected: m.id == selected,
-                  selectedColor: AppColors.primaryRed,
-                  leading: Icon(m.icon, size: 22),
-                  title: Text(resolveSportMoodTitle(l, moodId: m.id),
-                      style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w600)),
-                  trailing: m.id == selected
-                      ? const Icon(Icons.check, size: 20)
-                      : null,
-                  onTap: () => Navigator.of(context).pop(m.id),
-                ),
-              ),
-          ],
-        ],
-      ),
-    );
   }
 }

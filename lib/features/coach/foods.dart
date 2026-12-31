@@ -126,11 +126,23 @@ final Map<String, Food> _byName = {
   for (final f in [..._oldDrinks, ...kFoods]) f.canonicalName.toLowerCase(): f
 };
 
-Food? foodById(String? id) => _byId[id];
+/// Hidangan dalam [kMadeDishes] tidak disenaraikan dalam carian (pengguna boleh
+/// menyusun pinggannya sendiri), tetapi rekodnya mesti boleh dikenali.
+Food? foodById(String? id) => _byId[id] ?? _made(dishById(id));
 
 /// Makanan daripada nama Melayu yang disimpan dalam rekod. Huruf besar kecil
 /// diabaikan: imbasan dan taipan sendiri menulisnya berbeza-beza.
-Food? foodByName(String? name) => _byName[name?.trim().toLowerCase()];
+Food? foodByName(String? name) {
+  final key = name?.trim().toLowerCase();
+  return _byName[key] ?? _madeByName[key];
+}
+
+final Map<String, Food> _madeFoods = {};
+Food? _made(Dish? d) =>
+    d == null ? null : _madeFoods.putIfAbsent(d.id, () => _fromDish(d));
+final Map<String, Food> _madeByName = {
+  for (final d in kMadeDishes) d.canonicalName.toLowerCase(): _made(d)!
+};
 
 /// Ejaan lain yang biasa ditaip orang.
 const _spellings = [

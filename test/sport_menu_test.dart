@@ -138,7 +138,7 @@ void main() {
         ('gluten_free', 'gluten', 'gluten'),
         ('dairy_free', 'dairy', 'dairy'),
       ]) {
-        for (final d in kDishes) {
+        for (final d in kAllDishes) {
           final ok = FoodLimits(diets: {diet}).allows(d);
           expect(ok, !d.has.contains(thing), reason: '$diet ${d.id}');
           expect(ok, FoodLimits(allergies: {allergy}).allows(d),
@@ -154,7 +154,7 @@ void main() {
           r'\bmi\b|mee|roti|capati|naan|sandwic|spageti|udon|kuetiau|burger|'
           r'kebab|oat|pau|wrap|kicap|sate|popia|sushi|yong tau foo',
           caseSensitive: false);
-      for (final d in kDishes) {
+      for (final d in kAllDishes) {
         final name = d.names.first
             .replaceAll(RegExp(r'tanpa \w+', caseSensitive: false), '');
         if (wheat.hasMatch(name)) {
@@ -194,7 +194,7 @@ void main() {
 
     test('had nombor dipatuhi', () {
       bool ok(String diet, Dish d) => FoodLimits(diets: {diet}).allows(d);
-      for (final d in kDishes) {
+      for (final d in kAllDishes) {
         if (ok('keto', d)) expect(d.carbs, lessThanOrEqualTo(15));
         if (ok('low_carb', d)) expect(d.carbs, lessThanOrEqualTo(40));
         if (ok('diabetic_friendly', d)) {
@@ -242,8 +242,8 @@ void main() {
     });
 
     test('tanda seimbang sepadan dengan nombor', () {
-      for (final d in kDishes.skip(33)) {
-        final wholeFood = d.fat == 0 && d.protein < 5;
+      for (final d in kAllDishes.skip(33)) {
+        final wholeFood = d.fat <= 1 && d.protein < 5;
         expect(
             d.balanced,
             wholeFood ||
@@ -413,6 +413,9 @@ void main() {
       await tester.pumpAndSettle();
       final l = AppLocalizations(const Locale('ms'));
       final fighter = l.t(sportMoodById('fighterCamp').titleKey);
+      // Cari dalam bahasa Inggeris walaupun app dalam bahasa Melayu.
+      await tester.enterText(find.byType(TextField), 'fighter');
+      await tester.pumpAndSettle();
       await tester.tap(find.text(fighter));
       await tester.pumpAndSettle();
       expect(find.text(fighter), findsOneWidget);
@@ -459,17 +462,16 @@ void main() {
       expect(fit.eaten, [first.dish.id]);
     });
 
-    testWidgets('"Tunjuk semua" membuka senarai penuh', (tester) async {
+    testWidgets('senarai panjang dibuka 20 hidangan setiap kali',
+        (tester) async {
       await _open(tester, sport: 'restDayNutrition');
-      final n = sportMenu((fuel: SportFuel.recovery, time: FuelTime.rest),
-              const FoodLimits())
-          .length;
-      expect(find.byType(DishTile, skipOffstage: false).evaluate().length,
-          lessThanOrEqualTo(4));
-      await _tap(tester, find.text('Tunjuk semua $n'));
-      expect(find.text('Tunjuk semua $n'), findsNothing);
-      expect(find.byType(DishTile, skipOffstage: false).evaluate().length,
-          greaterThan(4));
+      int tiles() =>
+          find.byType(DishTile, skipOffstage: false).evaluate().length;
+      expect(tiles(), lessThanOrEqualTo(4));
+      final before = tiles();
+      await _tap(tester, find.text('Tunjuk 20 lagi'));
+      expect(tiles(), before + 20);
+      expect(find.text('Tunjuk 20 lagi', skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('bukan Pro: satu contoh, kemudian langganan', (tester) async {

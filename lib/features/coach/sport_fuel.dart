@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'coach_text.dart';
 import 'dishes.dart';
 
@@ -66,6 +68,36 @@ const Map<String, SportFuel> kSportFuel = {
   'courtGame': SportFuel.mixed,
   'mobilityRecovery': SportFuel.recovery,
   'restDayNutrition': SportFuel.recovery,
+  'silat': SportFuel.mixed,
+  'taekwondo': SportFuel.mixed,
+  'karate': SportFuel.mixed,
+  'judoGrappling': SportFuel.mixed,
+  'briskWalk': SportFuel.light,
+  'triathlon': SportFuel.endurance,
+  'crossTraining': SportFuel.mixed,
+  'hiitCircuit': SportFuel.light,
+  'calisthenics': SportFuel.strength,
+  'futsal': SportFuel.mixed,
+  'sepakTakraw': SportFuel.mixed,
+  'netball': SportFuel.mixed,
+  'volleyball': SportFuel.mixed,
+  'fieldHockey': SportFuel.endurance,
+  'rugby': SportFuel.mixed,
+  'cricket': SportFuel.mixed,
+  'golf': SportFuel.light,
+  'bowling': SportFuel.light,
+  'archery': SportFuel.light,
+  'squash': SportFuel.mixed,
+  'tableTennis': SportFuel.light,
+  'pickleball': SportFuel.light,
+  'padel': SportFuel.mixed,
+  'yogaFlow': SportFuel.light,
+  'pilates': SportFuel.light,
+  'danceFitness': SportFuel.light,
+  'taiChi': SportFuel.light,
+  'rockClimbing': SportFuel.strength,
+  'kayaking': SportFuel.endurance,
+  'mountainBiking': SportFuel.endurance,
 };
 
 typedef Training = ({SportFuel fuel, FuelTime time});
@@ -166,5 +198,7 @@ double trainingWorth(Dish d, Training t) => switch (t.time) {
             d.protein * 1.5 + d.carbs * 0.5 - d.fat - d.calories / 40,
           _ => d.protein * 2 - d.fat - d.calories / 50,
         },
-      FuelTime.rest => d.protein * 400 / d.calories,
+      // Pinggan yang terlalu kecil bukan hidangan penuh, walaupun kaya protein.
+      FuelTime.rest =>
+        d.protein * 400 / d.calories - max(0, 380 - d.calories) / 3,
     };

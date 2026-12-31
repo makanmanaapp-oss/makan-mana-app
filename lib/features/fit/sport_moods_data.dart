@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'fit_models.dart';
 
+part 'more_sports.dart';
+
 /// Tukar ID stabil kepada segmen kunci PascalCase.
 /// 'fighterCamp' -> 'FighterCamp', 'mmaHybrid' -> 'MmaHybrid'.
 String _pascal(String id) => id[0].toUpperCase() + id.substring(1);
 
-/// Definisi satu Sport Mood (30 mod, 5 kategori - spec V3 dikunci).
+/// Definisi satu Sport Mood.
 ///
 /// [id] ialah ID stabil dan sumber kebenaran untuk semua kunci localization.
 /// [canonicalName] ialah nilai data stabil (bukan salinan paparan) - ia
@@ -49,9 +51,14 @@ class SportMoodCategories {
   static const running = 'running';
   static const gym = 'gym';
   static const sport = 'sport';
+  static const racket = 'racket';
+  static const studio = 'studio';
+  static const outdoor = 'outdoor';
   static const recovery = 'recovery';
 
-  static const order = [combat, running, gym, sport, recovery];
+  static const order = [
+    sport, racket, combat, running, gym, studio, outdoor, recovery, //
+  ];
 
   /// Kunci localization label kategori yang dilihat pengguna.
   static String labelKey(String category) =>
@@ -61,8 +68,11 @@ class SportMoodCategories {
     combat: Icons.sports_mma,
     running: Icons.directions_run,
     gym: Icons.fitness_center,
-    sport: Icons.sports_tennis,
-    recovery: Icons.self_improvement,
+    sport: Icons.sports_soccer,
+    racket: Icons.sports_tennis,
+    studio: Icons.self_improvement,
+    outdoor: Icons.terrain,
+    recovery: Icons.spa_outlined,
   };
 }
 
@@ -86,7 +96,6 @@ WorkoutBlock _b(
   );
 }
 
-/// Senarai penuh 30 Sport Mood.
 const _c = SportMoodCategories.combat;
 const _r = SportMoodCategories.running;
 const _g = SportMoodCategories.gym;
@@ -414,7 +423,7 @@ final List<SportMood> kSportMoods = [
   SportMood(
     id: 'badmintonAgility',
     canonicalName: 'Badminton Agility',
-    category: _s,
+    category: SportMoodCategories.racket,
     icon: Icons.sports_tennis,
     intensity: 'medium',
     baseDuration: 45,
@@ -445,7 +454,7 @@ final List<SportMood> kSportMoods = [
   SportMood(
     id: 'tennisMode',
     canonicalName: 'Tennis Mode',
-    category: _s,
+    category: SportMoodCategories.racket,
     icon: Icons.sports_baseball_outlined,
     intensity: 'medium',
     baseDuration: 45,
@@ -461,7 +470,7 @@ final List<SportMood> kSportMoods = [
   SportMood(
     id: 'cyclistEndurance',
     canonicalName: 'Cyclist Endurance',
-    category: _s,
+    category: SportMoodCategories.outdoor,
     icon: Icons.directions_bike,
     intensity: 'medium',
     baseDuration: 60,
@@ -475,7 +484,7 @@ final List<SportMood> kSportMoods = [
   SportMood(
     id: 'swimmerMode',
     canonicalName: 'Swimmer Mode',
-    category: _s,
+    category: SportMoodCategories.outdoor,
     icon: Icons.pool,
     intensity: 'medium',
     baseDuration: 45,
@@ -488,7 +497,7 @@ final List<SportMood> kSportMoods = [
   SportMood(
     id: 'hikingMode',
     canonicalName: 'Hiking Mode',
-    category: _s,
+    category: SportMoodCategories.outdoor,
     icon: Icons.hiking,
     intensity: 'medium',
     baseDuration: 60,
@@ -548,16 +557,8 @@ final List<SportMood> kSportMoods = [
           '10 min sebelum tidur'),
     ],
   ),
+  ..._moreSports,
 ];
 
 SportMood sportMoodById(String? id) => kSportMoods.firstWhere((m) => m.id == id,
     orElse: () => kSportMoods.firstWhere((m) => m.id == 'homeWorkout'));
-
-/// Mood dikumpul ikut kategori (untuk skrin /fit/sport-moods).
-Map<String, List<SportMood>> sportMoodsByCategory() {
-  final map = <String, List<SportMood>>{};
-  for (final cat in SportMoodCategories.order) {
-    map[cat] = kSportMoods.where((m) => m.category == cat).toList();
-  }
-  return map;
-}

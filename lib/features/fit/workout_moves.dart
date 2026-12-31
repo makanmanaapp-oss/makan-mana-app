@@ -1,5 +1,7 @@
 import 'fit_models.dart';
 
+part 'more_moves.dart';
+
 /// Kawasan badan yang boleh direkod sebagai cedera.
 const kInjuryAreas = ['knee', 'ankle', 'back', 'shoulder', 'wrist'];
 
@@ -148,6 +150,7 @@ final Map<String, MoveInfo> kMoves = {
   'backpackRow': _m('pull', 'back shoulder'),
   'birdDog': _m('core', 'wrist knee'),
   'forearmPlank': _m('core', 'shoulder'),
+  ..._moreMoves,
 };
 
 WorkoutBlock _swap(String id, String name, String detail) {

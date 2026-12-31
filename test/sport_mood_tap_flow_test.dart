@@ -113,8 +113,12 @@ Future<void> _openPicker(WidgetTester tester) async {
 }
 
 Future<void> _scrollToTile(WidgetTester tester, Finder finder) async {
+  // Medan carian mempunyai Scrollable sendiri: skrol senarai, bukan medan.
   await tester.scrollUntilVisible(finder, 250,
-      scrollable: find.byType(Scrollable).first);
+      scrollable: find
+          .descendant(
+              of: find.byType(ListView), matching: find.byType(Scrollable))
+          .first);
   await tester.pump(const Duration(milliseconds: 80));
 }
 
@@ -124,7 +128,7 @@ void main() {
     _prefs = await SharedPreferences.getInstance();
   });
 
-  testWidgets('Pemilih dibuka; kesemua 30 mood boleh dicapai melalui skrol',
+  testWidgets('Pemilih dibuka; kesemua 60 mood boleh dicapai melalui skrol',
       (tester) async {
     final h = _Harness(access: FitAccess.full);
     addTearDown(h.dispose);
@@ -133,17 +137,18 @@ void main() {
     await _pump(tester, h.app);
     await _openPicker(tester);
     expect(find.byType(SportMoodsScreen), findsOneWidget);
-    expect(kSportMoods, hasLength(30));
+    expect(kSportMoods, hasLength(60));
     final l = AppLocalizations(const Locale('ms'));
-    // Mood pertama dan terakhir (skrol penuh) - semua kategori dilalui.
-    expect(find.text(l.t(kSportMoods.first.titleKey)), findsWidgets);
-    await _scrollToTile(
-        tester, find.text(l.t(kSportMoods.last.titleKey)));
+    // Skrol penuh: semua kategori dilalui, dari atas ke bawah.
+    for (final category in SportMoodCategories.order) {
+      final first = kSportMoods.firstWhere((m) => m.category == category);
+      await _scrollToTile(tester, find.text(l.t(first.titleKey)));
+    }
     expect(tester.takeException(), isNull);
   });
 
   testWidgets(
-      'Pro: tap SETIAP 30 mood -> simpan ID stabil, pop SEKALI, buka semula',
+      'Pro: tap SETIAP 60 mood -> simpan ID stabil, pop SEKALI, buka semula',
       (tester) async {
     final h = _Harness(access: FitAccess.full);
     addTearDown(h.dispose);
@@ -176,8 +181,8 @@ void main() {
       h.messengerKey.currentState?.clearSnackBars();
       await tester.pump(const Duration(milliseconds: 50));
     }
-    // ID unik kesemua 30.
-    expect(kSportMoods.map((m) => m.id).toSet(), hasLength(30));
+    // ID unik kesemua 60.
+    expect(kSportMoods.map((m) => m.id).toSet(), hasLength(60));
   });
 
   testWidgets('Pengesahan SnackBar dipaparkan selepas pilihan (bukan exit senyap)',
@@ -189,6 +194,7 @@ void main() {
     await _pump(tester, h.app);
     await _openPicker(tester);
     final l = AppLocalizations(const Locale('ms'));
+    await _scrollToTile(tester, find.text(l.t('sportMoodFighterCampTitle')));
     await tester.tap(find.text(l.t('sportMoodFighterCampTitle')).first,
         warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 300));
@@ -214,6 +220,7 @@ void main() {
     await _pump(tester, h.app);
     await _openPicker(tester);
     final l = AppLocalizations(const Locale('ms'));
+    await _scrollToTile(tester, find.text(l.t('sportMoodFighterCampTitle')));
     await tester.tap(find.text(l.t('sportMoodFighterCampTitle')).first,
         warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 300));
@@ -234,6 +241,7 @@ void main() {
     await _pump(tester, h.app);
     await _openPicker(tester);
     final l = AppLocalizations(const Locale('ms'));
+    await _scrollToTile(tester, find.text(l.t('sportMoodFighterCampTitle')));
     await tester.tap(find.text(l.t('sportMoodFighterCampTitle')).first,
         warnIfMissed: false);
     await _settle(tester);
@@ -286,7 +294,7 @@ void main() {
         reason: 'keadaan ralat menutup pemilih (regresi .value)');
     // Jubin masih boleh dirender.
     final l = AppLocalizations(const Locale('ms'));
-    expect(find.text(l.t('sportMoodFighterCampTitle')), findsWidgets);
+    await _scrollToTile(tester, find.text(l.t('sportMoodFighterCampTitle')));
   });
 
   testWidgets(
@@ -334,6 +342,7 @@ void main() {
     await _pump(tester, h.app);
     await _openPicker(tester);
     final ms = AppLocalizations(const Locale('ms'));
+    await _scrollToTile(tester, find.text(ms.t('sportMoodEasyRunTitle')));
     await tester.tap(find.text(ms.t('sportMoodEasyRunTitle')).first,
         warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 300));
@@ -379,6 +388,7 @@ void main() {
     await _openPicker(tester);
     expect(find.byType(SportMoodsScreen), findsOneWidget);
     final l = AppLocalizations(const Locale('ms'));
+    await _scrollToTile(tester, find.text(l.t('sportMoodFighterCampTitle')));
     await tester.tap(find.text(l.t('sportMoodFighterCampTitle')).first,
         warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 300));

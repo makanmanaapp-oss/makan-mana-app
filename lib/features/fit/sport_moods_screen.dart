@@ -12,12 +12,20 @@ import '../../core/providers/makanmana_user_context_provider.dart';
 import 'fit_providers.dart';
 import 'sport_mood_display.dart';
 import 'sport_moods_data.dart';
+import 'sport_picker.dart';
 
-class SportMoodsScreen extends ConsumerWidget {
+class SportMoodsScreen extends ConsumerStatefulWidget {
   const SportMoodsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SportMoodsScreen> createState() => _SportMoodsScreenState();
+}
+
+class _SportMoodsScreenState extends ConsumerState<SportMoodsScreen> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final access = ref.watch(fitAccessProvider);
     final isPro = access == FitAccess.full;
@@ -37,7 +45,7 @@ class SportMoodsScreen extends ConsumerWidget {
         makanManaUserContextProvider.select((c) => c.sportMood));
     final selected =
         profileMood ?? (contextMood == 'none' ? null : contextMood);
-    final grouped = sportMoodsByCategory();
+    final found = findSports(l, _query);
 
     void onTapMood(SportMood mood, String category) {
       if (!isPro) {
@@ -101,7 +109,29 @@ class SportMoodsScreen extends ConsumerWidget {
                   color: AppColors.darkText),
             ),
           ),
-          for (final category in SportMoodCategories.order) ...[
+          SportSearchField(onChanged: (q) => setState(() => _query = q)),
+          // Pilihan sekarang di atas: senarainya panjang.
+          if (isPro && _query.trim().isEmpty)
+            for (final mood in found.where((m) => m.id == selected))
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: _MoodTile(
+                  mood: mood,
+                  selected: true,
+                  onTap: () => onTapMood(mood, mood.category),
+                ),
+              ),
+          if (found.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 18),
+              child: Text(l.t('sportSearchNone'),
+                  style: TextStyle(
+                      fontSize: 13.5,
+                      height: 1.4,
+                      color: context.mm.onCardMuted)),
+            ),
+          for (final category in SportMoodCategories.order)
+            if (found.any((m) => m.category == category)) ...[
             Padding(
               padding: const EdgeInsets.only(top: 10, bottom: 8),
               child: Row(
@@ -127,7 +157,7 @@ class SportMoodsScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            ...(grouped[category] ?? const []).map(
+            ...found.where((m) => m.category == category).map(
               (mood) => _MoodTile(
                 mood: mood,
                 selected: isPro && selected == mood.id,

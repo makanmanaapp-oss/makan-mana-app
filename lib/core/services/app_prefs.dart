@@ -38,6 +38,12 @@ class AppPrefs {
   Future<void> setMealPlanFor(String uid, String json) =>
       _prefs.setString('mealPlan_$uid', json);
 
+  /// Pelan menu 90 hari, berasingan bagi setiap akaun dan sukan.
+  String? sportPlanFor(String uid, String sport) =>
+      _prefs.getString('sportPlan_${uid}_$sport');
+  Future<void> setSportPlanFor(String uid, String sport, String json) =>
+      _prefs.setString('sportPlan_${uid}_$sport', json);
+
   String get spinTheme => _prefs.getString(_kSpinTheme) ?? 'magicPlate';
   Future<void> setSpinTheme(String value) =>
       _prefs.setString(_kSpinTheme, value);

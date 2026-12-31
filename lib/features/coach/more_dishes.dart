@@ -1083,7 +1083,7 @@ const List<Dish> _moreDishes = [
       price: 8,
       slots: {'breakfast', 'lunch', 'dinner'},
       cuisines: {'malay', 'chinese'},
-      has: {'egg'}),
+      has: {'egg', 'fish', 'salty'}),
   Dish(
       'popia_basah_dua',
       [
@@ -1163,5 +1163,5 @@ const List<Dish> _moreDishes = [
       price: 9,
       slots: {'breakfast', 'lunch', 'dinner'},
       cuisines: {'malay', 'chinese', 'vegetarian'},
-      has: {'egg', 'soy'}),
+      has: {'egg', 'soy', 'fish', 'salty'}),
 ];

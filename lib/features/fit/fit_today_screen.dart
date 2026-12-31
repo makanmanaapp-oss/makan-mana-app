@@ -12,6 +12,7 @@ import '../coach/coach_text.dart';
 import '../coach/dish_advisor.dart';
 import '../coach/dish_card.dart';
 import '../coach/meal_habits.dart';
+import '../coach/sport_plan.dart';
 import 'energy_card.dart';
 import 'fit_advice.dart';
 import 'fit_charts.dart';
@@ -19,6 +20,7 @@ import 'fit_log_sheets.dart';
 import 'fit_models.dart';
 import 'fit_providers.dart';
 import 'fit_widgets.dart';
+import 'sport_plan_providers.dart';
 import 'sport_mood_display.dart';
 
 class FitTodayScreen extends ConsumerWidget {
@@ -143,6 +145,16 @@ class FitTodayScreen extends ConsumerWidget {
             nearby: ref.watch(coachShopsProvider).valueOrNull ?? const [],
             training: ref.watch(todayTrainingProvider),
           );
+
+    final sport = profile.selectedSportMood;
+    final planDay = switch (sport == null
+        ? null
+        : ref
+            .watch(sportPlanStoreProvider(sport))
+            ?.indexOf(ref.watch(fitDayProvider))) {
+      final int day when day >= 0 && day < kSportPlanDays => day,
+      _ => null,
+    };
 
     // Waktu latihan: letak latihan di atas, sebelum sasaran dan log.
     final trainNow = plan != null && nudge?.action == FitAction.workout;
@@ -282,6 +294,17 @@ class FitTodayScreen extends ConsumerWidget {
                         minimumSize: const Size(0, 48)),
                     child:
                         Text(l.t('smOpen'), textAlign: TextAlign.center),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton(
+                    onPressed: () => context.push(RoutePaths.fitSportPlan),
+                    style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 48)),
+                    child: Text(
+                        planDay == null
+                            ? l.t('spTitle')
+                            : CoachText('spOpenDay', {'n': planDay + 1}).of(l),
+                        textAlign: TextAlign.center),
                   ),
                 ],
               ),

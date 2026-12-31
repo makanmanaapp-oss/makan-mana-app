@@ -45,10 +45,16 @@ List<Map<String, Dish>> planDishWeek({
     var protein = i == 0 ? proteinToday : 0;
     bool open(String slot) =>
         i > 0 || (now.hour < kPlanSlots[slot]! && !doneToday.contains(slot));
-    Set<String> recent() => {
-          for (final d in out.skip(max(0, i - 2))) ...d.values.map((x) => x.id),
-          ...chosen.values.map((x) => x.id),
+    Iterable<Dish> near() => [
+          for (final d in out.skip(max(0, i - 2))) ...d.values,
+          ...chosen.values,
+        ];
+    Set<String> recent() => {for (final d in near()) d.id};
+    Set<String> week() => {
+          for (final day in out) ...day.values.map((d) => d.id),
         };
+    // Lauk yang sama dengan sayur lain masih terasa seperti berulang.
+    Set<String> mains() => {for (final d in near()) d.main};
     for (final slot in const ['breakfast', 'lunch', 'dinner']) {
       if (!open(slot)) continue;
       final end = kPlanSlots[slot]!;
@@ -69,7 +75,7 @@ List<Map<String, Dish>> planDishWeek({
           recentDishIds: used,
           nearby: nearby,
           training: trainingAt?.call(day, slot),
-          limit: kDishes.length,
+          limit: kAllDishes.length,
         ).picks;
         // Pelan sehari mesti cukup, jadi hidangan yang terlalu kecil turut
         // ditolak ke bawah; nasihat "sekarang" lebih longgar tentang itu.
@@ -77,11 +83,16 @@ List<Map<String, Dish>> planDishWeek({
             target: caloriesTarget ?? 2000, eaten: calories);
         double worth(DishPick p) =>
             p.score - 100 * max(0, (ideal - p.dish.calories) / ideal);
-        final fresh = [
-          for (final p in ranked)
-            if (!no.contains(p.dish.id) && !used.contains(p.dish.id))
-              (worth(p), p.dish)
-        ]..sort((a, b) => b.$1.compareTo(a.$1));
+        final lauk = mains();
+        List<(double, Dish)> without(Set<String> ids) => [
+              for (final p in ranked)
+                if (!no.contains(p.dish.id) && !ids.contains(p.dish.id))
+                  (worth(p) - (lauk.contains(p.dish.main) ? 30 : 0), p.dish)
+            ]..sort((a, b) => b.$1.compareTo(a.$1));
+        // Seminggu tanpa ulangan jika boleh; jika pantang terlalu ketat,
+        // sekurang-kurangnya bukan hidangan dua hari sebelumnya.
+        var fresh = without({...week(), ...used});
+        if (fresh.isEmpty) fresh = without(used);
         if (fresh.isNotEmpty) {
           // Antara yang hampir sama baik sahaja, supaya minggu tidak seragam.
           final good =
@@ -106,13 +117,19 @@ List<Map<String, Dish>> planDishWeek({
       if (saved != null && fits(saved)) {
         chosen['tea'] = saved;
       } else {
-        final used = recent();
-        final snacks = [
-          for (final d in kDishes)
+        final used = recent(), all = week(), lauk = mains();
+        final options = [
+          for (final d in kAllDishes)
             if (d.slots.contains('tea') && fits(d) && !used.contains(d.id)) d
-        ]..sort((a, b) => b.calories != a.calories
-            ? b.calories - a.calories
-            : a.id.compareTo(b.id));
+        ];
+        final better = [
+          for (final d in options)
+            if (!all.contains(d.id) && !lauk.contains(d.main)) d
+        ];
+        final snacks = (better.isEmpty ? options : better)
+          ..sort((a, b) => b.calories != a.calories
+              ? b.calories - a.calories
+              : a.id.compareTo(b.id));
         if (snacks.isNotEmpty) {
           chosen['tea'] = snacks[random.nextInt(min(3, snacks.length))];
         }

@@ -345,7 +345,8 @@ void main() {
     // Kiraan kalori, log pinggan, pelan 7 hari dan hub Pro: +121 kunci merentas
     //   4 bahasa.
     // 0.2.8: +33 menu ikut sukan dan nota diet.
-    expect(msKeys, hasLength(2622));
+    // 0.2.9: +363 bagi 30 sukan baharu, +32 carian sukan dan pelan 90 hari.
+    expect(msKeys, hasLength(3017));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {

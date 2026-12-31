@@ -470,7 +470,7 @@ void main() {
           (const FoodLimits(dislikes: {'fish'}), {'fish'}),
         ]) {
           final a = adviseDishes(
-              now: DateTime(2026, 7, 15, hour), limits: limits, limit: kDishes.length);
+              now: DateTime(2026, 7, 15, hour), limits: limits, limit: kAllDishes.length);
           expect(a.picks, isNotEmpty, reason: 'jam $hour $banned');
           for (final p in a.picks) {
             expect(p.dish.has.intersection(banned), isEmpty,
@@ -496,7 +496,7 @@ void main() {
               now: now,
               limits: const FoodLimits(),
               nearby: shops,
-              limit: kDishes.length,
+              limit: kAllDishes.length,
             ).picks)
               if (p.shop != null) p
           ];
@@ -527,7 +527,7 @@ void main() {
     });
 
     test('nama hidangan unik dan lengkap dalam empat bahasa', () {
-      final all = [...kDishes, for (final d in kDrinks) d.drink];
+      final all = [...kAllDishes, for (final d in kDrinks) d.drink];
       expect({for (final d in all) d.id}, hasLength(all.length));
       expect({for (final d in all) d.canonicalName}, hasLength(all.length));
       for (final d in all) {

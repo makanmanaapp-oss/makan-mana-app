@@ -13,7 +13,7 @@ class AppConstants {
 /// Mesti sepadan dengan `version:` dalam pubspec.yaml — dikunci oleh ujian
 /// supaya ia tidak boleh menyimpang lagi (ia pernah tersangkut pada v0.1.0
 /// sembilan keluaran selepas fakta).
-const String kAppVersionLabel = 'MakanMana v0.2.8';
+const String kAppVersionLabel = 'MakanMana v0.2.9';
 
 class RoutePaths {
   RoutePaths._();
@@ -43,6 +43,7 @@ class RoutePaths {
   static const fitOnboarding = '/fit/onboarding';
   static const fitSportMoods = '/fit/sport-moods';
   static const fitSportMenu = '/fit/menu';
+  static const fitSportPlan = '/fit/menu/plan';
   static const fitReports = '/fit/reports';
   static const fitWearables = '/fit/wearables';
   static const fitHealthPermissions = '/fit/health-permissions';

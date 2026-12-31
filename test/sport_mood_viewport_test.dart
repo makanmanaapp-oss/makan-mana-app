@@ -6,6 +6,7 @@ import 'package:makan_mana/app/localization/app_localizations.dart';
 import 'package:makan_mana/app/theme.dart';
 import 'package:makan_mana/features/fit/fit_models.dart';
 import 'package:makan_mana/features/fit/fit_providers.dart';
+import 'package:makan_mana/features/fit/sport_moods_data.dart';
 import 'package:makan_mana/features/fit/sport_moods_screen.dart';
 
 /// QA VIEWPORT SPORT MOOD (ISSUE 001.2).
@@ -90,8 +91,25 @@ void main() {
             // Kad mood sebenar mesti wujud dan tajuknya diselesaikan.
             expect(find.byType(ListTile), findsWidgets);
             final l = AppLocalizations(Locale(language));
-            expect(find.text(l.t('sportMoodFighterCampTitle')), findsWidgets,
-                reason: 'tajuk mood tidak dipaparkan untuk $language');
+            // Senarai lebih panjang daripada skrin: skrol melalui setiap sukan
+            // supaya kad yang di bawah turut disemak.
+            final list = find
+                .descendant(
+                    of: find.byType(ListView),
+                    matching: find.byType(Scrollable))
+                .first;
+            for (final category in SportMoodCategories.order) {
+              for (final mood
+                  in kSportMoods.where((m) => m.category == category)) {
+                await tester.scrollUntilVisible(
+                    find.text(l.t(mood.titleKey)), 300,
+                    scrollable: list);
+                await tester.pump();
+                expect(tester.takeException(), isNull,
+                    reason: 'overflow pada ${mood.id} $language '
+                        '${profile.label} $mode');
+              }
+            }
           },
         );
       }

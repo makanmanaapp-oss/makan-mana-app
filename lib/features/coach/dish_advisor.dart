@@ -211,7 +211,7 @@ DishAdvice adviseDishes({
       proteinTarget == null ? 0 : (proteinTarget - proteinEaten).clamp(0, 400);
 
   final ranked = <(double, DishPick)>[];
-  for (final d in kDishes) {
+  for (final d in kAllDishes) {
     if (!d.slots.contains(slot) || !limits.allows(d)) continue;
     var score = 60.0;
     final reasons = <CoachText>[];
@@ -273,7 +273,7 @@ DishAdvice adviseDishes({
   return DishAdvice(
     slot: slot,
     picks: [
-      for (final (_, p) in ranked.take(limit))
+      for (final p in _varied([for (final (_, p) in ranked) p], limit))
         DishPick(
           dish: p.dish,
           score: p.score,
@@ -285,18 +285,44 @@ DishAdvice adviseDishes({
   );
 }
 
+/// [limit] yang teratas, dengan lauk berlainan didahulukan: tiga hidangan ayam
+/// kukus yang berbeza sayurnya bukan tiga pilihan.
+List<DishPick> _varied(List<DishPick> ranked, int limit) {
+  if (ranked.length <= limit) return ranked;
+  final mains = <String>{};
+  final first = [
+    for (final p in ranked)
+      if (mains.length < limit && mains.add(p.dish.main)) p
+  ];
+  if (first.length >= limit) return first;
+  final chosen = {...first};
+  return [...first, ...ranked.where((p) => !chosen.contains(p))]
+      .take(limit)
+      .toList();
+}
+
 /// Setiap hidangan yang sesuai dengan sukan dan waktunya, yang paling sesuai
 /// dahulu, selepas pantang ditapis.
 List<DishPick> sportMenu(Training training, FoodLimits limits,
     {List<CoachShop> nearby = const []}) {
   final list = [
-    for (final d in kDishes)
+    for (final d in kAllDishes)
       if (limits.allows(d) && suitsTraining(d, training)) d
   ]..sort((a, b) {
       final by =
           trainingWorth(b, training).compareTo(trainingWorth(a, training));
       return by != 0 ? by : a.id.compareTo(b.id);
     });
+  // Pusingan pertama satu hidangan bagi setiap lauk, kemudian pusingan kedua,
+  // supaya senarai panjang tidak bermula dengan lauk yang sama.
+  final seen = <String, int>{};
+  final round = {
+    for (final d in list)
+      d: seen.update(d.main, (n) => n + 1, ifAbsent: () => 0)
+  };
+  final place = {for (final (i, d) in list.indexed) d: i};
+  list.sort((a, b) =>
+      round[a] != round[b] ? round[a]! - round[b]! : place[a]! - place[b]!);
   final used = <String>{};
   return [
     for (final d in list)

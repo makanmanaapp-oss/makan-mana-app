@@ -404,7 +404,7 @@ class CoachStrings {
     'smCount': '{n} hidangan sesuai',
     'smMacros': '{p} g protein · {c} g karbohidrat · {f} g lemak',
     'smPrice': '{cal} kcal · sekitar RM{rm}',
-    'smShowAll': 'Tunjuk semua {n}',
+    'smShowMore': 'Tunjuk {n} lagi',
     'smNone':
         'Tiada hidangan dalam senarai kami yang sesuai dengan waktu ini dan pantang anda. Cuba waktu lain, atau semak pilihan diet.',
     'smEstimate':
@@ -422,9 +422,48 @@ class CoachStrings {
         'panduan umum sahaja. Ikut nasihat doktor atau pegawai dietetik anda tentang jumlah karbohidrat dan ubat.',
     'smFullMeal': 'Hidangan penuh',
     'smSnack': 'Snek kecil',
-    'smHubDesc': 'Hidangan sebelum latihan, selepas latihan dan hari rehat',
+    'smHubDesc':
+        'Hidangan ikut latihan, dan pelan 90 hari yang berlainan setiap hari',
     'smLocked': 'Lihat {n} hidangan lagi dengan Pro',
     'dietPick': 'Pilih diet',
+    'sportSearchHint': 'Cari sukan',
+    'sportSearchNone': 'Tiada sukan yang sepadan. Cuba nama lain.',
+    'spTitle': 'Pelan menu 90 hari',
+    'spOpen': 'Pelan 90 hari untuk sukan ini',
+    'spOpenDay': 'Pelan 90 hari: hari {n}',
+    'spIntro':
+        'Menu setiap hari berlainan dan mengikut sukan anda. Hari latihan mengisi tenaga dahulu, kemudian protein selepas latihan. Hari rehat seimbang.',
+    'spDistinct': '{n} hidangan berlainan, tiada yang berulang',
+    'spRepeat':
+        '{n} hidangan berlainan. Ada yang berulang, paling cepat selepas {d} hari.',
+    'spTrainOn': 'Hari latihan: {days}',
+    'spKcal': 'Sekitar {a} kcal pada hari latihan dan {b} kcal pada hari rehat',
+    'spKcalSame': 'Sekitar {a} kcal sehari',
+    'spNoProfile':
+        'Ini angka biasa. Isi profil Fit supaya kalori dan hari latihan ikut anda.',
+    'spFillProfile': 'Isi profil Fit',
+    'spStart': 'Mula hari ini',
+    'spSample': 'Contoh hari pertama',
+    'spUnlock': 'Buka pelan 90 hari dengan Pro',
+    'spDayOf': 'Hari {n} daripada 90',
+    'spTrainDay': 'Hari latihan',
+    'spPrevDay': 'Hari sebelumnya',
+    'spNextDay': 'Hari berikutnya',
+    'spGoToday': 'Ke hari ini',
+    'spDayTotal': '{a} kcal · {p} g protein · sekitar RM{rm}',
+    'spPortion': '{n} bahagian biasa',
+    'spLogged': 'Sudah direkod',
+    'spNoSwap': 'Tiada hidangan lain yang sesuai dengan pantang anda.',
+    'spDaysChanged':
+        'Hari latihan anda sudah berubah. Mula semula pelan untuk mengikut jadual baharu.',
+    'spKept': 'Pelan disimpan pada telefon ini, berasingan bagi setiap sukan.',
+    'spRestart': 'Mula semula',
+    'spRestartAsk':
+        'Pelan 90 hari yang baharu bermula hari ini dengan susunan lain. Pelan sekarang dan hidangan yang anda tukar akan hilang.',
+    'spDone': 'Pelan 90 hari anda sudah tamat',
+    'spDoneNote':
+        'Pusingan baharu menyusun menu semula, jadi harinya berlainan daripada pusingan lepas.',
+    'spNextRound': 'Mula pusingan baharu',
   };
 
   static const en = <String, String>{
@@ -815,7 +854,7 @@ class CoachStrings {
     'smCount': '{n} dishes suit you',
     'smMacros': '{p} g protein · {c} g carbs · {f} g fat',
     'smPrice': '{cal} kcal · about RM{rm}',
-    'smShowAll': 'Show all {n}',
+    'smShowMore': 'Show {n} more',
     'smNone':
         'No dish on our list fits both this time and your food limits. Try another time, or check your diet choices.',
     'smEstimate':
@@ -832,9 +871,48 @@ class CoachStrings {
         'general guidance only. Follow your doctor or dietitian on carbohydrate amounts and medicine.',
     'smFullMeal': 'Full meals',
     'smSnack': 'Small snacks',
-    'smHubDesc': 'Dishes for before training, after training and rest days',
+    'smHubDesc':
+        'Dishes to match your training, and a 90-day plan that differs every day',
     'smLocked': 'See {n} more dishes with Pro',
     'dietPick': 'Choose a diet',
+    'sportSearchHint': 'Search sports',
+    'sportSearchNone': 'No matching sport. Try another name.',
+    'spTitle': '90-day menu plan',
+    'spOpen': '90-day plan for this sport',
+    'spOpenDay': '90-day plan: day {n}',
+    'spIntro':
+        'Every day has a different menu that follows your sport. Training days fill you with energy first, then protein after training. Rest days are balanced.',
+    'spDistinct': '{n} different dishes, none repeated',
+    'spRepeat':
+        '{n} different dishes. Some repeat, after {d} days at the earliest.',
+    'spTrainOn': 'Training days: {days}',
+    'spKcal': 'About {a} kcal on training days and {b} kcal on rest days',
+    'spKcalSame': 'About {a} kcal a day',
+    'spNoProfile':
+        'These are typical figures. Fill in your Fit profile so the calories and training days match you.',
+    'spFillProfile': 'Fill in Fit profile',
+    'spStart': 'Start today',
+    'spSample': 'Sample first day',
+    'spUnlock': 'Unlock the 90-day plan with Pro',
+    'spDayOf': 'Day {n} of 90',
+    'spTrainDay': 'Training day',
+    'spPrevDay': 'Previous day',
+    'spNextDay': 'Next day',
+    'spGoToday': 'Go to today',
+    'spDayTotal': '{a} kcal · {p} g protein · about RM{rm}',
+    'spPortion': '{n} usual portions',
+    'spLogged': 'Logged',
+    'spNoSwap': 'No other dish fits your food limits.',
+    'spDaysChanged':
+        'Your training days have changed. Restart the plan to follow the new schedule.',
+    'spKept': 'The plan is saved on this phone, separately for each sport.',
+    'spRestart': 'Restart',
+    'spRestartAsk':
+        'A new 90-day plan starts today in a different order. Your current plan and the dishes you changed will be gone.',
+    'spDone': 'Your 90-day plan is complete',
+    'spDoneNote':
+        'A new round rearranges the menu, so the days differ from your last round.',
+    'spNextRound': 'Start a new round',
   };
 
   static const zh = <String, String>{
@@ -1168,7 +1246,7 @@ class CoachStrings {
     'smCount': '{n} 道合适的菜',
     'smMacros': '{p} 克蛋白质 · {c} 克碳水 · {f} 克脂肪',
     'smPrice': '{cal} 千卡 · 约 RM{rm}',
-    'smShowAll': '显示全部 {n} 道',
+    'smShowMore': '再显示 {n} 道',
     'smNone': '列表中没有同时符合这个时段和你饮食限制的菜。请试试其他时段，或查看饮食选择。',
     'smEstimate': '数字为一份常见分量的估算。这是一般指引，不是医疗建议或营养师方案。',
     'dietFollows': '按你的饮食方式：{list}',
@@ -1180,9 +1258,41 @@ class CoachStrings {
     'dietNoteSugar': '仅为一般指引。碳水分量和药物请遵从医生或营养师的建议。',
     'smFullMeal': '正餐',
     'smSnack': '小点心',
-    'smHubDesc': '训练前、训练后和休息日的菜',
+    'smHubDesc': '配合训练的菜，以及每天都不同的90天计划',
     'smLocked': '用 Pro 查看另外 {n} 道菜',
     'dietPick': '选择饮食',
+    'sportSearchHint': '搜索运动',
+    'sportSearchNone': '没有匹配的运动，请换个名称。',
+    'spTitle': '90天菜单计划',
+    'spOpen': '这项运动的90天计划',
+    'spOpenDay': '90天计划：第 {n} 天',
+    'spIntro': '每天的菜单都不同，并配合你的运动。训练日先补充能量，训练后补充蛋白质；休息日则保持均衡。',
+    'spDistinct': '{n} 道不同的菜，没有重复',
+    'spRepeat': '{n} 道不同的菜。部分会重复，最快相隔 {d} 天。',
+    'spTrainOn': '训练日：{days}',
+    'spKcal': '训练日约 {a} 千卡，休息日约 {b} 千卡',
+    'spKcalSame': '每天约 {a} 千卡',
+    'spNoProfile': '这是一般数字。填写 Fit 资料后，热量和训练日会配合你。',
+    'spFillProfile': '填写 Fit 资料',
+    'spStart': '今天开始',
+    'spSample': '第一天示例',
+    'spUnlock': '用 Pro 解锁90天计划',
+    'spDayOf': '第 {n} 天，共90天',
+    'spTrainDay': '训练日',
+    'spPrevDay': '前一天',
+    'spNextDay': '后一天',
+    'spGoToday': '回到今天',
+    'spDayTotal': '{a} 千卡 · {p} 克蛋白质 · 约 RM{rm}',
+    'spPortion': '{n} 份常见分量',
+    'spLogged': '已记录',
+    'spNoSwap': '没有其他符合你饮食限制的菜。',
+    'spDaysChanged': '你的训练日已更改。重新开始计划即可配合新安排。',
+    'spKept': '计划保存在这部手机上，每项运动各自独立。',
+    'spRestart': '重新开始',
+    'spRestartAsk': '新的90天计划将从今天开始，顺序不同。目前的计划和你更换过的菜会消失。',
+    'spDone': '你的90天计划已完成',
+    'spDoneNote': '新一轮会重新安排菜单，每天都与上一轮不同。',
+    'spNextRound': '开始新一轮',
   };
 
   static const ta = <String, String>{
@@ -1582,7 +1692,7 @@ class CoachStrings {
     'smCount': '{n} உணவுகள் பொருந்தும்',
     'smMacros': '{p} கி புரதம் · {c} கி மாவு · {f} கி கொழுப்பு',
     'smPrice': '{cal} kcal · சுமார் RM{rm}',
-    'smShowAll': 'அனைத்து {n}-ஐயும் காட்டு',
+    'smShowMore': 'மேலும் {n} காட்டு',
     'smNone':
         'இந்த நேரத்திற்கும் உங்கள் உணவுக் கட்டுப்பாடுகளுக்கும் ஏற்ற உணவு பட்டியலில் இல்லை. வேறு நேரத்தை முயலவும், அல்லது உணவுமுறைத் தேர்வைச் சரிபார்க்கவும்.',
     'smEstimate':
@@ -1600,8 +1710,47 @@ class CoachStrings {
         'பொதுவான வழிகாட்டி மட்டுமே. மாவுச்சத்து அளவு, மருந்து குறித்து உங்கள் மருத்துவர் அல்லது உணவியல் நிபுணரைப் பின்பற்றுங்கள்.',
     'smFullMeal': 'முழு உணவு',
     'smSnack': 'சிறு சிற்றுண்டி',
-    'smHubDesc': 'பயிற்சிக்கு முன், பின், ஓய்வு நாளுக்கான உணவுகள்',
+    'smHubDesc': 'பயிற்சிக்கேற்ற உணவுகள், தினமும் மாறும் 90 நாள் திட்டம்',
     'smLocked': 'Pro மூலம் மேலும் {n} உணவுகளைக் காண்க',
     'dietPick': 'உணவுமுறையைத் தேர்வு செய்க',
+    'sportSearchHint': 'விளையாட்டைத் தேடு',
+    'sportSearchNone': 'பொருந்தும் விளையாட்டு இல்லை. வேறு பெயரை முயலவும்.',
+    'spTitle': '90 நாள் உணவுத் திட்டம்',
+    'spOpen': 'இந்த விளையாட்டுக்கான 90 நாள் திட்டம்',
+    'spOpenDay': '90 நாள் திட்டம்: நாள் {n}',
+    'spIntro':
+        'ஒவ்வொரு நாளும் வேறு உணவு, உங்கள் விளையாட்டுக்கேற்ப. பயிற்சி நாளில் முதலில் ஆற்றல், பயிற்சிக்குப் பின் புரதம். ஓய்வு நாளில் சமச்சீர் உணவு.',
+    'spDistinct': '{n} வெவ்வேறு உணவுகள், எதுவும் மீண்டும் வராது',
+    'spRepeat':
+        '{n} வெவ்வேறு உணவுகள். சில மீண்டும் வரும், குறைந்தது {d} நாட்களுக்குப் பின்.',
+    'spTrainOn': 'பயிற்சி நாட்கள்: {days}',
+    'spKcal': 'பயிற்சி நாளில் சுமார் {a} kcal, ஓய்வு நாளில் {b} kcal',
+    'spKcalSame': 'நாளுக்குச் சுமார் {a} kcal',
+    'spNoProfile':
+        'இவை பொதுவான எண்கள். கலோரியும் பயிற்சி நாட்களும் உங்களுக்கேற்ப அமைய Fit சுயவிவரத்தை நிரப்பவும்.',
+    'spFillProfile': 'Fit சுயவிவரத்தை நிரப்பு',
+    'spStart': 'இன்று தொடங்கு',
+    'spSample': 'முதல் நாள் மாதிரி',
+    'spUnlock': 'Pro மூலம் 90 நாள் திட்டத்தைத் திற',
+    'spDayOf': 'நாள் {n} / 90',
+    'spTrainDay': 'பயிற்சி நாள்',
+    'spPrevDay': 'முந்தைய நாள்',
+    'spNextDay': 'அடுத்த நாள்',
+    'spGoToday': 'இன்றைய நாளுக்கு',
+    'spDayTotal': '{a} kcal · {p} கி புரதம் · சுமார் RM{rm}',
+    'spPortion': '{n} வழக்கமான அளவு',
+    'spLogged': 'பதிவு செய்யப்பட்டது',
+    'spNoSwap': 'உங்கள் உணவுக் கட்டுப்பாடுகளுக்கு ஏற்ற வேறு உணவு இல்லை.',
+    'spDaysChanged':
+        'உங்கள் பயிற்சி நாட்கள் மாறிவிட்டன. புதிய அட்டவணைக்கேற்பத் திட்டத்தை மீண்டும் தொடங்கவும்.',
+    'spKept':
+        'திட்டம் இந்த ஃபோனில், ஒவ்வொரு விளையாட்டுக்கும் தனியாகச் சேமிக்கப்படும்.',
+    'spRestart': 'மீண்டும் தொடங்கு',
+    'spRestartAsk':
+        'புதிய 90 நாள் திட்டம் இன்று வேறு வரிசையில் தொடங்கும். தற்போதைய திட்டமும் நீங்கள் மாற்றிய உணவுகளும் நீங்கிவிடும்.',
+    'spDone': 'உங்கள் 90 நாள் திட்டம் முடிந்தது',
+    'spDoneNote':
+        'புதிய சுற்று உணவுகளை மாற்றி அமைக்கும்; நாட்கள் கடந்த சுற்றிலிருந்து வேறுபடும்.',
+    'spNextRound': 'புதிய சுற்றைத் தொடங்கு',
   };
 }

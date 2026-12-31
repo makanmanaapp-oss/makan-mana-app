@@ -1,3 +1,4 @@
+part 'made_dishes.dart';
 part 'more_dishes.dart';
 
 /// Hidangan biasa di Malaysia dengan anggaran nutrisi purata, disemak dengan
@@ -19,7 +20,8 @@ class Dish {
     this.cuisines = const {},
     this.has = const {},
     this.balanced = true,
-  });
+    String? main,
+  }) : _main = main;
 
   final String id;
 
@@ -39,12 +41,68 @@ class Dish {
   final Set<String> has;
   final bool balanced;
 
+  final String? _main;
+
+  /// Lauk atau bahan utama. Hidangan yang berkongsi lauk tidak dicadangkan
+  /// serentak atau berturut-turut.
+  String get main => _main ?? _mains[id] ?? id;
+
   /// Nama Melayu ialah nilai tetap yang disimpan dalam rekod.
   String get canonicalName => names.first;
 
   String nameFor(String languageCode) => names[
       const ['ms', 'en', 'zh', 'ta'].indexOf(languageCode).clamp(0, 3)];
 }
+
+/// Lauk utama bagi hidangan yang ditulis satu-satu, dengan ID bahagian yang
+/// sama seperti dalam [kMadeDishes].
+const _mains = {
+  'ikan_bakar': 'ikan_bakar',
+  'ikan_bakar_ulam': 'ikan_bakar',
+  'nasi_kerabu_ikan': 'ikan_bakar',
+  'nasi_asam_pedas': 'asam_pedas',
+  'nasi_kari_ikan': 'kari_ikan',
+  'tosai_ikan': 'kari_ikan',
+  'nasi_singgang': 'ikan_singgang',
+  'nasi_ikan_kukus': 'ikan_kukus',
+  'ikan_tauhu': 'ikan_kukus',
+  'ikan_kentang': 'ikan_lemon',
+  'nasi_perang_salmon': 'salmon',
+  'nasi_sambal_udang': 'sambal_udang',
+  'nasi_perang_ayam': 'ayam_kukus',
+  'ayam_panggang_salad': 'ayam_panggang',
+  'ayam_kentang': 'ayam_panggang',
+  'ayam_hummus': 'ayam_panggang',
+  'mandi_separuh': 'ayam_panggang',
+  'mandi_penuh': 'ayam_panggang',
+  'nasi_ayam_tambah': 'ayam_panggang',
+  'nasi_ayam_lemak': 'ayam_lemak',
+  'capati_ayam': 'kari_ayam',
+  'capati_tandoori': 'ayam_tandoori',
+  'tandoori_salad': 'ayam_tandoori',
+  'naan_tandoori': 'ayam_tandoori',
+  'sate_timun': 'sate_ayam',
+  'tomyam': 'tomyam_ayam',
+  'tomyam_tanpa_nasi': 'tomyam_campur',
+  'sup_ayam_bayam': 'sup_ayam',
+  'nasi_daging_kunyit': 'daging_kunyit',
+  'nasi_daging_brokoli': 'daging_lada',
+  'nasi_sup_daging': 'sup_daging',
+  'nasi_rendang': 'rendang',
+  'stik_salad': 'stik',
+  'nasi_kacang_kuda': 'kari_kacang_kuda',
+  'mangkuk_kacang': 'kacang_kuda',
+  'nasi_tempe_tauhu': 'tempe',
+  'tauhu_avokado': 'tauhu_bakar',
+  'telur_dadar_kobis': 'telur_dadar',
+  'nasi_bayam_telur': 'telur_dua',
+  'telur_avokado': 'telur_dua',
+  'keledek_telur': 'telur_dua',
+  'roti_telur_rebus': 'telur_dua',
+  'salad_tuna': 'tuna',
+  'bihun_sup_ayam': 'ayam_carik',
+  'bubur_ikan': 'isi_ikan',
+};
 
 const _main = {'lunch', 'dinner'};
 const _any = {'breakfast', 'lunch', 'dinner', 'supper'};
@@ -428,20 +486,89 @@ const List<({Dish drink, bool sugary})> kDrinks = [
   ),
 ];
 
-Dish? dishById(String? id) {
-  for (final d in kDishes) {
-    if (d.id == id) return d;
-  }
-  return null;
-}
+Dish? dishById(String? id) => _dishById[id];
 
 /// Hidangan atau minuman daripada nama Melayu yang disimpan dalam rekod.
-Dish? dishByName(String? name) {
-  for (final d in kDishes) {
-    if (d.canonicalName == name) return d;
+Dish? dishByName(String? name) => _dishByName[name];
+
+final Map<String, Dish> _dishById = {for (final d in kAllDishes) d.id: d};
+final Map<String, Dish> _dishByName = {
+  for (final d in kDrinks) d.drink.canonicalName: d.drink,
+  for (final d in kAllDishes) d.canonicalName: d,
+};
+
+/// Semua hidangan yang boleh dicadangkan: yang ditulis satu-satu ([kDishes])
+/// dan yang disusun daripada bahagian pinggan ([kMadeDishes]).
+final List<Dish> kAllDishes = [...kDishes, ...kMadeDishes];
+
+/// Hidangan yang disusun daripada bahagian yang memang dimakan bersama. ID
+/// ialah ID bahagiannya, jadi rekod lama sentiasa boleh dikenali semula.
+final List<Dish> kMadeDishes = [for (final line in _pairings) ..._make(line)];
+
+const _slotLetters = {
+  'b': 'breakfast',
+  'l': 'lunch',
+  't': 'tea',
+  'd': 'dinner',
+  's': 'supper',
+};
+
+Set<String> _words(String text) => {
+      for (final w in text.split(' '))
+        if (w.isNotEmpty) w
+    };
+
+Iterable<Dish> _make(String line) sync* {
+  final [letters, rest] = line.split(': ');
+  final slots = {for (final c in letters.split('')) _slotLetters[c]!};
+  var plates = <List<String>>[[]];
+  for (final group in rest.split(' + ')) {
+    plates = [
+      for (final plate in plates)
+        for (final id in group.split(' ')) [...plate, id]
+    ];
   }
-  for (final d in kDrinks) {
-    if (d.drink.canonicalName == name) return d.drink;
+  for (final plate in plates) {
+    final parts = [for (final id in plate) _parts[id]!];
+    int sum(int Function(_Part p) of) => parts.fold(0, (s, p) => s + of(p));
+    final kcal = (sum((p) => p.kcal) / 10).round() * 10;
+    final protein = sum((p) => p.protein), fat = sum((p) => p.fat);
+    var main = 0;
+    for (var i = 1; i < parts.length; i++) {
+      if (parts[i].protein > parts[main].protein) main = i;
+    }
+    yield Dish(
+      plate.join('-'),
+      [
+        for (var i = 0; i < 4; i++)
+          _capital(parts.map((p) => p.names[i]).join(' + '))
+      ],
+      kcal,
+      protein,
+      sum((p) => p.carbs),
+      fat,
+      price: sum((p) => p.price),
+      slots: slots,
+      cuisines: {for (final p in parts) ..._words(p.cuisines)},
+      has: {for (final p in parts) ..._words(p.has)},
+      // Sama seperti looksBalanced; buah dan ubi sahaja juga dikira ya.
+      balanced: (kcal <= 750 &&
+              protein * 4 >= kcal * 0.12 &&
+              fat * 9 <= kcal * 0.38) ||
+          (fat <= 1 && protein < 5),
+      main: plate[main],
+    );
   }
-  return null;
+}
+
+String _capital(String s) => s[0].toUpperCase() + s.substring(1);
+
+/// Satu bahagian pinggan: nasi, lauk, sayur, buah dan sebagainya.
+class _Part {
+  const _Part(this.names, this.kcal, this.protein, this.carbs, this.fat,
+      this.price, this.has, this.cuisines);
+
+  final List<String> names;
+  final int kcal, protein, carbs, fat, price;
+  final String has, cuisines;
 }

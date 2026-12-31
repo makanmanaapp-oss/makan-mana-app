@@ -100,6 +100,12 @@ Untuk kemas kini 0.2.8 (108):
 >
 > EN: New: Menu by sport. See dishes for before training, after training and rest days across 30 sports. Your diet choices are now truly followed, including gluten-free, dairy-free, keto and low sodium. Over 100 dishes to choose from.
 
+Untuk kemas kini 0.2.9 (109):
+
+> BM: Baharu: Pelan menu 90 hari. Setiap hari menunya lain, disusun ikut sukan, hari latihan, kalori dan diet anda. Kini 60 jenis sukan, termasuk futsal, silat, pickleball dan sepak takraw, dengan lebih 1,200 hidangan untuk dipilih.
+>
+> EN: New: 90-day menu plan. A different menu every day, built around your sport, training days, calories and diet. Now 60 sports, including futsal, silat, pickleball and sepak takraw, with over 1,200 dishes to choose from.
+
 ## Gambar
 
 Dilukis daripada skrin sebenar aplikasi dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo ini):
