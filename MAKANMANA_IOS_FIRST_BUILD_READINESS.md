@@ -1,5 +1,10 @@
 # Makan Mana first iOS build readiness
 
+> **Status, 31 December 2026 (0.4.0, build 113):** the iOS app compiles and every test passes on macOS in
+> `ios-compile-check.yml`, and the in-app App Store rules are done. A signed archive still needs the owner's Apple,
+> Firebase and Codemagic settings. Follow [`docs/APPLE_APP_STORE.md`](docs/APPLE_APP_STORE.md). The rest of this file
+> is the history from October 2026.
+
 **Decision: NOT READY for the first TestFlight build/upload.** The real production Firebase plist has now been applied and its derived configuration validated offline. Owner signing/provider configuration, macOS archive validation, and an isolated TestFlight Sandbox billing arrangement remain required. No build, upload, submission, or production deployment was triggered.
 
 Prepared on **4 October 2026**, on Windows. See `MAKANMANA_IOS_REQUIRED_CONFIGURATION.md` for the exact credential names and owner setup.

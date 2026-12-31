@@ -251,6 +251,23 @@ class PurchaseService {
     }
   }
 
+  /// Harga ikut negara akaun App Store, sudah diformat (cth. `RM 9.90`).
+  Future<Map<String, String>> applePrices() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return const {};
+    try {
+      final found = await InAppPurchase.instance.queryProductDetails(const {
+        PlanConstants.plusSubscriptionId,
+        PlanConstants.proSubscriptionId,
+      });
+      return {
+        for (final p in found.productDetails)
+          p.id == PlanConstants.proSubscriptionId ? 'pro' : 'plus': p.price,
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+
   Future<PurchaseFlow> buy({
     required String uid,
     required String plan,

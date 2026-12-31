@@ -7,6 +7,7 @@ import '../../app/localization/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
+import '../../core/utils/clean_words.dart';
 import '../../core/widgets/icon_text.dart';
 import '../../core/widgets/makan_avatar.dart';
 import '../groups/wall_cards.dart';
@@ -425,6 +426,7 @@ class _PostCardState extends ConsumerState<PostCard> {
     if (newText == null || newText == (data['text'] as String? ?? '')) {
       return;
     }
+    if (!mounted || stopFoulWords(context, [newText])) return;
     try {
       await ref
           .read(socialServiceProvider)

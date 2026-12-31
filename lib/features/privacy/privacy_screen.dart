@@ -98,12 +98,14 @@ class PrivacyScreen extends StatelessWidget {
           'dihantar kepada mereka.\n'
       '• Waze atau aplikasi peta telefon: dibuka hanya bila anda memilih '
           'navigasi, dengan lokasi kedai yang dituju.\n'
-          '• Google Play atau App Store: pemprosesan langganan (bila '
-          'diaktifkan) — kami tidak menyimpan maklumat kad anda.\n'
+          '• Kedai aplikasi telefon anda: pemprosesan '
+          'langganan. Kami tidak menyimpan maklumat kad anda.\n'
           '• Firebase/Google: infrastruktur, analitik dan log ranap '
           '(crashlytics).\n'
           '• Vertex AI (Google): imbasan kalori gambar — gambar dihantar '
-          'untuk analisis apabila anda guna ciri Calorie Scan sahaja.'
+          'untuk analisis apabila anda guna ciri Calorie Scan sahaja, '
+          'selepas anda bersetuju. Nama, email dan akaun anda tidak '
+          'dihantar bersama.'
     ),
     (
       '7. Pemadaman akaun & data',

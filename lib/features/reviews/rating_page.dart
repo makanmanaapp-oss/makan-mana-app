@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/utils/clean_words.dart';
 import '../badges/badge_nudges.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
@@ -94,6 +95,7 @@ class _RatingPageState extends ConsumerState<RatingPage> {
 
   Future<void> _submit() async {
     if (_rating == 0) return;
+    if (stopFoulWords(context, [_controller.text])) return;
     setState(() {
       _submitting = true;
       _problem = null;

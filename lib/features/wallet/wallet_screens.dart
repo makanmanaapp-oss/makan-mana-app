@@ -189,7 +189,8 @@ class MealWalletScreen extends ConsumerWidget {
 
           // Statistik pantas.
           GridView.count(
-            crossAxisCount: 2,
+            // iPad: empat sebaris, supaya petak tidak menjadi terlalu tinggi.
+            crossAxisCount: MediaQuery.sizeOf(context).width >= 700 ? 4 : 2,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 10,

@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/widgets/mm_icons.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/providers.dart';
 import '../../core/utils/time_slot_utils.dart';
 import '../coach/meal_habits.dart';
 import '../fit/fit_log_sheets.dart';
@@ -114,8 +116,39 @@ class _CalorieScanScreenState extends ConsumerState<CalorieScanScreen> {
     _fatCtl.text = draft.fat;
   }
 
+  /// Gambar dihantar kepada pihak ketiga (AI Google), jadi pengguna mesti
+  /// bersetuju dahulu. Ditanya sekali bagi setiap akaun.
+  Future<bool> _consented() async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = 'scan_ai_consent_v1_${ref.read(currentUidProvider)}';
+    if (prefs.getBool(key) ?? false) return true;
+    if (!mounted) return false;
+    final l = AppLocalizations.of(context);
+    final agreed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(l.t('scanConsentTitle')),
+        content: SingleChildScrollView(child: Text(l.t('scanConsentBody'))),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(l.t('cancelAction')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(l.t('scanConsentAgree')),
+          ),
+        ],
+      ),
+    );
+    if (agreed != true) return false;
+    await prefs.setBool(key, true);
+    return true;
+  }
+
   Future<void> _pick(ImageSource source) async {
     try {
+      if (!await _consented()) return;
       final picked = await ImagePicker().pickImage(
         source: source,
         maxWidth: 1024,

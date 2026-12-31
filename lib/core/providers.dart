@@ -39,6 +39,7 @@ import 'providers/makanmana_user_context_provider.dart';
 import 'services/coupon_service.dart';
 import 'services/purchase_service.dart';
 import 'services/review_service.dart';
+import 'utils/app_store.dart';
 
 /// Di-override dalam main.dart selepas init.
 final sharedPreferencesProvider = Provider<SharedPreferences>(
@@ -190,6 +191,14 @@ final purchaseServiceProvider = Provider<PurchaseService>((ref) {
   ref.onDispose(service.dispose);
   return service;
 });
+
+/// Harga langganan sebenar daripada App Store ('plus', 'pro'). Kosong di
+/// Android (di situ membuka skrin harga tidak menyambung ke kedai) dan apabila
+/// kedai tidak dapat dihubungi.
+final storePricesProvider = FutureProvider.autoDispose<Map<String, String>>(
+    (ref) async => isAppleStore
+        ? ref.watch(purchaseServiceProvider).applePrices()
+        : const {});
 
 /// Aliran hasil pembelian server-authoritative (pending/jaya/gagal/batal) —
 /// UI paywall dengar untuk mesej jujur. TIADA plan ditulis dari klien.

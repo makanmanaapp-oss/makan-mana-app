@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/providers.dart';
+import '../../core/utils/clean_words.dart';
 import '../../core/widgets/makan_avatar.dart';
 import 'food_profile.dart';
 import 'live_identity.dart';
@@ -119,6 +120,7 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
     if (text.isEmpty || _sending) return;
     final uid = ref.read(authRepositoryProvider).currentUser?.uid ?? '';
     if (uid.isEmpty) return _say('threadsSignIn');
+    if (stopFoulWords(context, [text])) return;
     final name = ref.read(myDisplayNameProvider).valueOrNull ?? 'Foodie';
     final parentId = _answering?.id;
     setState(() => _sending = true);

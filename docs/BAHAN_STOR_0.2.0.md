@@ -3,6 +3,8 @@
 Salin terus ke Google Play Console dan App Store Connect. Setiap jawapan privasi di bawah datang
 daripada kod versi ini, bukan andaian. Jika satu ciri berubah, ubah jawapannya sekali.
 
+Untuk App Store, ikut [`APPLE_APP_STORE.md`](APPLE_APP_STORE.md): langkah, teks, jawapan borang dan nota penyemak.
+
 ## Teks senarai
 
 | | Bahasa Melayu | English |
@@ -126,9 +128,9 @@ Untuk kemas kini 0.4.0 (113):
 
 ## Gambar
 
-Dilukis daripada skrin sebenar aplikasi dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo ini):
-ikon 512, gambar utama 1024×500, enam gambar 1080×1920 untuk Google Play, enam gambar 1320×2868 (iPhone 6.9") untuk
-App Store. Untuk App Store, tukar kepada tangkapan skrin iPhone sebenar jika penyemak memintanya.
+Dilukis daripada skrin sebenar aplikasi 0.4.0 dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo
+ini), dalam Bahasa Melayu dan English: tujuh gambar 1080×1920 untuk Google Play, tujuh 1320×2868 (iPhone 6.9") dan
+tujuh 2064×2752 (iPad 13") untuk App Store. Ikon 512 dan gambar utama 1024×500 kekal daripada 0.2.0.
 
 ## Pautan
 

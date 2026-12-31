@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
@@ -240,6 +241,27 @@ Future<void> showEnergyMath(
               icon: Icons.fitness_center_outlined, text: l.t('enTrainingIn')),
           const SizedBox(height: 10),
           CoachNote(icon: Icons.info_outline, text: l.t('enNotMedical')),
+          const SizedBox(height: 14),
+          Text(l.t('enSources'),
+              style: TextStyle(
+                  fontSize: 14, fontWeight: FontWeight.w800, color: mm.onCard)),
+          for (final (key, url) in const [
+            ('enSrcAdult', 'https://pubmed.ncbi.nlm.nih.gov/2305711/'),
+            ('enSrcYoung', 'https://www.fao.org/4/y5686e/y5686e00.htm'),
+            ('enSrcProtein', 'https://doi.org/10.1186/s12970-017-0177-8'),
+          ])
+            TextButton(
+              onPressed: () => launchUrl(Uri.parse(url),
+                  mode: LaunchMode.externalApplication),
+              style: TextButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  padding: EdgeInsets.zero,
+                  alignment: AlignmentDirectional.centerStart),
+              child: Text(l.t(key), textAlign: TextAlign.start),
+            ),
+          Text(l.t('enSrcFood'),
+              style: TextStyle(
+                  fontSize: 12.5, height: 1.4, color: mm.onCardMuted)),
         ],
       ),
     ),

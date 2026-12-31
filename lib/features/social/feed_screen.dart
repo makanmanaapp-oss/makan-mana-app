@@ -12,6 +12,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
+import '../../core/utils/clean_words.dart';
 import '../../core/widgets/app_states.dart';
 import '../../core/widgets/icon_text.dart';
 import '../dm/dm_service.dart';
@@ -647,6 +648,7 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
       },
     );
     if (result == null || result.name.length < 2) return;
+    if (!context.mounted || stopFoulWords(context, [result.name])) return;
     final service = ref.read(socialServiceProvider);
     final id =
         await service.createGroupV2(name: result.name, privacy: result.privacy);

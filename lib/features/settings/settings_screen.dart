@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,8 @@ import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers.dart';
+import '../../core/services/apple_auth_service.dart';
+import '../../core/utils/app_store.dart';
 import '../../core/widgets/menu_group.dart';
 import '../paywall/coupon_status.dart';
 import '../saved_places/saved_places_providers.dart' show ownMyShopsProvider;
@@ -150,12 +153,13 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => context.push(RoutePaths.paywall),
               ),
               // PROMPT 12: masukkan kod kupon → Pro Trial.
-              MenuRow(
-                icon: Icons.confirmation_number_outlined,
-                label: l.t('couponEntrySettings'),
-                enabled: firebaseReady,
-                onTap: () => context.push('/coupon'),
-              ),
+              if (!isAppleStore)
+                MenuRow(
+                  icon: Icons.confirmation_number_outlined,
+                  label: l.t('couponEntrySettings'),
+                  enabled: firebaseReady,
+                  onTap: () => context.push('/coupon'),
+                ),
             ],
           ),
           // ---------- PROMPT 11: Perundangan & Sokongan ----------
@@ -254,6 +258,7 @@ class SettingsScreen extends ConsumerWidget {
         'source': 'app',
         'notes': '',
       }).timeout(const Duration(seconds: 10));
+      await AppleAuthService.revoke(FirebaseAuth.instance.currentUser);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l.t('deleteRequestSent'))),

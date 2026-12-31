@@ -8,6 +8,7 @@ import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
+import '../../core/utils/clean_words.dart';
 import '../../core/widgets/app_states.dart';
 import '../../core/widgets/makan_avatar.dart';
 import '../social/food_profile.dart';
@@ -77,6 +78,7 @@ class _DmConversationScreenState
           SnackBar(content: Text(l.t('dmCannotMessage'))));
       return;
     }
+    if (stopFoulWords(context, [text])) return;
     setState(() => _sending = true);
     try {
       await sendDmMessage(ref,

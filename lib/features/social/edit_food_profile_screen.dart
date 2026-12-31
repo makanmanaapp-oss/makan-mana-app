@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/providers.dart';
+import '../../core/utils/clean_words.dart';
 import 'food_profile.dart';
 import 'social_providers.dart';
 
@@ -59,6 +60,11 @@ class _EditFoodProfileScreenState
 
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
+    if (stopFoulWords(context, [
+      for (final c in [_bio, _food, _cuisine, _mood, _diet]) c.text,
+    ])) {
+      return;
+    }
     setState(() => _saving = true);
     try {
       await ref.read(socialServiceProvider).updateFoodProfile({

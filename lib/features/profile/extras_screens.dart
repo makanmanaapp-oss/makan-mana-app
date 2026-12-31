@@ -8,6 +8,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/models/makanmana_user_context.dart';
 import '../../core/providers.dart';
+import '../../core/utils/app_store.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/widgets/app_states.dart';
 import '../../core/widgets/menu_group.dart';
@@ -678,7 +679,7 @@ class HelpScreen extends StatelessWidget {
       (l.t('faq2Q'), l.t('faq2A')),
       (l.t('faq3Q'), l.t('faq3A')),
       (l.t('faq4Q'), l.t('faq4A')),
-      (l.t('faq5Q'), l.t('faq5A')),
+      (l.t('faq5Q'), withStoreName(l.t('faq5A'))),
     ];
     return Scaffold(
       appBar: AppBar(title: Text(l.t('helpLabel'))),

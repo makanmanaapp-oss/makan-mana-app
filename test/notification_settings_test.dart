@@ -223,7 +223,7 @@ void main() {
       await _pump(tester, _host(
           const NotificationPreferences(), _FakeService(allowed: false)));
       await tester.pumpAndSettle();
-      expect(find.text('Disabled in Android settings'), findsOneWidget);
+      expect(find.text('Disabled in phone settings'), findsOneWidget);
       expect(find.text('Open Settings'), findsWidgets);
     });
 

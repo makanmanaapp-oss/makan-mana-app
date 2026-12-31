@@ -9,6 +9,7 @@ import 'post_media.dart';
 import 'saved_posts.dart';
 import 'live_identity.dart';
 import 'social_providers.dart';
+import '../../core/utils/clean_words.dart';
 import '../../core/widgets/app_states.dart';
 
 /// /profile/activity - My Posts, My Comments, Disimpan.
@@ -338,6 +339,7 @@ class _MyPostCard extends ConsumerWidget {
             ),
             FilledButton(
               onPressed: () async {
+                if (stopFoulWords(sheetContext, [controller.text])) return;
                 await ref
                     .read(socialServiceProvider)
                     .editPost(postId: post.id, text: controller.text.trim());
@@ -474,6 +476,7 @@ class _MyCommentCard extends ConsumerWidget {
               onPressed: () async {
                 final body = controller.text.trim();
                 if (body.isEmpty) return;
+                if (stopFoulWords(sheetContext, [body])) return;
                 await ref.read(socialServiceProvider).editComment(
                     postId: postId, commentId: comment.id, body: body);
                 if (sheetContext.mounted) Navigator.pop(sheetContext);

@@ -10,6 +10,7 @@ import '../core/constants/app_constants.dart';
 import '../core/entitlement/entitlement.dart';
 import '../core/events/event_types.dart';
 import '../core/own_data/own_data_place.dart' show MealTime;
+import '../core/utils/app_store.dart';
 import '../features/badges/badge_screen.dart';
 import '../features/add_shop/add_shop_screen.dart';
 import '../features/admin/admin_screen.dart';
@@ -322,6 +323,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       // PROMPT 12: tebus kod kupon → Pro Trial.
       GoRoute(
         path: '/coupon',
+        // App Store tidak membenarkan kod membuka ciri berbayar.
+        redirect: (_, __) => isAppleStore ? RoutePaths.paywall : null,
         builder: (context, state) => const CouponScreen(),
       ),
       // PROMPT 11: halaman legal in-app (wajib sebelum public beta).

@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +13,7 @@ import '../../core/entitlement/plan_tier.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../core/services/purchase_service.dart';
+import '../../core/utils/app_store.dart';
 import '../../core/widgets/mm_icons.dart';
 import '../coach/coach_text.dart';
 
@@ -107,17 +108,14 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         );
       }
     } on PurchaseStartDiagnosticException catch (e) {
-      // TEMP Build 5 TestFlight diagnostic. Papar hanya data selamat:
-      // stage + kod store + product id + mesej store yang ditapis.
-      // Tiada UID, appAccountToken, receipt atau transaction token.
+      // Pengguna nampak kod pendek untuk disebut kepada sokongan; butiran
+      // penuh (yang ditapis) hanya dalam log.
       debugPrint('MakanMana: purchase diagnostic: ${e.safeDisplay}');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            duration: const Duration(seconds: 12),
             content: Text(
-              '${l.t('purchaseUnavailable')}\n'
-              'Kod diagnostik: ${e.safeDisplay}',
+              '${l.t('purchaseUnavailable')} (${e.code})',
             ),
           ),
         );
@@ -161,7 +159,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     final l = AppLocalizations.of(context);
     // Halaman langganan khusus produk/app (rasmi Google Play).
     final uri = Uri.parse(
-      defaultTargetPlatform == TargetPlatform.iOS
+      isAppleStore
           ? 'https://apps.apple.com/account/subscriptions'
           : 'https://play.google.com/store/account/subscriptions'
               '?package=${PlanConstants.androidPackageName}',
@@ -188,9 +186,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       case PurchaseOutcome.verifiedNotEntitled:
         final status = r.planStatus ?? '';
         if (status == 'grace_period') {
-          msg = l.t('subGracePeriod');
+          msg = withStoreName(l.t('subGracePeriod'));
         } else if (status == 'on_hold') {
-          msg = l.t('subOnHold');
+          msg = withStoreName(l.t('subOnHold'));
         } else if (status == 'pending') {
           msg = l.t('subPending');
         } else {
@@ -215,6 +213,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     final l = AppLocalizations.of(context);
     final plan = ref.watch(userPlanProvider).valueOrNull ?? 'free';
     final targetPro = widget.args?.requiredPlan == PlanTier.pro;
+    // App Store: tiada diskaun yang tidak boleh dibuktikan dan tiada kod
+    // yang membuka ciri berbayar; harga ialah harga App Store sebenar.
+    final promo = !isAppleStore;
+    final prices = ref.watch(storePricesProvider).valueOrNull ?? const {};
+    final plusPrice = prices['plus'] ?? PlanConstants.plusPriceLabel;
+    final proPrice = prices['pro'] ?? PlanConstants.proPriceLabel;
 
     // Dengar hasil pembelian server-authoritative (Part 24) — mesej jujur.
     ref.listen<AsyncValue<PurchaseResult>>(
@@ -232,72 +236,73 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         children: [
           // SP10: banner promo pelancaran — FRAMING sahaja; harga sebenar
           // TIDAK berubah (Plus RM9.99 / Pro RM29.90, PlanConstants).
-          Container(
-            padding: const EdgeInsets.all(16),
-            margin: const EdgeInsets.only(bottom: 16),
-            // DARK MODE ZIP: banner promo = permukaan bersalut merah
-            // (bukan gradient terang); Bright kekal seperti diluluskan.
-            decoration: BoxDecoration(
-              gradient: context.isDarkMode
-                  ? null
-                  : const LinearGradient(
-                      colors: [AppColors.primaryRed, Color(0xFFFF6B45)],
-                    ),
-              color: context.isDarkMode ? MMColors.redTintSurfaceDark : null,
-              borderRadius: BorderRadius.circular(18),
-              border: context.isDarkMode
-                  ? Border.all(
-                      color: AppColors.primaryRed.withValues(alpha: 0.45))
-                  : null,
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.local_fire_department,
-                    size: 28, color: Colors.white),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l.t('launchPromoTitle'),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                        ),
+          if (promo)
+            Container(
+              padding: const EdgeInsets.all(16),
+              margin: const EdgeInsets.only(bottom: 16),
+              // DARK MODE ZIP: banner promo = permukaan bersalut merah
+              // (bukan gradient terang); Bright kekal seperti diluluskan.
+              decoration: BoxDecoration(
+                gradient: context.isDarkMode
+                    ? null
+                    : const LinearGradient(
+                        colors: [AppColors.primaryRed, Color(0xFFFF6B45)],
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l.t('launchPromoSub'),
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.9),
-                          fontSize: 12.5,
-                          height: 1.3,
+                color: context.isDarkMode ? MMColors.redTintSurfaceDark : null,
+                borderRadius: BorderRadius.circular(18),
+                border: context.isDarkMode
+                    ? Border.all(
+                        color: AppColors.primaryRed.withValues(alpha: 0.45))
+                    : null,
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.local_fire_department,
+                      size: 28, color: Colors.white),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.t('launchPromoTitle'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.warmYellow,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    l.t('save60Badge'),
-                    style: const TextStyle(
-                      color: AppColors.darkText,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
+                        const SizedBox(height: 2),
+                        Text(
+                          l.t('launchPromoSub'),
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontSize: 12.5,
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.warmYellow,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      l.t('save60Badge'),
+                      style: const TextStyle(
+                        color: AppColors.darkText,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
           // Tajuk mengikut pelan disasarkan (jika datang dari ciri terkunci).
           if (widget.args != null) ...[
             Text(
@@ -335,15 +340,14 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           _PlanCard(
             icon: MmIconType.highRating,
             name: l.t('planPlus'),
-            price: PlanConstants.plusPriceLabel,
+            price: plusPrice,
             perMonth: l.t('perMonth'),
             highlight: plan != 'plus' && !targetPro,
             isCurrent: plan == 'plus',
             currentLabel: l.t('currentPlan'),
-            promoBadge: l.t('save60Badge'),
-            // Kunci l10n sedia ada SUDAH ada harga ("Upgrade Plus ·
-            // RM9.99/bulan") — jangan tambah lagi (elak berganda).
-            upgradeLabel: l.t('upgradePlus'),
+            promoBadge: promo ? l.t('save60Badge') : null,
+            upgradeLabel:
+                '${l.t('upgradePlus')} · $plusPrice${l.t('perMonth')}',
             onUpgrade: () => _purchase('plus'),
             features: [
               l.t('plusBenefitUnlimitedSpin'),
@@ -358,13 +362,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           _PlanCard(
             icon: MmIconType.proSeal,
             name: l.t('planPro'),
-            price: PlanConstants.proPriceLabel,
+            price: proPrice,
             perMonth: l.t('perMonth'),
             highlight: plan != 'pro' && targetPro,
             isCurrent: plan == 'pro',
             currentLabel: l.t('currentPlan'),
-            promoBadge: l.t('save60Badge'),
-            upgradeLabel: l.t('upgradePro'),
+            promoBadge: promo ? l.t('save60Badge') : null,
+            upgradeLabel: '${l.t('upgradePro')} · $proPrice${l.t('perMonth')}',
             onUpgrade: () => _purchase('pro'),
             features: [
               l.t('proBenefitFitCoach'),
@@ -382,25 +386,52 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           ),
           const SizedBox(height: 14),
           // SP10: nota jujur harga promo pelancaran.
-          Text(
-            l.t('launchPromoNote'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-                fontSize: 12, color: AppColors.mutedText, height: 1.4),
-          ),
-          const SizedBox(height: 8),
-          // PROMPT 12: ada kod kupon? → skrin tebus Pro Trial.
-          OutlinedButton.icon(
-            onPressed: () => context.push('/coupon'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 48),
-              side: const BorderSide(color: AppColors.primaryRed),
-              foregroundColor: AppColors.primaryRed,
+          if (promo) ...[
+            Text(
+              l.t('launchPromoNote'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontSize: 12, color: AppColors.mutedText, height: 1.4),
             ),
-            icon: const Icon(Icons.confirmation_number_outlined, size: 18),
-            label: Text(l.t('couponEntryPaywall'),
-                style: const TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+          ],
+          // Syarat pembaharuan dan pautan undang-undang mesti kelihatan
+          // sebelum membeli.
+          Text(
+            withStoreName(l.t('subAutoRenew')),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                fontSize: 12.5, color: context.mm.onCardMuted, height: 1.45),
           ),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            children: [
+              for (final (key, route) in const [
+                ('termsLabel', '/terms'),
+                ('privacyLabel', '/privacy'),
+              ])
+                TextButton(
+                  onPressed: () => context.push(route),
+                  style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48)),
+                  child: Text(l.t(key)),
+                ),
+            ],
+          ),
+          // PROMPT 12: ada kod kupon? → skrin tebus Pro Trial.
+          if (promo)
+            OutlinedButton.icon(
+              onPressed: () => context.push('/coupon'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 48),
+                side: const BorderSide(color: AppColors.primaryRed),
+                foregroundColor: AppColors.primaryRed,
+              ),
+              icon: const Icon(Icons.confirmation_number_outlined, size: 18),
+              label: Text(l.t('couponEntryPaywall'),
+                  style: const TextStyle(fontWeight: FontWeight.w800)),
+            ),
           const SizedBox(height: 4),
           // Part 22/25: pulih pembelian + urus/segar langganan. Semua
           // server-authoritative — tiada plan ditulis dari klien.

@@ -106,7 +106,7 @@ workflows:
       ios_build_number:
         description: Unique iOS build number for App Store Connect
         type: number
-        default: 100
+        default: 113
       upload_to_testflight:
         description: Upload the signed IPA to App Store Connect/TestFlight after validation
         type: boolean

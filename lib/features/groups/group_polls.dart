@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/clean_words.dart';
 import '../social/social_providers.dart';
 import 'group_providers.dart';
 
@@ -71,6 +72,7 @@ class _CreatePollSheetState extends ConsumerState<_CreatePollSheet> {
         .where((t) => t.isNotEmpty)
         .toList();
     if (_question.text.trim().length < 2 || opts.length < 2) return;
+    if (stopFoulWords(context, [_question.text, ...opts])) return;
     setState(() => _sending = true);
     try {
       await ref.read(socialServiceProvider).createGroupPoll(

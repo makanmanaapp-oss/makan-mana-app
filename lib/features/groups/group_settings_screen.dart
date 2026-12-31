@@ -9,6 +9,7 @@ import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/providers.dart';
+import '../../core/utils/clean_words.dart';
 import '../../core/widgets/app_states.dart';
 import '../social/social_providers.dart';
 import '../social/social_ui.dart';
@@ -175,6 +176,9 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
                     alignment: Alignment.centerRight,
                     child: FilledButton(
                       onPressed: () async {
+                        if (stopFoulWords(context, [_name.text, _desc.text])) {
+                          return;
+                        }
                         await service.updateGroupSettings(widget.groupId,
                             name: _name.text.trim(),
                             description: _desc.text.trim());

@@ -12,6 +12,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../core/providers/makanmana_user_context_provider.dart';
+import '../../core/utils/clean_words.dart';
 import '../../core/utils/shop_labels.dart';
 import '../explore/own_data/own_data_map_providers.dart'
     show ownDataSettingsProvider;
@@ -396,6 +397,15 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     final err = _validate(l);
     if (err != null) {
       setState(() => _inlineError = err);
+      return;
+    }
+    if (stopFoulWords(context, [
+      _captionCtrl.text,
+      _placeCtrl.text,
+      _areaCtrl.text,
+      _pollQuestionCtrl.text,
+      ..._pollOptionsTrimmed,
+    ])) {
       return;
     }
     // QA-DEV17: feed poll → callable createFeedPoll (server-authoritative).

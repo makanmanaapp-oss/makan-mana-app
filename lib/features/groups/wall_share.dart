@@ -7,6 +7,7 @@ import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/providers.dart';
+import '../../core/utils/clean_words.dart';
 import '../../models/place_summary.dart';
 import '../../core/widgets/food_badge.dart';
 import '../badges/badge_catalog.dart';
@@ -258,6 +259,7 @@ class _WallShareSheetState extends ConsumerState<WallShareSheet> {
       setState(() => _problem = l.t('threadsSignIn'));
       return;
     }
+    if (stopFoulWords(context, [_note.text])) return;
     final targets = _to.difference(_done).toList();
     final service = ref.read(socialServiceProvider);
     final share = widget.share;

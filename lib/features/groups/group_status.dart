@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/clean_words.dart';
 import '../social/social_providers.dart';
 import 'group_providers.dart';
 
@@ -47,6 +48,11 @@ class _ShareStatusSheetState extends ConsumerState<_ShareStatusSheet> {
   }
 
   Future<void> _save() async {
+    if (stopFoulWords(context, [
+      for (final c in [_mood, _cuisine, _allergy, _area, _fitness]) c.text,
+    ])) {
+      return;
+    }
     setState(() => _sending = true);
     try {
       await ref.read(socialServiceProvider).setGroupStatus(widget.groupId, {

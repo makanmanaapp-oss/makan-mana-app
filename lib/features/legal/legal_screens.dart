@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/app_store.dart';
 
 /// PROMPT 11: halaman legal in-app (WAJIB sebelum public beta — tiada
 /// "akan datang" untuk kandungan legal). Kandungan Bahasa Melayu
@@ -84,7 +85,7 @@ class TermsScreen extends StatelessWidget {
           '',
           'Dengan menggunakan MakanMana, anda bersetuju dengan terma di '
               'bawah. Jika anda tidak bersetuju, sila berhenti menggunakan '
-              'aplikasi ini. Terma ini terpakai untuk versi beta awam.'
+              'aplikasi ini.'
         ),
         (
           '1. Akaun',
@@ -131,13 +132,17 @@ class TermsScreen extends StatelessWidget {
         ),
         (
           '7. Langganan',
-          'Pelan Plus (RM9.99/bulan) dan Pro (RM29.90/bulan) akan '
-              'diproses melalui Google Play Billing apabila diaktifkan. '
-              'Semasa beta, pembayaran belum diaktifkan — tiada caj dibuat.'
+          'Pelan Plus dan Pro ialah langganan bulanan yang diperbaharui '
+              'sendiri sehingga dibatalkan. Harga ditunjukkan sebelum anda '
+              'membeli dan bayaran dicaj oleh $appStoreName pada akaun '
+              'anda. Batalkan bila-bila masa dalam tetapan langganan '
+              '$appStoreName, selewat-lewatnya 24 jam sebelum tarikh '
+              'pembaharuan. Pelan kekal aktif sehingga tempoh yang sudah '
+              'dibayar tamat. Bayaran balik diuruskan oleh $appStoreName.'
         ),
         (
           '8. Had tanggungan',
-          'MakanMana disediakan "seadanya" semasa beta. Setakat yang '
+          'MakanMana disediakan "seadanya". Setakat yang '
               'dibenarkan undang-undang Malaysia, kami tidak '
               'bertanggungjawab atas kerugian tidak langsung akibat '
               'penggunaan aplikasi, termasuk keputusan makan, kesihatan '
@@ -147,7 +152,7 @@ class TermsScreen extends StatelessWidget {
           '9. Perubahan terma',
           'Terma boleh dikemas kini dari semasa ke semasa. Penggunaan '
               'berterusan selepas kemas kini bermakna anda menerima terma '
-              'baharu. Versi ini: Julai 2026 (beta).'
+              'baharu. Versi ini: 31 Disember 2026.'
         ),
       ],
     );
@@ -213,7 +218,7 @@ class SupportScreen extends StatelessWidget {
           'Hubungi kami',
           'Email: makanmana.app@gmail.com\n\n'
               'Sertakan email/nombor akaun anda dan tangkapan skrin jika '
-              'melaporkan masalah. Kami balas secepat mungkin (beta: '
+              'melaporkan masalah. Kami balas secepat mungkin (biasanya '
               'dalam beberapa hari bekerja).'
         ),
         (

@@ -13,6 +13,7 @@ import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers.dart';
+import '../../core/utils/clean_words.dart';
 import '../../core/widgets/food_avatar.dart';
 import '../../core/widgets/makan_avatar.dart';
 import 'avatar_picker.dart';
@@ -159,6 +160,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
     final uid = ref.read(authRepositoryProvider).currentUser?.uid ?? '';
+    if (stopFoulWords(
+        context, [_nameController.text, _usernameController.text])) {
+      return;
+    }
     setState(() => _saving = true);
     try {
       var photoUrl = '';
