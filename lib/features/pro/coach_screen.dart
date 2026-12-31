@@ -243,6 +243,7 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
       avoidRecent: _ask == CoachAsk.variety,
       recentDishIds: data?.now.dishIds ?? const {},
       nearby: ref.watch(coachShopsProvider).valueOrNull ?? const [],
+      training: ref.watch(todayTrainingProvider),
     );
     final answer = data == null
         ? null

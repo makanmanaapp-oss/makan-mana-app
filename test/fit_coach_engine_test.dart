@@ -470,7 +470,7 @@ void main() {
           (const FoodLimits(dislikes: {'fish'}), {'fish'}),
         ]) {
           final a = adviseDishes(
-              now: DateTime(2026, 7, 15, hour), limits: limits, limit: 40);
+              now: DateTime(2026, 7, 15, hour), limits: limits, limit: kDishes.length);
           expect(a.picks, isNotEmpty, reason: 'jam $hour $banned');
           for (final p in a.picks) {
             expect(p.dish.has.intersection(banned), isEmpty,
@@ -490,15 +490,22 @@ void main() {
 
     test('kedai hanya dipadankan jika buka dan masakannya sama', () {
       final now = DateTime(2026, 7, 15, 12);
-      DishPick thai(List<CoachShop> shops) => adviseDishes(
-            now: now,
-            limits: const FoodLimits(),
-            nearby: shops,
-            limit: 40,
-          ).picks.firstWhere((p) => p.dish.id == 'tomyam');
-      expect(thai([(place: shop('a'), tags: {'thai'})]).shop?.placeId, 'a');
-      expect(thai([(place: shop('a', open: false), tags: {'thai'})]).shop, isNull);
-      expect(thai([(place: shop('a'), tags: {'western'})]).shop, isNull);
+      // Satu kedai disebut sekali sahaja, pada hidangan Thai yang teratas.
+      List<DishPick> matched(List<CoachShop> shops) => [
+            for (final p in adviseDishes(
+              now: now,
+              limits: const FoodLimits(),
+              nearby: shops,
+              limit: kDishes.length,
+            ).picks)
+              if (p.shop != null) p
+          ];
+      final thai = matched([(place: shop('a'), tags: {'thai'})]);
+      expect(thai.single.shop!.placeId, 'a');
+      expect(thai.single.dish.cuisines, contains('thai'));
+      expect(matched([(place: shop('a', open: false), tags: {'thai'})]), isEmpty);
+      final western = matched([(place: shop('a'), tags: {'western'})]);
+      expect(western.single.dish.cuisines, contains('western'));
     });
 
     test('kurang protein: hidangan berprotein di atas; jimat: lebih murah', () {

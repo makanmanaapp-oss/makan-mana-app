@@ -9,6 +9,7 @@ import '../../core/providers.dart';
 import '../coach/coach_providers.dart';
 import '../coach/dish_advisor.dart';
 import '../coach/meal_habits.dart';
+import '../coach/sport_fuel.dart';
 import 'energy_trend.dart';
 import 'fit_models.dart';
 import 'fit_profile_validation.dart';
@@ -91,6 +92,37 @@ final todayMetricsProvider = StreamProvider<DailyMetrics>((ref) {
       .doc('${uid}_$key')
       .snapshots()
       .map((snap) => DailyMetrics.fromMap(snap.data()));
+});
+
+/// Latihan hari ini untuk disesuaikan dengan makanan.
+final todayTrainingProvider = Provider<Training?>((ref) {
+  final plan = ref.watch(todayPlanProvider);
+  if (plan == null) return null;
+  return trainingOf(
+    ref.watch(fitProfileProvider).valueOrNull?.selectedSportMood ?? plan.moodId,
+    todayFuelTime(
+      resting: plan.isRestDay,
+      done:
+          ref.watch(todayMetricsProvider).valueOrNull?.workoutCompleted ?? false,
+    ),
+  );
+});
+
+/// Latihan bagi setiap waktu makan dalam pelan mingguan: tengah hari sebelum
+/// latihan petang, makan malam selepasnya, dan hari lain hari rehat.
+final trainingAtProvider =
+    Provider<Training? Function(DateTime day, String slot)?>((ref) {
+  final profile = ref.watch(fitProfileProvider).valueOrNull;
+  if (profile == null) return null;
+  final days = trainingWeekdays(profile);
+  return (day, slot) => trainingOf(
+        profile.selectedSportMood,
+        !days.contains(day.weekday)
+            ? FuelTime.rest
+            : slot == 'dinner'
+                ? FuelTime.after
+                : FuelTime.before,
+      );
 });
 
 /// Sasaran nutrisi dikira dari profil.

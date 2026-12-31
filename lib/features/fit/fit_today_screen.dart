@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_constants.dart';
 import '../../core/widgets/app_states.dart';
 import '../coach/coach_providers.dart';
 import '../coach/coach_text.dart';
@@ -140,6 +141,7 @@ class FitTodayScreen extends ConsumerWidget {
             },
             // Kedai berdekatan ialah tambahan: gagal dibaca = tidak dipapar.
             nearby: ref.watch(coachShopsProvider).valueOrNull ?? const [],
+            training: ref.watch(todayTrainingProvider),
           );
 
     // Waktu latihan: letak latihan di atas, sebelum sasaran dan log.
@@ -256,14 +258,32 @@ class FitTodayScreen extends ConsumerWidget {
           if (advice != null)
             FitSectionCard(
               title: l.t('coachEat${_pascal(advice.slot)}'),
-              child: DishAdviceList(
-                advice: advice,
-                limits: limits,
-                onAte: (p) {
-                  final service = ref.read(fitServiceProvider);
-                  showLoggedSnack(
-                      context, service, service.logDish(p, profile));
-                },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (plan?.foodFocusKey case final focus?) ...[
+                    CoachNote(
+                        icon: Icons.restaurant_menu, text: l.t(focus)),
+                    const SizedBox(height: 14),
+                  ],
+                  DishAdviceList(
+                    advice: advice,
+                    limits: limits,
+                    onAte: (p) {
+                      final service = ref.read(fitServiceProvider);
+                      showLoggedSnack(
+                          context, service, service.logDish(p, profile));
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  OutlinedButton(
+                    onPressed: () => context.push(RoutePaths.fitSportMenu),
+                    style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 48)),
+                    child:
+                        Text(l.t('smOpen'), textAlign: TextAlign.center),
+                  ),
+                ],
               ),
             ),
           if (logs.isNotEmpty) TodayMealsCard(logs: logs),

@@ -16,6 +16,7 @@ import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/widgets/app_states.dart';
 import '../coach/coach_providers.dart';
 import '../coach/coach_text.dart';
+import '../coach/dish_advisor.dart';
 import '../coach/dish_card.dart';
 import '../coach/dish_week.dart';
 import '../coach/dishes.dart';
@@ -148,6 +149,7 @@ class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
           ref.watch(fitProfileProvider).valueOrNull?.budgetMax ?? ctx.budgetMax,
       lighter: ref.watch(wantsLighterProvider),
       nearby: shops,
+      trainingAt: ref.watch(trainingAtProvider),
     );
     final result = buildMealPlan(
       ctx,
@@ -193,6 +195,7 @@ class _MealPlanScreenState extends ConsumerState<MealPlanScreen> {
       today: now,
       targets: targets,
       eatenToday: eaten.caloriesIn,
+      limits: ref.watch(fitFoodLimitsProvider),
       onChange: (day, item) => _change(now, day, item),
       onLog: _log,
     );
@@ -262,12 +265,14 @@ class MealWeekView extends StatelessWidget {
     required this.onLog,
     this.targets,
     this.eatenToday = 0,
+    this.limits = const FoodLimits(),
   });
 
   final MealPlanResult result;
   final DateTime today;
   final NutritionTargets? targets;
   final int eatenToday;
+  final FoodLimits limits;
   final void Function(int day, MealPlanItem item) onChange;
   final void Function(MealPlanItem item) onLog;
 
@@ -332,6 +337,10 @@ class MealWeekView extends StatelessWidget {
         ),
         for (final (i, day) in result.days.indexed)
           if (day.isNotEmpty) _day(context, l, i, day),
+        if (limits.activeDiets.isNotEmpty) ...[
+          DietNotes(limits: limits),
+          const SizedBox(height: 8),
+        ],
         for (final (icon, text) in [
           (Icons.storefront_outlined, l.t('mpShopNote')),
           for (final c in cautions) (Icons.info_outline, l.t(c)),

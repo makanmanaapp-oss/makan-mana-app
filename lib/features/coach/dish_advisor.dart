@@ -2,6 +2,7 @@ import '../../core/utils/time_slot_utils.dart';
 import '../../models/place_summary.dart';
 import 'coach_text.dart';
 import 'dishes.dart';
+import 'sport_fuel.dart';
 
 /// Alahan dalam profil -> bahan hidangan yang mesti dielakkan. ID lama juga
 /// diterima. Alahan yang tiada di sini TIDAK boleh disemak daripada senarai
@@ -42,6 +43,35 @@ const Map<String, Set<String>> kAllergyIngredients = {
 const _notVegetarian = {'meat', 'seafood', 'fish', 'shellfish'};
 const _notVegan = {..._notVegetarian, 'egg', 'dairy'};
 
+bool _without(Dish d, Set<String> things) => !d.has.any(things.contains);
+
+/// Corak diet yang MENAPIS hidangan. Semua ID daripada kDietPatterns ada di
+/// sini, dalam [kDietLeans], atau dalam [kDietsWithoutRule]; ujian menjaganya.
+///
+/// "Tinggi protein" mengikut takrif label makanan: sekurang-kurangnya 20%
+/// tenaga daripada protein. Had karbohidrat ialah untuk satu hidangan.
+final Map<String, bool Function(Dish d)> kDietRules = {
+  'vegan': (d) => _without(d, _notVegan),
+  'plant_based': (d) => _without(d, _notVegan),
+  'vegetarian': (d) => _without(d, _notVegetarian),
+  'pescatarian': (d) => _without(d, const {'meat'}),
+  'gluten_free': (d) => _without(d, const {'gluten'}),
+  'dairy_free': (d) => _without(d, const {'dairy'}),
+  'keto': (d) => d.carbs <= 15 && _without(d, const {'sweet'}),
+  'low_carb': (d) => d.carbs <= 40 && _without(d, const {'sweet'}),
+  'high_protein': (d) => d.protein * 4 >= d.calories * 0.2,
+  'low_sodium': (d) => _without(d, const {'salty'}),
+  'low_sugar': (d) => _without(d, const {'sweet'}),
+  'diabetic_friendly': (d) => d.carbs <= 60 && _without(d, const {'sweet'}),
+  'mediterranean': (d) =>
+      _without(d, const {'red_meat', 'fried', 'sweet', 'coconut'}),
+  'balanced': (d) => d.balanced,
+};
+
+/// Diet yang mengubah SUSUNAN sahaja; tiada hidangan yang dilarang.
+const kDietLeans = {'flexitarian', 'weight_loss', 'weight_gain', 'muscle_gain'};
+const kDietsWithoutRule = {'omnivore', 'custom'};
+
 /// Kedai berdekatan dengan jenis makanannya (ID masakan).
 typedef CoachShop = ({PlaceSummary place, Set<String> tags});
 
@@ -64,16 +94,22 @@ class FoodLimits {
   Set<String> get unchecked =>
       allergies.where((a) => !kAllergyIngredients.containsKey(a)).toSet();
 
+  /// Diet yang mengubah hidangan yang dicadangkan, untuk diberitahu.
+  Set<String> get activeDiets => {
+        for (final x in diets)
+          if (kDietRules.containsKey(x) || kDietLeans.contains(x)) x
+      };
+
+  /// Pantang yang boleh memudaratkan jika tersilap: beri peringatan.
+  bool get strict =>
+      allergies.isNotEmpty ||
+      diets.contains('gluten_free') ||
+      diets.contains('dairy_free');
+
   bool allows(Dish d) {
     final blocked = {for (final a in allergies) ...?kAllergyIngredients[a]};
     if (d.has.any(blocked.contains)) return false;
-    if (diets.contains('vegan') || diets.contains('plant_based')) {
-      if (d.has.any(_notVegan.contains)) return false;
-    } else if (diets.contains('vegetarian')) {
-      if (d.has.any(_notVegetarian.contains)) return false;
-    } else if (diets.contains('pescatarian') && d.has.contains('meat')) {
-      return false;
-    }
+    if (diets.any((x) => kDietRules[x]?.call(d) == false)) return false;
     if (d.cuisines.isNotEmpty && d.cuisines.every(avoidedCuisines.contains)) {
       return false;
     }
@@ -161,11 +197,16 @@ DishAdvice adviseDishes({
   bool avoidRecent = false,
   Set<String> recentDishIds = const {},
   List<CoachShop> nearby = const [],
+  Training? training,
   int limit = 3,
 }) {
   final slot = TimeSlotUtils.forHour(now.hour);
   final day = caloriesTarget ?? 2000;
-  final ideal = idealMealCalories(slot, target: day, eaten: caloriesEaten);
+  final diets = limits.diets;
+  final ideal = idealMealCalories(slot, target: day, eaten: caloriesEaten) *
+      (diets.contains('weight_gain') ? 1.15 : 1);
+  lighter = lighter || diets.contains('weight_loss');
+  moreProtein = moreProtein || diets.contains('muscle_gain');
   final proteinGap =
       proteinTarget == null ? 0 : (proteinTarget - proteinEaten).clamp(0, 400);
 
@@ -200,6 +241,14 @@ DishAdvice adviseDishes({
       }
     }
     if (cheaper) score -= d.price * 1.6;
+    if (diets.contains('flexitarian') && _without(d, _notVegetarian)) {
+      score += 8;
+    }
+    if (training != null && suitsTraining(d, training)) {
+      // Belum tentu bila latihan bermula, jadi "sebelum" hanya sedikit membantu.
+      score += training.time == FuelTime.before ? 5 : 12;
+      reasons.insert(0, CoachText(training.time.reasonKey));
+    }
     if (recentDishIds.contains(d.id)) score -= avoidRecent ? 80 : 14;
 
     if (_shopFor(d, nearby) != null) score += 6;
@@ -234,6 +283,26 @@ DishAdvice adviseDishes({
     ],
     unchecked: limits.unchecked,
   );
+}
+
+/// Setiap hidangan yang sesuai dengan sukan dan waktunya, yang paling sesuai
+/// dahulu, selepas pantang ditapis.
+List<DishPick> sportMenu(Training training, FoodLimits limits,
+    {List<CoachShop> nearby = const []}) {
+  final list = [
+    for (final d in kDishes)
+      if (limits.allows(d) && suitsTraining(d, training)) d
+  ]..sort((a, b) {
+      final by =
+          trainingWorth(b, training).compareTo(trainingWorth(a, training));
+      return by != 0 ? by : a.id.compareTo(b.id);
+    });
+  final used = <String>{};
+  return [
+    for (final d in list)
+      DishPick(
+          dish: d, score: 0, reasons: const [], shop: _shopFor(d, nearby, used))
+  ];
 }
 
 /// Kedai buka terdekat yang masakannya sepadan dan belum disebut.

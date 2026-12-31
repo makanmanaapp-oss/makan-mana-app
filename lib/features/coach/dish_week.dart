@@ -3,6 +3,7 @@ import 'dart:math';
 import '../fit/fit_service.dart';
 import 'dish_advisor.dart';
 import 'dishes.dart';
+import 'sport_fuel.dart';
 
 /// Waktu makan yang dirancang dan jam ia tamat; selaras dengan TimeSlotUtils.
 /// Minum petang hanya diisi apabila tiga hidangan utama belum mencukupi.
@@ -32,6 +33,7 @@ List<Map<String, Dish>> planDishWeek({
   int? budgetMax,
   bool lighter = false,
   List<CoachShop> nearby = const [],
+  Training? Function(DateTime day, String slot)? trainingAt,
 }) {
   final out = <Map<String, Dish>>[];
   for (var i = 0; i < days; i++) {
@@ -66,6 +68,7 @@ List<Map<String, Dish>> planDishWeek({
           avoidRecent: true,
           recentDishIds: used,
           nearby: nearby,
+          training: trainingAt?.call(day, slot),
           limit: kDishes.length,
         ).picks;
         // Pelan sehari mesti cukup, jadi hidangan yang terlalu kecil turut

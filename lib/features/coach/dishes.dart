@@ -1,3 +1,5 @@
+part 'more_dishes.dart';
+
 /// Hidangan biasa di Malaysia dengan anggaran nutrisi purata, disemak dengan
 /// senarai kalori KKM (lihat [kFoods] dalam foods.dart).
 ///
@@ -31,8 +33,9 @@ class Dish {
   /// ID masakan kedai yang biasa menjualnya.
   final Set<String> cuisines;
 
-  /// meat | seafood | egg | fish | shellfish | dairy | nuts | gluten | soy |
-  /// coconut | spicy | fried.
+  /// meat | red_meat | seafood | egg | fish | shellfish | dairy | nuts | gluten |
+  /// soy | coconut | spicy | fried | sweet (gula ditambah) | salty (kuah atau
+  /// sos yang masin).
   final Set<String> has;
   final bool balanced;
 
@@ -67,7 +70,7 @@ const List<Dish> kDishes = [
       price: 13,
       slots: _main,
       cuisines: {'malay', 'indonesian', 'western'},
-      has: {'meat', 'soy', 'gluten'}),
+      has: {'meat', 'soy', 'gluten', 'sweet'}),
   Dish('ikan_bakar', [
     'Ikan bakar + nasi + ulam',
     'Grilled fish + rice + herbs',
@@ -77,7 +80,7 @@ const List<Dish> kDishes = [
       price: 15,
       slots: _main,
       cuisines: {'malay', 'seafood'},
-      has: {'seafood', 'fish', 'shellfish', 'spicy'}),
+      has: {'seafood', 'fish', 'shellfish', 'spicy', 'soy', 'gluten'}),
   Dish('sup_ayam', [
     'Sup ayam + nasi separuh',
     'Chicken soup + half rice',
@@ -87,7 +90,7 @@ const List<Dish> kDishes = [
       price: 9,
       slots: _any,
       cuisines: {'malay', 'thai'},
-      has: {'meat'}),
+      has: {'meat', 'salty'}),
   Dish('nasi_campur', [
     'Nasi campur: ayam + 2 sayur',
     'Mixed rice: chicken + 2 vegetables',
@@ -97,7 +100,7 @@ const List<Dish> kDishes = [
       price: 10,
       slots: _main,
       cuisines: {'malay'},
-      has: {'meat', 'coconut', 'spicy', 'shellfish'}),
+      has: {'meat', 'coconut', 'spicy', 'shellfish', 'soy', 'gluten'}),
   Dish('tomyam', [
     'Tomyam ayam + nasi putih',
     'Chicken tom yam + white rice',
@@ -107,7 +110,7 @@ const List<Dish> kDishes = [
       price: 11,
       slots: {'lunch', 'dinner', 'supper'},
       cuisines: {'thai'},
-      has: {'meat', 'fish', 'shellfish', 'spicy'}),
+      has: {'meat', 'fish', 'shellfish', 'spicy', 'salty'}),
   Dish('chicken_chop', [
     'Chicken chop bakar + salad',
     'Grilled chicken chop + salad',
@@ -127,7 +130,7 @@ const List<Dish> kDishes = [
       price: 11,
       slots: _main,
       cuisines: {'mamak', 'indian_muslim', 'penang'},
-      has: {'meat', 'coconut', 'spicy', 'fried', 'dairy'},
+      has: {'meat', 'coconut', 'spicy', 'fried', 'dairy', 'gluten', 'salty'},
       balanced: false),
   Dish('tosai', [
     'Tosai + dal, 2 keping',
@@ -148,7 +151,7 @@ const List<Dish> kDishes = [
       price: 8,
       slots: _any,
       cuisines: {'malay', 'chinese'},
-      has: {'meat', 'gluten', 'soy', 'egg'}),
+      has: {'meat', 'gluten', 'soy', 'egg', 'salty'}),
   Dish('nasi_lemak', [
     'Nasi lemak biasa + telur',
     'Plain nasi lemak + egg',
@@ -158,7 +161,7 @@ const List<Dish> kDishes = [
       price: 6,
       slots: {'breakfast', 'supper'},
       cuisines: {'malay', 'mamak'},
-      has: {'egg', 'fish', 'shellfish', 'nuts', 'coconut', 'spicy', 'seafood'},
+      has: {'egg', 'fish', 'shellfish', 'nuts', 'coconut', 'spicy', 'seafood', 'sweet'},
       balanced: false),
   Dish('mee_goreng', [
     'Mi goreng mamak',
@@ -169,7 +172,7 @@ const List<Dish> kDishes = [
       price: 8,
       slots: {'lunch', 'dinner', 'supper'},
       cuisines: {'mamak', 'indian_muslim'},
-      has: {'meat', 'egg', 'gluten', 'soy', 'spicy', 'fried', 'shellfish'},
+      has: {'meat', 'egg', 'gluten', 'soy', 'spicy', 'fried', 'shellfish', 'sweet', 'salty'},
       balanced: false),
   Dish('roti_telur', [
     'Roti telur + dal',
@@ -191,7 +194,7 @@ const List<Dish> kDishes = [
       price: 12,
       slots: {'lunch', 'tea', 'dinner', 'supper'},
       cuisines: {'arab', 'middle_eastern', 'turkish', 'western'},
-      has: {'meat', 'egg', 'gluten', 'dairy'}),
+      has: {'meat', 'egg', 'gluten', 'dairy', 'spicy'}),
   Dish('salad_ayam', [
     'Salad ayam panggang',
     'Grilled chicken salad bowl',
@@ -211,7 +214,7 @@ const List<Dish> kDishes = [
       price: 9,
       slots: {'lunch', 'dinner', 'supper'},
       cuisines: {'malay', 'chinese', 'thai'},
-      has: {'meat', 'egg', 'soy', 'gluten', 'fried', 'shellfish'},
+      has: {'meat', 'egg', 'soy', 'gluten', 'fried', 'shellfish', 'salty'},
       balanced: false),
   Dish('rice_bowl', [
     'Mangkuk nasi ayam + telur',
@@ -222,7 +225,7 @@ const List<Dish> kDishes = [
       price: 15,
       slots: _main,
       cuisines: {'korean', 'japanese', 'cafe'},
-      has: {'meat', 'egg', 'soy', 'gluten'}),
+      has: {'meat', 'egg', 'soy', 'gluten', 'sweet'}),
   Dish('sushi', [
     'Set sushi + sup miso',
     'Sushi set + miso soup',
@@ -232,7 +235,7 @@ const List<Dish> kDishes = [
       price: 20,
       slots: _main,
       cuisines: {'japanese'},
-      has: {'seafood', 'fish', 'shellfish', 'soy', 'gluten', 'egg'}),
+      has: {'seafood', 'fish', 'shellfish', 'soy', 'gluten', 'egg', 'salty'}),
   Dish('kuetiau_sup', [
     'Kuetiau sup daging',
     'Beef kuey teow soup',
@@ -242,7 +245,7 @@ const List<Dish> kDishes = [
       price: 10,
       slots: _any,
       cuisines: {'malay', 'thai', 'chinese', 'vietnamese'},
-      has: {'meat', 'soy'}),
+      has: {'meat', 'soy', 'red_meat', 'gluten', 'salty'}),
   Dish('burger_ayam', [
     'Burger ayam panggang tanpa keju',
     'Grilled chicken burger, no cheese',
@@ -252,7 +255,7 @@ const List<Dish> kDishes = [
       price: 12,
       slots: {'lunch', 'tea', 'dinner', 'supper'},
       cuisines: {'western', 'american', 'fast_food', 'street_food'},
-      has: {'meat', 'egg', 'gluten', 'dairy'},
+      has: {'meat', 'egg', 'gluten', 'dairy', 'salty'},
       balanced: false),
   Dish('telur_roti', [
     'Telur separuh masak 2 biji + roti bakar',
@@ -283,7 +286,7 @@ const List<Dish> kDishes = [
       price: 7,
       slots: _light,
       cuisines: {'malay', 'chinese', 'indonesian', 'fast_food'},
-      has: {'meat', 'soy', 'gluten'}),
+      has: {'meat', 'soy', 'gluten', 'salty'}),
   Dish('capati', [
     'Capati + dal, 2 keping',
     'Chapati + dhal, 2 pieces',
@@ -343,7 +346,7 @@ const List<Dish> kDishes = [
       price: 10,
       slots: _main,
       cuisines: {'chinese', 'malay'},
-      has: {'seafood', 'fish', 'shellfish', 'soy', 'gluten', 'egg'}),
+      has: {'seafood', 'fish', 'shellfish', 'soy', 'gluten', 'egg', 'salty'}),
   Dish('telur_dadar', [
     'Nasi separuh + telur dadar + sayur',
     'Half rice + omelette + vegetables',
@@ -363,7 +366,7 @@ const List<Dish> kDishes = [
       price: 8,
       slots: {'lunch', 'dinner', 'supper'},
       cuisines: {'chinese', 'thai', 'vegetarian', 'malay'},
-      has: {'soy'}),
+      has: {'soy', 'gluten', 'salty'}),
   Dish('buah', [
     'Buah potong',
     'Cut fruit',
@@ -382,6 +385,7 @@ const List<Dish> kDishes = [
       price: 4,
       slots: {'tea', 'supper'},
       cuisines: {'street_food'}),
+  ..._moreDishes,
 ];
 
 /// Minuman biasa untuk log pantas. Minuman tidak dikira sebagai hidangan.

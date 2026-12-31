@@ -68,6 +68,13 @@ class ProHubScreen extends ConsumerWidget {
         false,
       ),
       (
+        Icons.sports_gymnastics,
+        l.t('smTitle'),
+        l.t('smHubDesc'),
+        () => open(RoutePaths.fitSportMenu),
+        false,
+      ),
+      (
         Icons.calendar_month_outlined,
         l.t('proPlanTitle'),
         l.t('proPlanDesc'),

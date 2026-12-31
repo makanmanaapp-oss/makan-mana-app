@@ -94,6 +94,12 @@ Untuk kemas kini 0.2.7 (107):
 >
 > EN: Better calorie counting. Pick from over 300 Malaysian foods, in half or double portions. Your calorie target learns from your weight records. Meal Plan now covers a full 7 days, and photo scans can be corrected before saving.
 
+Untuk kemas kini 0.2.8 (108):
+
+> BM: Baharu: Menu ikut sukan. Lihat hidangan untuk sebelum latihan, selepas latihan dan hari rehat bagi 30 jenis sukan. Pilihan diet kini benar-benar diikut, termasuk bebas gluten, bebas tenusu, keto dan rendah garam. Lebih 100 hidangan untuk dipilih.
+>
+> EN: New: Menu by sport. See dishes for before training, after training and rest days across 30 sports. Your diet choices are now truly followed, including gluten-free, dairy-free, keto and low sodium. Over 100 dishes to choose from.
+
 ## Gambar
 
 Dilukis daripada skrin sebenar aplikasi dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo ini):

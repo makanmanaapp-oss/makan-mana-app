@@ -23,6 +23,7 @@ import '../features/fit/fit_monitor_screen.dart';
 import '../features/fit/fit_onboarding_screen.dart';
 import '../features/fit/fit_today_screen.dart';
 import '../features/fit/fit_view_logger.dart';
+import '../features/fit/sport_menu_screen.dart';
 import '../features/fit/sport_moods_screen.dart';
 import '../features/history/history_screen.dart';
 import '../features/home/home_screen.dart';
@@ -207,6 +208,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.fitSportMoods,
         builder: (context, state) => const SportMoodsScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.fitSportMenu,
+        builder: (context, state) => const SportMenuScreen(),
       ),
       GoRoute(
         path: RoutePaths.fitReports,

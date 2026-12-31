@@ -29,34 +29,78 @@ class DishAdviceList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final mm = context.mm;
-    final code = l.locale.languageCode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (advice.picks.isEmpty)
           Text(
             l.t('coachNoDish'),
-            style: TextStyle(
-                fontSize: 13, height: 1.4, color: mm.onCardMuted),
+            style: TextStyle(fontSize: 13, height: 1.4, color: mm.onCardMuted),
           ),
         for (final (i, p) in advice.picks.indexed) ...[
           if (i > 0) Divider(height: 25, color: mm.border),
-          _DishRow(pick: p, onAte: onAte == null ? null : () => onAte!(p)),
+          DishTile(pick: p, onAte: onAte == null ? null : () => onAte!(p)),
         ],
-        if (limits.allergies.isNotEmpty) ...[
+        if (limits.strict || limits.activeDiets.isNotEmpty) ...[
           const SizedBox(height: 14),
-          CoachNote(
-            icon: Icons.health_and_safety_outlined,
-            text: [
-              if (advice.unchecked.isNotEmpty)
-                CoachText('coachAllergyUnchecked', {
-                  'names': [
-                    for (final a in advice.unchecked) allergyName(a, code)
-                  ].join(', '),
-                }).of(l),
-              kAllergyDisclaimer[code] ?? kAllergyDisclaimer['ms']!,
-            ].join(' '),
-          ),
+          DietNotes(limits: limits),
+        ],
+      ],
+    );
+  }
+}
+
+/// Perkara yang perlu diberitahu kepada kedai bagi diet tertentu.
+const _dietNotes = {
+  'gluten_free': 'dietNoteGluten',
+  'dairy_free': 'dietNoteDairy',
+  'low_sodium': 'dietNoteSalt',
+  'diabetic_friendly': 'dietNoteSugar',
+};
+
+/// Diet dan alahan yang diikuti oleh cadangan, bersama hadnya yang jujur.
+class DietNotes extends StatelessWidget {
+  const DietNotes({super.key, required this.limits});
+
+  final FoodLimits limits;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final code = l.locale.languageCode;
+    final diets = [
+      for (final o in kDietPatterns)
+        if (limits.activeDiets.contains(o.id)) o
+    ];
+    final notes = [
+      if (diets.isNotEmpty)
+        (
+          Icons.restaurant_menu,
+          CoachText('dietFollows',
+              {'list': diets.map((o) => o.label(code)).join(', ')}).of(l),
+        ),
+      for (final o in diets)
+        if (_dietNotes[o.id] case final key?)
+          (Icons.info_outline, '${o.label(code)}: ${l.t(key)}'),
+      if (limits.strict)
+        (
+          Icons.health_and_safety_outlined,
+          [
+            if (limits.unchecked.isNotEmpty)
+              CoachText('coachAllergyUnchecked', {
+                'names': [
+                  for (final a in limits.unchecked) allergyName(a, code)
+                ].join(', '),
+              }).of(l),
+            kAllergyDisclaimer[code] ?? kAllergyDisclaimer['ms']!,
+          ].join(' '),
+        ),
+    ];
+    return Column(
+      children: [
+        for (final (i, (icon, text)) in notes.indexed) ...[
+          if (i > 0) const SizedBox(height: 8),
+          CoachNote(icon: icon, text: text),
         ],
       ],
     );
@@ -74,18 +118,44 @@ String allergyName(String id, String languageCode) {
   return id;
 }
 
-class _DishRow extends ConsumerWidget {
-  const _DishRow({required this.pick, this.onAte});
+/// Satu hidangan: nama, nombor, sebab dan kedai terdekat.
+class DishTile extends StatelessWidget {
+  const DishTile(
+      {super.key, required this.pick, this.onAte, this.macros = false});
+
+  /// Untuk senarai panjang: protein, karbohidrat dan lemak dalam baris
+  /// sendiri, dan butang rekod di sebelah nama.
+  final bool macros;
 
   final DishPick pick;
   final VoidCallback? onAte;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final mm = context.mm;
     final d = pick.dish;
-    return Column(
+    final numbers = Text(
+      [
+        CoachText(macros ? 'smPrice' : 'coachDishNumbers', {
+          'cal': d.calories,
+          if (!macros) 'p': d.protein,
+          'rm': d.price,
+        }).of(l),
+        if (macros)
+          CoachText('smMacros', {
+            'p': d.protein,
+            'c': d.carbs,
+            'f': d.fat,
+          }).of(l),
+      ].join('\n'),
+      style: TextStyle(
+          fontSize: 12.5,
+          height: 1.4,
+          fontWeight: FontWeight.w600,
+          color: mm.onCardMuted),
+    );
+    final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -94,17 +164,28 @@ class _DishRow extends ConsumerWidget {
               fontSize: 15, fontWeight: FontWeight.w800, color: mm.onCard),
         ),
         const SizedBox(height: 4),
-        Text(
-          CoachText('coachDishNumbers', {
-            'cal': d.calories,
-            'p': d.protein,
-            'rm': d.price,
-          }).of(l),
-          style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: mm.onCardMuted),
-        ),
+        numbers,
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (macros && onAte != null)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: heading),
+              const SizedBox(width: 8),
+              IconButton(
+                onPressed: onAte,
+                tooltip: l.t('coachAteThis'),
+                color: AppColors.primaryRed,
+                icon: const Icon(Icons.add_circle_outline),
+              ),
+            ],
+          )
+        else
+          heading,
         if (pick.reasons.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text(
@@ -113,8 +194,9 @@ class _DishRow extends ConsumerWidget {
           ),
         ],
         if (pick.shop != null)
-          ShopLine(shop: pick.shop!, onTap: () => openShop(context, pick.shop!)),
-        if (onAte != null)
+          ShopLine(
+              shop: pick.shop!, onTap: () => openShop(context, pick.shop!)),
+        if (!macros && onAte != null)
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: TextButton.icon(

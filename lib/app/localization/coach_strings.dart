@@ -381,6 +381,50 @@ class CoachStrings {
         'Baki {n} kcal. Ambil bahagian lebih besar atau tambah snek berkhasiat.',
     'mpShopKm': '{name}, {km} km',
     'proBenefitCoachAdvice': '{name}: nasihat dan cadangan tukar hidangan',
+    'coachWhyBefore': 'Sesuai sebelum latihan',
+    'coachWhyAfter': 'Sesuai selepas latihan',
+    'coachWhyRest': 'Sesuai untuk hari rehat',
+    'smTitle': 'Menu ikut sukan',
+    'smOpen': 'Lihat menu ikut sukan',
+    'smSport': 'Sukan',
+    'smPickSport': 'Pilih sukan',
+    'smPickNote':
+        'Untuk melihat menu sahaja. Pelan latihan anda tidak berubah.',
+    'smBefore': 'Sebelum latihan',
+    'smAfter': 'Selepas latihan',
+    'smRest': 'Hari rehat',
+    'smRuleBefore':
+        'Karbohidrat untuk tenaga, rendah lemak dan tidak pedas supaya perut selesa. Hidangan penuh 2 hingga 3 jam sebelum mula; snek kecil 30 hingga 60 minit sebelum.',
+    'smRuleAfter':
+        'Sekurang-kurangnya {p} g protein untuk membaiki otot dan {c} g karbohidrat untuk mengisi semula tenaga. Makan dalam masa 2 jam selepas latihan.',
+    'smRuleAfterLight':
+        'Sekurang-kurangnya {p} g protein untuk membaiki otot, tidak lebih {k} kcal. Makan dalam masa 2 jam selepas latihan.',
+    'smRuleRest':
+        'Hidangan seimbang: sekurang-kurangnya {p} g protein dan tidak lebih {c} g karbohidrat, kerana badan guna kurang tenaga hari ini.',
+    'smCount': '{n} hidangan sesuai',
+    'smMacros': '{p} g protein · {c} g karbohidrat · {f} g lemak',
+    'smPrice': '{cal} kcal · sekitar RM{rm}',
+    'smShowAll': 'Tunjuk semua {n}',
+    'smNone':
+        'Tiada hidangan dalam senarai kami yang sesuai dengan waktu ini dan pantang anda. Cuba waktu lain, atau semak pilihan diet.',
+    'smEstimate':
+        'Nombor ialah anggaran untuk satu bahagian biasa. Ini panduan umum, bukan nasihat perubatan atau pelan pakar pemakanan.',
+    'dietFollows': 'Mengikut diet anda: {list}',
+    'dietNoneYet': 'Belum ada diet dipilih',
+    'dietChange': 'Tukar diet',
+    'dietNoteGluten':
+        'kicap, sos tiram dan kiub pati biasanya ada gandum. Beritahu kedai sebelum memesan.',
+    'dietNoteDairy':
+        'tanya jika ada susu, mentega atau minyak sapi dalam masakan.',
+    'dietNoteSalt':
+        'minta kurang garam dan kicap, dan tinggalkan kuah. Garam di kedai berbeza-beza.',
+    'dietNoteSugar':
+        'panduan umum sahaja. Ikut nasihat doktor atau pegawai dietetik anda tentang jumlah karbohidrat dan ubat.',
+    'smFullMeal': 'Hidangan penuh',
+    'smSnack': 'Snek kecil',
+    'smHubDesc': 'Hidangan sebelum latihan, selepas latihan dan hari rehat',
+    'smLocked': 'Lihat {n} hidangan lagi dengan Pro',
+    'dietPick': 'Pilih diet',
   };
 
   static const en = <String, String>{
@@ -748,6 +792,49 @@ class CoachStrings {
         '{n} kcal left. Take bigger portions or add a nourishing snack.',
     'mpShopKm': '{name}, {km} km',
     'proBenefitCoachAdvice': '{name}: advice and food swaps',
+    'coachWhyBefore': 'Good before training',
+    'coachWhyAfter': 'Good after training',
+    'coachWhyRest': 'Good for a rest day',
+    'smTitle': 'Menu by sport',
+    'smOpen': 'See the menu for my sport',
+    'smSport': 'Sport',
+    'smPickSport': 'Choose a sport',
+    'smPickNote':
+        'Only for viewing the menu. Your training plan does not change.',
+    'smBefore': 'Before training',
+    'smAfter': 'After training',
+    'smRest': 'Rest day',
+    'smRuleBefore':
+        'Carbohydrate for energy, low in fat and not spicy so your stomach feels fine. A full meal 2 to 3 hours before you start; a small snack 30 to 60 minutes before.',
+    'smRuleAfter':
+        'At least {p} g of protein to repair muscle and {c} g of carbohydrate to refill energy. Eat within 2 hours after training.',
+    'smRuleAfterLight':
+        'At least {p} g of protein to repair muscle, no more than {k} kcal. Eat within 2 hours after training.',
+    'smRuleRest':
+        'A balanced meal: at least {p} g of protein and no more than {c} g of carbohydrate, because your body uses less energy today.',
+    'smCount': '{n} dishes suit you',
+    'smMacros': '{p} g protein · {c} g carbs · {f} g fat',
+    'smPrice': '{cal} kcal · about RM{rm}',
+    'smShowAll': 'Show all {n}',
+    'smNone':
+        'No dish on our list fits both this time and your food limits. Try another time, or check your diet choices.',
+    'smEstimate':
+        "Numbers are estimates for one usual portion. This is general guidance, not medical advice or a dietitian's plan.",
+    'dietFollows': 'Following your diet: {list}',
+    'dietNoneYet': 'No diet chosen yet',
+    'dietChange': 'Change diet',
+    'dietNoteGluten':
+        'soy sauce, oyster sauce and stock cubes usually contain wheat. Tell the shop before you order.',
+    'dietNoteDairy': 'ask whether milk, butter or ghee is used in the cooking.',
+    'dietNoteSalt':
+        'ask for less salt and soy sauce, and leave the gravy. Salt differs from shop to shop.',
+    'dietNoteSugar':
+        'general guidance only. Follow your doctor or dietitian on carbohydrate amounts and medicine.',
+    'smFullMeal': 'Full meals',
+    'smSnack': 'Small snacks',
+    'smHubDesc': 'Dishes for before training, after training and rest days',
+    'smLocked': 'See {n} more dishes with Pro',
+    'dietPick': 'Choose a diet',
   };
 
   static const zh = <String, String>{
@@ -1062,6 +1149,40 @@ class CoachStrings {
     'mpDayRestBig': '剩下 {n} 千卡。可增加份量或加份有营养的小吃。',
     'mpShopKm': '{name}，{km} 公里',
     'proBenefitCoachAdvice': '{name}：建议与换菜方案',
+    'coachWhyBefore': '适合训练前吃',
+    'coachWhyAfter': '适合训练后吃',
+    'coachWhyRest': '适合休息日吃',
+    'smTitle': '按运动选餐',
+    'smOpen': '查看运动菜单',
+    'smSport': '运动',
+    'smPickSport': '选择运动',
+    'smPickNote': '仅用于查看菜单，不会更改你的训练计划。',
+    'smBefore': '训练前',
+    'smAfter': '训练后',
+    'smRest': '休息日',
+    'smRuleBefore':
+        '以碳水化合物提供能量，低脂不辣，肠胃更舒服。正餐在开始前 2 至 3 小时吃；小点心在开始前 30 至 60 分钟吃。',
+    'smRuleAfter': '至少 {p} 克蛋白质修复肌肉，{c} 克碳水化合物补充能量。训练后 2 小时内吃。',
+    'smRuleAfterLight': '至少 {p} 克蛋白质修复肌肉，不超过 {k} 千卡。训练后 2 小时内吃。',
+    'smRuleRest': '均衡一餐：至少 {p} 克蛋白质，碳水化合物不超过 {c} 克，因为今天身体消耗较少。',
+    'smCount': '{n} 道合适的菜',
+    'smMacros': '{p} 克蛋白质 · {c} 克碳水 · {f} 克脂肪',
+    'smPrice': '{cal} 千卡 · 约 RM{rm}',
+    'smShowAll': '显示全部 {n} 道',
+    'smNone': '列表中没有同时符合这个时段和你饮食限制的菜。请试试其他时段，或查看饮食选择。',
+    'smEstimate': '数字为一份常见分量的估算。这是一般指引，不是医疗建议或营养师方案。',
+    'dietFollows': '按你的饮食方式：{list}',
+    'dietNoneYet': '尚未选择饮食方式',
+    'dietChange': '更改饮食',
+    'dietNoteGluten': '酱油、蚝油和高汤块通常含小麦。点餐前请告诉店家。',
+    'dietNoteDairy': '请询问烹煮时是否用了牛奶、黄油或酥油。',
+    'dietNoteSalt': '请少放盐和酱油，不喝汤汁。各店用盐量不同。',
+    'dietNoteSugar': '仅为一般指引。碳水分量和药物请遵从医生或营养师的建议。',
+    'smFullMeal': '正餐',
+    'smSnack': '小点心',
+    'smHubDesc': '训练前、训练后和休息日的菜',
+    'smLocked': '用 Pro 查看另外 {n} 道菜',
+    'dietPick': '选择饮食',
   };
 
   static const ta = <String, String>{
@@ -1438,5 +1559,49 @@ class CoachStrings {
         '{n} kcal மீதம். அளவைக் கூட்டவும் அல்லது சத்தான சிற்றுண்டி சேர்க்கவும்.',
     'mpShopKm': '{name}, {km} கிமீ',
     'proBenefitCoachAdvice': '{name}: ஆலோசனை, உணவு மாற்றுப் பரிந்துரைகள்',
+    'coachWhyBefore': 'பயிற்சிக்கு முன் ஏற்றது',
+    'coachWhyAfter': 'பயிற்சிக்குப் பின் ஏற்றது',
+    'coachWhyRest': 'ஓய்வு நாளுக்கு ஏற்றது',
+    'smTitle': 'விளையாட்டுக்கேற்ற உணவு',
+    'smOpen': 'விளையாட்டு உணவுப் பட்டியலைக் காண்க',
+    'smSport': 'விளையாட்டு',
+    'smPickSport': 'விளையாட்டைத் தேர்வு செய்க',
+    'smPickNote':
+        'உணவுப் பட்டியலைக் காண மட்டுமே. உங்கள் பயிற்சித் திட்டம் மாறாது.',
+    'smBefore': 'பயிற்சிக்கு முன்',
+    'smAfter': 'பயிற்சிக்குப் பின்',
+    'smRest': 'ஓய்வு நாள்',
+    'smRuleBefore':
+        'ஆற்றலுக்கு மாவுச்சத்து, குறைந்த கொழுப்பு, காரம் இல்லை; வயிறு இலகுவாக இருக்கும். முழு உணவு தொடங்க 2 முதல் 3 மணி நேரம் முன்; சிறு சிற்றுண்டி 30 முதல் 60 நிமிடம் முன்.',
+    'smRuleAfter':
+        'தசையைச் சீரமைக்கக் குறைந்தது {p} கி புரதம், ஆற்றலை நிரப்ப {c} கி மாவுச்சத்து. பயிற்சிக்குப் பின் 2 மணி நேரத்திற்குள் சாப்பிடுங்கள்.',
+    'smRuleAfterLight':
+        'தசையைச் சீரமைக்கக் குறைந்தது {p} கி புரதம், {k} kcal-க்கு மேல் இல்லை. பயிற்சிக்குப் பின் 2 மணி நேரத்திற்குள் சாப்பிடுங்கள்.',
+    'smRuleRest':
+        'சமச்சீர் உணவு: குறைந்தது {p} கி புரதம், {c} கி-க்கு மேல் இல்லாத மாவுச்சத்து; இன்று உடலுக்குக் குறைந்த ஆற்றல் போதும்.',
+    'smCount': '{n} உணவுகள் பொருந்தும்',
+    'smMacros': '{p} கி புரதம் · {c} கி மாவு · {f} கி கொழுப்பு',
+    'smPrice': '{cal} kcal · சுமார் RM{rm}',
+    'smShowAll': 'அனைத்து {n}-ஐயும் காட்டு',
+    'smNone':
+        'இந்த நேரத்திற்கும் உங்கள் உணவுக் கட்டுப்பாடுகளுக்கும் ஏற்ற உணவு பட்டியலில் இல்லை. வேறு நேரத்தை முயலவும், அல்லது உணவுமுறைத் தேர்வைச் சரிபார்க்கவும்.',
+    'smEstimate':
+        'எண்கள் ஒரு வழக்கமான அளவுக்கான மதிப்பீடு. இது பொதுவான வழிகாட்டி, மருத்துவ ஆலோசனையோ உணவியல் நிபுணரின் திட்டமோ அல்ல.',
+    'dietFollows': 'உங்கள் உணவுமுறைப்படி: {list}',
+    'dietNoneYet': 'உணவுமுறை இன்னும் தேர்வு செய்யப்படவில்லை',
+    'dietChange': 'உணவுமுறையை மாற்று',
+    'dietNoteGluten':
+        'சோயா சாஸ், சிப்பி சாஸ், சூப் கட்டிகளில் பொதுவாகக் கோதுமை உண்டு. ஆர்டர் செய்யும் முன் கடையில் சொல்லுங்கள்.',
+    'dietNoteDairy':
+        'சமையலில் பால், வெண்ணெய் அல்லது நெய் உள்ளதா எனக் கேளுங்கள்.',
+    'dietNoteSalt':
+        'உப்பு, சோயா சாஸைக் குறைக்கச் சொல்லுங்கள், குழம்பைத் தவிருங்கள். கடைக்குக் கடை உப்பு மாறும்.',
+    'dietNoteSugar':
+        'பொதுவான வழிகாட்டி மட்டுமே. மாவுச்சத்து அளவு, மருந்து குறித்து உங்கள் மருத்துவர் அல்லது உணவியல் நிபுணரைப் பின்பற்றுங்கள்.',
+    'smFullMeal': 'முழு உணவு',
+    'smSnack': 'சிறு சிற்றுண்டி',
+    'smHubDesc': 'பயிற்சிக்கு முன், பின், ஓய்வு நாளுக்கான உணவுகள்',
+    'smLocked': 'Pro மூலம் மேலும் {n} உணவுகளைக் காண்க',
+    'dietPick': 'உணவுமுறையைத் தேர்வு செய்க',
   };
 }
