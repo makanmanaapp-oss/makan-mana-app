@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../explore/own_data/own_data_map_providers.dart';
 import '../reviews/shop_reviews.dart';
 import '../reviews/waiting_reviews_screen.dart';
+import '../shop_facts/nearby_gaps_screen.dart';
 import '../shop_hours/shop_hours_form.dart';
 import '../shop_hours/shop_hours_panel.dart';
 import 'add_shop_providers.dart';
@@ -187,6 +188,24 @@ class _AddShopScreenState extends ConsumerState<AddShopScreen> {
                           ),
                         ),
                       ),
+                  if (!guest)
+                    Card(
+                      margin: const EdgeInsets.only(bottom: 16),
+                      child: ListTile(
+                        key: const Key('add-shop-gaps'),
+                        leading: const Icon(Icons.playlist_add_check),
+                        title: Text(l.t('gapsTitle')),
+                        subtitle: Text(l.t('gapsCard')),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => unawaited(
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const NearbyGapsScreen(),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   if (done) ..._thanks(l, theme) else ..._form(l, theme, guest),
                 ],
               ),

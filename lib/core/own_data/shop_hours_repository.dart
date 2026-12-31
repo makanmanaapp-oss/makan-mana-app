@@ -53,8 +53,13 @@ class ShopHoursRepository {
       final (:status, :body) = await postOwnData(
         client,
         settings,
-        '/functions/v1/waktu-kedai',
-        {'placeId': placeId, 'hours': ShopHours.daysToJson(days)},
+        // Jawapan pentadbir terus dipaparkan; orang lain menunggu dua jawapan.
+        '/functions/v1/kedai-saya',
+        {
+          'about': 'facts',
+          'action': 'hours',
+          'item': {'id': placeId, 'hours': ShopHours.daysToJson(days)},
+        },
         bearer: token,
         timeout: const Duration(seconds: 15),
       );

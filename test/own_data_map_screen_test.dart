@@ -334,13 +334,15 @@ void main() {
     expect(to.zoom, closeTo(10.46, .02));
   });
 
-  testWidgets('halal and price wait until a shop has been reviewed', (t) async {
+  testWidgets('halal is always there; price waits for a reviewed shop', (
+    t,
+  ) async {
     final repo = FakeOwnDataRepository()..hasReviewed = false;
     final p = MapProbe();
     await mount(t, repo, p);
     await t.pumpAndSettle();
     expect(chip('own-data-night-filter'), findsOneWidget);
-    expect(chip('own-data-halal-filter'), findsNothing);
+    expect(chip('own-data-halal-filter'), findsOneWidget);
     expect(chip('own-data-price-budget'), findsNothing);
     repo.hasReviewed = true;
     p.view!.onViewport(other);

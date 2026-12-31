@@ -351,9 +351,14 @@ class TasteRanker {
     }
 
     if (s.place.reviewed) add(0.05);
-    final unsureHalal =
-        tags.contains('halal_unsure') && s.place.halalStatus == 'unknown';
+    // Kedai yang mengaku halal didahulukan bagi yang memerlukannya, tetapi
+    // tetap diberitahu bahawa sijilnya belum disemak.
+    final claimed = tags.contains('halal_claimed');
+    final unsureHalal = tags.contains('halal_unsure') &&
+        !claimed &&
+        s.place.halalStatus == 'unknown';
     if (unsureHalal && profile.halalPreferred) add(-0.12);
+    if (claimed && (profile.halalRequired || profile.halalPreferred)) add(0.06);
 
     reasons.sort((a, b) => b.$1.compareTo(a.$1));
     return TastePick(
@@ -365,7 +370,7 @@ class TasteRanker {
         if ((profile.halalRequired || profile.halalPreferred) &&
             !const {'verified_halal', 'muslim_owned'}
                 .contains(s.place.halalStatus))
-          'halal_status_unknown',
+          claimed ? 'halal_claimed_only' : 'halal_status_unknown',
         if (km > usual) 'beyond_preferred_distance',
         if (again) 'similar_to_recent',
         if (open == null) 'hours_unverified',

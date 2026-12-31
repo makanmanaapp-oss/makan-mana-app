@@ -99,7 +99,7 @@ void main() {
             {
               ...ownRow('PLC-B'),
               'price_range': 'budget',
-              'halal_status': 'muslim_owned',
+              'halal_status': 'pork_free',
             },
           ]),
           200,
@@ -270,14 +270,19 @@ void main() {
         server(answer()).map(b, marks: false),
         throwsA(problem(OwnDataProblem.invalidResponse)),
       );
-      // Penapis yang tidak dihormati pelayan.
-      await expectLater(
-        server(answer()).map(
-          b,
-          filters: const OwnDataAreaFilters(verifiedHalal: true),
-        ),
-        throwsA(problem(OwnDataProblem.invalidResponse)),
-      );
+      // Penapis yang tidak dihormati pelayan. Kedai yang mengaku halal masih
+      // "unknown" dalam medan lama, jadi hanya yang pasti salah ditolak.
+      const halal = OwnDataAreaFilters(verifiedHalal: true);
+      const some = OwnDataPlace.fromJson;
+      expect(halal.acceptsPublishedFlags(some(ownRow())), isTrue);
+      for (final status in ['not_halal', 'pork_free']) {
+        expect(
+          halal.acceptsPublishedFlags(
+            some({...ownRow(), 'halal_status': status}),
+          ),
+          isFalse,
+        );
+      }
     });
 
     test('invalid questions fail before any request', () async {

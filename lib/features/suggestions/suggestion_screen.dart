@@ -47,6 +47,7 @@ const Map<String, String> _negativeSignalKeys = {
   'price_estimated': 'priceEstimated',
   'hours_unverified': 'hoursUnverified',
   'halal_status_unknown': 'halalStatusUnknown',
+  'halal_claimed_only': 'halalClaimedOnly',
   'beyond_preferred_distance': 'beyondPreferredDistance',
   'similar_to_recent': 'similarToRecent',
   'nutrition_not_verified': 'nutritionNotVerified',
@@ -700,7 +701,7 @@ class _TasteCard extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(
-                        place.address,
+                        shopAddressText(l, place.address),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 13, color: mm.onCardMuted),

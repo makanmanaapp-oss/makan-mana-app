@@ -1117,19 +1117,16 @@ class _ShopSheet extends StatelessWidget {
                           filters.copyWith(meal: () => value ? meal : null),
                         ),
                       ),
-                    // Tiada kedai mempunyai harga atau status halal selagi
-                    // belum ada yang disemak, jadi penapisnya hanya akan
-                    // mengosongkan peta.
-                    if (state.hasReviewed ||
-                        filters.verifiedHalal ||
-                        filters.priceRange != null) ...[
-                      FilterChip(
-                        key: const Key('own-data-halal-filter'),
-                        label: Text(l.t('ownMapVerifiedHalal')),
-                        selected: filters.verifiedHalal,
-                        onSelected: (value) =>
-                            onFilter(filters.copyWith(verifiedHalal: value)),
-                      ),
+                    FilterChip(
+                      key: const Key('own-data-halal-filter'),
+                      label: Text(l.t('halalFilter')),
+                      selected: filters.verifiedHalal,
+                      onSelected: (value) =>
+                          onFilter(filters.copyWith(verifiedHalal: value)),
+                    ),
+                    // Tiada kedai mempunyai harga selagi belum ada yang
+                    // disemak, jadi penapisnya hanya akan mengosongkan peta.
+                    if (state.hasReviewed || filters.priceRange != null)
                       for (final price in OwnDataPriceRange.values)
                         FilterChip(
                           key: Key('own-data-price-${price.name}'),
@@ -1141,7 +1138,6 @@ class _ShopSheet extends StatelessWidget {
                             ),
                           ),
                         ),
-                    ],
                   ],
                 ),
                 Padding(
@@ -1152,6 +1148,12 @@ class _ShopSheet extends StatelessWidget {
                       if (filters.meal case final meal?)
                         Text(
                           l.t('${meal.name}MapNote'),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      if (filters.verifiedHalal)
+                        Text(
+                          l.t('halalFilterNote'),
+                          key: const Key('own-data-halal-note'),
                           style: theme.textTheme.bodySmall,
                         ),
                       if (locationOff)

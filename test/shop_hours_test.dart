@@ -55,11 +55,11 @@ class _Server {
   int readStatus = 200, sendStatus = 200;
   final sent = <http.Request>[];
   late final client = MockClient((r) async {
-    if (r.url.path == '/functions/v1/waktu-kedai') {
+    if (r.url.path == '/functions/v1/kedai-saya') {
       sent.add(r);
-      final body = jsonDecode(r.body) as Map;
+      final item = (jsonDecode(r.body) as Map)['item'] as Map;
       return http.Response(
-          jsonEncode(_row(_week(null), id: '${body['placeId']}', answers: 1)),
+          jsonEncode(_row(_week(null), id: '${item['id']}', answers: 1)),
           sendStatus);
     }
     expect(r.url.path, '/rest/v1/rpc/own_data_hours_v1');
@@ -176,13 +176,17 @@ void main() {
       expect(r.headers['authorization'], 'Bearer bukti');
       expect(r.headers['apikey'], _on.publishableKey);
       expect(jsonDecode(r.body), {
-        'placeId': 'src-A',
-        'hours': [
-          [],
-          ...List.filled(6, [
-            [1080, 1560]
-          ])
-        ],
+        'about': 'facts',
+        'action': 'hours',
+        'item': {
+          'id': 'src-A',
+          'hours': [
+            [],
+            ...List.filled(6, [
+              [1080, 1560]
+            ])
+          ],
+        },
       });
     });
 
@@ -441,13 +445,17 @@ void main() {
       s.rows = [_row(_week(null), answers: 1)];
       await tap(t, 'hours-send');
       expect(jsonDecode(s.sent.single.body), {
-        'placeId': 'src-A',
-        'hours': [
-          [],
-          ...List.filled(6, [
-            [1080, 1560]
-          ])
-        ],
+        'about': 'facts',
+        'action': 'hours',
+        'item': {
+          'id': 'src-A',
+          'hours': [
+            [],
+            ...List.filled(6, [
+              [1080, 1560]
+            ])
+          ],
+        },
       });
       expect(find.byKey(const Key('hours-send')), findsNothing);
       expect(find.byKey(const Key('shop-hours-thanks')), findsOneWidget);
@@ -464,7 +472,7 @@ void main() {
       await choose(t, 'hours-close', '10:00 AM');
       await choose(t, 'hours-open', '11:00 AM');
       await tap(t, 'hours-send');
-      expect((jsonDecode(s.sent.single.body) as Map)['hours'][6], [
+      expect((jsonDecode(s.sent.single.body) as Map)['item']['hours'][6], [
         [660, 2040]
       ]);
     });

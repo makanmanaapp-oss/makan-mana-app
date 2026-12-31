@@ -1,5 +1,5 @@
-// "Kedai saya": saved shops, shops been to, kept links, recommendations, badges
-// and reviews of the person who is signed in. Postgres holds every rule; this
+// "Kedai saya": saved shops, shops been to, kept links, recommendations, badges,
+// reviews, and answers about a shop (halal, hours) of the person who is signed in. Postgres holds every rule; this
 // file only proves who is asking.
 
 export const PROJECT = "makanmana-c59f3";
@@ -20,7 +20,9 @@ export type Deps = {
 const reply = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
-const RULES = new Map([["shops", "own_data_mine_v1"], ["badges", "own_data_badges_v1"], ["reviews", "own_data_reviews_v1"]]);
+const RULES = new Map([["shops", "own_data_mine_v1"], ["badges", "own_data_badges_v1"], ["reviews", "own_data_reviews_v1"], ["facts", "own_data_facts_v1"]]);
+// An admin of the Control Center decides about reviews, and their facts count at once.
+const NEEDS_EMAIL = new Set(["reviews", "facts"]);
 
 const PROBLEMS: [string, number, string][] = [
   ["own_data_mine_invalid", 400, "invalid"],
@@ -30,6 +32,9 @@ const PROBLEMS: [string, number, string][] = [
   ["own_data_mine_far", 409, "far"],
   ["own_data_mine_early", 425, "early"],
   ["own_data_mine_limit", 429, "limit"],
+  ["own_data_hours_invalid", 400, "invalid"],
+  ["own_data_hours_unavailable", 404, "unavailable"],
+  ["own_data_hours_limit", 429, "limit"],
 ];
 
 export async function handle(req: Request, deps: Deps): Promise<Response> {
@@ -60,8 +65,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   try {
     const res = await deps.rpc(rules, {
       p_uid: uid,
-      // Only an admin of the Control Center may decide about reviews.
-      ...(about === "reviews" ? { p_email: email } : {}),
+      ...(NEEDS_EMAIL.has(about as string) ? { p_email: email } : {}),
       p_action: body.action,
       p_item: item,
     });

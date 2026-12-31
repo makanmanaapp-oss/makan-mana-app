@@ -162,6 +162,7 @@ void main() {
       check(const TasteProfile(), ['nonhalal'], true, halal: 'pork_free');
       check(const TasteProfile(), ['malay'], false, halal: 'not_halal');
       check(const TasteProfile(), ['halal_unsure'], true);
+      check(const TasteProfile(), ['halal_unsure', 'halal_claimed'], true);
       for (final (allergy, tag) in const [
         ('peanuts', 'has_nuts'),
         ('kacang', 'has_nuts'),
@@ -259,6 +260,10 @@ void main() {
       expect(s(['malay', 'cheap'], mood: 'moodJimat'),
           greaterThan(s(['malay', 'pricey'], mood: 'moodJimat')));
       expect(s(['malay']), greaterThan(s(['malay'], meters: 9000)));
+      // Pengakuan halal membantu mereka yang memerlukannya sahaja.
+      expect(s(['malay', 'halal_claimed']), greaterThan(s(['malay'])));
+      const any = TasteProfile(halalRequired: false);
+      expect(s(['malay', 'halal_claimed'], p: any), s(['malay'], p: any));
       expect(
           s(['malay'], hours: _monday(600, 1320)), greaterThan(s(['malay'])));
       expect(s(['malay'], hours: _monday(600, 1320)),
@@ -642,6 +647,10 @@ void main() {
     expect(home.primary!.matchReasonKeys.first, 'tasteReasonFavourite');
     expect(home.primary!.negativeSignals,
         containsAll(['halal_status_unknown', 'hours_unverified']));
+    final claimed = await container(_Server([
+      _row('src-kata', ['thai', 'halal_claimed'])
+    ])).read(homeSuggestionProvider.future);
+    expect(claimed.primary!.negativeSignals, contains('halal_claimed_only'));
     final near = await c.read(nearbyPlacesProvider.future);
     expect([for (final p in near.places) p.placeId], ['src-dekat', 'src-jauh']);
     expect(server.asked, hasLength(1), reason: 'bacaan yang sama digunakan');

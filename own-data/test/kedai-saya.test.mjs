@@ -35,6 +35,15 @@ test("badges have their own rules, for the same person", async () => {
   for (const about of ["lain", 5, ["badges"], "", "constructor"]) assert.deepEqual((await send({ body: { about, action: "sync" } })).calls, []);
 });
 
+test("facts about a shop go to their own function, with the verified email", async () => {
+  const body = { about: "facts", action: "halal", item: { id: "src-1", answer: "certified" } };
+  const auth = `Bearer ${await token({ claims: { email: "a@example.test", email_verified: false } })}`;
+  const r = await send({ body, auth });
+  assert.deepEqual([r.status, r.calls], [200, [["own_data_facts_v1", { p_uid: "uid-1", p_email: "", p_action: "halal", p_item: body.item }]]]);
+  const wrong = await send({ body, db: () => new Response('{"message":"own_data_hours_invalid"}', { status: 400 }) });
+  assert.deepEqual([wrong.status, wrong.body], [400, { error: "invalid" }]);
+});
+
 test("reviews also learn the verified email, which only an admin needs", async () => {
   const body = { about: "reviews", action: "waiting", p_email: "admin@example.test", item: {} };
   const email = async (claims) => (await send({ body, auth: `Bearer ${await token({ claims })}` })).calls;

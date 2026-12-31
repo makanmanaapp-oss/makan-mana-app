@@ -8,9 +8,11 @@ import '../../../app/theme.dart';
 import '../../../core/own_data/own_data_place.dart';
 import '../../../core/utils/map_navigation.dart';
 import '../../../core/utils/place_display_format.dart';
+import '../../../core/utils/shop_labels.dart';
 import '../../../core/widgets/place_image.dart';
 import '../../reviews/shop_review_panel.dart';
 import '../../saved_places/save_outlet_button.dart';
+import '../../shop_facts/shop_halal_panel.dart';
 import '../../shop_hours/shop_hours_panel.dart';
 import '../../vouches/place_vouch_panel.dart';
 import 'own_data_map_controller.dart';
@@ -82,7 +84,10 @@ class OwnPlaceCard extends StatelessWidget {
       if (distance != null) distance,
       if (place.category != null) place.category!,
       if (_priceText(l, place) case final price?) price,
-      if (place.halalStatus != 'unknown') l.t(halalLabelKey(place.halalStatus)),
+      if (place.halal case final halal? when !place.reviewed)
+        halalLabel(l, halal)
+      else if (place.halalStatus != 'unknown')
+        l.t(halalLabelKey(place.halalStatus)),
     ];
     // Telefon kecil perlu ruang untuk nama kedai.
     final picture =
@@ -135,7 +140,7 @@ class OwnPlaceCard extends StatelessWidget {
                       ),
                     if (place.address != null && !compact)
                       Text(
-                        place.address!,
+                        shopAddressText(l, place.address!),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall
@@ -247,28 +252,15 @@ class _OwnPlaceDetailState extends ConsumerState<OwnPlaceDetailContent> {
             ),
           ),
         if (!place.reviewed) const ShopDataCredit(),
-        if (place.address != null) fact(Icons.place_outlined, place.address!),
+        if (place.address != null)
+          fact(Icons.place_outlined, shopAddressText(l, place.address!)),
         if (place.category != null)
           fact(Icons.restaurant_outlined, place.category!),
         if (_priceText(l, place) case final price?)
           fact(Icons.payments_outlined, price),
-        // Tanda sah hanya untuk halal yang benar-benar disahkan.
-        fact(
-          switch (place.halalStatus) {
-            'verified_halal' => Icons.verified_outlined,
-            'muslim_owned' || 'pork_free' || 'not_halal' => Icons.info_outline,
-            _ => Icons.help_outline,
-          },
-          l.t(halalLabelKey(place.halalStatus)),
-        ),
         if (place.businessStatus == 'temporarily_closed')
           fact(Icons.block, l.t('ownMapClosed')),
-        const SizedBox(height: 8),
-        ShopHoursPanel(
-          placeId: place.canonicalId,
-          placeName: place.name,
-          closedForNow: place.businessStatus == 'temporarily_closed',
-        ),
+        // Tindakan utama dahulu; yang lain boleh dibaca selepas itu.
         const SizedBox(height: 16),
         FilledButton.icon(
           key: const Key('own-place-navigate'),
@@ -279,6 +271,21 @@ class _OwnPlaceDetailState extends ConsumerState<OwnPlaceDetailContent> {
         ),
         const SizedBox(height: 8),
         SaveOutletButton(place: place),
+        const SizedBox(height: 16),
+        ShopHalalPanel(
+          placeId: place.canonicalId,
+          placeName: place.name,
+          known: place.halal,
+          reviewed: place.reviewed && place.halalStatus != 'unknown'
+              ? place.halalStatus
+              : null,
+        ),
+        const SizedBox(height: 4),
+        ShopHoursPanel(
+          placeId: place.canonicalId,
+          placeName: place.name,
+          closedForNow: place.businessStatus == 'temporarily_closed',
+        ),
         const SizedBox(height: 20),
         ShopReviewPanel(
           key: _reviews,

@@ -10,6 +10,7 @@ import '../../core/own_data/own_data_place.dart';
 import '../../core/providers.dart';
 import '../../core/saved_places/link_platform.dart';
 import '../../core/saved_places/saved_places.dart';
+import '../../core/utils/shop_labels.dart';
 import '../../core/widgets/app_states.dart';
 import '../explore/own_data/own_data_map_providers.dart';
 import '../explore/own_data/own_data_map_view.dart';
@@ -232,7 +233,7 @@ class _SavedOutletTile extends ConsumerWidget {
             : Text(
                 [
                   if (p.branch != null) p.branch!,
-                  if (p.address != null) p.address!,
+                  if (p.address != null) shopAddressText(l, p.address!),
                   if (p.businessStatus == 'temporarily_closed')
                     l.t('ownMapClosed'),
                 ].join('\n'),
@@ -834,7 +835,7 @@ class _SavedLinkMatchScreenState extends ConsumerState<SavedLinkMatchScreen> {
               subtitle: Text(
                 [
                   if (p.branch != null) p.branch!,
-                  if (p.address != null) p.address!,
+                  if (p.address != null) shopAddressText(l, p.address!),
                 ].join('\n'),
               ),
               enabled: !_busy,

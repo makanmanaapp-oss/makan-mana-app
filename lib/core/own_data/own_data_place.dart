@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'shop_halal.dart';
+
 enum OwnDataProblem { unavailable, invalidResponse, areaTooLarge }
 
 class OwnDataException implements Exception {
@@ -51,11 +53,15 @@ class OwnDataPlace {
     this.address,
     this.category,
     this.priceRange,
+    this.halal,
   });
   final String publicationId, canonicalId, name, businessStatus, halalStatus;
   final String? branch, address, category, priceRange;
   final double latitude, longitude;
   final DateTime publishedAt;
+
+  /// Status halal bersama sumbernya, jika senarai itu menghantarnya.
+  final ShopHalal? halal;
 
   /// False for a shop taken from open data that nobody at MakanMana has checked.
   final bool reviewed;
@@ -134,6 +140,7 @@ class OwnDataPlace {
       address: text('address', 4096),
       category: text('primary_category', 256),
       priceRange: price,
+      halal: ShopHalal.read(row['halal']),
     );
   }
 }
@@ -285,7 +292,10 @@ class OwnDataAreaFilters {
 
   bool acceptsPublishedFlags(OwnDataPlace place) =>
       (priceRange == null || place.priceRange == priceRange!.name) &&
-      (!verifiedHalal || place.halalStatus == 'verified_halal');
+      // Pelayan memilih kedai yang bersijil, yang mengaku halal atau milik
+      // Muslim; yang pasti bukan tidak boleh ada dalam jawapannya.
+      (!verifiedHalal ||
+          !const {'not_halal', 'pork_free'}.contains(place.halalStatus));
 
   @override
   bool operator ==(Object other) =>

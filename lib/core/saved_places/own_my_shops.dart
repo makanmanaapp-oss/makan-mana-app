@@ -123,6 +123,14 @@ class OwnMyShops
   ]) =>
       _ask(uid, action, item, about: 'reviews');
 
+  /// Fakta kedai (`own_data_facts_v1`): halal, waktu, dan apa yang belum ada.
+  Future<Map<String, dynamic>> facts(
+    String uid,
+    String action, [
+    Map<String, Object?> item = const {},
+  ]) =>
+      _ask(uid, action, item, about: 'facts');
+
   @override
   Future<VouchSnapshot> read(String uid, String canonicalId) async =>
       _vouches(await _ask(uid, 'vouches', {'id': canonicalId}));

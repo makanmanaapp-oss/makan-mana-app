@@ -349,7 +349,8 @@ void main() {
     // 0.3.0: +62 badge (nama, cara dan unit bagi 12 badge, tiga peringkat).
     // 0.3.1: +5 badge khas 1,000 ulasan.
     // 0.3.2: +38 ulasan kedai dalam Supabase sendiri.
-    expect(msKeys, hasLength(3122));
+    // Halal, alamat anggaran dan kedai yang belum lengkap: +40.
+    expect(msKeys, hasLength(3162));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {
