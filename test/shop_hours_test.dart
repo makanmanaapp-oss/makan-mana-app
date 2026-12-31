@@ -318,9 +318,9 @@ void main() {
     testWidgets('hours from the shop’s website say so, in every language',
         (t) async {
       for (final (language, text) in [
-        ('ms', 'Dari laman rasmi kedai'),
-        ('en', 'From the shop’s official website'),
-        ('zh', '来自店家官网'),
+        ('ms', 'Dari laman rasmi kedai atau pusat beli-belahnya'),
+        ('en', 'From the official website of the shop or its mall'),
+        ('zh', '来自店家或所在商场的官网'),
         ('ta', 'அதிகாரப்பூர்வ தளத்திலிருந்து'),
       ]) {
         final s = _Server(rows: [
