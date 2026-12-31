@@ -1,11 +1,16 @@
-/// Status halal kedai, alamat anggaran dan senarai kedai yang belum lengkap.
+/// Status halal kedai, alamat anggaran, senarai kedai yang belum lengkap dan
+/// permulaan tiga soalan.
 class ShopFactsStrings {
   ShopFactsStrings._();
   static const ms = <String, String>{
+    'onbStart': 'Mula cari makan',
+    'onbMore': 'Tambah pilihan lagi (5 soalan)',
+    'onbSaveStart': 'Simpan dan mula',
     'nearRoad': 'Berhampiran {x}',
     'halalFilter': 'Halal',
     'halalFilterNote':
         'Termasuk kedai yang mengaku halal sendiri. Baca label pada setiap kedai.',
+    'halalChecked': 'Sijil halal disemak',
     'halalSeen': 'Sijil halal dilihat di kedai',
     'halalClaimed': 'Kata kedai: halal',
     'halalClaimedMap': 'Dikatakan halal',
@@ -52,10 +57,14 @@ class ShopFactsStrings {
     'gapsFailed': 'Senarai tidak dapat dimuatkan. Cuba lagi.',
   };
   static const en = <String, String>{
+    'onbStart': 'Find food now',
+    'onbMore': 'Add more preferences (5 questions)',
+    'onbSaveStart': 'Save and start',
     'nearRoad': 'Near {x}',
     'halalFilter': 'Halal',
     'halalFilterNote':
         'Includes shops that say so themselves. Read the label on each shop.',
+    'halalChecked': 'Halal certificate checked',
     'halalSeen': 'Halal certificate seen at the shop',
     'halalClaimed': 'Shop says: halal',
     'halalClaimedMap': 'Said to be halal',
@@ -103,9 +112,13 @@ class ShopFactsStrings {
     'gapsFailed': 'The list could not be loaded. Try again.',
   };
   static const zh = <String, String>{
+    'onbStart': '开始找吃的',
+    'onbMore': '补充更多偏好（5 题）',
+    'onbSaveStart': '保存并开始',
     'nearRoad': '{x} 附近',
     'halalFilter': '清真',
     'halalFilterNote': '包括自称清真的店家。请看每家店的标签。',
+    'halalChecked': '清真证书已核实',
     'halalSeen': '店内有人见过清真证书',
     'halalClaimed': '店家自称清真',
     'halalClaimedMap': '据说是清真',
@@ -145,10 +158,14 @@ class ShopFactsStrings {
     'gapsFailed': '无法加载列表，请重试。',
   };
   static const ta = <String, String>{
+    'onbStart': 'உணவு தேடத் தொடங்கு',
+    'onbMore': 'மேலும் விருப்பங்கள் (5 கேள்விகள்)',
+    'onbSaveStart': 'சேமித்துத் தொடங்கு',
     'nearRoad': '{x} அருகில்',
     'halalFilter': 'ஹலால்',
     'halalFilterNote':
         'தாங்களே ஹலால் என்று கூறும் கடைகளும் அடங்கும். ஒவ்வொரு கடையின் குறிப்பையும் படியுங்கள்.',
+    'halalChecked': 'ஹலால் சான்றிதழ் சரிபார்க்கப்பட்டது',
     'halalSeen': 'கடையில் ஹலால் சான்றிதழ் காணப்பட்டது',
     'halalClaimed': 'கடை கூற்று: ஹலால்',
     'halalClaimedMap': 'ஹலால் எனக் கூறப்படுகிறது',

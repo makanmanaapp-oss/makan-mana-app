@@ -29,7 +29,7 @@ String shopAddressText(AppLocalizations l, String address) =>
 /// Status halal dalam beberapa perkataan. Pengakuan tidak pernah berbunyi
 /// seperti sijil.
 String halalLabel(AppLocalizations l, ShopHalal h) => l.t(switch (h.status) {
-      HalalStatus.certified when h.checked => 'ownMapVerifiedHalal',
+      HalalStatus.certified when h.checked => 'halalChecked',
       HalalStatus.certified => 'halalSeen',
       HalalStatus.claimed when h.origin == HalalOrigin.openstreetmap =>
         'halalClaimedMap',

@@ -200,7 +200,7 @@ void main() {
   test('a claim never sounds like a certificate, in any language', () {
     for (final code in ['ms', 'en', 'zh', 'ta']) {
       final l = AppLocalizations(Locale(code));
-      final verified = l.t('ownMapVerifiedHalal');
+      final verified = l.t('halalChecked');
       String label(HalalStatus s, HalalOrigin o) =>
           halalLabel(l, ShopHalal(s, o, source: 'kedai.my', answers: 3));
       expect(label(HalalStatus.certified, HalalOrigin.makanmana), verified);

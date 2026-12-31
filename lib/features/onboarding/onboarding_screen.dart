@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -31,6 +33,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _step = 0;
   bool _saving = false;
   static const _totalSteps = 8;
+
+  /// Halal, alahan dan masakan sudah cukup untuk cadangan pertama. Lima soalan
+  /// selepas itu hanya untuk yang mahu.
+  static const _needed = 3;
+
+  /// Profil tersimpan sedang dipra-isi; menyimpan menunggunya supaya medan yang
+  /// belum dimuatkan tidak dipadam.
+  final _filled = Completer<void>();
 
   // ---- Draf (state tempatan; ID kanonikal sahaja) ----
   String? _foodGoal;
@@ -92,6 +102,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       } catch (_) {
         saved = null; // gagal muat (offline) → kekal draf legasi
       }
+      _filled.complete();
       final p = saved;
       if (!mounted || p == null) return;
       setState(() {
@@ -145,6 +156,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _finish() async {
     if (_saving) return; // elak double-save
     setState(() => _saving = true);
+    await _filled.future.timeout(const Duration(seconds: 4), onTimeout: () {});
+    if (!mounted) return;
     final uid = ref.read(authRepositoryProvider).currentUser?.uid ?? '';
 
     var profile = UserProfile(
@@ -231,7 +244,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: LinearProgressIndicator(
-                      value: (_step + 1) / _totalSteps,
+                      value: (_step + 1) /
+                          (_step < _needed ? _needed : _totalSteps),
                       minHeight: 8,
                       backgroundColor: context.mm.softFill,
                       valueColor: const AlwaysStoppedAnimation(
@@ -247,10 +261,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 onPageChanged: (i) => setState(() => _step = i),
                 children: [
-                  _stepGoal(l),
                   _stepHalalDiet(l),
                   _stepAllergy(l),
                   _stepCuisine(l),
+                  _stepGoal(l),
                   _stepSpiceTaste(l),
                   _stepTimesContexts(l),
                   _stepBudgetDistBalance(l),
@@ -259,25 +273,45 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(20),
-              child: Row(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (_step > 0)
-                    Expanded(
-                      child: OutlinedButton(
-                          onPressed: _back, child: Text(l.t('back'))),
-                    ),
-                  if (_step > 0) const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: PrimaryCtaButton(
-                      label: _step == _totalSteps - 1
-                          ? l.t('saveProfile')
-                          : l.t('next'),
-                      loading: _saving,
-                      onPressed: _next,
-                    ),
+                  Row(
+                    children: [
+                      if (_step > 0)
+                        Expanded(
+                          child: OutlinedButton(
+                              onPressed: _back, child: Text(l.t('back'))),
+                        ),
+                      if (_step > 0) const SizedBox(width: 12),
+                      Expanded(
+                        flex: 2,
+                        child: PrimaryCtaButton(
+                          key: const Key('onboarding-next'),
+                          label: l.t(_step == _needed - 1
+                              ? 'onbStart'
+                              : _step == _totalSteps - 1
+                                  ? 'saveProfile'
+                                  : 'next'),
+                          loading: _saving,
+                          onPressed: _step == _needed - 1 ? _finish : _next,
+                        ),
+                      ),
+                    ],
                   ),
+                  // Selepas tiga soalan, yang lain pilihan sahaja.
+                  if (_step >= _needed - 1 && _step < _totalSteps - 1)
+                    TextButton(
+                      key: const Key('onboarding-more'),
+                      onPressed: _saving
+                          ? null
+                          : _step == _needed - 1
+                              ? _next
+                              : _finish,
+                      child: Text(l.t(
+                          _step == _needed - 1 ? 'onbMore' : 'onbSaveStart')),
+                    ),
                 ],
               ),
             ),
@@ -375,7 +409,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ],
       );
 
-  // ---------- Langkah 1: Matlamat ----------
+  // ---------- Matlamat (pilihan) ----------
   Widget _stepGoal(AppLocalizations l) => ListView(
         padding: const EdgeInsets.all(24),
         children: [

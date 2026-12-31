@@ -79,7 +79,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // Interaksi: pilih matlamat → Continue → langkah 2 → Back → draf kekal.
+  Future<void> go(WidgetTester tester, List<String> buttons) async {
+    for (final b in buttons) {
+      await tester.tap(find.text(b));
+      await tester.pumpAndSettle();
+    }
+  }
+
+  // Tiga soalan sudah cukup; selebihnya ditawarkan, bukan diwajibkan.
+  testWidgets('onboarding: tiga soalan kemudian boleh terus mula',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    for (final lang in ['ms', 'en', 'zh', 'ta']) {
+      await tester.pumpWidget(KeyedSubtree(
+          key: UniqueKey(), child: _app(lang: lang, dark: false, scale: 1.3)));
+      await tester.pump();
+      final next = find.byKey(const Key('onboarding-next'));
+      final more = find.byKey(const Key('onboarding-more'));
+      expect(more, findsNothing);
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(next);
+        await tester.pumpAndSettle();
+      }
+      expect(more, findsOneWidget);
+      final l = AppLocalizations(Locale(lang));
+      expect(find.text(l.t('onbStart')), findsOneWidget);
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(find.text(l.t('onbGoal')), findsOneWidget);
+      expect(find.text(l.t('onbSaveStart')), findsOneWidget);
+      for (var i = 0; i < 4; i++) {
+        await tester.tap(next);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$lang langkah ${i + 5}');
+      }
+      expect(more, findsNothing);
+      expect(find.text(l.t('saveProfile')), findsOneWidget);
+    }
+  });
+
+  // Interaksi: pilih matlamat → Continue → Back → draf kekal.
   testWidgets('onboarding: Continue/Back & draf kekal (survive Back)',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 900));
@@ -87,17 +127,18 @@ void main() {
     await tester.pumpWidget(_app(lang: 'en', dark: false));
     await tester.pump();
 
-    // Langkah 1: pilih satu matlamat makanan.
+    // Langkah 4 (pilihan): pilih satu matlamat makanan.
+    expect(find.text('Halal required'), findsOneWidget);
+    await go(tester, ['Next', 'Next', 'Add more preferences (5 questions)']);
     expect(find.text('Eat healthier'), findsOneWidget);
     await tester.tap(find.text('Eat healthier'));
     await tester.pump();
 
-    // Continue → langkah 2 (Halal & diet).
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('Halal required'), findsOneWidget);
+    expect(find.text('Eat healthier'), findsNothing);
 
-    // Back → langkah 1; matlamat masih dipilih (draf survive Back).
+    // Back; matlamat masih dipilih (draf survive Back).
     await tester.tap(find.text('Back'));
     await tester.pumpAndSettle();
     expect(find.text('Eat healthier'), findsOneWidget);
@@ -137,7 +178,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
 
-    // Langkah 1: matlamat tersimpan 'Discover new food' diprapilih —
+    await go(tester, ['Next', 'Next', 'Add more preferences (5 questions)']);
+    // Matlamat tersimpan 'Discover new food' diprapilih —
     // satu-satunya kad dengan ikon check pada langkah ini.
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -149,9 +191,6 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(_app(lang: 'en', dark: false));
     await tester.pump();
-    // Ke langkah 2.
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
     // Pilih Omnivore kemudian Vegan → sepatutnya cetus dialog konflik.
     await tester.tap(find.text('Omnivore'));
     await tester.pump();

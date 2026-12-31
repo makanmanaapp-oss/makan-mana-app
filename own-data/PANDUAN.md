@@ -427,6 +427,49 @@ akaun disimpan sebagai cincangan). Untuk memasangnya pada projek lain: jalankan 
 `20270104100000_own_data_my_shops.sql`, kemudian pasang fungsi Supabase `kedai-saya` dengan
 `verify_jwt` dimatikan.
 
+## Status halal
+
+MakanMana **tidak pernah meneka** halal daripada nama kedai atau jenis makanan. Setiap status membawa sumbernya:
+
+| Yang dipaparkan | Sumber |
+|---|---|
+| Halal disahkan | Pentadbir melihat sendiri sijilnya |
+| Sijil halal dilihat di kedai | Tiga pengguna memberi jawapan yang sama |
+| Kata kedai: halal | Laman rasmi syarikat, atau halaman/nama kedai itu sendiri. Bukan sijil bagi cawangan itu |
+| Dikatakan halal | OpenStreetMap |
+| Milik Muslim, tiada babi, tidak halal | Tiga jawapan yang sama, pentadbir, atau OpenStreetMap (tidak halal sahaja) |
+
+- Sijil JAKIM diberi kepada premis, bukan jenama. Jadi kenyataan sesebuah rangkaian dilabel sebagai pengakuan, dan
+  halaman kedai menyediakan pautan ke portal Halal Malaysia. Jangan salin data portal itu secara automatik.
+- Jawapan pentadbir terus dipaparkan. Dua jawapan "tidak halal" membuang sesuatu pengakuan. Sumber yang bercanggah
+  dibiarkan sebagai tidak diketahui.
+- Cip **Halal** pada peta memilih kedai bersijil, yang mengaku halal dan milik Muslim, dan aplikasi mengatakannya.
+- Senarai lama masih menerima `halal_status = unknown` bagi pengakuan, jadi versi app yang lama tidak memaparkannya
+  sebagai sijil.
+- "Padam akaun" turut membuang jawapan halal seseorang.
+
+Data dimuat dengan `own_data_halal_load_v1(admin, origin, rows)`; setiap muatan menggantikan muatan lama bagi sumber
+yang sama. Rangkaian yang diketahui bukan pemegang sijil tidak dimasukkan.
+
+## Alamat anggaran
+
+Kedai yang tiada alamat dalam data asalnya mendapat "Berhampiran <jalan>, <kawasan>" daripada jalan bernama yang
+terdekat (dalam 100 m) dalam OpenStreetMap, atau kawasan sahaja jika tiada. Diuji dengan kedai yang alamatnya
+diketahui: jalan terdekat ialah jalan sebenar bagi 54% kedai, sebab itu ayatnya "Berhampiran". Pandu arah tetap
+menggunakan koordinat. Lajur `address_from` menyimpan asalnya, dan alamat sebenar dalam muatan kemudian menggantikannya.
+
+`own-data/sources/alamat_dekat.py` membuat senarainya daripada fail OpenStreetMap; muatkan hasilnya dengan
+`own_data_address_load_v1(admin, rows)`. Alamat sebenar tidak pernah ditulis ganti.
+
+## Lengkapkan kedai berdekatan
+
+Skrin **Tambah kedai** membuka senarai 20 kedai terdekat (1.5 km) yang belum ada status halal atau waktu. Ini cara
+paling cepat melengkapkan kawasan sendiri: jawapan pentadbir terus dipaparkan, jadi seorang pentadbir boleh berjalan
+di satu deretan kedai dan mengisinya semua. Jawapan orang lain menunggu persetujuan (tiga bagi halal, dua bagi waktu).
+
+Semua ini perlukan migrasi `20270109100000_own_data_halal.sql` dan fungsi `kedai-saya` dipasang semula.
+Dari 0.4.0, borang waktu juga dihantar melalui `kedai-saya`; `waktu-kedai` kekal untuk versi lama.
+
 ## Ulasan kedai
 
 Setiap kedai pada peta boleh diulas dalam app: 1 hingga 5 bintang dan ayat pilihan sehingga 500 huruf. Semuanya
@@ -493,10 +536,12 @@ python3 own-data/test/ambil_cawangan_test.py   # perlu pyarrow, numpy dan scipy
 python3 own-data/test/gerai_test.py
 python3 own-data/test/ambil_senarai_test.py  # perlu pyarrow, numpy dan scipy
 python3 own-data/test/ambil_rekod_test.py    # perlu pyarrow, numpy dan scipy
+python3 own-data/test/alamat_dekat_test.py   # perlu shapely
 ```
 
 `place_import_and_search.sql`, `open_sources.sql`, `official_branches.sql`, `nearby.sql`,
-`hours.sql`, `midnight.sql`, `meals.sql`, `taste.sql`, `map.sql`, `add_shop.sql` dan `my_shops.sql` dalam `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
+`hours.sql`, `midnight.sql`, `meals.sql`, `taste.sql`, `map.sql`, `add_shop.sql`, `my_shops.sql`, `badges.sql`,
+`reviews.sql` dan `halal.sql` dalam `own-data/test/` menguji pangkalan data. Jalankan hanya pada pangkalan tempatan yang boleh dibuang.
 
 ## Terbitkan aplikasi dengan peta dihidupkan
 

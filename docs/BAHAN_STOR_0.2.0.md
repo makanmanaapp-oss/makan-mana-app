@@ -118,6 +118,12 @@ Untuk kemas kini 0.3.2 (112):
 >
 > EN: New: Review places straight from the map. Check in at the place, wait 5 minutes, then rate it and share your thoughts. Reviews from people who were really there carry a "Verified check-in" mark. Every review brings you closer to the Master of 1,000 Tastes badge.
 
+Untuk kemas kini 0.4.0 (113):
+
+> BM: Baharu: Status halal pada kedai, bersama siapa yang mengatakannya. Tapis kedai halal pada peta, dan beritahu kami apa yang anda tahu. Lebih banyak kedai kini ada alamat dan waktu. Bantu lengkapkan kedai di sekitar anda dalam beberapa ketikan. Permulaan juga lebih cepat: tiga soalan sahaja.
+>
+> EN: New: Halal status on places, together with who says so. Filter for halal places on the map and tell us what you know. More places now have an address and opening hours. Help complete places around you in a few taps. Getting started is quicker too: just three questions.
+
 ## Gambar
 
 Dilukis daripada skrin sebenar aplikasi dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo ini):
