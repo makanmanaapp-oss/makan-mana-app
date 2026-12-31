@@ -18,7 +18,9 @@ import 'checkin_utils.dart';
 import 'checkin_place.dart';
 import 'comment_sheet.dart';
 import 'feed_poll_card.dart';
+import 'food_profile.dart';
 import 'live_identity.dart';
+import 'post_image.dart';
 import 'post_media.dart';
 import 'post_media_carousel.dart';
 import 'repost.dart';
@@ -38,6 +40,7 @@ class PostCard extends ConsumerStatefulWidget {
     this.highlight = const [],
     this.distanceKm,
     this.onReply,
+    this.showFollow = true,
   });
 
   final FeedPostData post;
@@ -54,6 +57,10 @@ class PostCard extends ConsumerStatefulWidget {
   /// Menggantikan sheet komen apabila butang balas ditekan.
   final VoidCallback? onReply;
 
+  /// Pautan "Ikut" di sebelah nama. Dimatikan pada profil, yang sudah ada
+  /// butangnya sendiri.
+  final bool showFollow;
+
   @override
   ConsumerState<PostCard> createState() => _PostCardState();
 }
@@ -61,6 +68,9 @@ class PostCard extends ConsumerStatefulWidget {
 class _PostCardState extends ConsumerState<PostCard> {
   bool? _likedOverride;
   int _likeDelta = 0;
+
+  /// Baru ditekan "Ikut": pautan hilang terus, dan kembali jika gagal.
+  bool _justFollowed = false;
 
   Map<String, dynamic> get data => widget.post.data;
 
@@ -210,6 +220,70 @@ class _PostCardState extends ConsumerState<PostCard> {
       key = 'actionFailed';
     }
     messenger?.showSnackBar(SnackBar(content: Text(l.t(key))));
+  }
+
+  /// Pengarang yang boleh diikut: orang lain, bukan kedai. Null jika saya belum
+  /// log masuk.
+  String? get _followable {
+    final me = ref.read(authRepositoryProvider).currentUser?.uid ?? '';
+    final author = data['authorUid'];
+    return me.isEmpty ||
+            _isRestaurantAuthor ||
+            author is! String ||
+            author.isEmpty ||
+            author == me
+        ? null
+        : author;
+  }
+
+  Future<void> _setFollow(String author, String name, bool follow) async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final social = ref.read(socialServiceProvider);
+    setState(() => _justFollowed = follow);
+    var text = l
+        .t(follow ? 'threadsFollowed' : 'threadsUnfollowed')
+        .replaceFirst('{name}', name);
+    try {
+      await (follow ? social.followUser(author) : social.unfollowUser(author));
+    } catch (e) {
+      text = follow
+          ? '${l.t('threadsFollowFailed')}${failureCode(e)}'
+          : '${l.t('actionFailed')}${failureCode(e)}';
+      if (mounted) setState(() => _justFollowed = false);
+    }
+    messenger?.showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  /// Kosong sehingga senarai ikutan saya diketahui, supaya orang yang sudah
+  /// diikut tidak sempat kelihatan belum diikut. Pada tulisan sangat besar
+  /// nama lebih penting; "Ikut" masih ada dalam menu.
+  Widget _followLink(AppLocalizations l, String name, double room) {
+    final author = widget.showFollow && !_justFollowed ? _followable : null;
+    final mine = ref.watch(myFollowingIdsProvider).valueOrNull;
+    if (author == null ||
+        mine == null ||
+        mine.contains(author) ||
+        room < MediaQuery.textScalerOf(context).scale(130)) {
+      return const SizedBox.shrink();
+    }
+    return InkWell(
+      key: const Key('post-follow'),
+      onTap: () => _setFollow(author, name, true),
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        child: Text(
+          l.t('follow'),
+          maxLines: 1,
+          style: TextStyle(
+            color: AppColors.threadsLink,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
   }
 
   /// Buka media viewer skrin penuh pada indeks gambar yang ditap (SP8).
@@ -594,6 +668,30 @@ class _PostCardState extends ConsumerState<PostCard> {
                 },
               ),
             ] else ...[
+              if (_followable case final author?)
+                Consumer(builder: (_, menuRef, __) {
+                  final following = menuRef
+                      .watch(myFollowingIdsProvider)
+                      .valueOrNull
+                      ?.contains(author);
+                  if (following == null) return const SizedBox.shrink();
+                  return ListTile(
+                    leading: Icon(following
+                        ? Icons.person_remove_outlined
+                        : Icons.person_add_alt),
+                    title: Text(l.t(following ? 'threadsUnfollow' : 'follow')),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      final name = data['displayName'];
+                      _setFollow(
+                          author,
+                          name is String && name.trim().isNotEmpty
+                              ? name.trim()
+                              : 'Foodie',
+                          !following);
+                    },
+                  );
+                }),
               ListTile(
                 leading: const Icon(Icons.visibility_off_outlined),
                 title: Text(l.t('notInterested')),
@@ -812,29 +910,32 @@ class _PostCardState extends ConsumerState<PostCard> {
                       // Nama mengambil semua ruang selebihnya, supaya masa
                       // dan menu sebaris pada setiap kad.
                       Expanded(
-                        child: Row(
-                          children: [
-                            Flexible(
-                              child: GestureDetector(
-                                onTap: _openProfile,
-                                child: Text(
-                                  name,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 15,
-                                    color: AppColors.threadsText,
+                        child: LayoutBuilder(
+                          builder: (context, box) => Row(
+                            children: [
+                              Flexible(
+                                child: GestureDetector(
+                                  onTap: _openProfile,
+                                  child: Text(
+                                    name,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 15,
+                                      color: AppColors.threadsText,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                            ),
-                            if (_visIcon() != null) ...[
-                              const SizedBox(width: 6),
-                              Icon(_visIcon(),
-                                  size: 13, color: AppColors.threadsMuted),
+                              if (_visIcon() != null) ...[
+                                const SizedBox(width: 6),
+                                Icon(_visIcon(),
+                                    size: 13, color: AppColors.threadsMuted),
+                              ],
+                              _followLink(l, name, box.maxWidth),
                             ],
-                          ],
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),

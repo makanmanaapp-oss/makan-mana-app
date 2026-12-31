@@ -1,6 +1,6 @@
 # MakanMana di App Store: langkah, teks dan jawapan
 
-Untuk versi **0.4.0 (113)**, app App Store Connect `6817102237`, bundle `com.makanmana.apps`. Kod sudah siap dan
+Untuk versi **0.4.1 (114)**, app App Store Connect `6817102237`, bundle `com.makanmana.apps`. Kod sudah siap dan
 disemak pada Mac oleh `ios-compile-check.yml` (binaan iOS dan semua ujian). Baki kerja memerlukan akaun Apple,
 Firebase dan Codemagic pemilik. **Jangan letak kunci, kata laluan atau fail `.p8` dalam repo atau chat.**
 
@@ -20,6 +20,9 @@ Firebase dan Codemagic pemilik. **Jangan letak kunci, kata laluan atau fail `.p8
 5. **Notifikasi.** Firebase → Cloud Messaging: muat naik kunci APNs. App Check: daftar app iOS dengan App Attest.
 6. **Laman privasi.** Pasang `public/` yang baharu (`firebase deploy --only hosting`). Laman yang hidup sekarang masih
    versi lama.
+   **Sebelum hantar untuk semakan:** pastikan Cloud Functions hidup. Panggilan tanpa log masuk ke `followUser` mesti
+   menjawab 401, bukan 500. Pada 31 Disember 2026 semua fungsi menjawab 500, dan pengesahan langganan bergantung
+   padanya.
 7. **Codemagic, sekali sahaja.**
    - App `makan-mana-app` → tab *codemagic.yaml* → Branch `claude/hopeful-shannon-tx3whv` → *Check for configuration
      files*. Branch asal tiada fail itu.
@@ -33,9 +36,9 @@ Firebase dan Codemagic pemilik. **Jangan letak kunci, kata laluan atau fail `.p8
    - Tab *Environment variables* (tandakan Secret): `IOS_FIREBASE_PLIST_BASE64` dalam kumpulan
      `makanmana_ios_production`, dan `OWN_DATA_PROD_JSON_BASE64` dalam kumpulan `makanmana_own_data`.
 8. **Binaan.** Start new build → branch di atas → *Makan Mana first iOS archive (manual)*:
-   - `ios_version`: mesti lebih tinggi daripada versi terakhir yang diluluskan di App Store. Kekalkan 0.4.0 jika belum
+   - `ios_version`: mesti lebih tinggi daripada versi terakhir yang diluluskan di App Store. Kekalkan 0.4.1 jika belum
      pernah ada versi yang lebih tinggi.
-   - `ios_build_number`: 113, naikkan satu setiap kali.
+   - `ios_build_number`: 114, naikkan satu setiap kali.
    - `upload_to_testflight`: true. Ia masuk terus ke App Store Connect; tiada fail perlu dimuat turun.
 9. **Uji di TestFlight** pada iPhone sebenar: log masuk Apple dan Google, peta dan lokasi, notifikasi, kamera, beli dan
    pulihkan langganan, padam akaun. Langganan TestFlight ialah Sandbox, dan pelayan menolaknya sehingga langkah 10.

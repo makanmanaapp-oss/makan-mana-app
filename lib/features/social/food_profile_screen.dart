@@ -13,6 +13,7 @@ import '../badges/badge_widgets.dart';
 import '../groups/wall_share.dart';
 import 'food_profile.dart';
 import 'post_card.dart';
+import 'post_image.dart';
 import 'post_media.dart';
 import 'public_profile_auto.dart';
 import 'saved_posts.dart';
@@ -624,7 +625,8 @@ class _FoodProfileScreenState extends ConsumerState<FoodProfileScreen> {
       itemBuilder: (context, i) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(children: [
-          PostCard(post: posts[i], key: ValueKey(posts[i].id)),
+          PostCard(
+              post: posts[i], showFollow: false, key: ValueKey(posts[i].id)),
           Divider(height: 1, thickness: 0.6, color: AppColors.threadsBorder),
         ]),
       ),
@@ -665,15 +667,7 @@ class _FoodProfileScreenState extends ConsumerState<FoodProfileScreen> {
                 child: GestureDetector(
                   onTap: () => context
                       .push('/post/${item.postId}/media?i=${item.index}'),
-                  child: Image.network(
-                    item.url,
-                    fit: BoxFit.cover,
-                    errorBuilder: (c, e, st) => Container(
-                      color: AppColors.threadsSurface,
-                      child: Icon(Icons.broken_image_outlined,
-                          color: AppColors.threadsMuted, size: 20),
-                    ),
-                  ),
+                  child: PostImage(item.url, memWidth: 400, compact: true),
                 ),
               );
             },
@@ -1093,7 +1087,8 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l.t('postFailed'))),
+          SnackBar(
+              content: Text('${l.t('threadsFollowFailed')}${failureCode(e)}')),
         );
       }
     } finally {

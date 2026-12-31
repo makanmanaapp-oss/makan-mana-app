@@ -53,6 +53,11 @@ class ThreadsStrings {
     'threadsDeleteComment': 'Padam komen ini?',
     'threadsSend': 'Hantar',
     'threadsPostDeleted': 'Siaran dipadam.',
+    'threadsFollowFailed':
+        'Pelayan tidak menerima permintaan ikut ini. Cuba lagi sebentar.',
+    'threadsFollowed': 'Kini mengikuti {name}.',
+    'threadsUnfollowed': 'Tidak lagi mengikuti {name}.',
+    'threadsUnfollow': 'Berhenti mengikuti',
   };
   static const en = <String, String>{
     'threadsSearch': 'Search the feed',
@@ -106,6 +111,11 @@ class ThreadsStrings {
     'threadsDeleteComment': 'Delete this comment?',
     'threadsSend': 'Send',
     'threadsPostDeleted': 'Post deleted.',
+    'threadsFollowFailed':
+        'The server did not accept this follow. Try again in a moment.',
+    'threadsFollowed': 'Now following {name}.',
+    'threadsUnfollowed': 'No longer following {name}.',
+    'threadsUnfollow': 'Unfollow',
   };
   static const zh = <String, String>{
     'threadsSearch': '搜索动态',
@@ -159,6 +169,11 @@ class ThreadsStrings {
     'threadsDeleteComment': '删除这条评论？',
     'threadsSend': '发送',
     'threadsPostDeleted': '帖子已删除。',
+    'threadsFollowFailed':
+        '服务器未接受此关注请求，请稍后重试。',
+    'threadsFollowed': '已关注 {name}。',
+    'threadsUnfollowed': '已取消关注 {name}。',
+    'threadsUnfollow': '取消关注',
   };
   static const ta = <String, String>{
     'threadsSearch': 'ஃபீடில் தேடு',
@@ -212,5 +227,10 @@ class ThreadsStrings {
     'threadsDeleteComment': 'இந்தக் கருத்தை நீக்கவா?',
     'threadsSend': 'அனுப்பு',
     'threadsPostDeleted': 'பதிவு நீக்கப்பட்டது.',
+    'threadsFollowFailed':
+        'பின்தொடரும் கோரிக்கையை சேவையகம் ஏற்கவில்லை. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.',
+    'threadsFollowed': 'இப்போது {name} ஐப் பின்தொடர்கிறீர்கள்.',
+    'threadsUnfollowed': 'இனி {name} ஐப் பின்தொடரவில்லை.',
+    'threadsUnfollow': 'பின்தொடர்வதை நிறுத்து',
   };
 }

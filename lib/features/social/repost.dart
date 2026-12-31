@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +10,7 @@ import '../../core/widgets/icon_text.dart';
 import '../../core/widgets/makan_avatar.dart';
 import 'checkin_utils.dart';
 import 'live_identity.dart';
+import 'post_image.dart';
 import 'post_media.dart';
 import 'saved_posts.dart';
 import 'social_providers.dart';
@@ -397,19 +397,7 @@ class EmbeddedOriginalCard extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(10),
                 child: Stack(
                   children: [
-                    CachedNetworkImage(
-                      imageUrl: urls.first,
-                      width: double.infinity,
-                      height: 150,
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) => Container(
-                          height: 150, color: AppColors.threadsSurface),
-                      errorWidget: (context, url, error) => Container(
-                        height: 90,
-                        color: AppColors.threadsSurface,
-                        child: const Center(child: Text('🖼️')),
-                      ),
-                    ),
+                    PostImage(urls.first, height: 150, loadingHeight: 150),
                     if (urls.length > 1)
                       Positioned(
                         right: 8,

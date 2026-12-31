@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +9,7 @@ import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/makan_avatar.dart';
 import 'comment_sheet.dart';
+import 'post_image.dart';
 import 'post_media.dart';
 import 'saved_posts.dart';
 import 'social_providers.dart';
@@ -211,27 +211,8 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
                 final image = InteractiveViewer(
                   maxScale: 4,
                   child: Center(
-                    child: CachedNetworkImage(
-                      imageUrl: urls[i],
-                      fit: BoxFit.contain,
-                      width: double.infinity,
-                      placeholder: (context, url) => const Center(
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white54)),
-                      errorWidget: (context, url, error) => Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Text('🖼️', style: TextStyle(fontSize: 44)),
-                          const SizedBox(height: 10),
-                          Text(
-                            l.t('mediaLoadError'),
-                            style: const TextStyle(
-                                color: Colors.white70,
-                                fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
-                    ),
+                    child: PostImage(urls[i],
+                        fit: BoxFit.contain, onDark: true),
                   ),
                 );
                 // Hero hanya pada gambar pertama (padan dengan kad feed).

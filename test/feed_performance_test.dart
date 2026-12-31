@@ -20,8 +20,10 @@ void main() {
           ),
         ),
       ));
-      final avatar = t.widget<CircleAvatar>(find.byType(CircleAvatar));
-      final bg = avatar.backgroundImage;
+      final bg = t
+          .widget<Image>(find.descendant(
+              of: find.byType(CircleAvatar), matching: find.byType(Image)))
+          .image;
       expect(bg, isA<ResizeImage>(), reason: 'must decode at display size');
       final resize = bg as ResizeImage;
       // Capped small (never full-res). clamp(48,256).
@@ -68,8 +70,11 @@ void main() {
     });
 
     test('post images decode at display width (memCacheWidth)', () {
-      expect(carousel.contains('memCacheWidth: memWidth'), isTrue);
-      expect(carousel.contains('CachedNetworkImage('), isTrue); // still cached
+      final image =
+          File('lib/features/social/post_image.dart').readAsStringSync();
+      expect(carousel.contains('memWidth: memWidth'), isTrue);
+      expect(image.contains('memCacheWidth: widget.memWidth'), isTrue);
+      expect(image.contains('CachedNetworkImage('), isTrue); // still cached
     });
 
     test('avatar decode sizing via ResizeImage + clamp', () {

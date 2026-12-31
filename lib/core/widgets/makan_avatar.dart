@@ -139,13 +139,28 @@ class MakanAvatar extends StatelessWidget {
       return CircleAvatar(
         radius: radius,
         backgroundColor: AppColors.softYellow,
-        backgroundImage: ResizeImage(
-          NetworkImage(photoUrl!),
-          width: decodePx,
-          height: decodePx,
+        child: ClipOval(
+          child: Image(
+            image: ResizeImage(
+              NetworkImage(photoUrl!),
+              width: decodePx,
+              height: decodePx,
+            ),
+            width: radius * 2,
+            height: radius * 2,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            // Foto yang tidak dapat dimuat jatuh ke watak makanan, bukan
+            // bulatan kosong.
+            errorBuilder: (_, __, ___) => _withoutPhoto(),
+          ),
         ),
       );
     }
+    return _withoutPhoto();
+  }
+
+  Widget _withoutPhoto() {
     final preset = avatarPresetOf(presetId);
     if (preset != null) {
       return _gradientCircle(

@@ -1,10 +1,9 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
+import 'post_image.dart';
 import 'post_media.dart';
 
 /// Social Prompt 8: carousel media dalam feed.
@@ -48,22 +47,11 @@ class _PostMediaCarouselState extends ConsumerState<PostMediaCarousel> {
   /// feed semasa skrol laju. CachedNetworkImage kekal cache cakera (tiada
   /// muat semula). Kualiti kekal (nyahkod ~ saiz sebenar dipaparkan).
   Widget _image(String url, {double? placeholderHeight, int? memWidth}) =>
-      CachedNetworkImage(
-        imageUrl: url,
-        width: double.infinity,
-        fit: BoxFit.cover,
-        memCacheWidth: memWidth,
-        placeholder: (context, u) => Container(
-          height: placeholderHeight,
-          color: AppColors.threadsSurface,
-          child: const Center(
-              child: CircularProgressIndicator(strokeWidth: 2)),
-        ),
-        errorWidget: (context, u, error) => Container(
-          height: placeholderHeight != null ? 120 : null,
-          color: AppColors.threadsSurface,
-          child: const Center(child: Text('🖼️')),
-        ),
+      PostImage(
+        url,
+        loadingHeight: placeholderHeight,
+        failedHeight: placeholderHeight != null ? 120 : null,
+        memWidth: memWidth,
       );
 
   @override
