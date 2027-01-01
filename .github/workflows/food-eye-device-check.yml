@@ -12,6 +12,7 @@ on:
       - "assets/food_eye/**"
       - "lib/features/pro/food_eye/**"
       - "integration_test/**"
+      - "scripts/food_eye_*_check.sh"
       - "android/app/proguard-rules.pro"
       - "android/app/build.gradle.kts"
       - "pubspec.lock"
@@ -48,6 +49,7 @@ jobs:
             -storepass "$pass" -keypass "$pass" -dname "CN=NOT FOR ANY STORE"
           printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=throwaway\nstoreFile=%s\n' \
             "$pass" "$pass" "$RUNNER_TEMP/throwaway.jks" > android/key.properties
+      - run: flutter build apk --release --flavor qa --target-platform android-x64 --target integration_test/device_main.dart
       - name: Allow the emulator to use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
@@ -62,7 +64,7 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           disk-size: 8G
-          script: flutter drive --release --flavor qa --driver=test_driver/integration_test.dart --target=integration_test/food_eye_test.dart -d emulator-5554
+          script: scripts/food_eye_android_check.sh
 
   iphone:
     runs-on: macos-latest
@@ -91,13 +93,7 @@ jobs:
           with Path("ios/Flutter/Debug-qa.xcconfig").open("a") as f:
               f.write(f"\nMM_GOOGLE_REVERSED_CLIENT_ID = {reversed_id}\n")
           PY
+      - run: flutter build ios --simulator --debug --flavor qa --target integration_test/device_main.dart
       - name: Run on an iPhone simulator
-        run: |
-          udid="$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
-          found = [d["udid"] for name, devices in json.load(sys.stdin)["devices"].items()
-                   if "iOS" in name for d in devices if d["name"].startswith("iPhone")]
-          print(found[-1])')"
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid" -b
-          flutter test --no-pub --flavor qa -d "$udid" integration_test/food_eye_test.dart
+        timeout-minutes: 15
+        run: scripts/food_eye_iphone_check.sh
