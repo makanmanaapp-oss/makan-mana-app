@@ -87,6 +87,12 @@ const JPG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0]);
 const WEBP = new TextEncoder().encode("RIFF1234WEBPVP8 ");
 
+test("groups have their own rules, which need no email", async () => {
+  const r = await send({ body: { about: "groups", action: "open", item: { id: "g" } }, db: () => Response.json({ group: { id: "g" }, _remove: ["a/1.jpg"] }) });
+  assert.deepEqual([r.status, r.body, r.gone], [200, { group: { id: "g" } }, [["a/1.jpg"]]]);
+  assert.deepEqual(r.calls, [["own_data_groups_v1", { p_uid: "uid-1", p_action: "open", p_item: { id: "g" } }]]);
+});
+
 test("threads and coupons have their own rules and learn the verified email", async () => {
   for (const [about, name] of [["threads", "own_data_threads_v1"], ["coupons", "own_data_coupons_v1"]]) {
     const r = await send({ body: { about, action: "start", item: { name: "A" } } });
@@ -138,10 +144,10 @@ function oldPlace(docs, photo = () => new Response(JPG)) {
     if (url.startsWith("https://firebasestorage.")) return photo(url);
     const path = decodeURIComponent(new URL(url).pathname.split("/documents")[1]);
     if (path.endsWith(":runQuery")) {
-      const { from: [{ collectionId }], where, limit, offset } = JSON.parse(init.body).structuredQuery;
-      const wanted = (where.compositeFilter?.filters ?? [where]).map(({ fieldFilter: f }) => [f.field.fieldPath, f.value.stringValue]);
+      const { from: [{ collectionId, allDescendants }], where, limit, offset } = JSON.parse(init.body).structuredQuery;
+      const fits = (d) => (where.compositeFilter?.filters ?? [where]).every(({ fieldFilter: { field: { fieldPath }, op, value: { stringValue } } }) => op === "ARRAY_CONTAINS" ? d[fieldPath]?.includes(stringValue) : d[fieldPath] === stringValue);
       const parent = path.slice(0, -9), prefix = `${parent ? `${parent.slice(1)}/` : ""}${collectionId}/`;
-      const found = Object.entries(docs).filter(([p, d]) => p.startsWith(prefix) && !p.slice(prefix.length).includes("/") && wanted.every(([k, v]) => d[k] === v)).slice(offset, offset + limit);
+      const found = Object.entries(docs).filter(([p, d]) => (allDescendants ? p.split("/").at(-2) === collectionId : p.startsWith(prefix) && !p.slice(prefix.length).includes("/")) && fits(d)).slice(offset, offset + limit);
       return Response.json(found.length ? found.map(([p, d]) => ({ document: doc(p, d) })) : [{ readTime: "x" }]);
     }
     if (docs[path.slice(1)]) return Response.json(doc(path.slice(1), docs[path.slice(1)]));
@@ -160,18 +166,28 @@ const DOCS = {
   "feed_posts/p1/comments/k1": { authorUid: "b", status: "active", text: "Hai" }, "feed_posts/p1/comments/k2": { authorUid: "b", status: "deleted", text: "x" },
   "follows/b_a": { followerUid: "b", followingUid: "a" }, "blocks/uid-1_b": { blockerUid: "uid-1", blockedUid: "b" }, "mutes/uid-1_a": { muterUid: "uid-1", mutedUid: "a" },
   "users/uid-1/saved_posts/p1": { postId: "p1" },
+  "groups/g": { name: "Geng", ownerUid: "a", status: "active" }, "groups/g/members/a": { uid: "a", role: "owner", displayName: "A" }, "groups/g/members/uid-1": { uid: "uid-1", role: "member" },
+  "groups/g/status/a": { mood: "lapar" }, "groups/g/polls/u": { question: "Mana?", createdBy: "a" }, "groups/g/polls/u/votes/a": { optionKey: "o0" },
+  "groups/mati": { name: "Lama", status: "deleted" }, "groups/mati/members/uid-1": { uid: "uid-1" }, "merchants/m/members/uid-1": { uid: "uid-1" },
+  "groups/lain": { name: "Lain" }, "groups/lain/members/b": { uid: "b" }, "feed_posts/p5": { authorUid: "a", groupId: "g", visibility: "group_only", status: "deleted", text: "x" },
+  "feed_posts/p2/comments/k3": { authorUid: "uid-1", status: "active", text: "Dalam grup" },
+  "group_invites/i1": { inviteeUid: "uid-1", status: "pending", groupId: "lain" }, "group_invites/i2": { inviteeUid: "uid-1", status: "declined" },
+  "group_bills/b1": { participantUids: ["a", "uid-1"], hostId: "a" }, "group_bills/b2": { participantUids: ["a"], hostId: "a" },
 };
-const database = (begin, photos = []) => {
-  const parts = {};
-  return { parts, rpc: async (part, rows = []) => {
+const database = (begin, photos = [], group = { mine: false }) => {
+  const parts = {}, grouped = {};
+  return { parts, grouped, rpc: async (part, rows = []) => {
     (parts[part] ??= []).push(...rows);
     return part === "begin" ? begin : part === "old_photos" ? { photos } : { ok: true };
+  }, groups: async (part, rows = []) => {
+    (grouped[part] ??= []).push(...rows);
+    return part === "begin" ? { groups: rows.map((r) => r.id), waiting: false, ...group } : { ok: true };
   } };
 };
 
 test("the first person brings what everybody may read, and their own records", async () => {
   const old = oldPlace(DOCS), db = database({ public: true, mine: true, photos: false });
-  await bring("uid-1", "TOKEN", "CHECK", { fetch: old.fetch, rpc: db.rpc, keep: async () => "old/1.jpg" });
+  await bring("uid-1", "TOKEN", "CHECK", { ...db, fetch: old.fetch, keep: async () => "old/1.jpg" });
   assert.deepEqual(db.parts.people.map((p) => [p.uid, p.displayName]), [["a", "A"], ["b", "B"], ["uid-1", "Saya"], ["uid-1", "Saya"]]);
   assert.deepEqual(db.parts.posts.map((p) => p.id), ["p1", "p3"]);
   assert.deepEqual(db.parts.posts[0].likedBy, ["b"]);
@@ -188,30 +204,46 @@ test("the first person brings what everybody may read, and their own records", a
 
 test("later ones bring only their own, and nothing is called finished after a refusal", async () => {
   const old = oldPlace(DOCS), db = database({ public: false, mine: true, photos: false });
-  await bring("uid-1", "T", "", { fetch: old.fetch, rpc: db.rpc, keep: async () => null });
+  await bring("uid-1", "T", "", { ...db, fetch: old.fetch, keep: async () => null });
   assert.deepEqual(db.parts.people.map((p) => p.uid), ["uid-1"]);
   assert.ok(!("done_public" in db.parts) && !old.asked.some(([url]) => url.includes("/follows")));
   const refused = database({ public: true, mine: true, photos: false });
-  await assert.rejects(bring("uid-1", "T", "", { fetch: async () => new Response("no", { status: 403 }), rpc: refused.rpc, keep: async () => null }));
+  await assert.rejects(bring("uid-1", "T", "", { fetch: async () => new Response("no", { status: 403 }), ...refused, keep: async () => null }));
   assert.deepEqual(Object.keys(refused.parts), ["begin"]);
+});
+
+test("a member brings the groups they are in, with the wall, polls and bills", async () => {
+  const old = oldPlace(DOCS), db = database({ public: false, mine: false, photos: false }, [], { mine: true });
+  await bring("uid-1", "T", "", { ...db, fetch: old.fetch, keep: async () => null });
+  const g = db.grouped;
+  assert.deepEqual(g.begin.map((r) => r.id), ["g", "mati"], "not the members of something else");
+  assert.deepEqual(g.groups.map((r) => [r.id, r.name]), [["g", "Geng"]]);
+  assert.deepEqual(g.members.map((m) => [m.groupId, m.uid, m.ownerUid, m.role]), [["g", "a", "a", "owner"], ["g", "uid-1", "a", "member"]]);
+  assert.deepEqual([g.status, g.polls.map((p) => [p.id, p.groupId]), g.votes.map((v) => [v.pollId, v.uid, v.optionKey])], [[{ id: "a", uid: "a", groupId: "g", mood: "lapar" }], [["u", "g"]], [["u", "a", "o0"]]]);
+  assert.deepEqual([db.parts.posts.map((p) => p.id), db.parts.comments.map((c) => c.id)], [["p2"], ["k3"]]);
+  assert.deepEqual([g.invites.map((i) => i.id), g.bills.map((b) => b.id), g.done.map((r) => r.id)], [["i1"], ["b1"], ["g", "mati"]]);
+  assert.ok("done_mine" in g && !old.asked.some(([url]) => url.includes("/groups/lain")));
+  const busy = database({ public: false, mine: false, photos: false }, [], { mine: true, groups: [], waiting: true });
+  await bring("uid-1", "T", "", { ...busy, fetch: old.fetch, keep: async () => null });
+  assert.ok(!("done_mine" in busy.grouped), "somebody else is not ready yet");
 });
 
 test("old photos are moved when they open, and only from our own old store", async () => {
   const from = "https://firebasestorage.googleapis.com/v0/b/makanmana-c59f3.firebasestorage.app/o/x%2F1.jpg?alt=media&token=t";
   const photos = [from, `${from}2`, "https://firebasestorage.googleapis.com/v0/b/orang-lain.appspot.com/o/1.jpg"];
   const old = oldPlace({}, (url) => url === from ? new Response(JPG) : new Response("closed", { status: 402 })), db = database({ public: false, mine: false, photos: true }, photos);
-  await bring("uid-1", "T", "", { fetch: old.fetch, rpc: db.rpc, keep: async () => "old/1.jpg" });
+  await bring("uid-1", "T", "", { ...db, fetch: old.fetch, keep: async () => "old/1.jpg" });
   assert.deepEqual(db.parts.moved_photos, [{ from, to: "old/1.jpg" }]);
   assert.deepEqual(old.asked.map(([url, init]) => [url, init]), [[from, {}], [`${from}2`, {}]], "without the sign-in");
   const none = database({ public: false, mine: false, photos: false }, photos);
-  await bring("uid-1", "T", "", { fetch: () => assert.fail("nothing to ask"), rpc: none.rpc, keep: async () => null });
+  await bring("uid-1", "T", "", { fetch: () => assert.fail("nothing to ask"), ...none, keep: async () => null });
 });
 
 test("bringing goes through the sign-in like everything else", async () => {
   const old = oldPlace(DOCS);
-  const r = await send({ body: { about: "threads", action: "bring", item: { check: "c.h-k" } }, old: old.fetch, db: (_, { p_part }) => Response.json(p_part === "begin" ? { public: false, mine: true, photos: false } : p_part === "old_photos" ? { photos: [] } : { ok: true }) });
+  const r = await send({ body: { about: "threads", action: "bring", item: { check: "c.h-k" } }, old: old.fetch, db: (_, { p_part }) => Response.json(p_part === "begin" ? { public: false, mine: true, photos: false, groups: [] } : p_part === "old_photos" ? { photos: [] } : { ok: true }) });
   assert.deepEqual([r.status, r.body], [200, { brought: true }]);
-  assert.ok(r.calls.every(([name, args]) => name === "own_data_threads_bring_v1" && args.p_uid === "uid-1"));
+  assert.ok(r.calls.every(([name, args]) => /^own_data_(threads|groups)_bring_v1$/.test(name) && args.p_uid === "uid-1"));
   assert.equal(old.asked[0][1].headers["x-firebase-appcheck"], "c.h-k");
   assert.deepEqual((await send({ body: { about: "threads", action: "bring", item: { check: "a\nb" } }, old: async () => new Response("x", { status: 500 }), db: () => Response.json({ mine: true }) })).body, { error: "try_again" });
 });

@@ -213,7 +213,7 @@ select pg_temp.bring('a','posts','[{"id":"fs1","authorUid":"lama","text":"Lain",
 select pg_temp.ok(pg_temp.post('a','fs1') @> '{"commentCount":1,"text":"Dari dulu"}' and pg_temp.t('b','start')->'following'='["lama"]','bringing twice changes nothing');
 select pg_temp.bring('b','limits','[{"other":"lama","kind":"block"},{"other":"b","kind":"block"}]'),pg_temp.bring('b','saves','[{"id":"fs3"},{"id":"tiada"}]');
 select pg_temp.ok(pg_temp.t('b','start') @> '{"blocked":["lama"],"following":[],"saved":["fs3"]}','only one''s own lists');
-select pg_temp.bring('a','done_public'),pg_temp.bring('a','done_mine');
+select pg_temp.bring('a','done_public'),pg_temp.bring('a','done_mine'),public.own_data_groups_bring_v1('a','done_mine');
 select pg_temp.ok(pg_temp.bring('c','begin') @> '{"public":false,"photos":true,"mine":true}' and pg_temp.t('a','start')->'bring'='false' and pg_temp.t('b','start')->'bring'='true','finished');
 select pg_temp.ok(pg_temp.bring('c','old_photos')->'photos'='["https://firebasestorage.googleapis.com/v0/b/x/o/1.jpg","https://firebasestorage.googleapis.com/v0/b/x/o/2.jpg","https://firebasestorage.googleapis.com/v0/b/x/o/muka.jpg"]','old photos still to move');
 select pg_temp.bring('c','moved_photos','[{"from":"https://firebasestorage.googleapis.com/v0/b/x/o/1.jpg","to":"lama/1.jpg"},{"from":"https://firebasestorage.googleapis.com/v0/b/x/o/2.jpg","to":"lama/2.jpg"}]');

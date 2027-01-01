@@ -1,6 +1,6 @@
 // "Kedai saya": saved shops, shops been to, kept links, recommendations, badges,
-// reviews, answers about a shop (halal, hours), Threads and coupons of the
-// person who is signed in. Postgres holds every rule; this file only proves who
+// reviews, answers about a shop (halal, hours), Threads, groups and coupons of
+// the person who is signed in. Postgres holds every rule; this file only proves who
 // is asking, and keeps the photos.
 import { bring } from "./bring.ts";
 
@@ -29,7 +29,7 @@ const reply = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
 const RULES = new Map([["shops", "own_data_mine_v1"], ["badges", "own_data_badges_v1"], ["reviews", "own_data_reviews_v1"], ["facts", "own_data_facts_v1"],
-  ["threads", "own_data_threads_v1"], ["coupons", "own_data_coupons_v1"]]);
+  ["threads", "own_data_threads_v1"], ["groups", "own_data_groups_v1"], ["coupons", "own_data_coupons_v1"]]);
 // An admin of the Control Center decides about reviews and reported posts, makes
 // the coupons, and their facts count at once.
 const NEEDS_EMAIL = new Set(["reviews", "facts", "threads", "coupons"]);
@@ -147,6 +147,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       await bring(uid, token!, typeof check === "string" && /^[\w.~+/=-]{1,4096}$/.test(check) ? check : "", {
         fetch: deps.fetch,
         rpc: (part, rows = []) => ask("own_data_threads_bring_v1", { p_uid: uid, p_part: part, p_rows: rows }),
+        groups: (part, rows = []) => ask("own_data_groups_bring_v1", { p_uid: uid, p_part: part, p_rows: rows }),
         keep: async (data) => {
           const type = photoType(data);
           if (!type || data.length > MAX_PHOTO) return null;

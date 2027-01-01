@@ -1,8 +1,9 @@
-// Brings the older Threads records over from the service used before, once.
+// Brings the older Threads and group records over from the service used before,
+// once.
 //
 // It reads with the sign-in of the person who asks, so the rules over there
-// decide what may be read: everybody's public posts, and only that person's own
-// private ones, blocks and saved posts.
+// decide what may be read: everybody's public posts, only that person's own
+// private ones, blocks and saved posts, and the groups they are a member of.
 
 const ROOT = "https://firestore.googleapis.com/v1/projects/makanmana-c59f3/databases/(default)/documents";
 const OLD_PHOTO = /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/makanmana-c59f3\.(firebasestorage\.app|appspot\.com)\/o\/[!-~]+$/;
@@ -14,6 +15,8 @@ export type Row = Record<string, Json>;
 export type Bring = {
   fetch: (url: string, init?: RequestInit) => Promise<Response>;
   rpc: (part: string, rows?: Row[]) => Promise<Json>;
+  /** The same for groups. */
+  groups: (part: string, rows?: Row[]) => Promise<Json>;
   /** Keeps a photo and answers its path, or null when it is not a photo. */
   keep: (bytes: Uint8Array) => Promise<string | null>;
 };
@@ -48,28 +51,31 @@ export async function bring(uid: string, token: string, appCheck: string, deps: 
     }
     return rows;
   };
-  const find = async (parent: string, collection: string, where: Row, order?: "ASCENDING" | "DESCENDING") => {
+  /** [where] names a list of values as `{ has: value }`. */
+  const find = async (parent: string, collection: string, where: Row, order?: "ASCENDING" | "DESCENDING", deep = false) => {
     const rows: Row[] = [];
-    const filters = Object.entries(where).map(([fieldPath, stringValue]) => ({ fieldFilter: { field: { fieldPath }, op: "EQUAL", value: { stringValue } } }));
+    const filters = Object.entries(where).map(([fieldPath, value]) => ({
+      fieldFilter: { field: { fieldPath }, op: value.has ? "ARRAY_CONTAINS" : "EQUAL", value: { stringValue: value.has ?? value } },
+    }));
     for (let n = 0; n < PAGES; n++) {
       const found = (await ask(`${parent}:runQuery`, {
         structuredQuery: {
-          from: [{ collectionId: collection }], limit: PAGE, offset: n * PAGE,
+          from: [{ collectionId: collection, ...(deep ? { allDescendants: true } : {}) }], limit: PAGE, offset: n * PAGE,
           where: filters.length === 1 ? filters[0] : { compositeFilter: { op: "AND", filters } },
           ...(order ? { orderBy: [{ field: { fieldPath: "createdAt" }, direction: order }] } : {}),
         },
       })).filter((answer: Json) => answer.document);
-      rows.push(...found.map((answer: Json) => row(answer.document)));
+      rows.push(...found.map((answer: Json) => ({ ...row(answer.document), ...(deep ? { _path: String(answer.document.name) } : {}) })));
       if (found.length < PAGE) break;
     }
     return rows;
   };
-  const send = async (part: string, rows: Row[]) => {
-    for (let at = 0; at < rows.length; at += 200) await deps.rpc(part, rows.slice(at, at + 200));
+  const send = async (part: string, rows: Row[], to = deps.rpc) => {
+    for (let at = 0; at < rows.length; at += 200) await to(part, rows.slice(at, at + 200));
   };
-  // Posts of a group stay where the groups are.
-  const posts = async (found: Row[]) => {
-    const wanted = found.filter((post) => post.status === "active" && !post.groupId && post.authorUid);
+  // Posts of a group come with the group.
+  const posts = async (found: Row[], group?: string) => {
+    const wanted = found.filter((post) => post.status === "active" && (post.groupId || undefined) === group && post.authorUid);
     await send("posts", wanted);
     for (let at = 0; at < wanted.length; at += 10) {
       const comments = await Promise.all(wanted.slice(at, at + 10).map(async (post) =>
@@ -99,6 +105,37 @@ export async function bring(uid: string, token: string, appCheck: string, deps: 
     await send("limits", [...blocks.map((b) => ({ other: b.blockedUid, kind: "block" })), ...mutes.map((m) => ({ other: m.mutedUid, kind: "mute" }))]);
     await send("saves", saves);
     await deps.rpc("done_mine");
+  }
+
+  // Each group once, by the first member who comes.
+  if ((await deps.groups("begin")).mine) {
+    const me = encodeURIComponent(uid);
+    const ids = (await find("", "members", { uid }, undefined, true)).map((member) => /\/documents\/groups\/([^/]+)\/members\/[^/]+$/.exec(member._path)?.[1]).filter((id) => id !== undefined);
+    const taken = await deps.groups("begin", ids.map((id) => ({ id })));
+    for (const id of taken.groups as string[]) {
+      const at = `groups/${encodeURIComponent(id)}`, groupId = id;
+      const group = fields((await ask(`/${at}`)).fields);
+      // One that was deleted over there is only marked as done.
+      if (group.name && group.status !== "deleted") {
+        const [members, status, polls] = await Promise.all([list(`${at}/members`), list(`${at}/status`), list(`${at}/polls`)]);
+        const votes = await Promise.all(polls.map(async (poll) => (await list(`${at}/polls/${encodeURIComponent(poll.id)}/votes`)).map((vote) => ({ ...vote, uid: vote.id, pollId: poll.id }))));
+        const to = deps.groups;
+        await send("groups", [{ ...group, id }], to);
+        await send("members", members.map((member) => ({ ...member, uid: member.id, groupId, ownerUid: group.ownerUid })), to);
+        await send("status", status.map((one) => ({ ...one, uid: one.id, groupId })), to);
+        await send("polls", polls.map((poll) => ({ ...poll, groupId })), to);
+        await send("votes", votes.flat(), to);
+        await posts(await find("", "feed_posts", { groupId, status: "active" }, "DESCENDING"), id);
+      }
+      await deps.groups("done", [{ id }]);
+    }
+    const [invites, bills] = await Promise.all([
+      find("", "group_invites", { inviteeUid: uid, status: "pending" }), find("", "group_bills", { participantUids: { has: uid } }, "DESCENDING"),
+    ]);
+    await send("invites", invites, deps.groups);
+    await send("bills", bills, deps.groups);
+    // Somebody else is bringing one of them: look again next time.
+    if (!taken.waiting) await deps.groups("done_mine");
   }
   if (todo.photos || todo.public || todo.mine) await photos(deps);
 }
