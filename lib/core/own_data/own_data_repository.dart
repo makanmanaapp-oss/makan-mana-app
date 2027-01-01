@@ -49,7 +49,8 @@ class OwnDataSettings {
 
 /// One bounded POST to our own Supabase: no redirects, a size limit and one
 /// deadline for the whole exchange. [bearer] is the person's own sign-in, sent
-/// only when they submit something.
+/// only when they submit something. A [photo] is sent as it is, in place of
+/// [body].
 Future<({int status, Object? body})> postOwnData(
   http.Client client,
   OwnDataSettings settings,
@@ -57,6 +58,7 @@ Future<({int status, Object? body})> postOwnData(
   Map<String, Object?> body, {
   Duration timeout = const Duration(seconds: 8),
   String? bearer,
+  ({Uint8List bytes, String type})? photo,
 }) async {
   const maxBytes = HttpOwnDataRepository.maxBytes;
   final abort = Completer<void>(), watch = Stopwatch()..start();
@@ -70,10 +72,10 @@ Future<({int status, Object? body})> postOwnData(
       ..followRedirects = false
       ..headers.addAll({
         'apikey': settings.publishableKey,
-        'Content-Type': 'application/json',
+        'Content-Type': photo?.type ?? 'application/json',
         if (bearer != null) 'Authorization': 'Bearer $bearer',
       })
-      ..body = jsonEncode(body);
+      ..bodyBytes = photo?.bytes ?? utf8.encode(jsonEncode(body));
     final response = await client.send(request).timeout(timeout);
     if (response.statusCode != 200) {
       return (status: response.statusCode, body: null);

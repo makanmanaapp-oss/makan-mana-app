@@ -10,6 +10,7 @@ import '../../core/services/coupon_service.dart';
 import '../../core/widgets/primary_cta_button.dart';
 import '../social/social_providers.dart' show myUserDocProvider;
 import 'coupon_status.dart';
+import 'own_coupon.dart';
 
 /// PROMPT 12: skrin tebus kod kupon → Pro Trial.
 class CouponScreen extends ConsumerStatefulWidget {
@@ -44,7 +45,15 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
     try {
       final res = await ref.read(couponServiceProvider).redeem(code);
       if (!mounted) return;
-      setState(() => _success = res.message);
+      final l = AppLocalizations.of(context), until = res.expiresAtMs;
+      setState(() => _success = until == null
+          ? l.t('couponSuccess')
+          : l
+              .t('couponOwnSuccess')
+              .replaceAll(
+                  '{plan}', l.t(res.plan == 'plus' ? 'planPlus' : 'planPro'))
+              .replaceAll('{date}',
+                  formatTrialDate(DateTime.fromMillisecondsSinceEpoch(until))));
     } on CouponException catch (e) {
       if (!mounted) return;
       setState(() => _error = e.message);
@@ -60,7 +69,9 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
     // valueOrNull: couponTrialInfo(null) = tiada percubaan; penebusan tetap
     // disahkan pelayan, jadi dokumen yang gagal dibaca tidak membuka apa-apa.
     final userDoc = ref.watch(myUserDocProvider).valueOrNull;
-    final info = couponTrialInfo(userDoc);
+    final info =
+        ref.watch(ownCouponProvider).valueOrNull?.trialAt(DateTime.now()) ??
+            couponTrialInfo(userDoc);
 
     return Scaffold(
       appBar: AppBar(title: Text(l.t('couponTitle'))),
@@ -137,7 +148,8 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
                     if (_error != null) ...[
                       const SizedBox(height: 10),
                       Text(
-                        _error!,
+                        // Kunci teks, atau ayat siap daripada pelayan lama.
+                        l.t(_error!),
                         style: const TextStyle(
                           color: AppColors.primaryRed,
                           fontSize: 13,
@@ -154,7 +166,7 @@ class _CouponScreenState extends ConsumerState<CouponScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              l.t('couponSuccess'),
+                              _success!,
                               style: const TextStyle(
                                 color: AppColors.healthyGreen,
                                 fontSize: 13,

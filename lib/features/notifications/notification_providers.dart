@@ -7,11 +7,15 @@
 /// dokumen sebenar (tiada kiraan palsu).
 library;
 
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
+import '../social/own/own_threads.dart';
+import '../social/social_providers.dart' show ownThreadsProvider;
 import 'notification_model.dart';
 
 /// Strim notifikasi pengguna semasa (users/{uid}/notifications, terbaru dulu).
@@ -38,7 +42,7 @@ final notificationsStreamProvider =
       .collection('notifications')
       .orderBy('createdAt', descending: true)
       .limit(30);
-  return q.snapshots().map((snap) {
+  final old = q.snapshots().map((snap) {
     final now = DateTime.now();
     final out = <MakanNotification>[];
     for (final d in snap.docs) {
@@ -52,7 +56,74 @@ final notificationsStreamProvider =
     }
     return out;
   });
+  final own = ref.watch(ownThreadsProvider);
+  return own == null ? old : withThreadNotices(old, own.notices());
 });
+
+/// ID pemberitahuan yang datang daripada Threads sendiri.
+const kThreadNoticePrefix = 'threads:';
+
+/// Pemberitahuan Threads bersama pemberitahuan lain, yang terbaru dahulu. Satu
+/// sumber yang tidak menjawab tidak menyembunyikan yang satu lagi.
+Stream<List<MakanNotification>> withThreadNotices(
+  Stream<List<MakanNotification>> others,
+  Stream<List<ThreadNotice>> threads,
+) =>
+    Stream.multi((out) {
+      List<MakanNotification>? other, mine;
+      final failed = <Object>[];
+      // Siaran yang dibawa dari Firebase membawa suka dan komennya sekali:
+      // peristiwa yang sama hanya ditunjuk sekali.
+      (String, String?, String?) about(MakanNotification n) =>
+          (n.type.name, n.actorUid, n.entityId);
+      void emit() {
+        if (other == null && mine == null) {
+          if (failed.length == 2) out.addError(failed.first);
+          return;
+        }
+        final known = {...?mine?.map(about)};
+        out.add([
+          ...?mine,
+          ...?other?.where((n) => !known.contains(about(n))),
+        ]..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
+      }
+
+      final subscriptions = [
+        others.listen((list) {
+          other = list;
+          emit();
+        }, onError: (Object error) {
+          failed.add(error);
+          emit();
+        }),
+        threads.listen((list) {
+          mine = [for (final n in list) threadNotice(n)];
+          emit();
+        }, onError: (Object error) {
+          failed.add(error);
+          emit();
+        }),
+      ];
+      out.onCancel = () => Future.wait(subscriptions.map((s) => s.cancel()));
+    });
+
+MakanNotification threadNotice(ThreadNotice n) {
+  final type = switch (n.kind) {
+    'like' => 'reaction',
+    _ => n.kind,
+  };
+  final key = 'notificationSocial${type[0].toUpperCase()}${type.substring(1)}';
+  return MakanNotification.fromMap('$kThreadNoticePrefix${n.id}', {
+    'type': 'social_$type',
+    'category': 'social',
+    'titleKey': '${key}Title',
+    'bodyKey': '${key}Body',
+    'createdAt': n.at,
+    'isRead': n.seen,
+    'actorUid': n.actor,
+    'entityId': n.postId ?? n.actor,
+  });
+}
 
 /// Fetches one historical page after the live first page. This is intentionally
 /// a one-shot query: only the newest 30 notifications need a realtime listener.
@@ -80,9 +151,20 @@ String? notificationBadgeLabel(int count) {
 
 /// Repo tindakan keadaan-baca (hanya medan selamat pada notifikasi sendiri).
 class NotificationRepository {
-  NotificationRepository({required this.uid, required this.firebaseReady});
+  NotificationRepository(
+      {required this.uid, required this.firebaseReady, this.threads});
   final String uid;
   final bool firebaseReady;
+  final OwnThreads? threads;
+
+  /// Keadaan dibaca bagi pemberitahuan Threads disimpan bersama Threads.
+  Future<void> _seen([String? id]) async {
+    try {
+      await threads?.seen(id);
+    } catch (e) {
+      debugPrint('MakanMana: tanda baca Threads gagal: $e');
+    }
+  }
 
   CollectionReference<Map<String, dynamic>>? get _col {
     if (!firebaseReady || uid.isEmpty) return null;
@@ -96,6 +178,9 @@ class NotificationRepository {
   /// membenarkan hanya state milik penerima; kandungan/destinasi tidak pernah
   /// boleh ditulis klien.
   Future<void> markRead(String id) async {
+    if (id.startsWith(kThreadNoticePrefix)) {
+      return _seen(id.substring(kThreadNoticePrefix.length));
+    }
     final col = _col;
     if (col == null || id.isEmpty) return;
     try {
@@ -116,13 +201,16 @@ class NotificationRepository {
   /// Tanda semua belum-baca sebagai dibaca (batch, medan keadaan-baca sahaja).
   /// Set medan sama seperti [markRead] — tiada medan lain disentuh.
   Future<void> markAllRead(Iterable<String> unreadIds) async {
+    if (unreadIds.any((id) => id.startsWith(kThreadNoticePrefix))) {
+      unawaited(_seen());
+    }
     final col = _col;
     if (col == null) return;
     try {
       final batch = FirebaseFirestore.instance.batch();
       var n = 0;
       for (final id in unreadIds) {
-        if (id.isEmpty) continue;
+        if (id.isEmpty || id.startsWith(kThreadNoticePrefix)) continue;
         batch.set(
           col.doc(id),
           {
@@ -194,5 +282,6 @@ final notificationRepositoryProvider =
   return NotificationRepository(
     uid: ref.watch(currentUidProvider),
     firebaseReady: ref.watch(firebaseReadyProvider),
+    threads: ref.watch(ownThreadsProvider),
   );
 });

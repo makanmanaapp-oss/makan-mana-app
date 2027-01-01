@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../app/localization/app_localizations.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/providers.dart';
+import '../social_providers.dart' show ownThreadsProvider;
 import 'threads_text.dart';
 
 /// Laluan carian dengan [query] sudah diisi.
@@ -19,6 +20,7 @@ String threadSearchRoute([String query = '']) => query.isEmpty
 final usernameLookupProvider = Provider<Future<String?> Function(String)>(
   (ref) => (name) async {
     if (!ref.read(firebaseReadyProvider)) throw StateError('unavailable');
+    if (ref.read(ownThreadsProvider) case final own?) return own.named(name);
     final doc = await FirebaseFirestore.instance
         .collection('usernames')
         .doc(name.toLowerCase())

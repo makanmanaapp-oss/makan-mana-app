@@ -35,22 +35,25 @@ const _lifecycle = "where('status', isEqualTo: kCommentStatusActive)";
 void main() {
   final providers = _read('lib/features/social/social_providers.dart');
   final sheet = _read('lib/features/social/comment_sheet.dart');
+  final service = _read('lib/core/services/social_service.dart');
   final rules = _read('firestore.rules');
 
   group('WRITER — komen baharu dilahirkan aktif', () {
     test('payload create mengandungi status active', () {
-      final add = sheet.split('.add({')[1].split('})')[0];
-      expect(add, contains("'status': kCommentStatusActive,"));
-      expect(add, contains("'authorUid': uid"));
+      final add = service.split('.add({')[1].split('})')[0];
+      expect(add, contains("'status': 'active',"));
       expect(add, contains("'text': text"));
+      // pengarang datang daripada lembaran; status selepasnya, jadi ia menang
+      expect(add.indexOf('...author'), lessThan(add.indexOf("'status':")));
+      expect(sheet, contains("'authorUid': uid"));
       // medan denormalisasi sedia ada kekal (rules mengesahkannya)
-      expect(add, contains("'postId': widget.postId"));
-      expect(add, contains("'parentVisibility': parentVis"));
+      expect(add, contains("'postId': postId"));
+      expect(add, contains("'parentVisibility': parent.data()?['visibility']"));
     });
 
     test('hanya SATU laluan cipta komen dalam Flutter', () {
-      final adds = RegExp(r"\.collection\('comments'\)\s*\n\s*\.add\(")
-          .allMatches(sheet)
+      final adds = RegExp(r"\.collection\('comments'\)\s*\.add\(")
+          .allMatches(service)
           .length;
       expect(adds, 1, reason: 'satu writer sahaja');
       // tiada laluan cipta komen lain di seluruh lib/
@@ -58,9 +61,10 @@ void main() {
       var others = 0;
       for (final f in dir.listSync(recursive: true).whereType<File>()) {
         if (!f.path.endsWith('.dart')) continue;
-        if (f.path.endsWith('comment_sheet.dart')) continue;
+        if (f.path.endsWith('social_service.dart')) continue;
         final s = f.readAsStringSync().replaceAll('\r\n', '\n');
-        if (RegExp(r"\.collection\('comments'\)[\s\S]{0,80}\.add\(").hasMatch(s)) {
+        if (RegExp(r"\.collection\('comments'\)[\s\S]{0,80}\.add\(")
+            .hasMatch(s)) {
           others++;
         }
       }
@@ -70,10 +74,10 @@ void main() {
     test('pemanggil TIDAK boleh memilih status melalui API biasa', () {
       // status ialah pemalar sisi-klien, bukan input borang/perkhidmatan
       expect(providers, contains("const kCommentStatusActive = 'active';"));
-      expect(sheet.contains("'status':"), isTrue);
+      expect(service, contains("'status': 'active',"));
       // tiada parameter status yang diterima daripada UI
-      expect(RegExp(r'status\s*:\s*_\w+|status\s*:\s*widget\.').hasMatch(sheet),
-          isFalse);
+      expect(sheet, contains('.addComment('));
+      expect(sheet.contains('status'), isFalse);
       // dan rules turut menguatkuasakannya di pelayan
       expect(rules, contains("request.resource.data.status == 'active'"));
     });
@@ -87,7 +91,7 @@ void main() {
       // feed_posts/{postId}/comments. Domain menu_comments (Wave 3C) juga
       // menggunakan parentCommentId secara sah untuk balasan rasmi kedai;
       // ia BUKAN komen post dan tidak termasuk dalam kontrak ini.
-      final add = sheet.split('.add({')[1].split('})')[0];
+      final add = service.split('.add({')[1].split('})')[0];
       expect(add, contains("'parentCommentId': parentId"));
       final writers = [
         for (final f
@@ -98,7 +102,7 @@ void main() {
                     s.contains("'parentCommentId':"))
               f.uri.pathSegments.last,
       ];
-      expect(writers, ['comment_sheet.dart']);
+      expect(writers, ['social_service.dart']);
     });
   });
 
@@ -159,20 +163,20 @@ void main() {
     });
 
     test('backfill sumber-sahaja wujud dan tidak dieksport', () {
-      expect(
-          File('functions/src/domain/feed/commentLifecycle.ts').existsSync(),
+      expect(File('functions/src/domain/feed/commentLifecycle.ts').existsSync(),
           isTrue);
       expect(
           File('functions/src/domain/feed/legacyCommentStatusBackfill.ts')
               .existsSync(),
           isTrue);
-      final cli =
-          _read('functions/scripts/feedPostCommentStatusBackfill.ts');
+      final cli = _read('functions/scripts/feedPostCommentStatusBackfill.ts');
       expect(cli, contains('--mode=dry-run'));
       expect(cli, contains('assertSafeCommentBackfillInvocation'));
       expect(cli, contains('{lastUpdateTime: doc.updateTime}'));
-      expect(_read('functions/src/index.ts')
-          .contains('feedPostCommentStatusBackfill'), isFalse);
+      expect(
+          _read('functions/src/index.ts')
+              .contains('feedPostCommentStatusBackfill'),
+          isFalse);
     });
 
     test('INDEX: query status-aware ada indeks komposit komen', () {

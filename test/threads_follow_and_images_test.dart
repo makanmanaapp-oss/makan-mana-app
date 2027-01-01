@@ -10,6 +10,9 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+// Datang bersama cached_network_image, yang hanya boleh diuji melaluinya.
+// ignore: depend_on_referenced_packages
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -153,6 +156,9 @@ void main() {
         .setMockMethodCallHandler(
             const MethodChannel('plugins.flutter.io/path_provider'),
             (_) async => folder.path);
+    // Mac memakai SQLite untuk simpanan ini, yang tiada dalam ujian.
+    CachedNetworkImageProvider.defaultCacheManager =
+        CacheManager(Config('ujian', repo: NonStoringObjectProvider()));
   });
   tearDownAll(() {
     AppColors.threadsDark = wasDark;

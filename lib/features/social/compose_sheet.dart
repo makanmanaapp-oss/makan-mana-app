@@ -26,6 +26,7 @@ import 'checkin_place_service.dart';
 import 'food_profile.dart';
 import 'poll_form.dart';
 import 'repost.dart';
+import 'own/own_social_service.dart' show threadsProblemKey;
 import 'social_providers.dart';
 import 'visibility.dart';
 
@@ -261,15 +262,15 @@ class _ComposePageState extends ConsumerState<ComposePage> {
       final picked = <XFile>[];
       if (source == ImageSource.gallery) {
         picked.addAll(await picker.pickMultiImage(
-          maxWidth: 1280,
-          imageQuality: 80,
+          maxWidth: 1080,
+          imageQuality: 72,
           limit: _maxImages - _images.length,
         ));
       } else {
         final one = await picker.pickImage(
           source: source,
-          maxWidth: 1280,
-          imageQuality: 80,
+          maxWidth: 1080,
+          imageQuality: 72,
         );
         if (one != null) picked.add(one);
       }
@@ -430,7 +431,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
           ScaffoldMessenger.of(context)
               .showSnackBar(SnackBar(content: Text(l.t('postSent'))));
         }
-      } catch (_) {
+      } catch (e) {
         _logger.logEvent(
           EventType.composerPostFailed,
           sourceScreen: 'composer',
@@ -439,7 +440,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
         if (mounted) {
           setState(() => _posting = false);
           ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('📡 ${l.t('postFailed')}')));
+              SnackBar(content: Text(l.t(threadsProblemKey(e)))));
         }
       }
       return;
@@ -543,9 +544,8 @@ class _ComposePageState extends ConsumerState<ComposePage> {
             _images.isNotEmpty && _uploadDone < _images.length && !_isQuote;
         setState(() => _posting = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(uploadFailed
-                ? l.t('imageUploadFailed')
-                : '📡 ${l.t('postFailed')}')));
+            content: Text(l.t(threadsProblemKey(e,
+                uploadFailed ? 'imageUploadFailed' : 'postFailed')))));
       }
     }
   }

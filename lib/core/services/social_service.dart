@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
 import '../constants/app_constants.dart';
+import 'clean_photo.dart';
 
 /// Servis Feed Makan v2: post status/gambar, like, grup komuniti.
 class SocialService {
@@ -21,8 +24,11 @@ class SocialService {
     final ref = FirebaseStorage.instance.ref(
       'feed_images/$uid/${DateTime.now().millisecondsSinceEpoch}_$index.jpg',
     );
+    // Lokasi GPS dalam gambar tidak pernah meninggalkan telefon.
+    final bytes = cleanPhoto(await image.readAsBytes());
+    if (bytes == null) throw const FormatException('not a picture');
     await ref
-        .putFile(image, SettableMetadata(contentType: 'image/jpeg'))
+        .putData(bytes, SettableMetadata(contentType: photoType(bytes)))
         .timeout(const Duration(seconds: 45));
     return ref.getDownloadURL().timeout(const Duration(seconds: 10));
   }
@@ -463,6 +469,39 @@ class SocialService {
         if (commentEnabled != null) 'commentEnabled': commentEnabled,
       });
 
+  /// Tulis komen. [author] ialah nama dan gambar saya pada masa ini.
+  ///
+  /// Melontar [TimeoutException] selepas komen itu beratur pada telefon; ia
+  /// akan dihantar sendiri apabila talian kembali.
+  Future<void> addComment({
+    required String postId,
+    required String text,
+    String? parentId,
+    required Map<String, dynamic> author,
+  }) async {
+    final post = FirebaseFirestore.instance.doc('feed_posts/$postId');
+    // ISSUE 005: medan denormalisasi untuk tab Balasan profil awam.
+    // Rules mengesahkan nilai ini BENAR terhadap post induk sebenar.
+    final parent = await post
+        .get()
+        .timeout(const Duration(seconds: 10))
+        .onError<TimeoutException>((_, __) => throw StateError('no answer'));
+    await post.collection('comments').add({
+      ...author,
+      'text': text,
+      // WAVE 3D: setiap komen BARU dilahirkan aktif. Rules turut
+      // menguatkuasakan status == 'active' pada create, jadi klien lama
+      // atau berniat jahat tidak boleh mencipta komen terus-'deleted',
+      // berstatus tidak dikenali, atau tanpa status.
+      'status': 'active',
+      'postId': postId,
+      'parentVisibility': parent.data()?['visibility'] as String? ?? 'public',
+      // Pelayan memberitahu pengarang komen ini, bukan pengarang siaran.
+      if (parentId != null) 'parentCommentId': parentId,
+      'createdAt': FieldValue.serverTimestamp(),
+    }).timeout(const Duration(seconds: 15));
+  }
+
   Future<void> editComment({
     required String postId,
     required String commentId,
@@ -478,8 +517,8 @@ class SocialService {
     required String postId,
     required String commentId,
   }) =>
-      _functions.httpsCallable('deleteUserComment').call<Map>({
-        'postId': postId,
-        'commentId': commentId,
-      });
+      FirebaseFirestore.instance
+          .doc('feed_posts/$postId/comments/$commentId')
+          .delete()
+          .timeout(const Duration(seconds: 15));
 }

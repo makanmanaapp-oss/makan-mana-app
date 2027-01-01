@@ -64,6 +64,20 @@ CouponTrialInfo couponTrialInfo(Map<String, dynamic>? userDoc,
   return CouponTrialInfo.none;
 }
 
+/// Pelan pada rekod akaun. Kupon lama yang sudah tamat tidak lagi memberi Pro
+/// walaupun pelayan lama belum sempat menukarnya kembali.
+String planOfAccount(Map<String, dynamic>? userDoc, {DateTime? now}) {
+  final trial = couponTrialInfo(userDoc, now: now);
+  return (trial.isTrial && !trial.isActive
+          ? userDoc!['planBeforeCoupon']
+          : userDoc?['plan']) as String? ??
+      'free';
+}
+
+/// Yang lebih tinggi antara langganan dan kupon.
+String bestPlan(String plan, String? coupon) =>
+    coupon == 'pro' || (coupon == 'plus' && plan != 'pro') ? coupon! : plan;
+
 /// Format tarikh ringkas "15 Ogos 2026" (BM).
 String formatTrialDate(DateTime d) {
   const months = [

@@ -31,8 +31,12 @@ const _authorsPerQuery = 30;
 final postPageReaderProvider = Provider<PostPageReader>((ref) {
   final ready = ref.watch(firebaseReadyProvider);
   final myUid = ref.watch(currentUidProvider);
+  final own = ref.watch(ownThreadsProvider);
   return ({from, required limit, authors = const []}) async {
     if (!ready) throw const FeedBackendUnavailable();
+    if (own != null) {
+      return own.older(from: from, limit: limit, following: authors.isNotEmpty);
+    }
     Future<QuerySnapshot<Map<String, dynamic>>> read(List<String> slice) async {
       // Indeks sedia ada: (visibility, status, createdAt) dan
       // (authorUid, visibility, status, createdAt).

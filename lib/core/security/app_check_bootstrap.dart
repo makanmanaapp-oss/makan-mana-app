@@ -183,6 +183,19 @@ class FirebaseAppCheckBootstrap {
     );
   }
 
+  /// Bukti peranti untuk dihantar sendiri kepada fungsi Firebase; null jika
+  /// App Check tidak aktif atau tidak menjawab.
+  static Future<String?> token() async {
+    if (!_status.isReady) return null;
+    try {
+      return await FirebaseAppCheck.instance
+          .getToken()
+          .timeout(const Duration(seconds: 15));
+    } catch (_) {
+      return null;
+    }
+  }
+
   @visibleForTesting
   static void resetForTests() {
     _status = AppCheckStatus.notStarted;

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/food_badge.dart';
 import '../saved_places/saved_places_providers.dart';
+import '../social/social_providers.dart' show ownThreadsProvider;
 import 'badge_nudges.dart';
 
 typedef BadgeDoc = Map<String, dynamic>;
@@ -23,9 +24,15 @@ Map<BadgeArt, int> countPosts(
   final shops = {...visited}, nights = <DateTime>{}, mornings = <DateTime>{};
   var photos = 0, likes = 0;
   for (final post in posts.where(_live)) {
-    final by = post['likedBy'];
-    if (by is List) likes += by.toSet().difference({uid}).length;
-    if (post['imageUrls'] case [_, ...]) {
+    // Threads sendiri memberi bilangannya sahaja, bukan siapa.
+    if (post['likes'] case final int n) {
+      likes += n;
+    } else if (post['likedBy'] case final List<Object?> by) {
+      likes += by.toSet().difference({uid}).length;
+    }
+    if (post['photos'] case final int n) {
+      if (n > 0) photos++;
+    } else if (post['imageUrls'] case [_, ...]) {
       photos++;
     } else if (post['imageUrl'] case final String url when url.isNotEmpty) {
       photos++;
@@ -97,12 +104,20 @@ final badgeFactsProvider = Provider<BadgeFacts>((ref) => (uid, sources) async {
         }
       }
 
+      // Siaran dalam grup masih pada Firebase; yang lain ada dalam Threads
+      // sendiri, termasuk yang dibawa dari sana.
+      final own = ref.read(ownThreadsProvider);
+      late final ours = own?.tally();
       // Komen perlu tahu siaran mana milik sendiri.
       late final posts = read(db
-          .collection('feed_posts')
-          .where('authorUid', isEqualTo: uid)
-          .orderBy('createdAt', descending: true)
-          .limit(300));
+              .collection('feed_posts')
+              .where('authorUid', isEqualTo: uid)
+              .orderBy('createdAt', descending: true)
+              .limit(300))
+          .then((docs) => [
+                for (final d in docs)
+                  if (own == null || d.data()['groupId'] != null) d,
+              ]);
       await Future.wait([
         of(BadgeSource.posts, () async {
           final visited = await (ref
@@ -111,7 +126,8 @@ final badgeFactsProvider = Provider<BadgeFacts>((ref) => (uid, sources) async {
                   .first
                   .timeout(const Duration(seconds: 15)) ??
               Future.value(const <String>{}));
-          return countPosts(uid, data(await posts), visited);
+          return countPosts(
+              uid, [...?(await ours)?.posts, ...data(await posts)], visited);
         }),
         of(BadgeSource.comments, () async {
           final comments = await read(db
@@ -122,8 +138,11 @@ final badgeFactsProvider = Provider<BadgeFacts>((ref) => (uid, sources) async {
           return {
             BadgeArt.rajinSembang: countCommentedPosts([
               for (final c in comments)
-                (post: c.reference.parent.parent?.id ?? '', data: c.data()),
-            ], mine),
+                if (own == null ||
+                    c.data()['parentVisibility'] == 'group_only')
+                  (post: c.reference.parent.parent?.id ?? '', data: c.data()),
+            ], mine) +
+                ((await ours)?.commented ?? 0),
           };
         }),
         of(

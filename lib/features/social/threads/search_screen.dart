@@ -26,6 +26,9 @@ import 'threads_text.dart';
 final peopleSearchProvider =
     FutureProvider.autoDispose.family<List<String>, String>((ref, query) async {
   if (!ref.watch(firebaseReadyProvider)) throw const FeedBackendUnavailable();
+  if (ref.watch(ownThreadsProvider) case final own?) {
+    return query.length < 2 ? const [] : own.find(query);
+  }
   final profiles = FirebaseFirestore.instance.collection('public_profiles');
   final found = await Future.wait([
     for (final field in const ['usernameLower', 'displayNameLower'])

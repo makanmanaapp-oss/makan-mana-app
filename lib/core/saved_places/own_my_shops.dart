@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -105,7 +106,11 @@ class OwnMyShops
       _write(uid, 'unlink', {'id': linkId});
 
   /// Untuk pemadaman akaun: buang semua rekod orang ini daripada Supabase.
-  Future<void> forget(String uid) => _write(uid, 'forget', const {});
+  /// Threads dahulu: gambar dan siaran ialah yang dilihat orang lain.
+  Future<void> forget(String uid) async {
+    await threads(uid, 'forget');
+    await _write(uid, 'forget', const {});
+  }
 
   /// Badge orang ini (`own_data_badges_v1`): kiraan, KPI dan yang ditunjuk.
   Future<Map<String, dynamic>> badges(
@@ -130,6 +135,30 @@ class OwnMyShops
     Map<String, Object?> item = const {},
   ]) =>
       _ask(uid, action, item, about: 'facts');
+
+  /// Threads (`own_data_threads_v1`): siaran, suka, komen, ikut dan profil.
+  Future<Map<String, dynamic>> threads(
+    String uid,
+    String action, [
+    Map<String, Object?> item = const {},
+  ]) =>
+      _ask(uid, action, item, about: 'threads');
+
+  /// Simpan gambar untuk siaran atau profil; jawapannya ialah tempat gambar itu.
+  Future<String> photo(String uid, Uint8List bytes, String type) async {
+    final answer =
+        await _ask(uid, '', const {}, photo: (bytes: bytes, type: type));
+    if (answer['path'] case final String path) return path;
+    throw const ShopException(ShopProblem.tryAgain);
+  }
+
+  /// Kupon (`own_data_coupons_v1`): yang sedang berjalan, dan menebus kod.
+  Future<Map<String, dynamic>> coupons(
+    String uid,
+    String action, [
+    Map<String, Object?> item = const {},
+  ]) =>
+      _ask(uid, action, item, about: 'coupons');
 
   @override
   Future<VouchSnapshot> read(String uid, String canonicalId) async =>
@@ -248,6 +277,7 @@ class OwnMyShops
     String action,
     Map<String, Object?> item, {
     String? about,
+    ({Uint8List bytes, String type})? photo,
   }) async {
     final String? token;
     try {
@@ -267,7 +297,14 @@ class OwnMyShops
         '/functions/v1/kedai-saya',
         {if (about != null) 'about': about, 'action': action, 'item': item},
         bearer: token,
-        timeout: const Duration(seconds: 12),
+        photo: photo,
+        // Talian perlahan perlu masa untuk gambar; siaran lama dibawa sekali.
+        timeout: Duration(
+            seconds: photo != null
+                ? 45
+                : action == 'bring'
+                    ? 90
+                    : 12),
       );
     } catch (_) {
       throw const ShopException(ShopProblem.tryAgain);
@@ -278,7 +315,7 @@ class OwnMyShops
       401 => ShopProblem.signIn,
       403 => ShopProblem.blocked,
       404 => ShopProblem.unavailable,
-      409 => ShopProblem.far,
+      409 => about == 'threads' ? ShopProblem.taken : ShopProblem.far,
       425 => ShopProblem.early,
       429 => ShopProblem.limit,
       _ => ShopProblem.tryAgain,

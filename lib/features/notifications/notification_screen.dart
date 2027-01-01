@@ -137,7 +137,11 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
 
   Future<void> _loadMore(List<MakanNotification> current) async {
     if (_loadingMore || !_hasMore) return;
-    final cursor = notificationNextPageCursor([...current, ..._older]);
+    // Halaman lama hanya ada pada Firebase, jadi penandanya dari situ juga.
+    final cursor = notificationNextPageCursor([
+      for (final n in [...current, ..._older])
+        if (!n.id.startsWith(kThreadNoticePrefix)) n,
+    ]);
     if (cursor == null) return;
     setState(() => _loadingMore = true);
     final page = await ref.read(olderNotificationsProvider(cursor).future);

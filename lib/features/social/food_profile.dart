@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
+import 'social_providers.dart' show ownThreadsProvider;
 
 /// Profil makanan awam pengguna (public_profiles/{uid}).
 class FoodProfile {
@@ -93,6 +94,7 @@ final publicProfileProvider =
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(FoodProfile.fromMap(uid, null));
   }
+  if (ref.watch(ownThreadsProvider) case final own?) return own.profile(uid);
   return FirebaseFirestore.instance
       .collection('public_profiles')
       .doc(uid)
@@ -107,6 +109,9 @@ final isFollowingProvider =
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty || targetUid.isEmpty) {
     return Stream.value(false);
   }
+  if (ref.watch(ownThreadsProvider) case final own?) {
+    return own.mine().map((me) => me.following.contains(targetUid)).distinct();
+  }
   return FirebaseFirestore.instance
       .collection('follows')
       .doc('${uid}_$targetUid')
@@ -120,6 +125,7 @@ final followersProvider =
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(const []);
   }
+  if (ref.watch(ownThreadsProvider) case final own?) return own.followers(uid);
   return FirebaseFirestore.instance
       .collection('follows')
       .where('followingUid', isEqualTo: uid)
@@ -136,6 +142,7 @@ final followingProvider =
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(const []);
   }
+  if (ref.watch(ownThreadsProvider) case final own?) return own.followed(uid);
   return FirebaseFirestore.instance
       .collection('follows')
       .where('followerUid', isEqualTo: uid)
@@ -152,6 +159,9 @@ final myFollowingIdsProvider = StreamProvider<Set<String>>((ref) {
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(const {});
   }
+  if (ref.watch(ownThreadsProvider) case final own?) {
+    return own.mine().map((me) => me.following);
+  }
   return FirebaseFirestore.instance
       .collection('follows')
       .where('followerUid', isEqualTo: uid)
@@ -167,6 +177,9 @@ final myBlockedIdsProvider = StreamProvider<Set<String>>((ref) {
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(const {});
   }
+  if (ref.watch(ownThreadsProvider) case final own?) {
+    return own.mine().map((me) => me.blocked);
+  }
   return FirebaseFirestore.instance
       .collection('blocks')
       .where('blockerUid', isEqualTo: uid)
@@ -181,6 +194,9 @@ final myMutedIdsProvider = StreamProvider<Set<String>>((ref) {
   final uid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(const {});
+  }
+  if (ref.watch(ownThreadsProvider) case final own?) {
+    return own.mine().map((me) => me.muted);
   }
   return FirebaseFirestore.instance
       .collection('mutes')

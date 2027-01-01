@@ -14,6 +14,7 @@ import '../../core/services/apple_auth_service.dart';
 import '../../core/utils/app_store.dart';
 import '../../core/widgets/menu_group.dart';
 import '../paywall/coupon_status.dart';
+import '../paywall/own_coupon.dart';
 import '../saved_places/saved_places_providers.dart' show ownMyShopsProvider;
 import '../social/social_providers.dart' show myUserDocProvider;
 
@@ -45,7 +46,9 @@ class SettingsScreen extends ConsumerWidget {
       final p when p.contains('phone') => l.t('phoneNumberHint'),
       _ => l.t('providerEmailPassword'),
     };
-    final trial = couponTrialInfo(ref.watch(myUserDocProvider).valueOrNull);
+    final trial =
+        ref.watch(ownCouponProvider).valueOrNull?.trialAt(DateTime.now()) ??
+            couponTrialInfo(ref.watch(myUserDocProvider).valueOrNull);
 
     return Scaffold(
       appBar: AppBar(title: Text(l.t('settingsLabel'))),

@@ -8,11 +8,13 @@ import '../../core/own_data/shop_hours.dart';
 import '../../core/own_data/shop_submission.dart';
 import '../../core/providers.dart';
 import '../explore/own_data/own_data_map_providers.dart';
+import '../paywall/coupon_admin_screen.dart';
 import '../reviews/shop_reviews.dart';
 import '../reviews/waiting_reviews_screen.dart';
 import '../shop_facts/nearby_gaps_screen.dart';
 import '../shop_hours/shop_hours_form.dart';
 import '../shop_hours/shop_hours_panel.dart';
+import '../social/own/reported_threads_screen.dart';
 import 'add_shop_providers.dart';
 import 'review_shops_screen.dart';
 import 'shop_pin_map.dart';
@@ -104,6 +106,21 @@ class _AddShopScreenState extends ConsumerState<AddShopScreen> {
     if (mounted) ref.invalidate(myShopsProvider);
   }
 
+  Widget _adminCard(String key, IconData icon, String title, Widget screen) =>
+      Card(
+        margin: const EdgeInsets.only(bottom: 16),
+        child: ListTile(
+          key: Key(key),
+          leading: Icon(icon),
+          title: Text(title),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => unawaited(
+            Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => screen)),
+          ),
+        ),
+      );
+
   @override
   void dispose() {
     _name.dispose();
@@ -188,6 +205,24 @@ class _AddShopScreenState extends ConsumerState<AddShopScreen> {
                           ),
                         ),
                       ),
+                  if (mine != null && mine.admin) ...[
+                    if (ref.watch(reportedThreadsProvider).valueOrNull
+                        case final reported? when reported.isNotEmpty)
+                      _adminCard(
+                        'add-shop-reported',
+                        Icons.flag_outlined,
+                        l
+                            .t('threadsReportedCount')
+                            .replaceAll('{n}', '${reported.length}'),
+                        const ReportedThreadsScreen(),
+                      ),
+                    _adminCard(
+                      'add-shop-coupons',
+                      Icons.confirmation_number_outlined,
+                      l.t('couponAdminTitle'),
+                      const CouponAdminScreen(),
+                    ),
+                  ],
                   if (!guest)
                     Card(
                       margin: const EdgeInsets.only(bottom: 16),

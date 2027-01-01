@@ -40,6 +40,9 @@ enum ShopProblem {
 
   /// Ulasan: belum check-in, atau belum cukup lima minit.
   early,
+
+  /// Threads: @nama itu milik orang lain.
+  taken,
   tryAgain
 }
 

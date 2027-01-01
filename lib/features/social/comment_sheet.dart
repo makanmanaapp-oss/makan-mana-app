@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +11,7 @@ import '../../core/utils/clean_words.dart';
 import '../../core/widgets/makan_avatar.dart';
 import 'food_profile.dart';
 import 'live_identity.dart';
+import 'own/own_social_service.dart' show threadsProblemKey;
 import 'saved_posts.dart';
 import 'social_providers.dart';
 import 'social_time.dart';
@@ -124,42 +124,21 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
     final name = ref.read(myDisplayNameProvider).valueOrNull ?? 'Foodie';
     final parentId = _answering?.id;
     setState(() => _sending = true);
-    // Selepas ini SDK sudah menyimpan komen itu pada telefon.
-    var kept = false;
     try {
       final myDoc = ref.read(myUserDocProvider).valueOrNull;
-      // ISSUE 005: medan denormalisasi untuk tab Balasan profil awam.
-      // Rules mengesahkan nilai ini BENAR terhadap post induk sebenar.
-      final parentSnap = await FirebaseFirestore.instance
-          .collection('feed_posts')
-          .doc(widget.postId)
-          .get()
-          .timeout(const Duration(seconds: 10));
-      final parentVis = parentSnap.data()?['visibility'] as String? ?? 'public';
-      kept = true;
-      await FirebaseFirestore.instance
-          .collection('feed_posts')
-          .doc(widget.postId)
-          .collection('comments')
-          .add({
-        'authorUid': uid,
-        'displayName': name,
-        'photoUrl': myDoc?['photoUrl'],
-        'text': text,
-        // WAVE 3D: setiap komen BARU dilahirkan aktif. Rules turut
-        // menguatkuasakan status == 'active' pada create, jadi klien lama
-        // atau berniat jahat tidak boleh mencipta komen terus-'deleted',
-        // berstatus tidak dikenali, atau tanpa status.
-        'status': kCommentStatusActive,
-        'postId': widget.postId,
-        'parentVisibility': parentVis,
-        // Pelayan memberitahu pengarang komen ini, bukan pengarang siaran.
-        if (parentId != null) 'parentCommentId': parentId,
-        'createdAt': FieldValue.serverTimestamp(),
-      }).timeout(const Duration(seconds: 15));
+      await ref.read(socialServiceProvider).addComment(
+        postId: widget.postId,
+        text: text,
+        parentId: parentId,
+        author: {
+          'authorUid': uid,
+          'displayName': name,
+          'photoUrl': myDoc?['photoUrl'],
+        },
+      );
       _sent(reply: parentId != null);
     } catch (e) {
-      if (kept && e is TimeoutException) {
+      if (e is TimeoutException) {
         // Talian lemah: komen sudah beratur dan sudah kelihatan dalam senarai.
         // Berkata "gagal" akan membuat orang menghantarnya dua kali.
         _sent(reply: parentId != null);
@@ -167,7 +146,7 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
       } else if (mounted) {
         final l = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('📡 ${l.t('postFailed')}')),
+          SnackBar(content: Text(l.t(threadsProblemKey(e)))),
         );
       }
     } finally {
@@ -230,13 +209,9 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
     );
     if (confirm != true) return;
     try {
-      await FirebaseFirestore.instance
-          .collection('feed_posts')
-          .doc(widget.postId)
-          .collection('comments')
-          .doc(comment.id)
-          .delete()
-          .timeout(const Duration(seconds: 15));
+      await ref
+          .read(socialServiceProvider)
+          .deleteComment(postId: widget.postId, commentId: comment.id);
       if (!mounted) return;
       setState(() {
         _later = [

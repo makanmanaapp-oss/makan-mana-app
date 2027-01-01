@@ -12,6 +12,7 @@ import '../explore/own_data/own_data_map_providers.dart'
     show ownDataSettingsProvider;
 import '../home/home_palette.dart';
 import '../paywall/coupon_status.dart';
+import '../paywall/own_coupon.dart';
 import '../place_corrections/place_correction_flags.dart';
 import '../saved_places/saved_places_providers.dart';
 import '../social/social_providers.dart';
@@ -254,7 +255,9 @@ class _HeroCard extends ConsumerWidget {
     final photoUrl = doc?['photoUrl'] as String?;
     final displayName = (doc?['displayName'] as String?)?.trim() ?? '';
     final username = doc?['username'] as String? ?? '';
-    final trial = couponTrialInfo(doc);
+    final trial =
+        ref.watch(ownCouponProvider).valueOrNull?.trialAt(DateTime.now()) ??
+            couponTrialInfo(doc);
     final plan = ref.watch(userPlanProvider).valueOrNull;
     final isPaidPro = plan == 'pro' && !trial.isTrial;
 

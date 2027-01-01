@@ -1,16 +1,53 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
+import '../../core/security/app_check_bootstrap.dart';
 import '../../core/services/social_service.dart';
+import '../saved_places/saved_places_providers.dart' show ownMyShopsProvider;
 import 'food_profile.dart';
+import 'own/own_social_service.dart';
+import 'own/own_threads.dart';
 import 'social_time.dart';
 
-final socialServiceProvider = Provider<SocialService>(
-  (ref) => SocialService(firebaseReady: ref.watch(firebaseReadyProvider)),
-);
+/// Threads dalam Supabase sendiri bagi akaun yang sedang log masuk; null jika
+/// data sendiri dimatikan, dan Threads dibaca daripada Firebase seperti dahulu.
+final ownThreadsProvider = Provider<OwnThreads?>((ref) {
+  final shops = ref.watch(ownMyShopsProvider),
+      uid = ref.watch(currentUidProvider);
+  if (shops == null || uid.isEmpty) return null;
+  final threads = OwnThreads(
+    uid: uid,
+    ask: (action, [item = const {}]) => shops.threads(uid, action, item),
+    photos: '${Uri.parse(shops.settings.origin).origin}'
+        '/storage/v1/object/public/threads',
+    newcomer: () {
+      final me = ref.read(authRepositoryProvider).currentUser;
+      return {'name': me?.displayName, 'photo': me?.photoURL};
+    },
+    check: FirebaseAppCheckBootstrap.token,
+  );
+  // Tiada sambungan hidup: dibaca semula apabila app dibuka semula.
+  final life = AppLifecycleListener(
+      onResume: () => threads.refresh(olderThan: const Duration(minutes: 1)));
+  ref.onDispose(() {
+    life.dispose();
+    threads.dispose();
+  });
+  return threads;
+});
+
+final socialServiceProvider = Provider<SocialService>((ref) {
+  final ready = ref.watch(firebaseReadyProvider);
+  final own = ref.watch(ownThreadsProvider), shops = ref.watch(ownMyShopsProvider);
+  return own == null || shops == null
+      ? SocialService(firebaseReady: ready)
+      : OwnSocialService(own, (bytes, type) => shops.photo(own.uid, bytes, type),
+          firebaseReady: ready);
+});
 
 /// Backend tidak pernah naik (Firebase.initializeApp gagal), jadi feed TIADA
 /// jawapan — bukan jawapan "tiada siaran".
@@ -52,6 +89,13 @@ bool isListablePost(Map<String, dynamic> data, String myUid) =>
     data['status'] != 'deleted' &&
     data['groupId'] == null &&
     !_legacyAutoHidden(data, myUid);
+
+List<FeedPostData> _listed(List<FeedPostData> posts, String myUid, int max) => [
+      for (final post in posts
+          .where((post) => isListablePost(post.data, myUid))
+          .take(max))
+        post,
+    ];
 
 /// Beberapa strim siaran menjadi satu, terkini dahulu. Hanya memancar selepas
 /// setiap strim menjawab, supaya senarai separuh siap tidak dipapar; satu yang
@@ -115,6 +159,9 @@ final publicFeedProvider =
   // FeedBackendUnavailable). Senarai feed SAHAJA diubah di sini.
   if (!ref.watch(firebaseReadyProvider)) return _backendUnavailable();
   final myUid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
+  if (ref.watch(ownThreadsProvider) case final own?) {
+    return own.public().map((posts) => _listed(posts, myUid, 50));
+  }
   return FirebaseFirestore.instance
       .collection('feed_posts')
       .where('visibility', isEqualTo: 'public')
@@ -139,6 +186,10 @@ final followingFeedProvider =
   // Backend tak tersedia = TIADA jawapan, bukan "tiada siaran" (lihat
   // FeedBackendUnavailable). Senarai feed SAHAJA diubah di sini.
   if (!ref.watch(firebaseReadyProvider)) return _backendUnavailable();
+  if (ref.watch(ownThreadsProvider) case final own?) {
+    final myUid = own.uid;
+    return own.following().map((posts) => _listed(posts, myUid, 50));
+  }
   // Tiga keadaan, tiga jawapan berbeza. `.value` akan MELONTAR pada ralat dan
   // `?? const {}` akan menukar ralat DAN loading menjadi "tidak mengikut
   // sesiapa" - dua dakwaan yang tidak benar.
@@ -184,6 +235,9 @@ final trendingFeedProvider =
   // FeedBackendUnavailable). Senarai feed SAHAJA diubah di sini.
   if (!ref.watch(firebaseReadyProvider)) return _backendUnavailable();
   final myUid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
+  if (ref.watch(ownThreadsProvider) case final own?) {
+    return own.top().map((posts) => _listed(posts, myUid, 40));
+  }
   // SP9.2B: query visibility=='public' (bukan groupId null) — selari
   // rules; followers_only owner-only tidak dipulangkan.
   return FirebaseFirestore.instance
@@ -212,6 +266,7 @@ final myPostsProvider =
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(const []);
   }
+  if (ref.watch(ownThreadsProvider) case final own?) return own.person(uid);
   return FirebaseFirestore.instance
       .collection('feed_posts')
       .where('authorUid', isEqualTo: uid)
@@ -231,6 +286,9 @@ final userPublicPostsProvider = StreamProvider.autoDispose
     return Stream.value(const []);
   }
   final myUid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
+  if (ref.watch(ownThreadsProvider) case final own?) {
+    return own.person(targetUid).map((posts) => _listed(posts, myUid, 40));
+  }
   final isOwnProfile = myUid.isNotEmpty && myUid == targetUid;
   final base = FirebaseFirestore.instance
       .collection('feed_posts')
@@ -268,6 +326,7 @@ final myCommentsProvider =
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(const []);
   }
+  if (ref.watch(ownThreadsProvider) case final own?) return own.replies(uid);
   return FirebaseFirestore.instance
       .collectionGroup('comments')
       .where('authorUid', isEqualTo: uid)
@@ -296,6 +355,9 @@ final userPublicRepliesProvider = StreamProvider.autoDispose
     .family<List<FeedPostData>, String>((ref, targetUid) {
   if (!ref.watch(firebaseReadyProvider) || targetUid.isEmpty) {
     return Stream.value(const []);
+  }
+  if (ref.watch(ownThreadsProvider) case final own?) {
+    return own.replies(targetUid);
   }
   final db = FirebaseFirestore.instance;
   return db
@@ -346,9 +408,13 @@ final groupFeedProvider = StreamProvider.autoDispose
       .orderBy('createdAt', descending: true)
       .limit(50)
       .snapshots()
-      .map((snap) => snap.docs
-          .map((d) => FeedPostData(id: d.id, data: d.data(), pending: d.metadata.hasPendingWrites))
-          .toList());
+      .map((snap) {
+    groupPostIds.addAll(snap.docs.map((d) => d.id));
+    return snap.docs
+        .map((d) => FeedPostData(
+            id: d.id, data: d.data(), pending: d.metadata.hasPendingWrites))
+        .toList();
+  });
 });
 
 /// Semua grup komuniti (50 terbaru).
@@ -386,6 +452,10 @@ final commentsProvider = StreamProvider.autoDispose
     .family<List<FeedPostData>, String>((ref, postId) {
   // Pelayan yang tidak menjawab bukan "belum ada komen".
   if (!ref.watch(firebaseReadyProvider)) return _backendUnavailable();
+  if (ref.watch(ownThreadsProvider) case final own?
+      when !groupPostIds.contains(postId)) {
+    return own.comments(postId);
+  }
   return FirebaseFirestore.instance
       .collection('feed_posts')
       .doc(postId)
@@ -408,6 +478,10 @@ const kCommentsPerRead = 100;
 final laterCommentsProvider =
     Provider<Future<List<FeedPostData>> Function(String postId, Object after)>(
         (ref) => (postId, after) async {
+              if (ref.read(ownThreadsProvider) case final own?
+                  when !groupPostIds.contains(postId)) {
+                return own.laterComments(postId, after);
+              }
               final snap = await FirebaseFirestore.instance
                   .collection('feed_posts')
                   .doc(postId)
@@ -430,18 +504,60 @@ final myUserDocProvider = StreamProvider<Map<String, dynamic>?>((ref) {
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(null);
   }
-  return FirebaseFirestore.instance
+  final doc = FirebaseFirestore.instance
       .collection('users')
       .doc(uid)
       .snapshots()
       .map((snap) => snap.data());
+  final own = ref.watch(ownThreadsProvider);
+  return own == null ? doc : withOwnProfile(doc, own.profile(uid));
 });
+
+/// Rekod akaun masih pada Firebase, tetapi nama, @nama dan gambar yang
+/// dipapar ialah yang ada dalam Threads sendiri.
+Stream<Map<String, dynamic>?> withOwnProfile(
+  Stream<Map<String, dynamic>?> account,
+  Stream<FoodProfile> profile,
+) =>
+    Stream.multi((out) {
+      (Map<String, dynamic>?,)? doc;
+      FoodProfile? me;
+      void emit() {
+        final now = doc?.$1, mine = me;
+        if (doc == null) return;
+        out.add(now == null || mine == null || !mine.exists
+            ? now
+            : {
+                ...now,
+                'displayName': mine.displayName,
+                'username': mine.username,
+                'photoUrl': mine.photoUrl,
+                'avatarPreset': mine.avatarPreset,
+              });
+      }
+
+      final subscriptions = [
+        account.listen((value) {
+          doc = (value,);
+          emit();
+        }, onError: out.addError),
+        profile.listen((value) {
+          me = value;
+          emit();
+          // Nama lama masih boleh dipapar.
+        }, onError: (_) {}),
+      ];
+      out.onCancel = () => Future.wait(subscriptions.map((s) => s.cancel()));
+    });
 
 /// Nama paparan pengguna semasa (untuk komen).
 final myDisplayNameProvider = StreamProvider<String>((ref) {
   final uid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value('Foodie');
+  }
+  if (ref.watch(ownThreadsProvider) case final own?) {
+    return own.profile(uid).map((me) => me.displayName).distinct();
   }
   return FirebaseFirestore.instance
       .collection('users')
@@ -461,6 +577,10 @@ final myPublicNameProvider = FutureProvider.autoDispose<String>((ref) async {
   final uid = ref.watch(currentUidProvider);
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) return '';
   try {
+    if (ref.watch(ownThreadsProvider) case final own?) {
+      final me = await own.profile(uid).first;
+      return me.exists && me.displayName != 'Foodie' ? me.displayName : '';
+    }
     final me = await FirebaseFirestore.instance.doc('users/$uid').get();
     return (me.data()?['displayName'] as String? ?? '').trim();
   } catch (_) {
@@ -514,6 +634,10 @@ final feedPollVoteProvider =
   final uid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty || postId.isEmpty) {
     return Stream.value(null);
+  }
+  if (ref.watch(ownThreadsProvider) case final own?
+      when !groupPostIds.contains(postId)) {
+    return own.myVote(postId);
   }
   return FirebaseFirestore.instance
       .collection('feed_posts')

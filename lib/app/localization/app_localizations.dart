@@ -22,6 +22,7 @@ import 'sport_strings_ta.dart';
 import 'sport_strings_zh.dart';
 import 'fun_strings.dart';
 import 'shop_review_strings.dart';
+import 'own_social_strings.dart';
 import 'threads_strings.dart';
 import 'store_strings.dart';
 import 'ui_strings.dart';
@@ -160,6 +161,7 @@ class AppLocalizations {
       ...PriceCategoryStrings.ms,
       ...CommunityStrings.ms,
       ...ThreadsStrings.ms,
+      ...OwnSocialStrings.ms,
       ...FunStrings.ms,
       ...UiStrings.ms,
       ...StoreStrings.ms,
@@ -1600,6 +1602,7 @@ class AppLocalizations {
       ...PriceCategoryStrings.en,
       ...CommunityStrings.en,
       ...ThreadsStrings.en,
+      ...OwnSocialStrings.en,
       ...FunStrings.en,
       ...UiStrings.en,
       ...StoreStrings.en,
@@ -3005,6 +3008,7 @@ class AppLocalizations {
       ...PriceCategoryStrings.zh,
       ...CommunityStrings.zh,
       ...ThreadsStrings.zh,
+      ...OwnSocialStrings.zh,
       ...FunStrings.zh,
       ...UiStrings.zh,
       ...StoreStrings.zh,
@@ -4335,6 +4339,7 @@ class AppLocalizations {
       ...PriceCategoryStrings.ta,
       ...CommunityStrings.ta,
       ...ThreadsStrings.ta,
+      ...OwnSocialStrings.ta,
       ...FunStrings.ta,
       ...UiStrings.ta,
       ...StoreStrings.ta,

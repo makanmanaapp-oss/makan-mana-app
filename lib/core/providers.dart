@@ -6,6 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/explore/own_data/own_data_map_providers.dart'
     show ownDataSettingsProvider;
+import '../features/paywall/coupon_status.dart';
+import '../features/paywall/own_coupon.dart';
+import '../features/saved_places/saved_places_providers.dart'
+    show ownMyShopsProvider;
 import '../features/social/social_providers.dart';
 import '../features/suggestions/spin_controller.dart';
 import '../features/suggestions/taste_engine.dart';
@@ -153,8 +157,10 @@ final loadedUserProfileProvider =
 });
 
 /// PROMPT 12: pelanggan callable kupon Pro Trial.
-final couponServiceProvider =
-    Provider<CouponService>((ref) => CouponService());
+final couponServiceProvider = Provider<CouponService>((ref) =>
+    ref.watch(ownMyShopsProvider) == null
+        ? CouponService()
+        : OwnCouponService(ref));
 
 final dummySuggestionServiceProvider =
     Provider<DummySuggestionService>((ref) => DummySuggestionService());
@@ -412,11 +418,15 @@ final userPlanProvider = StreamProvider<String>((ref) {
   final firebaseReady = ref.watch(firebaseReadyProvider);
   final uid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
   if (!firebaseReady || uid.isEmpty) return Stream.value('free');
+  final coupon = ref.watch(ownCouponProvider
+      .select((c) => c.valueOrNull?.planAt(DateTime.now())));
+  // Kupon kita sendiri tidak bergantung pada jawapan Firebase.
+  if (coupon == 'pro') return Stream.value('pro');
   return FirebaseFirestore.instance
       .collection('users')
       .doc(uid)
       .snapshots()
-      .map((snap) => (snap.data()?['plan'] as String?) ?? 'free');
+      .map((snap) => bestPlan(planOfAccount(snap.data()), coupon));
 });
 
 /// Penggunaan spin hari ini (untuk penunjuk di Home).

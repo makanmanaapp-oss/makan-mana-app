@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -12,12 +13,27 @@ import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/own_data/shop_submission.dart';
 import '../../core/providers.dart';
 import '../../core/utils/clean_words.dart';
 import '../../core/widgets/food_avatar.dart';
 import '../../core/widgets/makan_avatar.dart';
 import 'avatar_picker.dart';
+import '../social/food_profile.dart' show publicProfileProvider;
+import '../social/own/own_social_service.dart';
 import '../social/social_providers.dart';
+
+/// Nama, @nama dan gambar yang dipapar sekarang.
+final _mineProvider = Provider.autoDispose<AsyncValue<Map<String, dynamic>?>>((ref) {
+  final own = ref.watch(ownThreadsProvider);
+  if (own == null) return ref.watch(myUserDocProvider);
+  return ref.watch(publicProfileProvider(own.uid)).whenData((me) => {
+        'displayName': me.displayName,
+        'username': me.username,
+        'photoUrl': me.photoUrl,
+        'avatarPreset': me.avatarPreset,
+      });
+});
 
 /// ✏️ Edit Profil sosial: gambar, nama paparan, username unik (@handle).
 class EditProfileScreen extends ConsumerStatefulWidget {
@@ -47,7 +63,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   void initState() {
     super.initState();
     // Diisi sekali, apabila profil benar-benar tiba; suntingan tidak ditindih.
-    ref.listenManual(myUserDocProvider, (_, next) {
+    ref.listenManual(_mineProvider, (_, next) {
       if (_loaded || next.isLoading) return;
       final doc = next.valueOrNull;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -157,6 +173,32 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     }
   }
 
+  /// Simpan dalam Threads sendiri, kemudian beritahu Firebase supaya grup
+  /// memaparkan nama yang sama.
+  Future<void> _saveOwn(OwnSocialService service) async {
+    final name = _nameController.text.trim(),
+        username = _usernameController.text.trim().toLowerCase();
+    final photo = _newPhoto, avatar = _newAvatar;
+    final path = avatar != null
+        ? await service.keepPhoto(await avatar.toPng())
+        : photo != null
+            ? await service.keepPhoto(await photo.readAsBytes())
+            : null;
+    await service.updateFoodProfile({
+      'name': name,
+      if (username.isNotEmpty) 'username': username,
+      if (path != null || _removePhoto) 'photo': path,
+      if (_avatarPreset != null) 'preset': _avatarPreset,
+    });
+    if (!ref.read(firebaseReadyProvider)) return;
+    unawaited(FirebaseFunctions.instanceFor(region: AppConstants.functionsRegion)
+        .httpsCallable('updateProfile',
+            options: HttpsCallableOptions(timeout: const Duration(seconds: 20)))
+        .call<Map>({'displayName': name, 'username': username}).then<void>(
+            (_) {},
+            onError: (_) {}));
+  }
+
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
     final uid = ref.read(authRepositoryProvider).currentUser?.uid ?? '';
@@ -165,6 +207,28 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       return;
     }
     setState(() => _saving = true);
+    if (ref.read(socialServiceProvider) case final OwnSocialService service) {
+      try {
+        if (_nameController.text.trim().isEmpty) {
+          throw const ShopException(ShopProblem.invalid);
+        }
+        await _saveOwn(service);
+        _done();
+      } catch (e) {
+        if (!mounted) return;
+        setState(() => _saving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l.t(threadsProblemKey(
+                e,
+                e is ShopException && e.problem == ShopProblem.invalid
+                    ? 'profileInvalid'
+                    : 'postFailed'))),
+          ),
+        );
+      }
+      return;
+    }
     try {
       var photoUrl = '';
       final photo = _newPhoto, avatar = _newAvatar;
@@ -215,13 +279,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             'photoUrl': FieldValue.delete(),
         }, SetOptions(merge: true)).timeout(const Duration(seconds: 10));
       }
-      if (mounted) {
-        final messenger = ScaffoldMessenger.of(context);
-        context.canPop() ? context.pop() : context.go(RoutePaths.profile);
-        messenger.showSnackBar(
-          SnackBar(content: Text(l.t('profileSaved'))),
-        );
-      }
+      _done();
     } on FirebaseFunctionsException catch (e) {
       if (mounted) {
         setState(() => _saving = false);
@@ -243,6 +301,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         );
       }
     }
+  }
+
+  void _done() {
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = AppLocalizations.of(context).t('profileSaved');
+    context.canPop() ? context.pop() : context.go(RoutePaths.profile);
+    messenger.showSnackBar(SnackBar(content: Text(saved)));
   }
 
   @override

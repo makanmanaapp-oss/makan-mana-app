@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../core/widgets/makan_avatar.dart';
 import '../social/food_profile.dart';
 import '../social/live_identity.dart';
+import '../social/own/own_threads.dart' show groupPostIds;
 import '../social/social_providers.dart';
 
 /// Dua komen pertama sesebuah siaran, untuk dinding grup.
@@ -15,6 +16,10 @@ final commentPreviewProvider = StreamProvider.autoDispose
     .family<List<FeedPostData>, String>((ref, postId) {
   if (!ref.watch(firebaseReadyProvider) || postId.isEmpty) {
     return Stream.value(const []);
+  }
+  if (ref.watch(ownThreadsProvider) case final own?
+      when !groupPostIds.contains(postId)) {
+    return own.comments(postId).map((all) => all.take(2).toList());
   }
   return FirebaseFirestore.instance
       .collection('feed_posts')
