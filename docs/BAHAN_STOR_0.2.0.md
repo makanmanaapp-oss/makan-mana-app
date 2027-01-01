@@ -132,6 +132,12 @@ Untuk kemas kini 0.5.0 (115):
 >
 > EN: New: Food scan on your phone. Take a photo, tap what you ate, and the calories are counted. The photo never leaves your phone and no internet is needed. Threads is rebuilt too: follow friends, share photos, like, reply and vote.
 
+Untuk kemas kini 0.6.0 (116):
+
+> BM: Baharu: Grup makan! Buat grup dengan kawan, jemput guna pautan atau username, undi tempat makan, kongsi kedai dan bahagi bil. Sebut kawan dengan @nama dalam Threads dan terus dapat notis bila ada yang menyebut anda. Pemilik grup boleh menjaga dinding, dan undian boleh ditutup.
+>
+> EN: New: Food groups! Start a group with friends, invite them by link or username, vote on where to eat, share places and split the bill. Mention friends with @name in Threads and get a notice when someone mentions you. Group owners can look after the wall, and polls can be closed.
+
 ## Gambar
 
 Dilukis daripada skrin sebenar aplikasi 0.4.0 dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo

@@ -144,6 +144,14 @@ class OwnMyShops
   ]) =>
       _ask(uid, action, item, about: 'threads');
 
+  /// Grup (`own_data_groups_v1`): ahli, jemputan, undian, status dan bil.
+  Future<Map<String, dynamic>> groups(
+    String uid,
+    String action, [
+    Map<String, Object?> item = const {},
+  ]) =>
+      _ask(uid, action, item, about: 'groups');
+
   /// Simpan gambar untuk siaran atau profil; jawapannya ialah tempat gambar itu.
   Future<String> photo(String uid, Uint8List bytes, String type) async {
     final answer =

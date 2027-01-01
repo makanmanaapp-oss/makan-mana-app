@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/providers.dart';
 import '../../core/utils/clean_words.dart';
 import '../social/social_providers.dart';
 import 'group_providers.dart';
+import 'group_try.dart';
 
 /// Jenis undian grup + label.
 const kPollTypes = <String>[
@@ -231,14 +233,19 @@ class PollCard extends ConsumerWidget {
     final myVote =
         ref.watch(myPollVoteProvider((groupId: groupId, pollId: pollId)))
             .valueOrNull; // hiasan: tanpa undi saya, tiada sorotan
+    // Pembuatnya, atau yang menjaga grup.
+    final mayClose = poll['createdBy'] ==
+            ref.watch(authRepositoryProvider).currentUser?.uid ||
+        const {'owner', 'admin'}
+            .contains(ref.watch(myGroupRoleProvider(groupId)).valueOrNull);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: context.mm.card,
+        color: AppColors.threadsSurface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: context.mm.border),
+        border: Border.all(color: AppColors.threadsBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,24 +270,64 @@ class PollCard extends ConsumerWidget {
                 Text(l.t('pollClosed'),
                     style: TextStyle(
                         fontSize: 11.5,
-                        color: context.mm.onCardMuted,
+                        color: AppColors.threadsMuted,
                         fontWeight: FontWeight.w700)),
             ],
           ),
           const SizedBox(height: 10),
           Text(poll['question'] as String? ?? '',
-              style:
-                  const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+              style: TextStyle(
+                  color: AppColors.threadsText,
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
           for (final opt in options)
             _optionBar(context, ref, opt, total, myVote, isOpen, pollId),
           const SizedBox(height: 4),
-          Text('$total ${l.t('votesLabel')}',
-              style: TextStyle(
-                  fontSize: 11.5, color: context.mm.onCardMuted)),
+          Row(
+            children: [
+              Expanded(
+                child: Text('$total ${l.t('votesLabel')}',
+                    style: TextStyle(
+                        fontSize: 12, color: AppColors.threadsMuted)),
+              ),
+              if (isOpen && mayClose)
+                TextButton(
+                  onPressed: () => _close(context, ref, pollId),
+                  style: TextButton.styleFrom(
+                      foregroundColor: AppColors.threadsText,
+                      minimumSize: const Size(48, 44)),
+                  child: Text(l.t('pollCloseAction')),
+                ),
+            ],
+          ),
         ],
       ),
     );
+  }
+
+  /// Undian yang ditutup tidak boleh dibuka semula, jadi ditanya dahulu.
+  Future<void> _close(
+      BuildContext context, WidgetRef ref, String pollId) async {
+    final l = AppLocalizations.of(context);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(l.t('pollCloseAction')),
+        content: Text(l.t('pollCloseConfirm')),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: Text(l.t('cancelAction'))),
+          FilledButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: Text(l.t('pollCloseAction'))),
+        ],
+      ),
+    );
+    if (sure != true || !context.mounted) return;
+    await tryForUser(context,
+        () => ref.read(socialServiceProvider).closeGroupPoll(groupId, pollId));
   }
 
   Widget _optionBar(
@@ -300,40 +347,46 @@ class PollCard extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: InkWell(
         onTap: isOpen
-            ? () => ref
-                .read(socialServiceProvider)
-                .voteGroupPoll(groupId, pollId, key)
+            ? () => tryForUser(
+                context,
+                () => ref
+                    .read(socialServiceProvider)
+                    .voteGroupPoll(groupId, pollId, key))
             : null,
         borderRadius: BorderRadius.circular(12),
-        child: Stack(
-          children: [
-            Container(
-              height: 42,
-              decoration: BoxDecoration(
-                color: context.mm.appBackground,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                    color: selected
-                        ? AppColors.primaryRed
-                        : context.mm.border),
-              ),
-            ),
-            // Bar peratus.
-            FractionallySizedBox(
-              widthFactor: pct.clamp(0.0, 1.0),
-              child: Container(
-                height: 42,
-                decoration: BoxDecoration(
-                  color: selected
-                      ? AppColors.primaryRed.withValues(alpha: 0.22)
-                      : AppColors.softYellow.withValues(alpha: 0.55),
-                  borderRadius: BorderRadius.circular(12),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: AppColors.threadsBg,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          foregroundDecoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+                color: selected
+                    ? AppColors.primaryRed
+                    : AppColors.threadsBorder),
+          ),
+          child: Stack(
+            alignment: Alignment.centerLeft,
+            children: [
+              // Bar peratus.
+              Positioned.fill(
+                child: FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: pct.clamp(0.0, 1.0),
+                  child: ColoredBox(
+                    color: (selected
+                            ? AppColors.primaryRed
+                            : AppColors.threadsMuted)
+                        .withValues(alpha: 0.25),
+                  ),
                 ),
               ),
-            ),
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 child: Row(
                   children: [
                     if (selected)
@@ -345,18 +398,22 @@ class PollCard extends ConsumerWidget {
                     Expanded(
                       child: Text(opt['label'] as String? ?? '',
                           style: TextStyle(
+                              color: AppColors.threadsText,
                               fontWeight:
                                   selected ? FontWeight.w800 : FontWeight.w600,
                               fontSize: 13.5)),
                     ),
+                    const SizedBox(width: 8),
                     Text('${(pct * 100).round()}%',
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 12.5)),
+                        style: TextStyle(
+                            color: AppColors.threadsText,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12.5)),
                   ],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

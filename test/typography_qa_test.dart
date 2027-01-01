@@ -355,7 +355,7 @@ void main() {
     // Threads dan kupon pada pelayan sendiri, termasuk skrin pentadbir: +42.
     // Imbasan makanan dalam telefon: +5 (termasuk lesen), dan -25 kunci
     //   imbasan lama.
-    expect(msKeys, hasLength(3206));
+    expect(msKeys, hasLength(3216));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {

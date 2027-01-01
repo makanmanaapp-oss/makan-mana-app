@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import '../../../core/own_data/shop_submission.dart';
 import '../../../core/services/clean_photo.dart';
 import '../../../core/services/social_service.dart';
+import '../../groups/own/own_groups.dart';
 import 'own_threads.dart';
 
 /// Sebab sebenar sesuatu dalam Threads ditolak; [other] jika tidak diketahui.
@@ -18,15 +19,18 @@ String threadsProblemKey(Object error, [String other = 'postFailed']) =>
       _ => other,
     };
 
-/// Threads pada Supabase sendiri; grup dan siarannya masih pada Firebase.
+/// Threads dan grup pada Supabase sendiri.
 class OwnSocialService extends SocialService {
-  OwnSocialService(this._threads, this._keepPhoto,
+  OwnSocialService(this._groups, this._keepPhoto,
       {required super.firebaseReady});
 
-  final OwnThreads _threads;
+  final OwnGroups _groups;
   final Future<String> Function(Uint8List bytes, String type) _keepPhoto;
 
-  static bool _inGroup(String postId) => groupPostIds.contains(postId);
+  OwnThreads get _threads => _groups.threads;
+
+  /// Siaran tanpa grup boleh ditulis sebagai '' oleh pautan skrin menulis.
+  static String? _group(String? id) => id == null || id.isEmpty ? null : id;
 
   /// Gambar dibersihkan daripada lokasi GPS sebelum meninggalkan telefon.
   Future<String> keepPhoto(Uint8List raw) async {
@@ -55,27 +59,6 @@ class OwnSocialService extends SocialService {
     int? userRating,
     List<String>? moodTags,
   }) async {
-    if (groupId != null && groupId.isNotEmpty) {
-      return super.createPost(
-        uid: uid,
-        text: text,
-        image: image,
-        images: images,
-        onUploadProgress: onUploadProgress,
-        groupId: groupId,
-        visibility: visibility,
-        postType: postType,
-        payload: payload,
-        placeId: placeId,
-        placeName: placeName,
-        checkinPlace: checkinPlace,
-        areaLabel: areaLabel,
-        menuName: menuName,
-        totalSpend: totalSpend,
-        userRating: userRating,
-        moodTags: moodTags,
-      );
-    }
     final files = [
       ...?images?.take(6),
       if ((images == null || images.isEmpty) && image != null) image,
@@ -94,6 +77,7 @@ class OwnSocialService extends SocialService {
       'text': text,
       'postType': postType,
       'visibility': visibility,
+      if (_group(groupId) case final group?) 'group': group,
       if (paths.isNotEmpty) 'photos': paths,
       if (payload != null) 'payload': payload,
       if (place.isNotEmpty) 'place': place,
@@ -113,15 +97,11 @@ class OwnSocialService extends SocialService {
     String visibility = 'public',
     String? groupId,
   }) =>
-      groupId != null || _inGroup(originalPostId)
-          ? super.repostPost(
-              originalPostId: originalPostId,
-              mode: mode,
-              text: text,
-              visibility: visibility,
-              groupId: groupId)
-          : _threads.repost(originalPostId,
-              quote: mode == 'quote', text: text, visibility: visibility);
+      _threads.repost(originalPostId,
+          quote: mode == 'quote',
+          text: text,
+          visibility: visibility,
+          group: _group(groupId));
 
   @override
   Future<bool> followUser(String targetUid) async {
@@ -158,25 +138,11 @@ class OwnSocialService extends SocialService {
     String? targetUid,
     String reason = '',
   }) {
-    final (String, String?)? own = switch (targetType) {
-      'post' when !_inGroup(targetId ?? '') => ('post', targetId),
-      'comment' when !_inGroup(_postOf(reason)) => ('comment', targetId),
-      'user' => ('person', targetUid),
-      _ => null,
-    };
-    if (own case (final kind, final id?)) {
-      return _threads.report(kind, id, reason);
-    }
-    return super.reportContent(
-        targetType: targetType,
-        targetId: targetId,
-        targetUid: targetUid,
-        reason: reason);
+    final id = targetType == 'user' ? targetUid : targetId;
+    if (id == null) throw const ShopException(ShopProblem.invalid);
+    return _threads.report(
+        targetType == 'user' ? 'person' : targetType, id, reason);
   }
-
-  /// Laporan komen menyebut siarannya: `feed_posts/{siaran}/comments/{komen}`.
-  static String _postOf(String reason) =>
-      RegExp('^feed_posts/([^/]+)/comments/').firstMatch(reason)?[1] ?? '';
 
   @override
   Future<void> updateFoodProfile(Map<String, dynamic> data) =>
@@ -191,38 +157,26 @@ class OwnSocialService extends SocialService {
     String? type,
     String? groupId,
   }) =>
-      groupId != null && groupId.isNotEmpty
-          ? super.createFeedPoll(
-              question: question,
-              options: options,
-              text: text,
-              visibility: visibility,
-              type: type,
-              groupId: groupId)
-          : _threads.write({
-              'text': text,
-              'postType': 'poll',
-              'visibility': visibility,
-              'poll': {'question': question, 'options': options},
-            });
+      _threads.write({
+        'text': text,
+        'postType': 'poll',
+        'visibility': visibility,
+        if (_group(groupId) case final group?) 'group': group,
+        'poll': {'question': question, 'options': options},
+      });
 
   @override
-  Future<void> voteFeedPoll(String postId, String optionKey) => _inGroup(postId)
-      ? super.voteFeedPoll(postId, optionKey)
-      : _threads.vote(postId, optionKey);
+  Future<void> voteFeedPoll(String postId, String optionKey) =>
+      _threads.vote(postId, optionKey);
 
   @override
-  Future<void> closeFeedPoll(String postId) => _inGroup(postId)
-      ? super.closeFeedPoll(postId)
-      : _threads.closePoll(postId);
+  Future<void> closeFeedPoll(String postId) => _threads.closePoll(postId);
 
   @override
-  Future<bool> toggleLike(String postId) =>
-      _inGroup(postId) ? super.toggleLike(postId) : _threads.like(postId);
+  Future<bool> toggleLike(String postId) => _threads.like(postId);
 
   @override
-  Future<void> deletePost(String postId) =>
-      _inGroup(postId) ? super.deletePost(postId) : _threads.remove(postId);
+  Future<void> deletePost(String postId) => _threads.remove(postId);
 
   @override
   Future<void> editPost({
@@ -231,17 +185,11 @@ class OwnSocialService extends SocialService {
     String? visibility,
     bool? commentEnabled,
   }) =>
-      _inGroup(postId)
-          ? super.editPost(
-              postId: postId,
-              text: text,
-              visibility: visibility,
-              commentEnabled: commentEnabled)
-          : _threads.edit(postId, {
-              if (text != null) 'text': text,
-              if (visibility != null) 'visibility': visibility,
-              if (commentEnabled != null) 'comments': commentEnabled,
-            });
+      _threads.edit(postId, {
+        if (text != null) 'text': text,
+        if (visibility != null) 'visibility': visibility,
+        if (commentEnabled != null) 'comments': commentEnabled,
+      });
 
   @override
   Future<void> addComment({
@@ -250,10 +198,7 @@ class OwnSocialService extends SocialService {
     String? parentId,
     required Map<String, dynamic> author,
   }) =>
-      _inGroup(postId)
-          ? super.addComment(
-              postId: postId, text: text, parentId: parentId, author: author)
-          : _threads.comment(postId, text, parent: parentId);
+      _threads.comment(postId, text, parent: parentId);
 
   @override
   Future<void> editComment({
@@ -261,16 +206,130 @@ class OwnSocialService extends SocialService {
     required String commentId,
     required String body,
   }) =>
-      _inGroup(postId)
-          ? super.editComment(postId: postId, commentId: commentId, body: body)
-          : _threads.editComment(commentId, body);
+      _threads.editComment(commentId, body);
 
   @override
   Future<void> deleteComment({
     required String postId,
     required String commentId,
   }) =>
-      _inGroup(postId)
-          ? super.deleteComment(postId: postId, commentId: commentId)
-          : _threads.removeComment(commentId);
+      _threads.removeComment(commentId);
+
+  // ------------------------------------------------------------------ grup
+
+  @override
+  Future<String?> createGroupV2({
+    required String name,
+    String emoji = '🍜',
+    String description = '',
+    String privacy = 'public',
+  }) =>
+      _groups.create(
+          name: name, emoji: emoji, description: description, privacy: privacy);
+
+  @override
+  Future<void> joinGroupV2(String groupId) => _groups.join(groupId);
+
+  @override
+  Future<void> leaveGroupV2(String groupId, String uid) =>
+      _groups.leave(groupId);
+
+  @override
+  Future<void> removeGroupMember(String groupId, String targetUid) =>
+      _groups.kick(groupId, targetUid);
+
+  @override
+  Future<void> changeGroupRole(String groupId, String targetUid, String role) =>
+      _groups.setRole(groupId, targetUid, role);
+
+  @override
+  Future<void> updateGroupSettings(String groupId,
+          {String? name,
+          String? emoji,
+          String? description,
+          String? privacy}) =>
+      _groups.edit(groupId, {
+        if (name != null) 'name': name,
+        if (emoji != null) 'emoji': emoji,
+        if (description != null) 'description': description,
+        if (privacy != null) 'privacy': privacy,
+      });
+
+  @override
+  Future<void> uploadGroupImageV2(String groupId, File jpeg) async => _groups
+      .edit(groupId, {'photo': await keepPhoto(await jpeg.readAsBytes())});
+
+  @override
+  Future<void> removeGroupImageV2(String groupId) =>
+      _groups.edit(groupId, {'photo': null});
+
+  @override
+  Future<void> pinGroupItem(String groupId,
+          {String? placeId, String? placeName, String? announcement}) =>
+      _groups.edit(groupId, {
+        if (placeId != null) 'placeId': placeId,
+        if (placeName != null) 'placeName': placeName,
+        if (announcement != null) 'announcement': announcement,
+      });
+
+  @override
+  Future<void> inviteToGroup(String groupId, String targetUid) =>
+      _groups.invite(groupId, targetUid);
+
+  @override
+  Future<void> respondGroupInvite(String inviteId, {required bool accept}) =>
+      _groups.answer(inviteId, accept: accept);
+
+  @override
+  Future<void> cancelGroupInvite(String inviteId) => _groups.uninvite(inviteId);
+
+  @override
+  Future<void> deleteGroupV2(String groupId) => _groups.remove(groupId);
+
+  @override
+  Future<List<Map<String, dynamic>>> searchPeople(
+          String groupId, String query) =>
+      _groups.people(groupId, query);
+
+  @override
+  Future<Map<String, dynamic>> createGroupInviteLink(String groupId,
+          {int expiresInDays = 7, int? maxUses}) =>
+      _groups.link(groupId, days: expiresInDays, max: maxUses);
+
+  @override
+  Future<Map<String, dynamic>> getGroupInviteLinkInfo(String token) =>
+      _groups.peek(token);
+
+  @override
+  Future<Map<String, dynamic>> joinGroupByInviteLink(String token) async =>
+      {'groupId': await _groups.enter(token)};
+
+  @override
+  Future<void> revokeGroupInviteLink(String linkId) => _groups.unlink(linkId);
+
+  @override
+  Future<List<Map<String, dynamic>>> listGroupInviteLinks(String groupId) =>
+      _groups.links(groupId);
+
+  @override
+  Future<String?> createGroupPoll({
+    required String groupId,
+    required String question,
+    required String type,
+    required List<String> options,
+  }) =>
+      _groups.addPoll(groupId,
+          question: question, type: type, options: options);
+
+  @override
+  Future<void> voteGroupPoll(String groupId, String pollId, String optionKey) =>
+      _groups.vote(pollId, optionKey);
+
+  @override
+  Future<void> closeGroupPoll(String groupId, String pollId) =>
+      _groups.closePoll(pollId);
+
+  @override
+  Future<void> setGroupStatus(String groupId, Map<String, dynamic> status) =>
+      _groups.setStatus(groupId, status);
 }

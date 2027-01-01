@@ -14,6 +14,7 @@ import '../../core/widgets/app_states.dart';
 import '../social/social_providers.dart';
 import '../social/social_ui.dart';
 import 'group_providers.dart';
+import 'group_try.dart';
 import 'invite_members_sheet.dart';
 import 'member_identity.dart';
 
@@ -179,13 +180,12 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
                         if (stopFoulWords(context, [_name.text, _desc.text])) {
                           return;
                         }
-                        await service.updateGroupSettings(widget.groupId,
-                            name: _name.text.trim(),
-                            description: _desc.text.trim());
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(l.t('savedOk'))));
-                        }
+                        await tryForUser(
+                            context,
+                            () => service.updateGroupSettings(widget.groupId,
+                                name: _name.text.trim(),
+                                description: _desc.text.trim()),
+                            done: 'savedOk');
                       },
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.primaryRed,
@@ -205,12 +205,12 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
                     alignment: Alignment.centerRight,
                     child: OutlinedButton(
                       onPressed: () async {
-                        await service.pinGroupItem(widget.groupId,
-                            announcement: _announce.text.trim());
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(l.t('savedOk'))));
-                        }
+                        if (stopFoulWords(context, [_announce.text])) return;
+                        await tryForUser(
+                            context,
+                            () => service.pinGroupItem(widget.groupId,
+                                announcement: _announce.text.trim()),
+                            done: 'savedOk');
                       },
                       style: OutlinedButton.styleFrom(
                           minimumSize: const Size(0, 44)),
@@ -236,14 +236,11 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
                       const Spacer(),
                       Switch(
                         value: group.isPrivate,
-                        onChanged: (v) async {
-                          await service.updateGroupSettings(widget.groupId,
-                              privacy: v ? 'private' : 'public');
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(l.t('savedOk'))));
-                          }
-                        },
+                        onChanged: (v) => tryForUser(
+                            context,
+                            () => service.updateGroupSettings(widget.groupId,
+                                privacy: v ? 'private' : 'public'),
+                            done: 'savedOk'),
                       ),
                     ],
                   ),
@@ -331,10 +328,9 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
                           SnackBar(content: Text(l.t('ownerCantLeave'))));
                       return;
                     }
-                    await service.leaveGroupV2(widget.groupId, uid);
-                    if (context.mounted) {
-                      context.go('/social');
-                    }
+                    final left = await tryForUser(context,
+                        () => service.leaveGroupV2(widget.groupId, uid));
+                    if (left && context.mounted) context.go('/social');
                   },
                   // FIX 4 Part 13: Leave = aksi keahlian PERIBADI (neutral),
                   // JANGAN sama macam Delete (destructive merah). Distinction
@@ -482,13 +478,11 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
           style: TextStyle(fontSize: 12, color: context.mm.onCardMuted)),
       trailing: (isManager && uid != myUid && role != 'owner')
           ? PopupMenuButton<String>(
-              onSelected: (v) {
-                if (v == 'remove') {
-                  service.removeGroupMember(widget.groupId, uid);
-                } else {
-                  service.changeGroupRole(widget.groupId, uid, v);
-                }
-              },
+              onSelected: (v) => tryForUser(
+                  context,
+                  () => v == 'remove'
+                      ? service.removeGroupMember(widget.groupId, uid)
+                      : service.changeGroupRole(widget.groupId, uid, v)),
               itemBuilder: (_) => [
                 if (isOwner)
                   PopupMenuItem(value: 'admin', child: Text(l.t('roleAdmin'))),

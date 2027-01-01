@@ -13,7 +13,7 @@ class AppConstants {
 /// Mesti sepadan dengan `version:` dalam pubspec.yaml — dikunci oleh ujian
 /// supaya ia tidak boleh menyimpang lagi (ia pernah tersangkut pada v0.1.0
 /// sembilan keluaran selepas fakta).
-const String kAppVersionLabel = 'MakanMana v0.5.0';
+const String kAppVersionLabel = 'MakanMana v0.6.0';
 
 class RoutePaths {
   RoutePaths._();

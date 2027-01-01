@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
-import 'own/own_threads.dart';
 import 'post_media.dart';
 import 'social_providers.dart';
 
@@ -63,33 +62,9 @@ final postByIdProvider = StreamProvider.autoDispose
   if (!ref.watch(firebaseReadyProvider)) {
     return Stream.error(const FeedBackendUnavailable(), StackTrace.current);
   }
-  final own = ref.watch(ownThreadsProvider);
-  if (own != null && !groupPostIds.contains(postId)) {
-    return _ownOrGroupPost(own, postId);
-  }
+  if (ref.watch(ownThreadsProvider) case final own?) return own.post(postId);
   return _firebasePost(postId);
 });
-
-/// Siaran grup yang dibuka terus (pautan atau pemberitahuan) belum dikenali
-/// sebagai siaran grup: jika tiada di sini, ia dicari di tempat grup.
-Stream<FeedPostData?> _ownOrGroupPost(OwnThreads own, String postId) async* {
-  await for (final post in own.post(postId)) {
-    if (post == null && !postId.contains('-')) {
-      var found = false;
-      try {
-        await for (final old in _firebasePost(postId)) {
-          if (old?.data['groupId'] == null) break;
-          found = true;
-          groupPostIds.add(postId);
-          yield old;
-        }
-      } catch (_) {
-        if (found) rethrow;
-      }
-    }
-    yield post;
-  }
-}
 
 Stream<FeedPostData?> _firebasePost(String postId) => FirebaseFirestore.instance
         .collection('feed_posts')
@@ -123,7 +98,7 @@ Future<bool> toggleSavePost(
       .collection('saved_posts')
       .doc(postId);
   final own = ref.read(ownThreadsProvider);
-  if (own != null && !groupPostIds.contains(postId)) {
+  if (own != null) {
     await own.save(postId, !currentlySaved);
   } else if (currentlySaved) {
     await doc.delete().timeout(const Duration(seconds: 10));

@@ -15,6 +15,7 @@ import 'package:makan_mana/app/localization/app_localizations.dart';
 import 'package:makan_mana/app/theme.dart';
 import 'package:makan_mana/core/own_data/shop_submission.dart';
 import 'package:makan_mana/core/services/clean_photo.dart';
+import 'package:makan_mana/features/groups/own/own_groups.dart';
 import 'package:makan_mana/features/notifications/notification_model.dart';
 import 'package:makan_mana/features/notifications/notification_providers.dart';
 import 'package:makan_mana/features/social/own/own_social_service.dart';
@@ -103,7 +104,6 @@ void main() {
   setUp(() {
     server = _Server();
     now = DateTime(2027);
-    groupPostIds.clear();
     threads = make();
   });
   tearDown(() => threads.dispose());
@@ -558,7 +558,8 @@ void main() {
     late List<(int, String)> kept;
     setUp(() {
       kept = [];
-      service = OwnSocialService(threads, (bytes, type) async {
+      service = OwnSocialService(OwnGroups(threads: threads, ask: server.ask),
+          (bytes, type) async {
         kept.add((bytes.length, type));
         return 'u/${kept.length}.jpg';
       }, firebaseReady: false);
@@ -613,15 +614,6 @@ void main() {
       await service.reportContent(targetType: 'user', targetUid: 'dia');
       expect([for (final r in server.of('report')) '${r['kind']} ${r['id']}'],
           ['post a', 'comment k1', 'person dia']);
-    });
-
-    test('siaran grup tidak pergi ke sini', () async {
-      groupPostIds.add('g1');
-      await expectLater(service.toggleLike('g1'), throwsA(anything));
-      await expectLater(
-          service.addComment(postId: 'g1', text: 'Hai', author: const {}),
-          throwsA(anything));
-      expect(server.calls, isEmpty);
     });
 
     test('sebab penolakan yang jujur', () {

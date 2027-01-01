@@ -10,8 +10,11 @@ import '../../app/localization/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/own_data/keep_fresh.dart';
 import '../../core/providers.dart';
 import '../../core/utils/shop_labels.dart';
+import '../../core/widgets/app_states.dart';
+import '../social/social_providers.dart' show ownGroupsProvider;
 
 /// 👥 Group Decision: buat sesi undian makan, kongsi kod,
 /// semua orang undi, keputusan live. Buat sesi = Pro; sertai = semua.
@@ -67,20 +70,11 @@ class _GroupDecisionScreenState
       if (options.length < 2) {
         throw Exception('Tidak cukup tempat berdekatan.');
       }
-      final uid = ref.read(authRepositoryProvider).currentUser?.uid ?? '';
-      final code = _generateCode();
-      final doc = await FirebaseFirestore.instance
-          .collection('group_sessions')
-          .add({
-        'code': code,
-        'createdBy': uid,
-        'status': 'open',
-        'options': options,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
+      final id = await ref.read(ownGroupsProvider)?.openSession(options) ??
+          await _firebaseSession(options);
       if (mounted) {
         setState(() => _creating = false);
-        context.push('/group-vote', extra: doc.id);
+        context.push('/group-vote', extra: id);
       }
     } catch (e) {
       if (mounted) {
@@ -92,24 +86,46 @@ class _GroupDecisionScreenState
     }
   }
 
+  Future<String> _firebaseSession(List<Map<String, Object?>> options) async =>
+      (await FirebaseFirestore.instance.collection('group_sessions').add({
+        'code': _generateCode(),
+        'createdBy': ref.read(authRepositoryProvider).currentUser?.uid ?? '',
+        'status': 'open',
+        'options': options,
+        'createdAt': FieldValue.serverTimestamp(),
+      }))
+          .id;
+
+  Future<String?> _firebaseSessionOf(String code) async =>
+      (await FirebaseFirestore.instance
+              .collection('group_sessions')
+              .where('code', isEqualTo: code)
+              .limit(1)
+              .get())
+          .docs
+          .firstOrNull
+          ?.id;
+
   /// Sertai sesi dengan kod (percuma untuk semua).
   Future<void> _joinByCode() async {
     final l = AppLocalizations.of(context);
     final code = _codeController.text.trim().toUpperCase();
     if (code.length != 5) return;
-    final snap = await FirebaseFirestore.instance
-        .collection('group_sessions')
-        .where('code', isEqualTo: code)
-        .limit(1)
-        .get();
+    String? id, problem;
+    try {
+      final own = ref.read(ownGroupsProvider);
+      id = await (own == null ? _firebaseSessionOf(code) : own.sessionOf(code));
+      if (id == null) problem = 'sessionNotFound';
+    } catch (_) {
+      problem = 'sectionLoadFailed';
+    }
     if (!mounted) return;
-    if (snap.docs.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.t('sessionNotFound'))),
-      );
+    if (problem != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.t(problem))));
       return;
     }
-    context.push('/group-vote', extra: snap.docs.first.id);
+    context.push('/group-vote', extra: id);
   }
 
   @override
@@ -206,245 +222,314 @@ class _GroupDecisionScreenState
   }
 }
 
+/// Undian satu sesi pada pelayan sendiri.
+final _ownSessionProvider = StreamProvider.autoDispose
+    .family<Map<String, dynamic>, String>((ref, id) =>
+        ref.watch(ownGroupsProvider)?.session(id) ?? const Stream.empty());
+
 /// Skrin undian live satu sesi.
 class GroupVoteScreen extends ConsumerWidget {
   const GroupVoteScreen({super.key, required this.sessionId});
 
   final String sessionId;
 
-  Future<void> _vote(WidgetRef ref, String placeId) async {
-    final uid = ref.read(authRepositoryProvider).currentUser?.uid ?? '';
-    await FirebaseFirestore.instance
-        .collection('group_sessions')
-        .doc(sessionId)
-        .collection('votes')
-        .doc(uid)
-        .set({
-      'uid': uid,
-      'placeId': placeId,
-      'votedAt': FieldValue.serverTimestamp(),
-    });
+  Future<void> _vote(BuildContext context, WidgetRef ref, String placeId) async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      if (ref.read(ownGroupsProvider) case final own?) {
+        await own.vote(sessionId, placeId);
+        return;
+      }
+      final uid = ref.read(authRepositoryProvider).currentUser?.uid ?? '';
+      await FirebaseFirestore.instance
+          .collection('group_sessions')
+          .doc(sessionId)
+          .collection('votes')
+          .doc(uid)
+          .set({
+        'uid': uid,
+        'placeId': placeId,
+        'votedAt': FieldValue.serverTimestamp(),
+      });
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l.t('postFailed'))));
+    }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final uid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
-    final sessionStream = FirebaseFirestore.instance
-        .collection('group_sessions')
-        .doc(sessionId)
-        .snapshots();
-    final votesStream = FirebaseFirestore.instance
-        .collection('group_sessions')
-        .doc(sessionId)
-        .collection('votes')
-        .snapshots();
-
+    final own = ref.watch(ownGroupsProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l.t('voteTitle'))),
-      body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-        stream: sessionStream,
-        builder: (context, sessionSnap) {
-          final session = sessionSnap.data?.data();
-          if (session == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final code = session['code'] as String? ?? '';
-          final options = (session['options'] as List? ?? [])
-              .map((o) => Map<String, dynamic>.from(o as Map))
-              .toList();
-
-          return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-            stream: votesStream,
-            builder: (context, votesSnap) {
-              final votes = votesSnap.data?.docs ?? [];
-              final counts = <String, int>{};
-              String? myVote;
-              for (final v in votes) {
-                final pid = v.data()['placeId'] as String? ?? '';
-                counts[pid] = (counts[pid] ?? 0) + 1;
-                if (v.id == uid) myVote = pid;
-              }
-              final total = votes.length;
-              String? leaderId;
-              var leaderCount = -1;
-              counts.forEach((k, v) {
-                if (v > leaderCount) {
-                  leaderId = k;
-                  leaderCount = v;
-                }
-              });
-
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-                children: [
-                  // Kod sesi + kongsi ke WhatsApp.
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.softYellow,
-                      borderRadius: BorderRadius.circular(18),
+      body: own == null
+          ? _firebase(context, ref)
+          : KeepFresh(
+              every: const Duration(seconds: 5),
+              onTick: () => own.refresh(only: (key) => key == 'session:$sessionId'),
+              child: ref.watch(_ownSessionProvider(sessionId)).when(
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
+                    error: (_, __) => AppErrorState(
+                      message: l.t('sectionLoadFailed'),
+                      retryLabel: l.t('retryAction'),
+                      onRetry: () =>
+                          ref.invalidate(_ownSessionProvider(sessionId)),
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
-                            children: [
-                              // SP10.5: kad KUNING B-style — teks gelap
-                              // eksplisit (bukan token kad gelap).
-                              Text(
-                                l.t('sessionCode'),
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.mutedText,
-                                ),
-                              ),
-                              Text(
-                                code,
-                                style: const TextStyle(
-                                  fontSize: 30,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 6,
-                                  color: AppColors.darkText,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        ElevatedButton.icon(
-                          onPressed: () async {
-                            try {
-                              await SharePlus.instance.share(
-                                ShareParams(
-                                  text:
-                                      '🗳️ Jom undi makan mana! Buka app '
-                                      'MakanMana > Group Decision > masukkan '
-                                      'kod: $code',
-                                ),
-                              );
-                            } catch (_) {}
-                          },
-                          style: ElevatedButton.styleFrom(
-                              minimumSize: const Size(88, 42)),
-                          icon: const Icon(Icons.share, size: 18),
-                          label: Text(l.t('shareCode')),
-                        ),
-                      ],
-                    ),
+                    data: (session) {
+                      final options = (session['options'] as List)
+                          .cast<Map<String, dynamic>>();
+                      return GroupVoteList(
+                        code: session['code'] as String,
+                        options: options,
+                        counts: {
+                          for (final o in options)
+                            o['placeId'] as String: o['votes'] as int,
+                        },
+                        myVote: session['myVote'] as String?,
+                        onVote: (id) => _vote(context, ref, id),
+                      );
+                    },
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '$total ${l.t('votesLabel')}',
-                    style: TextStyle(
-                      color: context.mm.onCardMuted,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
+            ),
+    );
+  }
+
+  Widget _firebase(BuildContext context, WidgetRef ref) {
+    final uid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
+    final doc = FirebaseFirestore.instance
+        .collection('group_sessions')
+        .doc(sessionId);
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: doc.snapshots(),
+      builder: (context, sessionSnap) {
+        final session = sessionSnap.data?.data();
+        if (session == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+          stream: doc.collection('votes').snapshots(),
+          builder: (context, votesSnap) {
+            final counts = <String, int>{};
+            String? myVote;
+            for (final v in votesSnap.data?.docs ?? const []) {
+              final pid = v.data()['placeId'] as String? ?? '';
+              counts[pid] = (counts[pid] ?? 0) + 1;
+              if (v.id == uid) myVote = pid;
+            }
+            return GroupVoteList(
+              code: session['code'] as String? ?? '',
+              options: [
+                for (final o in session['options'] as List? ?? const [])
+                  Map<String, dynamic>.from(o as Map),
+              ],
+              counts: counts,
+              myVote: myVote,
+              onVote: (id) => _vote(context, ref, id),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+/// Kod untuk dikongsi, kemudian setiap kedai dengan bilangan undinya.
+class GroupVoteList extends StatelessWidget {
+  const GroupVoteList({
+    super.key,
+    required this.code,
+    required this.options,
+    required this.counts,
+    required this.myVote,
+    required this.onVote,
+  });
+
+  final String code;
+  final List<Map<String, dynamic>> options;
+  final Map<String, int> counts;
+  final String? myVote;
+  final void Function(String placeId) onVote;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final total = counts.values.fold(0, (all, n) => all + n);
+    String? leaderId;
+    var leaderCount = 0;
+    counts.forEach((id, n) {
+      if (n > leaderCount) {
+        leaderId = id;
+        leaderCount = n;
+      }
+    });
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      children: [
+        // Kod sesi + kongsi ke WhatsApp.
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.softYellow,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                  children: [
+                    // SP10.5: kad KUNING B-style — teks gelap
+                    // eksplisit (bukan token kad gelap).
+                    Text(
+                      l.t('sessionCode'),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.mutedText,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  ...options.map((o) {
-                    final pid = o['placeId'] as String;
-                    final count = counts[pid] ?? 0;
-                    final isMyVote = myVote == pid;
-                    final isLeader =
-                        pid == leaderId && leaderCount > 0;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: InkWell(
-                        onTap: () => _vote(ref, pid),
-                        borderRadius: BorderRadius.circular(18),
-                        child: Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: isMyVote
-                                ? AppColors.softYellow
-                                : context.mm.card,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: isMyVote
-                                  ? AppColors.warmYellow
-                                  : context.mm.border,
-                              width: isMyVote ? 2 : 1,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Text(o['emoji'] as String? ?? '🍽️',
-                                  style:
-                                      const TextStyle(fontSize: 28)),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      o['name'] as String? ?? '',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 15,
-                                      ),
-                                    ),
-                                    Text(
-                                      o['cuisine'] as String? ?? '',
-                                      style: TextStyle(
-                                        color: context.mm.onCardMuted,
-                                        fontSize: 12.5,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              if (isLeader)
-                                const Padding(
-                                  padding:
-                                      EdgeInsets.only(right: 6),
-                                  child: Icon(
-                                      Icons.emoji_events_outlined,
-                                      size: 18,
-                                      color: AppColors.warmYellow),
-                                ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 5),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryRed
-                                      .withValues(alpha: 0.1),
-                                  borderRadius:
-                                      BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  '$count',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.primaryRed,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                    Text(
+                      code,
+                      style: const TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 6,
+                        color: AppColors.darkText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              ElevatedButton.icon(
+                onPressed: () async {
+                  try {
+                    await SharePlus.instance.share(
+                      ShareParams(
+                        text:
+                            '🗳️ Jom undi makan mana! Buka app '
+                            'MakanMana > Group Decision > masukkan '
+                            'kod: $code',
                       ),
                     );
-                  }),
-                  const SizedBox(height: 6),
-                  Text(
-                    l.t('voteHint'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: context.mm.onCardMuted,
-                      fontSize: 12.5,
-                    ),
+                  } catch (_) {}
+                },
+                style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(88, 42)),
+                icon: const Icon(Icons.share, size: 18),
+                label: Text(l.t('shareCode')),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '$total ${l.t('votesLabel')}',
+          style: TextStyle(
+            color: context.mm.onCardMuted,
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+          ),
+        ),
+        const SizedBox(height: 10),
+        ...options.map((o) {
+          final pid = o['placeId'] as String;
+          final count = counts[pid] ?? 0;
+          final isMyVote = myVote == pid;
+          final isLeader =
+              pid == leaderId && leaderCount > 0;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: InkWell(
+              onTap: () => onVote(pid),
+              borderRadius: BorderRadius.circular(18),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: isMyVote
+                      ? AppColors.softYellow
+                      : context.mm.card,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: isMyVote
+                        ? AppColors.warmYellow
+                        : context.mm.border,
+                    width: isMyVote ? 2 : 1,
                   ),
-                ],
-              );
-            },
+                ),
+                child: Row(
+                  children: [
+                    Text(o['emoji'] as String? ?? '🍽️',
+                        style:
+                            const TextStyle(fontSize: 28)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            o['name'] as String? ?? '',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                            ),
+                          ),
+                          Text(
+                            o['cuisine'] as String? ?? '',
+                            style: TextStyle(
+                              color: context.mm.onCardMuted,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (isLeader)
+                      const Padding(
+                        padding:
+                            EdgeInsets.only(right: 6),
+                        child: Icon(
+                            Icons.emoji_events_outlined,
+                            size: 18,
+                            color: AppColors.warmYellow),
+                      ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryRed
+                            .withValues(alpha: 0.1),
+                        borderRadius:
+                            BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '$count',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primaryRed,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           );
-        },
-      ),
+        }),
+        const SizedBox(height: 6),
+        Text(
+          l.t('voteHint'),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: context.mm.onCardMuted,
+            fontSize: 12.5,
+          ),
+        ),
+      ],
     );
   }
 }

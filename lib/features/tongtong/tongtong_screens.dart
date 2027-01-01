@@ -415,6 +415,9 @@ class _CreateBillScreenState extends ConsumerState<CreateBillScreen> {
     if (!mounted) return;
     if (id != null) {
       context.pushReplacement('/tong-tong/$id');
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.t('postFailed'))));
     }
   }
 
@@ -838,11 +841,18 @@ class _ParticipantRow extends ConsumerWidget {
               _badge(label, color)
             else
               TextButton(
-                onPressed: () {
-                  ref
-                      .read(tongTongServiceProvider)
-                      .setPaymentStatus(billId, all, p.name, 'paid');
-                  ref.read(badgeNudgesProvider).add(const {BadgeSource.bills});
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final nudges = ref.read(badgeNudgesProvider);
+                  try {
+                    await ref
+                        .read(tongTongServiceProvider)
+                        .setPaymentStatus(billId, all, p.name, 'paid');
+                    nudges.add(const {BadgeSource.bills});
+                  } catch (_) {
+                    messenger.showSnackBar(
+                        SnackBar(content: Text(l.t('postFailed'))));
+                  }
                 },
                 style: TextButton.styleFrom(
                   minimumSize: const Size(60, 34),

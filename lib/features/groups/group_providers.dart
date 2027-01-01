@@ -59,6 +59,9 @@ final groupImageUrlProvider =
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty || groupId.isEmpty) {
     return null;
   }
+  if (ref.watch(ownGroupsProvider) != null) {
+    return ref.watch(_ownGroupPictureProvider(groupId)).valueOrNull;
+  }
   final link = ref.keepAlive();
   final timer = Timer(const Duration(minutes: 20), link.close);
   ref.onDispose(timer.cancel);
@@ -68,6 +71,11 @@ final groupImageUrlProvider =
     return null; // degrade selamat → emoji
   }
 });
+
+/// Gambar grup datang bersama grup itu; tiada pertanyaan berasingan.
+final _ownGroupPictureProvider = StreamProvider.autoDispose
+    .family<String?, String>((ref, groupId) =>
+        ref.watch(ownGroupsProvider)?.picture(groupId) ?? Stream.value(null));
 
 /// HOTFIX 4.6: token jemputan tertunda — disimpan bila pengguna membuka pautan
 /// /invite/{token} tetapi BELUM log masuk. Selepas auth, aliran log-masuk boleh
@@ -90,6 +98,11 @@ final groupProvider =
   if (!ref.watch(firebaseReadyProvider) || groupId.isEmpty) {
     return Stream.value(null);
   }
+  if (ref.watch(ownGroupsProvider) case final own?) {
+    return own
+        .group(groupId)
+        .map((row) => row == null ? null : GroupData(id: groupId, data: row));
+  }
   return FirebaseFirestore.instance
       .collection('groups')
       .doc(groupId)
@@ -104,6 +117,7 @@ final groupMembersProvider = StreamProvider.autoDispose
   if (!ref.watch(firebaseReadyProvider) || groupId.isEmpty) {
     return Stream.value(const []);
   }
+  if (ref.watch(ownGroupsProvider) case final own?) return own.members(groupId);
   return FirebaseFirestore.instance
       .collection('groups')
       .doc(groupId)
@@ -120,6 +134,7 @@ final myGroupRoleProvider =
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty || groupId.isEmpty) {
     return Stream.value(null);
   }
+  if (ref.watch(ownGroupsProvider) case final own?) return own.role(groupId);
   return FirebaseFirestore.instance
       .collection('groups')
       .doc(groupId)
@@ -141,6 +156,7 @@ final groupPollsProvider = StreamProvider.autoDispose
   if (!ref.watch(firebaseReadyProvider) || groupId.isEmpty) {
     return Stream.value(const []);
   }
+  if (ref.watch(ownGroupsProvider) case final own?) return own.polls(groupId);
   return FirebaseFirestore.instance
       .collection('groups')
       .doc(groupId)
@@ -158,6 +174,11 @@ final myPollVoteProvider = StreamProvider.autoDispose
   final uid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(null);
+  }
+  if (ref.watch(ownGroupsProvider) case final own?) {
+    return own.polls(arg.groupId).map((polls) => polls
+        .where((poll) => poll['id'] == arg.pollId)
+        .firstOrNull?['myVote'] as String?);
   }
   return FirebaseFirestore.instance
       .collection('groups')
@@ -177,6 +198,7 @@ final groupStatusProvider = StreamProvider.autoDispose
   if (!ref.watch(firebaseReadyProvider) || groupId.isEmpty) {
     return Stream.value(const []);
   }
+  if (ref.watch(ownGroupsProvider) case final own?) return own.status(groupId);
   return FirebaseFirestore.instance
       .collection('groups')
       .doc(groupId)
@@ -202,6 +224,12 @@ final groupBillsProvider = StreamProvider.autoDispose
       uid.isEmpty) {
     return Stream.value(const []);
   }
+  if (ref.watch(ownGroupsProvider) case final own?) {
+    return own.bills().map((bills) => [
+          for (final bill in bills)
+            if (bill['groupId'] == groupId) (bill['id'] as String, bill),
+        ]);
+  }
   return FirebaseFirestore.instance
       .collection('group_bills')
       .where('participantUids', arrayContains: uid)
@@ -216,6 +244,10 @@ final groupBillsProvider = StreamProvider.autoDispose
       .handleError((Object _) {});
 });
 
+List<GroupData> _groupsOf(List<Map<String, dynamic>> rows) => [
+      for (final row in rows) GroupData(id: row['id'] as String, data: row),
+    ];
+
 /// Semua grup untuk teroka (Group tab).
 final discoverGroupsProvider =
     StreamProvider<List<GroupData>>((ref) {
@@ -229,6 +261,9 @@ final discoverGroupsProvider =
   final uid = ref.watch(currentUidProvider);
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(const []);
+  }
+  if (ref.watch(ownGroupsProvider) case final own?) {
+    return own.find().map(_groupsOf);
   }
   // FIX 3: discovery HANYA grup AWAM (rules: doc peribadi = ahli sahaja, jadi
   // list query WAJIB ditapis public). Grup dipadam (status=='deleted')
@@ -267,6 +302,12 @@ final myGroupInvitesProvider =
   final uid = ref.watch(authRepositoryProvider).currentUser?.uid ?? '';
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(const []);
+  }
+  if (ref.watch(ownGroupsProvider) case final own?) {
+    return own.invites().map((invites) => [
+          for (final invite in invites)
+            GroupInvite(id: invite['id'] as String, data: invite),
+        ]);
   }
   return FirebaseFirestore.instance
       .collection('group_invites')

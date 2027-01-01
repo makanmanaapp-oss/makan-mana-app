@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/utils/clean_words.dart';
 import '../../core/widgets/icon_text.dart';
 import '../../core/widgets/makan_avatar.dart';
+import '../groups/group_providers.dart' show groupProvider;
 import '../groups/wall_cards.dart';
 import '../groups/wall_share.dart';
 import '../../models/place_summary.dart';
@@ -583,6 +584,21 @@ class _PostCardState extends ConsumerState<PostCard> {
         ? ref.read(
             billForPostProvider((groupId: groupId, postId: widget.post.id)))
         : null;
+    // Pemilik dan admin grup menjaga dindingnya (pelayan sendiri sahaja).
+    final manages = !mine &&
+        groupId.isNotEmpty &&
+        ref.read(ownGroupsProvider) != null &&
+        const {'owner', 'admin'}.contains(
+            ref.read(groupProvider(groupId)).valueOrNull?.data['role']);
+    final delete = ListTile(
+      leading: const Icon(Icons.delete_outline, color: AppColors.primaryRed),
+      title: Text(l.t('deleteAction'),
+          style: const TextStyle(color: AppColors.primaryRed)),
+      onTap: () {
+        Navigator.pop(context);
+        _maybeDelete();
+      },
+    );
     ref.read(eventLoggerProvider).logEvent(
           EventType.postMoreOpened,
           sourceScreen: 'feed',
@@ -657,17 +673,9 @@ class _PostCardState extends ConsumerState<PostCard> {
                     _changeVisibility();
                   },
                 ),
-              ListTile(
-                leading: const Icon(Icons.delete_outline,
-                    color: AppColors.primaryRed),
-                title: Text(l.t('deleteAction'),
-                    style: const TextStyle(color: AppColors.primaryRed)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _maybeDelete();
-                },
-              ),
+              delete,
             ] else ...[
+              if (manages) delete,
               if (_followable case final author?)
                 Consumer(builder: (_, menuRef, __) {
                   final following = menuRef

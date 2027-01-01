@@ -27,6 +27,7 @@ import 'food_profile.dart';
 import 'poll_form.dart';
 import 'repost.dart';
 import 'own/own_social_service.dart' show threadsProblemKey;
+import 'threads/mention_bar.dart';
 import 'social_providers.dart';
 import 'visibility.dart';
 
@@ -992,7 +993,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     // Komposer teks TANPA border (gaya sosial terbuka). Kiraan 0/500 lalai
     // disembunyikan (counterText '') — kiraan ringan dipapar di toolbar bila
     // menghampiri had. Had 500 aksara kekal DIKUATKUASAKAN oleh maxLength.
-    return TextField(
+    final field = TextField(
       controller: _captionCtrl,
       maxLines: maxLines,
       minLines: minLines,
@@ -1013,6 +1014,10 @@ class _ComposePageState extends ConsumerState<ComposePage> {
         contentPadding: const EdgeInsets.symmetric(vertical: 4),
         counterText: '',
       ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [field, MentionBar(controller: _captionCtrl)],
     );
   }
 

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/localization/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
+import '../../core/own_data/keep_fresh.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/app_states.dart';
 import '../social/comment_sheet.dart';
@@ -19,6 +20,7 @@ import 'group_bills_screen.dart';
 import 'group_polls.dart';
 import 'group_providers.dart';
 import 'group_status.dart';
+import 'group_try.dart';
 import 'member_identity.dart';
 import 'shop_finder.dart';
 import 'wall_comments.dart';
@@ -187,6 +189,7 @@ class _GroupHubScreenState extends ConsumerState<GroupHubScreen>
     final role = ref.watch(myGroupRoleProvider(groupId)).value ?? 'member';
     final canPost = role != 'viewer';
     final stats = ref.watch(groupQuickStatsProvider(groupId));
+    final own = ref.watch(ownGroupsProvider);
 
     return Scaffold(
       backgroundColor: AppColors.threadsBg,
@@ -208,9 +211,14 @@ class _GroupHubScreenState extends ConsumerState<GroupHubScreen>
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => context.push('/groups/$groupId/settings'),
           ),
+          if (role != 'owner') _ReportGroup(groupId: groupId),
         ],
       ),
-      body: Column(
+      // Siaran, undian dan bil rakan muncul sendiri selagi halaman ini dibuka.
+      body: KeepFresh(
+        every: const Duration(seconds: 25),
+        onTick: own == null ? null : () => own.refreshGroup(groupId),
+        child: Column(
         children: [
           _GroupHeader(
             group: group,
@@ -252,8 +260,30 @@ class _GroupHubScreenState extends ConsumerState<GroupHubScreen>
           ),
         ],
       ),
+      ),
     );
   }
+}
+
+/// Laporkan grup ini kepada admin MakanMana.
+class _ReportGroup extends ConsumerWidget {
+  const _ReportGroup({required this.groupId});
+  final String groupId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      PopupMenuButton<void>(
+        itemBuilder: (_) => [
+          PopupMenuItem(
+            onTap: () => tryForUser(
+                context,
+                () => ref.read(socialServiceProvider).reportContent(
+                    targetType: 'group', targetId: groupId),
+                done: 'reportSent'),
+            child: Text(AppLocalizations.of(context).t('groupReport')),
+          ),
+        ],
+      );
 }
 
 /// Header hab: identiti grup + stats aktiviti + quick actions.
@@ -511,13 +541,12 @@ class _PublicPreviewState extends ConsumerState<_PublicPreview> {
       // berjaya, strim myGroupIdsProvider (collectionGroup live) auto-emit doc
       // keahlian baharu → Group Hub bina semula ke mod MEMBER. Tiada tulisan
       // manual, tiada restart, tiada navigate-away.
-      await ref.read(socialServiceProvider).joinGroupV2(widget.group.id);
-      ref.invalidate(groupProvider(widget.group.id)); // segarkan memberCount
-    } catch (_) {
-      if (mounted) {
-        final l = AppLocalizations.of(context);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l.t('postFailed'))));
+      final joined = await tryForUser(
+          context,
+          () =>
+              ref.read(socialServiceProvider).joinGroupV2(widget.group.id));
+      if (joined) {
+        ref.invalidate(groupProvider(widget.group.id)); // segarkan memberCount
       }
     } finally {
       if (mounted) setState(() => _joining = false);
@@ -534,6 +563,7 @@ class _PublicPreviewState extends ConsumerState<_PublicPreview> {
         backgroundColor: AppColors.threadsBg,
         foregroundColor: AppColors.threadsText,
         surfaceTintColor: Colors.transparent,
+        actions: [_ReportGroup(groupId: g.id)],
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -775,8 +805,12 @@ class _GroupFeedTab extends ConsumerWidget {
     ];
     // Siaran dibina apabila ia hampir kelihatan sahaja: dinding yang panjang
     // tidak lagi melukis kelima-lima puluh kad serentak.
-    return ListView.builder(
+    final own = ref.watch(ownGroupsProvider);
+    return PullToRefresh(
+      onRefresh: own == null ? null : () => own.refreshGroup(groupId),
+      child: ListView.builder(
       key: PageStorageKey('dinding-$groupId'),
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
       itemCount: top.length + posts.length,
       findChildIndexCallback: (key) {
@@ -802,6 +836,7 @@ class _GroupFeedTab extends ConsumerWidget {
           ],
         );
       },
+      ),
     );
   }
 

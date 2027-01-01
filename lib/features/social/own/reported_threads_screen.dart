@@ -106,6 +106,7 @@ class _ReportedState extends ConsumerState<ReportedThreadsScreen> {
                   .t(switch (item.kind) {
                     'post' => 'threadsReportedPost',
                     'comment' => 'threadsReportedComment',
+                    'group' => 'threadsReportedGroup',
                     _ => 'threadsReportedPerson',
                   })
                   .replaceAll('{name}', item.author),
@@ -155,9 +156,11 @@ class _ReportedState extends ConsumerState<ReportedThreadsScreen> {
               child: TextButton(
                 onPressed: () => unawaited(
                   context.push(
-                    person
-                        ? '/u/${item.id}'
-                        : '/social/post/${Uri.encodeComponent(item.postId)}',
+                    switch (item.kind) {
+                      'person' => '/u/${item.id}',
+                      'group' => '/groups/${item.id}',
+                      _ => '/social/post/${Uri.encodeComponent(item.postId)}',
+                    },
                   ),
                 ),
                 child: Text(l.t('threadsReportedOpen')),

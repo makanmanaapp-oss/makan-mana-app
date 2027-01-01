@@ -1,0 +1,751 @@
+{
+ "siti groups.mine": {
+  "groups": [],
+  "invites": [
+   {
+    "id": "id-2",
+    "status": "pending",
+    "groupId": "id-1",
+    "imageUrl": null,
+    "createdAt": "2027-01-01T15:07:05.179836+00:00",
+    "groupName": "Geng Makan",
+    "groupEmoji": "🍜",
+    "inviterUid": "ali",
+    "inviterName": "ALI"
+   }
+  ]
+ },
+ "siti groups.answer": {
+  "group": {
+   "id": "id-1",
+   "name": "Geng Makan",
+   "role": "member",
+   "emoji": "🍜",
+   "status": "active",
+   "privacy": "public",
+   "imageUrl": null,
+   "ownerUid": "ali",
+   "createdAt": "2027-01-01T15:07:04.932906+00:00",
+   "imagePath": null,
+   "description": "Jumaat",
+   "memberCount": 2,
+   "pinnedPlaceId": null,
+   "pinnedPlaceName": null,
+   "pinnedAnnouncement": null
+  },
+  "polls": [],
+  "groups": [
+   {
+    "id": "id-1",
+    "name": "Geng Makan",
+    "role": "member",
+    "emoji": "🍜",
+    "latest": null,
+    "status": "active",
+    "privacy": "public",
+    "imageUrl": null,
+    "ownerUid": "ali",
+    "createdAt": "2027-01-01T15:07:04.932906+00:00",
+    "imagePath": null,
+    "openBills": 0,
+    "openPolls": 0,
+    "description": "Jumaat",
+    "memberCount": 2,
+    "pinnedPlaceId": null,
+    "pinnedPlaceName": null,
+    "pinnedAnnouncement": null
+   }
+  ],
+  "people": [
+   {
+    "bio": "",
+    "uid": "ali",
+    "foodMood": "",
+    "photoUrl": null,
+    "showDiet": false,
+    "username": "ali_1",
+    "postsCount": 0,
+    "showBudget": false,
+    "budgetRange": "",
+    "displayName": "ALI",
+    "avatarPreset": null,
+    "reviewsCount": 0,
+    "favouriteFood": "",
+    "dietPreference": "",
+    "followersCount": 0,
+    "followingCount": 0,
+    "favouriteCuisine": ""
+   },
+   {
+    "bio": "",
+    "uid": "siti",
+    "foodMood": "",
+    "photoUrl": null,
+    "showDiet": false,
+    "username": "siti_1",
+    "postsCount": 0,
+    "showBudget": false,
+    "budgetRange": "",
+    "displayName": "SITI",
+    "avatarPreset": null,
+    "reviewsCount": 0,
+    "favouriteFood": "",
+    "dietPreference": "",
+    "followersCount": 0,
+    "followingCount": 0,
+    "favouriteCuisine": ""
+   }
+  ],
+  "status": [],
+  "invites": [],
+  "members": [
+   {
+    "uid": "ali",
+    "role": "owner",
+    "joinedAt": "2027-01-01T15:07:04.933385+00:00",
+    "photoUrl": null,
+    "username": "ali_1",
+    "displayName": "ALI",
+    "avatarPreset": null
+   },
+   {
+    "uid": "siti",
+    "role": "member",
+    "joinedAt": "2027-01-01T15:07:05.287174+00:00",
+    "photoUrl": null,
+    "username": "siti_1",
+    "displayName": "SITI",
+    "avatarPreset": null
+   }
+  ]
+ },
+ "ali groups.poll": {
+  "poll": {
+   "id": "id-5",
+   "code": null,
+   "type": "restaurant",
+   "myVote": null,
+   "status": "open",
+   "groupId": "id-1",
+   "options": [
+    {
+     "key": "o0",
+     "label": "A",
+     "votes": 0
+    },
+    {
+     "key": "o1",
+     "label": "B",
+     "votes": 0
+    }
+   ],
+   "question": "Mana?",
+   "createdAt": "2027-01-01T15:07:06.55319+00:00",
+   "createdBy": "ali",
+   "totalVotes": 0
+  },
+  "group": {
+   "id": "id-1",
+   "name": "Geng Makan",
+   "role": "owner",
+   "emoji": "🍜",
+   "status": "active",
+   "privacy": "public",
+   "imageUrl": null,
+   "ownerUid": "ali",
+   "createdAt": "2027-01-01T15:07:04.932906+00:00",
+   "imagePath": null,
+   "description": "Jumaat",
+   "memberCount": 3,
+   "pinnedPlaceId": null,
+   "pinnedPlaceName": null,
+   "pinnedAnnouncement": null
+  },
+  "polls": [
+   {
+    "id": "id-5",
+    "code": null,
+    "type": "restaurant",
+    "myVote": null,
+    "status": "open",
+    "groupId": "id-1",
+    "options": [
+     {
+      "key": "o0",
+      "label": "A",
+      "votes": 0
+     },
+     {
+      "key": "o1",
+      "label": "B",
+      "votes": 0
+     }
+    ],
+    "question": "Mana?",
+    "createdAt": "2027-01-01T15:07:06.55319+00:00",
+    "createdBy": "ali",
+    "totalVotes": 0
+   }
+  ],
+  "people": [
+   {
+    "bio": "",
+    "uid": "ali",
+    "foodMood": "",
+    "photoUrl": null,
+    "showDiet": false,
+    "username": "ali_1",
+    "postsCount": 0,
+    "showBudget": false,
+    "budgetRange": "",
+    "displayName": "ALI",
+    "avatarPreset": null,
+    "reviewsCount": 0,
+    "favouriteFood": "",
+    "dietPreference": "",
+    "followersCount": 0,
+    "followingCount": 0,
+    "favouriteCuisine": ""
+   },
+   {
+    "bio": "",
+    "uid": "siti",
+    "foodMood": "",
+    "photoUrl": null,
+    "showDiet": false,
+    "username": "siti_1",
+    "postsCount": 0,
+    "showBudget": false,
+    "budgetRange": "",
+    "displayName": "SITI",
+    "avatarPreset": null,
+    "reviewsCount": 0,
+    "favouriteFood": "",
+    "dietPreference": "",
+    "followersCount": 0,
+    "followingCount": 0,
+    "favouriteCuisine": ""
+   },
+   {
+    "bio": "",
+    "uid": "ravi",
+    "foodMood": "",
+    "photoUrl": null,
+    "showDiet": false,
+    "username": "ravi_1",
+    "postsCount": 0,
+    "showBudget": false,
+    "budgetRange": "",
+    "displayName": "RAVI",
+    "avatarPreset": null,
+    "reviewsCount": 0,
+    "favouriteFood": "",
+    "dietPreference": "",
+    "followersCount": 0,
+    "followingCount": 0,
+    "favouriteCuisine": ""
+   }
+  ],
+  "status": [],
+  "members": [
+   {
+    "uid": "ali",
+    "role": "owner",
+    "joinedAt": "2027-01-01T15:07:04.933385+00:00",
+    "photoUrl": null,
+    "username": "ali_1",
+    "displayName": "ALI",
+    "avatarPreset": null
+   },
+   {
+    "uid": "ravi",
+    "role": "member",
+    "joinedAt": "2027-01-01T15:07:05.44+00:00",
+    "photoUrl": null,
+    "username": "ravi_1",
+    "displayName": "RAVI",
+    "avatarPreset": null
+   },
+   {
+    "uid": "siti",
+    "role": "member",
+    "joinedAt": "2027-01-01T15:07:05.287174+00:00",
+    "photoUrl": null,
+    "username": "siti_1",
+    "displayName": "SITI",
+    "avatarPreset": null
+   }
+  ]
+ },
+ "ali groups.vote": {
+  "poll": {
+   "id": "id-5",
+   "code": null,
+   "type": "restaurant",
+   "myVote": "o0",
+   "status": "open",
+   "groupId": "id-1",
+   "options": [
+    {
+     "key": "o0",
+     "label": "A",
+     "votes": 1
+    },
+    {
+     "key": "o1",
+     "label": "B",
+     "votes": 0
+    }
+   ],
+   "question": "Mana?",
+   "createdAt": "2027-01-01T15:07:06.55319+00:00",
+   "createdBy": "ali",
+   "totalVotes": 1
+  }
+ },
+ "ali groups.status": {
+  "group": {
+   "id": "id-1",
+   "name": "Geng Makan",
+   "role": "owner",
+   "emoji": "🍜",
+   "status": "active",
+   "privacy": "public",
+   "imageUrl": null,
+   "ownerUid": "ali",
+   "createdAt": "2027-01-01T15:07:04.932906+00:00",
+   "imagePath": null,
+   "description": "Jumaat",
+   "memberCount": 3,
+   "pinnedPlaceId": null,
+   "pinnedPlaceName": null,
+   "pinnedAnnouncement": null
+  },
+  "polls": [
+   {
+    "id": "id-5",
+    "code": null,
+    "type": "restaurant",
+    "myVote": "o0",
+    "status": "open",
+    "groupId": "id-1",
+    "options": [
+     {
+      "key": "o0",
+      "label": "A",
+      "votes": 1
+     },
+     {
+      "key": "o1",
+      "label": "B",
+      "votes": 0
+     }
+    ],
+    "question": "Mana?",
+    "createdAt": "2027-01-01T15:07:06.55319+00:00",
+    "createdBy": "ali",
+    "totalVotes": 1
+   }
+  ],
+  "people": [
+   {
+    "bio": "",
+    "uid": "ali",
+    "foodMood": "",
+    "photoUrl": null,
+    "showDiet": false,
+    "username": "ali_1",
+    "postsCount": 0,
+    "showBudget": false,
+    "budgetRange": "",
+    "displayName": "ALI",
+    "avatarPreset": null,
+    "reviewsCount": 0,
+    "favouriteFood": "",
+    "dietPreference": "",
+    "followersCount": 0,
+    "followingCount": 0,
+    "favouriteCuisine": ""
+   },
+   {
+    "bio": "",
+    "uid": "siti",
+    "foodMood": "",
+    "photoUrl": null,
+    "showDiet": false,
+    "username": "siti_1",
+    "postsCount": 0,
+    "showBudget": false,
+    "budgetRange": "",
+    "displayName": "SITI",
+    "avatarPreset": null,
+    "reviewsCount": 0,
+    "favouriteFood": "",
+    "dietPreference": "",
+    "followersCount": 0,
+    "followingCount": 0,
+    "favouriteCuisine": ""
+   },
+   {
+    "bio": "",
+    "uid": "ravi",
+    "foodMood": "",
+    "photoUrl": null,
+    "showDiet": false,
+    "username": "ravi_1",
+    "postsCount": 0,
+    "showBudget": false,
+    "budgetRange": "",
+    "displayName": "RAVI",
+    "avatarPreset": null,
+    "reviewsCount": 0,
+    "favouriteFood": "",
+    "dietPreference": "",
+    "followersCount": 0,
+    "followingCount": 0,
+    "favouriteCuisine": ""
+   }
+  ],
+  "status": [
+   {
+    "uid": "ali",
+    "mood": "Lapar",
+    "budget": "RM10",
+    "updatedAt": "2027-01-01T15:07:06.675922+00:00",
+    "displayName": "ALI",
+    "hungerLevel": "lapar"
+   }
+  ],
+  "members": [
+   {
+    "uid": "ali",
+    "role": "owner",
+    "joinedAt": "2027-01-01T15:07:04.933385+00:00",
+    "photoUrl": null,
+    "username": "ali_1",
+    "displayName": "ALI",
+    "avatarPreset": null
+   },
+   {
+    "uid": "ravi",
+    "role": "member",
+    "joinedAt": "2027-01-01T15:07:05.44+00:00",
+    "photoUrl": null,
+    "username": "ravi_1",
+    "displayName": "RAVI",
+    "avatarPreset": null
+   },
+   {
+    "uid": "siti",
+    "role": "member",
+    "joinedAt": "2027-01-01T15:07:05.287174+00:00",
+    "photoUrl": null,
+    "username": "siti_1",
+    "displayName": "SITI",
+    "avatarPreset": null
+   }
+  ]
+ },
+ "ali groups.bill": {
+  "bill": {
+   "id": "id-6",
+   "items": [],
+   "notes": null,
+   "hostId": "ali",
+   "source": "group_post",
+   "status": "active",
+   "groupId": "id-1",
+   "currency": "MYR",
+   "mealDate": "20270101",
+   "createdAt": "2027-01-01T15:07:06.739546+00:00",
+   "payerName": "ALI",
+   "splitMethod": "equal",
+   "totalAmount": 30.0,
+   "linkedPostId": "id-3",
+   "participants": [
+    {
+     "uid": "ali",
+     "name": "ALI",
+     "amountOwed": 15.0,
+     "paymentStatus": "paid"
+    },
+    {
+     "uid": "siti",
+     "name": "SITI",
+     "amountOwed": 15.0,
+     "paymentStatus": "unpaid"
+    }
+   ],
+   "participantUids": [
+    "ali",
+    "siti"
+   ],
+   "placeNameSnapshot": "Kedai"
+  }
+ },
+ "siti groups.pay": {
+  "bill": {
+   "id": "id-6",
+   "items": [],
+   "notes": null,
+   "hostId": "ali",
+   "source": "group_post",
+   "status": "settled",
+   "groupId": "id-1",
+   "currency": "MYR",
+   "mealDate": "20270101",
+   "createdAt": "2027-01-01T15:07:06.739546+00:00",
+   "payerName": "ALI",
+   "splitMethod": "equal",
+   "totalAmount": 30.0,
+   "linkedPostId": "id-3",
+   "participants": [
+    {
+     "uid": "ali",
+     "name": "ALI",
+     "amountOwed": 15.0,
+     "paymentStatus": "paid"
+    },
+    {
+     "uid": "siti",
+     "name": "SITI",
+     "amountOwed": 15.0,
+     "paymentStatus": "paid"
+    }
+   ],
+   "participantUids": [
+    "ali",
+    "siti"
+   ],
+   "placeNameSnapshot": "Kedai"
+  }
+ },
+ "siti groups.bills": {
+  "bills": [
+   {
+    "id": "id-6",
+    "items": [],
+    "notes": null,
+    "hostId": "ali",
+    "source": "group_post",
+    "status": "settled",
+    "groupId": "id-1",
+    "currency": "MYR",
+    "mealDate": "20270101",
+    "createdAt": "2027-01-01T15:07:06.739546+00:00",
+    "payerName": "ALI",
+    "splitMethod": "equal",
+    "totalAmount": 30.0,
+    "linkedPostId": "id-3",
+    "participants": [
+     {
+      "uid": "ali",
+      "name": "ALI",
+      "amountOwed": 15.0,
+      "paymentStatus": "paid"
+     },
+     {
+      "uid": "siti",
+      "name": "SITI",
+      "amountOwed": 15.0,
+      "paymentStatus": "paid"
+     }
+    ],
+    "participantUids": [
+     "ali",
+     "siti"
+    ],
+    "placeNameSnapshot": "Kedai"
+   }
+  ]
+ },
+ "ali groups.session": {
+  "poll": {
+   "id": "id-7",
+   "code": "4VUEP",
+   "type": "restaurant",
+   "myVote": null,
+   "status": "open",
+   "groupId": null,
+   "options": [
+    {
+     "key": "p1",
+     "name": "A",
+     "emoji": "🍜",
+     "label": "A",
+     "votes": 0,
+     "cuisine": "Mamak",
+     "placeId": "p1"
+    },
+    {
+     "key": "p2",
+     "name": "B",
+     "emoji": "🍛",
+     "label": "B",
+     "votes": 0,
+     "cuisine": "",
+     "placeId": "p2"
+    }
+   ],
+   "question": "",
+   "createdAt": "2027-01-01T15:07:06.942672+00:00",
+   "createdBy": "ali",
+   "totalVotes": 0
+  }
+ },
+ "ali threads.feed": {
+  "also": [],
+  "full": false,
+  "posts": [
+   {
+    "id": "id-3",
+    "text": "Jom @ali_1",
+    "type": "status",
+    "emoji": "😋",
+    "status": "active",
+    "groupId": "id-1",
+    "likedBy": [],
+    "editedAt": null,
+    "imageUrl": null,
+    "photoUrl": null,
+    "postType": "food_post",
+    "username": "siti_1",
+    "authorUid": "siti",
+    "createdAt": "2027-01-01T15:07:05.907969+00:00",
+    "imageUrls": [],
+    "likeCount": 0,
+    "authorType": "user",
+    "mediaCount": 0,
+    "quoteCount": 0,
+    "visibility": "group_only",
+    "displayName": "SITI",
+    "repostCount": 0,
+    "avatarPreset": null,
+    "commentCount": 0,
+    "quotedPostId": null,
+    "commentEnabled": true,
+    "repostOfPostId": null
+   }
+  ],
+  "people": [
+   {
+    "bio": "",
+    "uid": "siti",
+    "foodMood": "",
+    "photoUrl": null,
+    "showDiet": false,
+    "username": "siti_1",
+    "postsCount": 0,
+    "showBudget": false,
+    "budgetRange": "",
+    "displayName": "SITI",
+    "avatarPreset": null,
+    "reviewsCount": 0,
+    "favouriteFood": "",
+    "dietPreference": "",
+    "followersCount": 0,
+    "followingCount": 0,
+    "favouriteCuisine": ""
+   }
+  ]
+ },
+ "ali threads.notices": {
+  "people": [
+   {
+    "bio": "",
+    "uid": "siti",
+    "foodMood": "",
+    "photoUrl": null,
+    "showDiet": false,
+    "username": "siti_1",
+    "postsCount": 0,
+    "showBudget": false,
+    "budgetRange": "",
+    "displayName": "SITI",
+    "avatarPreset": null,
+    "reviewsCount": 0,
+    "favouriteFood": "",
+    "dietPreference": "",
+    "followersCount": 0,
+    "followingCount": 0,
+    "favouriteCuisine": ""
+   },
+   {
+    "bio": "",
+    "uid": "ravi",
+    "foodMood": "",
+    "photoUrl": null,
+    "showDiet": false,
+    "username": "ravi_1",
+    "postsCount": 0,
+    "showBudget": false,
+    "budgetRange": "",
+    "displayName": "RAVI",
+    "avatarPreset": null,
+    "reviewsCount": 0,
+    "favouriteFood": "",
+    "dietPreference": "",
+    "followersCount": 0,
+    "followingCount": 0,
+    "favouriteCuisine": ""
+   }
+  ],
+  "notices": [
+   {
+    "at": "2027-01-01T15:07:05.909429+00:00",
+    "id": "mention:id-3",
+    "kind": "mention",
+    "seen": false,
+    "actor": "siti",
+    "post_id": "id-3"
+   },
+   {
+    "at": "2027-01-01T15:07:05.44+00:00",
+    "id": "group_accepted:id-1:ravi",
+    "kind": "group_accepted",
+    "seen": false,
+    "actor": "ravi",
+    "post_id": "id-1"
+   },
+   {
+    "at": "2027-01-01T15:07:05.287174+00:00",
+    "id": "group_accepted:id-1:siti",
+    "kind": "group_accepted",
+    "seen": false,
+    "actor": "siti",
+    "post_id": "id-1"
+   }
+  ]
+ },
+ "ali groups.links": {
+  "links": [
+   {
+    "linkId": "tok-9",
+    "status": "active",
+    "maxUses": 1,
+    "createdAt": "2027-01-01T15:07:05.348143+00:00",
+    "expiresAt": "2027-01-08T15:07:05.348139+00:00",
+    "usageCount": 1
+   }
+  ]
+ },
+ "ravi groups.peek": {
+  "id": "id-1",
+  "name": "Geng Makan",
+  "role": null,
+  "emoji": "🍜",
+  "status": "active",
+  "groupId": "id-1",
+  "privacy": "public",
+  "imageUrl": null,
+  "ownerUid": "ali",
+  "createdAt": "2027-01-01T15:07:04.932906+00:00",
+  "imagePath": null,
+  "description": "Jumaat",
+  "memberCount": 2,
+  "alreadyMember": false,
+  "pinnedPlaceId": null,
+  "pinnedPlaceName": null,
+  "pinnedAnnouncement": null
+ }
+}

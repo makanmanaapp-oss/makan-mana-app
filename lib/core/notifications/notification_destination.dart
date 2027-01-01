@@ -58,6 +58,9 @@ class NotificationDestinationResolver {
       case 'groupInviteAccepted':
       case 'groupUpdate':
         return id.isNotEmpty ? '/groups/$id' : '/social?tab=groups';
+      case 'tongtong_bill_created':
+      case 'tongtongBillCreated':
+        return id.isNotEmpty ? '/tong-tong/${Uri.encodeComponent(id)}' : null;
       case 'weekly_report_ready':
       case 'weeklyReportReady':
       case 'fit_reminder':
@@ -96,7 +99,7 @@ class NotificationDestinationResolver {
         return '/support';
       case 'system':
         return _isSafeInternalRoute(id) ? id : null;
-      // Account-security, campaign, Tong-Tong and system records are still
+      // Account-security, campaign, payment and system records are still
       // useful in the center, but do not navigate until a safe screen exists.
       default:
         return null;

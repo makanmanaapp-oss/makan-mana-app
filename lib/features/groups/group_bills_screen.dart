@@ -225,6 +225,13 @@ class _GroupCreateBillScreenState
     super.dispose();
   }
 
+  static Map<String, String> _namesOf(List<Map<String, dynamic>> members) =>
+      Map.fromIterables(
+        [for (final m in members) m['uid'] as String],
+        distinctNames(
+            [for (final m in members) m['displayName'] as String? ?? 'Foodie']),
+      );
+
   Future<void> _create(List<Map<String, dynamic>> members) async {
     final l = AppLocalizations.of(context);
     final total = double.tryParse(_total.text.trim()) ?? 0;
@@ -233,14 +240,10 @@ class _GroupCreateBillScreenState
           .showSnackBar(SnackBar(content: Text(l.t('fillBillFields'))));
       return;
     }
-    final chosen =
-        members.where((m) => _selected.contains(m['uid'])).toList();
-    final participants = chosen
-        .map((m) => TtParticipant(
-              name: (m['displayName'] as String?) ?? 'Foodie',
-              uid: m['uid'] as String?,
-            ))
-        .toList();
+    final participants = [
+      for (final MapEntry(key: uid, value: name) in _namesOf(members).entries)
+        if (_selected.contains(uid)) TtParticipant(name: name, uid: uid),
+    ];
     final payer = _payerName ?? participants.first.name;
     setState(() => _saving = true);
     final id = await ref.read(tongTongServiceProvider).createBill(
@@ -274,12 +277,11 @@ class _GroupCreateBillScreenState
     final members =
         ref.watch(groupMembersProvider(widget.groupId)).valueOrNull ??
             const [];
+    final names = _namesOf(members);
     if (!_seeded && members.isNotEmpty) {
       _seeded = true;
-      _selected.addAll(members.map((m) => m['uid'] as String));
-      final me = members.firstWhere((m) => m['uid'] == myUid,
-          orElse: () => members.first);
-      _payerName = me['displayName'] as String?;
+      _selected.addAll(names.keys);
+      _payerName = names[myUid] ?? names.values.first;
     }
 
     final methods = <String, String>{
@@ -345,9 +347,8 @@ class _GroupCreateBillScreenState
           Text(l.t('whoJoins'),
               style: const TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
-          ...members.map((m) {
-            final uid = m['uid'] as String;
-            final name = (m['displayName'] as String?) ?? 'Foodie';
+          ...names.entries.map((member) {
+            final MapEntry(key: uid, value: name) = member;
             return CheckboxListTile(
               value: _selected.contains(uid),
               activeColor: AppColors.primaryRed,

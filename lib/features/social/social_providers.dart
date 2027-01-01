@@ -4,9 +4,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/own_data/own_cache.dart';
 import '../../core/providers.dart';
 import '../../core/security/app_check_bootstrap.dart';
 import '../../core/services/social_service.dart';
+import '../groups/own/own_groups.dart';
 import '../saved_places/saved_places_providers.dart' show ownMyShopsProvider;
 import 'food_profile.dart';
 import 'own/own_social_service.dart';
@@ -30,19 +32,36 @@ final ownThreadsProvider = Provider<OwnThreads?>((ref) {
     },
     check: FirebaseAppCheckBootstrap.token,
   );
-  // Tiada sambungan hidup: dibaca semula apabila app dibuka semula.
-  final life = AppLifecycleListener(
-      onResume: () => threads.refresh(olderThan: const Duration(minutes: 1)));
-  ref.onDispose(() {
-    life.dispose();
-    threads.dispose();
-  });
+  _refreshOnResume(ref, threads);
   return threads;
 });
 
+/// Grup pada Supabase sendiri, bersama Threads yang memegang dindingnya.
+final ownGroupsProvider = Provider<OwnGroups?>((ref) {
+  final threads = ref.watch(ownThreadsProvider),
+      shops = ref.watch(ownMyShopsProvider);
+  if (threads == null || shops == null) return null;
+  final groups = OwnGroups(
+    threads: threads,
+    ask: (action, [item = const {}]) => shops.groups(threads.uid, action, item),
+  );
+  _refreshOnResume(ref, groups);
+  return groups;
+});
+
+/// Tiada sambungan hidup: dibaca semula apabila app dibuka semula.
+void _refreshOnResume(Ref ref, OwnCache cache) {
+  final life = AppLifecycleListener(
+      onResume: () => cache.refresh(olderThan: const Duration(minutes: 1)));
+  ref.onDispose(() {
+    life.dispose();
+    cache.dispose();
+  });
+}
+
 final socialServiceProvider = Provider<SocialService>((ref) {
   final ready = ref.watch(firebaseReadyProvider);
-  final own = ref.watch(ownThreadsProvider), shops = ref.watch(ownMyShopsProvider);
+  final own = ref.watch(ownGroupsProvider), shops = ref.watch(ownMyShopsProvider);
   return own == null || shops == null
       ? SocialService(firebaseReady: ready)
       : OwnSocialService(own, (bytes, type) => shops.photo(own.uid, bytes, type),
@@ -398,6 +417,7 @@ final userPublicRepliesProvider = StreamProvider.autoDispose
 final groupFeedProvider = StreamProvider.autoDispose
     .family<List<FeedPostData>, String>((ref, groupId) {
   if (!ref.watch(firebaseReadyProvider)) return Stream.value(const []);
+  if (ref.watch(ownThreadsProvider) case final own?) return own.wall(groupId);
   return FirebaseFirestore.instance
       .collection('feed_posts')
       .where('groupId', isEqualTo: groupId)
@@ -408,13 +428,10 @@ final groupFeedProvider = StreamProvider.autoDispose
       .orderBy('createdAt', descending: true)
       .limit(50)
       .snapshots()
-      .map((snap) {
-    groupPostIds.addAll(snap.docs.map((d) => d.id));
-    return snap.docs
-        .map((d) => FeedPostData(
-            id: d.id, data: d.data(), pending: d.metadata.hasPendingWrites))
-        .toList();
-  });
+      .map((snap) => snap.docs
+          .map((d) => FeedPostData(
+              id: d.id, data: d.data(), pending: d.metadata.hasPendingWrites))
+          .toList());
 });
 
 /// Semua grup komuniti (50 terbaru).
@@ -437,6 +454,9 @@ final myGroupIdsProvider = StreamProvider<Set<String>>((ref) {
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(const {});
   }
+  if (ref.watch(ownGroupsProvider) case final own?) {
+    return own.mine().map((ids) => ids.toSet());
+  }
   return FirebaseFirestore.instance
       .collectionGroup('members')
       .where('uid', isEqualTo: uid)
@@ -452,8 +472,7 @@ final commentsProvider = StreamProvider.autoDispose
     .family<List<FeedPostData>, String>((ref, postId) {
   // Pelayan yang tidak menjawab bukan "belum ada komen".
   if (!ref.watch(firebaseReadyProvider)) return _backendUnavailable();
-  if (ref.watch(ownThreadsProvider) case final own?
-      when !groupPostIds.contains(postId)) {
+  if (ref.watch(ownThreadsProvider) case final own?) {
     return own.comments(postId);
   }
   return FirebaseFirestore.instance
@@ -478,8 +497,7 @@ const kCommentsPerRead = 100;
 final laterCommentsProvider =
     Provider<Future<List<FeedPostData>> Function(String postId, Object after)>(
         (ref) => (postId, after) async {
-              if (ref.read(ownThreadsProvider) case final own?
-                  when !groupPostIds.contains(postId)) {
+              if (ref.read(ownThreadsProvider) case final own?) {
                 return own.laterComments(postId, after);
               }
               final snap = await FirebaseFirestore.instance
@@ -635,8 +653,7 @@ final feedPollVoteProvider =
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty || postId.isEmpty) {
     return Stream.value(null);
   }
-  if (ref.watch(ownThreadsProvider) case final own?
-      when !groupPostIds.contains(postId)) {
+  if (ref.watch(ownThreadsProvider) case final own?) {
     return own.myVote(postId);
   }
   return FirebaseFirestore.instance

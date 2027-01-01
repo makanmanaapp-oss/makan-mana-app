@@ -49,6 +49,20 @@ class OwnSocialStrings {
     'couponAdminUnread': 'Kod tidak dapat dimuatkan.',
     'couponAdminRow':
         '{plan}, {days} hari · {uses} daripada {max} digunakan · {now} sedang berjalan',
+    'groupGone':
+        'Grup ini tidak lagi tersedia, atau anda tidak dibenarkan berbuat begitu.',
+    'groupReport': 'Laporkan grup',
+    'threadsReportedGroup': 'Grup milik {name}',
+    'notificationBillTitle': 'Bil baharu',
+    'notificationBillBody': 'Anda dimasukkan dalam satu bil.',
+    'notificationBillBodyWithActor':
+        '{actorName} memasukkan anda dalam satu bil.',
+    'notificationGroupInviteBodyWithActor':
+        '{actorName} menjemput anda menyertai grup.',
+    'notificationGroupInviteAcceptedBodyWithActor':
+        '{actorName} menerima jemputan grup anda.',
+    'pollCloseAction': 'Tutup undian',
+    'pollCloseConfirm': 'Tiada siapa boleh mengundi lagi selepas ini.',
   };
   static const en = <String, String>{
     'threadsLimit': 'You have reached today\'s limit. Try again later.',
@@ -97,6 +111,18 @@ class OwnSocialStrings {
     'couponAdminUnread': 'The codes could not be loaded.',
     'couponAdminRow':
         '{plan}, {days} days · {uses} of {max} used · {now} running now',
+    'groupGone': "This group is no longer available, or you can't do that.",
+    'groupReport': 'Report group',
+    'threadsReportedGroup': 'Group owned by {name}',
+    'notificationBillTitle': 'New bill',
+    'notificationBillBody': 'You were added to a bill.',
+    'notificationBillBodyWithActor': '{actorName} added you to a bill.',
+    'notificationGroupInviteBodyWithActor':
+        '{actorName} invited you to a group.',
+    'notificationGroupInviteAcceptedBodyWithActor':
+        '{actorName} accepted your group invite.',
+    'pollCloseAction': 'Close poll',
+    'pollCloseConfirm': 'Nobody can vote after this.',
   };
   static const zh = <String, String>{
     'threadsLimit': '今天已达到上限，请稍后再试。',
@@ -141,6 +167,16 @@ class OwnSocialStrings {
     'couponAdminNone': '还没有优惠码。',
     'couponAdminUnread': '无法加载优惠码。',
     'couponAdminRow': '{plan}，{days}天 · 已用 {uses}/{max} · 生效中 {now}',
+    'groupGone': '此群组已不可用，或你没有权限这样做。',
+    'groupReport': '举报群组',
+    'threadsReportedGroup': '{name} 的群组',
+    'notificationBillTitle': '新账单',
+    'notificationBillBody': '你被加入了一份账单。',
+    'notificationBillBodyWithActor': '{actorName} 把你加入了一份账单。',
+    'notificationGroupInviteBodyWithActor': '{actorName} 邀请你加入群组。',
+    'notificationGroupInviteAcceptedBodyWithActor': '{actorName} 接受了你的群组邀请。',
+    'pollCloseAction': '结束投票',
+    'pollCloseConfirm': '结束后将无法再投票。',
   };
   static const ta = <String, String>{
     'threadsLimit': 'இன்றைய வரம்பை அடைந்துவிட்டீர்கள். பிறகு முயற்சிக்கவும்.',
@@ -194,5 +230,19 @@ class OwnSocialStrings {
     'couponAdminUnread': 'குறியீடுகளை ஏற்ற முடியவில்லை.',
     'couponAdminRow':
         '{plan}, {days} நாட்கள் · பயன்பாடு {uses}/{max} · {now} செயலில்',
+    'groupGone':
+        'இந்தக் குழு இனி கிடைக்காது, அல்லது அதற்கு உங்களுக்கு அனுமதி இல்லை.',
+    'groupReport': 'குழுவைப் புகார் செய்',
+    'threadsReportedGroup': '{name} அவர்களின் குழு',
+    'notificationBillTitle': 'புதிய பில்',
+    'notificationBillBody': 'நீங்கள் ஒரு பில்லில் சேர்க்கப்பட்டீர்கள்.',
+    'notificationBillBodyWithActor':
+        '{actorName} உங்களை ஒரு பில்லில் சேர்த்தார்.',
+    'notificationGroupInviteBodyWithActor':
+        '{actorName} உங்களை ஒரு குழுவிற்கு அழைத்தார்.',
+    'notificationGroupInviteAcceptedBodyWithActor':
+        '{actorName} உங்கள் குழு அழைப்பை ஏற்றார்.',
+    'pollCloseAction': 'வாக்கெடுப்பை மூடு',
+    'pollCloseConfirm': 'இதன் பிறகு யாரும் வாக்களிக்க முடியாது.',
   };
 }

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
+import '../social/social_providers.dart' show ownGroupsProvider;
 import '../wallet/wallet_providers.dart';
 import '../wallet/wallet_service.dart';
 
@@ -71,6 +72,17 @@ class TtItem {
         assignedTo:
             ((m['assignedTo'] as List?) ?? const []).map((e) => '$e').toList(),
       );
+}
+
+/// Orang dalam satu bil dibezakan dengan nama, jadi dua "Foodie" menjadi
+/// "Foodie" dan "Foodie 2".
+List<String> distinctNames(Iterable<String> names) {
+  final used = <String>{};
+  return [
+    for (final name in names)
+      [name, for (var n = 2; n <= names.length; n++) '$name $n']
+          .firstWhere(used.add, orElse: () => name),
+  ];
 }
 
 class TongTongService {
@@ -168,8 +180,24 @@ class TongTongService {
         p.paymentStatus = 'paid';
       }
     }
-    final doc = _db.collection('group_bills').doc();
     try {
+      if (_ref.read(ownGroupsProvider) case final own?) {
+        final id = await own.addBill({
+          'group': groupId,
+          'place': placeName,
+          'total': total,
+          'method': method,
+          'payer': payerName,
+          'participants': [for (final p in participants) p.toMap()],
+          'items': [for (final i in items) i.toMap()],
+          'notes': notes,
+          'post': linkedPostId,
+          'source': source,
+        });
+        _logCreated(method, total, participants.length);
+        return id;
+      }
+      final doc = _db.collection('group_bills').doc();
       await doc.set({
         'hostId': uid,
         'groupId': groupId,
@@ -197,17 +225,21 @@ class TongTongService {
         'createdAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
       });
-      _log('group_bill_created', {
-        'method': method,
-        'total': total,
-        'participants': participants.length,
-      });
-      _log('group_bill_calculated');
+      _logCreated(method, total, participants.length);
       return doc.id;
     } catch (e) {
       debugPrint('MakanMana TongTong: create gagal: $e');
       return null;
     }
+  }
+
+  void _logCreated(String method, double total, int participants) {
+    _log('group_bill_created', {
+      'method': method,
+      'total': total,
+      'participants': participants,
+    });
+    _log('group_bill_calculated');
   }
 
   /// Kemaskini status bayaran peserta (nama unik dalam bil).
@@ -227,11 +259,15 @@ class TongTongService {
     }
     final settled = all.every((p) =>
         p.paymentStatus == 'paid' || p.paymentStatus == 'waived');
-    unawaited(_db.collection('group_bills').doc(billId).update({
+    if (_ref.read(ownGroupsProvider) case final own?) {
+      await own.pay(billId, participantName, status);
+    } else {
+      unawaited(_db.collection('group_bills').doc(billId).update({
       'participants': all.map((p) => p.toMap()).toList(),
       if (settled) 'status': 'settled',
       'updatedAt': FieldValue.serverTimestamp(),
     }).then((v) {}, onError: (Object e) => debugPrint('TT: $e')));
+    }
     _log(
         status == 'paid'
             ? 'group_payment_confirmed'
@@ -270,6 +306,10 @@ final myBillsProvider =
   if (!ref.watch(firebaseReadyProvider) || uid.isEmpty) {
     return Stream.value(const []);
   }
+  if (ref.watch(ownGroupsProvider) case final own?) {
+    return own.bills().map((bills) =>
+        [for (final bill in bills) (bill['id'] as String, bill)]);
+  }
   return FirebaseFirestore.instance
       .collection('group_bills')
       .where('participantUids', arrayContains: uid)
@@ -283,6 +323,7 @@ final myBillsProvider =
 final billProvider = StreamProvider.autoDispose
     .family<Map<String, dynamic>?, String>((ref, billId) {
   if (!ref.watch(firebaseReadyProvider)) return Stream.value(null);
+  if (ref.watch(ownGroupsProvider) case final own?) return own.bill(billId);
   return FirebaseFirestore.instance
       .collection('group_bills')
       .doc(billId)

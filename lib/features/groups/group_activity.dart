@@ -81,6 +81,19 @@ GroupQuickStats computeGroupStats({
 /// stream dikongsi dengan tab hub jadi tiada bacaan tambahan besar).
 final groupQuickStatsProvider =
     Provider.autoDispose.family<GroupQuickStats, String>((ref, groupId) {
+  // Pelayan sendiri sudah mengira: satu jawapan bagi semua grup saya.
+  if (ref.watch(ownGroupsProvider) != null) {
+    final row = ref.watch(groupProvider(groupId)).valueOrNull?.data;
+    final latest = row?['latest'] as Map<String, dynamic>?;
+    final told = computeGroupStats(
+        polls: const [], bills: const [], posts: [if (latest != null) latest]);
+    return GroupQuickStats(
+      activePollCount: row?['openPolls'] as int? ?? 0,
+      unpaidBillCount: row?['openBills'] as int? ?? 0,
+      latestActivityText: told.latestActivityText,
+      latestPostTime: told.latestPostTime,
+    );
+  }
   // `AsyncValue.value` MELONTAR pada keadaan ralat (riverpod 2.6.1,
   // common.dart:493) - jadi `.value ?? const []` ialah penjaga PALSU dan
   // melontar semula bacaan yang ditolak. Satu bacaan grup yang ditolak

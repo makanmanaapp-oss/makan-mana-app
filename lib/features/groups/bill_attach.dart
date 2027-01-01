@@ -7,6 +7,7 @@ import '../../app/localization/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/events/event_types.dart';
 import '../../core/providers.dart';
+import '../social/social_providers.dart' show ownGroupsProvider;
 import 'group_providers.dart';
 
 /// Social Prompt 6: Tong-Tong Bill ↔ post/check-in grup.
@@ -61,13 +62,17 @@ Future<void> attachBillToPost(
   required String postId,
   required String groupId,
 }) async {
-  await FirebaseFirestore.instance
-      .collection('group_bills')
-      .doc(billId)
-      .update({
-    'linkedPostId': postId,
-    'updatedAt': FieldValue.serverTimestamp(),
-  }).timeout(const Duration(seconds: 10));
+  if (ref.read(ownGroupsProvider) case final own?) {
+    await own.attach(billId, postId);
+  } else {
+    await FirebaseFirestore.instance
+        .collection('group_bills')
+        .doc(billId)
+        .update({
+      'linkedPostId': postId,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }).timeout(const Duration(seconds: 10));
+  }
   ref.read(eventLoggerProvider).logEvent(
         EventType.billAttachedToPost,
         sourceScreen: 'bill_attach',

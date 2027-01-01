@@ -15,8 +15,10 @@ import '../../core/providers/makanmana_user_context_provider.dart';
 import '../../core/utils/clean_words.dart';
 import '../../core/widgets/app_states.dart';
 import '../../core/widgets/icon_text.dart';
+import '../../core/own_data/keep_fresh.dart';
 import '../dm/dm_service.dart';
 import '../groups/group_activity.dart';
+import '../groups/group_try.dart';
 import '../groups/group_providers.dart';
 import '../taste/taste_taxonomy.dart';
 import 'compose_sheet.dart';
@@ -650,8 +652,12 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
     if (result == null || result.name.length < 2) return;
     if (!context.mounted || stopFoulWords(context, [result.name])) return;
     final service = ref.read(socialServiceProvider);
-    final id =
-        await service.createGroupV2(name: result.name, privacy: result.privacy);
+    String? made;
+    await tryForUser(context, () async {
+      made = await service
+          .createGroupV2(name: result.name, privacy: result.privacy);
+    });
+    final id = made;
     if (id == null) return;
     // HOTFIX 4.5C Part 18: upload imej SELEPAS grup dicipta (groupId sah) —
     // server-mediated (prepare→PUT→finalize), tiada objek orphan kanonik. Jika
@@ -855,7 +861,13 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
       if (loading) return const Center(child: CircularProgressIndicator());
       return _emptyState(l.t('noJoinedGroups'), l.t('noJoinedGroupsBody'));
     }
-    return ListView(
+    final own = ref.watch(ownGroupsProvider);
+    return PullToRefresh(
+      onRefresh: own == null
+          ? null
+          : () => own.refresh(only: (key) => key == 'mine'),
+      child: ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
       children: [
         ..._pendingInvites(context, ref, l),
@@ -864,6 +876,7 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
           ...mine.map((g) => _groupTile(context, ref, g, true)),
         ],
       ],
+      ),
     );
   }
 
@@ -940,18 +953,17 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
                     ),
                   ),
                   TextButton(
-                    onPressed: () async {
-                      await service.respondGroupInvite(inv.id, accept: false);
-                    },
+                    onPressed: () => tryForUser(context,
+                        () => service.respondGroupInvite(inv.id, accept: false)),
                     child: Text(l.t('declineAction'),
                         style: TextStyle(color: AppColors.threadsMuted)),
                   ),
                   FilledButton(
                     onPressed: () async {
-                      await service.respondGroupInvite(inv.id, accept: true);
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(l.t('inviteAccepted'))));
+                      final joined = await tryForUser(context,
+                          () => service.respondGroupInvite(inv.id, accept: true),
+                          done: 'inviteAccepted');
+                      if (joined && context.mounted) {
                         context.push('/groups/${inv.groupId}');
                       }
                     },
@@ -1044,8 +1056,13 @@ class _GroupsTabState extends ConsumerState<_GroupsTab> {
             ? Icon(Icons.chevron_right, color: AppColors.threadsMuted)
             : OutlinedButton(
                 onPressed: () async {
-                  await ref.read(socialServiceProvider).joinGroupV2(g.id);
-                  if (context.mounted) context.push('/groups/${g.id}');
+                  final joined = await tryForUser(
+                      context,
+                      () =>
+                          ref.read(socialServiceProvider).joinGroupV2(g.id));
+                  if (joined && context.mounted) {
+                    context.push('/groups/${g.id}');
+                  }
                 },
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(72, 38),

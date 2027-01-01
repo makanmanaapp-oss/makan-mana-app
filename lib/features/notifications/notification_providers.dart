@@ -108,13 +108,21 @@ Stream<List<MakanNotification>> withThreadNotices(
     });
 
 MakanNotification threadNotice(ThreadNotice n) {
-  final type = switch (n.kind) {
-    'like' => 'reaction',
-    _ => n.kind,
+  final (type, key) = switch (n.kind) {
+    'group_invite' => ('group_invite', 'notificationGroupInvite'),
+    'group_accepted' => (
+        'group_invite_accepted',
+        'notificationGroupInviteAccepted'
+      ),
+    'bill' => ('tongtong_bill_created', 'notificationBill'),
+    'like' => ('social_reaction', 'notificationSocialReaction'),
+    final kind => (
+        'social_$kind',
+        'notificationSocial${kind[0].toUpperCase()}${kind.substring(1)}'
+      ),
   };
-  final key = 'notificationSocial${type[0].toUpperCase()}${type.substring(1)}';
   return MakanNotification.fromMap('$kThreadNoticePrefix${n.id}', {
-    'type': 'social_$type',
+    'type': type,
     'category': 'social',
     'titleKey': '${key}Title',
     'bodyKey': '${key}Body',

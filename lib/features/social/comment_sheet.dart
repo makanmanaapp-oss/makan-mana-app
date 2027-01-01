@@ -9,6 +9,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/providers.dart';
 import '../../core/utils/clean_words.dart';
 import '../../core/widgets/makan_avatar.dart';
+import '../groups/group_providers.dart' show groupProvider;
 import 'food_profile.dart';
 import 'live_identity.dart';
 import 'own/own_social_service.dart' show threadsProblemKey;
@@ -16,6 +17,7 @@ import 'saved_posts.dart';
 import 'social_providers.dart';
 import 'social_time.dart';
 import 'threads/comment_tree.dart';
+import 'threads/mention_bar.dart';
 import 'threads/post_text.dart';
 
 /// Sheet komen gaya Threads: senarai + input di bawah.
@@ -231,6 +233,16 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
     final uid = ref.read(authRepositoryProvider).currentUser?.uid ?? '';
     final author = comment.data['authorUid'] as String? ?? '';
     if (uid.isNotEmpty && author == uid) return _maybeDelete(comment);
+    // Penulis siaran, dan pemilik atau admin grupnya, menjaga perbualannya
+    // (pelayan sendiri sahaja).
+    final post = ref.read(postByIdProvider(widget.postId)).valueOrNull?.data;
+    final group = post?['groupId'] as String? ?? '';
+    final manages = ref.read(ownThreadsProvider) != null &&
+        uid.isNotEmpty &&
+        (post?['authorUid'] == uid ||
+            group.isNotEmpty &&
+                const {'owner', 'admin'}.contains(
+                    ref.read(groupProvider(group)).valueOrNull?.data['role']));
     final service = ref.read(socialServiceProvider);
     Future<void> run(
         BuildContext sheet, Future<void> Function() action, String done) async {
@@ -253,6 +265,17 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 8),
+            if (manages)
+              ListTile(
+                leading: const Icon(Icons.delete_outline,
+                    color: AppColors.primaryRed),
+                title: Text(l.t('deleteAction'),
+                    style: const TextStyle(color: AppColors.primaryRed)),
+                onTap: () {
+                  Navigator.pop(sheet);
+                  _maybeDelete(comment);
+                },
+              ),
             ListTile(
               leading: const Icon(Icons.flag_outlined),
               title: Text(l.t('report')),
@@ -596,6 +619,7 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
                 ),
               ],
             ),
+          MentionBar(key: const ValueKey('mentions'), controller: _controller),
           // Kunci: tanpa ini kotak teks dibina semula apabila baris "Membalas"
           // muncul, dan papan kekunci terputus daripadanya.
           Row(

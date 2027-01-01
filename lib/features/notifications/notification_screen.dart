@@ -534,6 +534,12 @@ class _ActivityRow extends ConsumerWidget {
           'notificationSocialRepostBodyWithActor',
         MakanNotificationType.socialQuote =>
           'notificationSocialQuoteBodyWithActor',
+        MakanNotificationType.groupInvite =>
+          'notificationGroupInviteBodyWithActor',
+        MakanNotificationType.groupInviteAccepted =>
+          'notificationGroupInviteAcceptedBodyWithActor',
+        MakanNotificationType.tongtongBillCreated =>
+          'notificationBillBodyWithActor',
         _ => null,
       };
 
