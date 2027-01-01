@@ -18,7 +18,9 @@ for _ in $(seq 1 100); do
     echo "$line"
     case "$line" in *"FOOD EYE OK"*) exit 0 ;; *) exit 1 ;; esac
   fi
+  if grep -a -q 'terminating due to' "$log"; then break; fi
   sleep 3
 done
-tail -80 "$log"
+grep -a -m3 -A3 '\*\*\* ' "$log" || true
+tail -60 "$log"
 exit 1

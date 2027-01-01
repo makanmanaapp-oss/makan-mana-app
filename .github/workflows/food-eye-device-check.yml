@@ -34,7 +34,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.44.4
@@ -89,6 +89,10 @@ jobs:
               "BUNDLE_ID": "com.makanmana.apps.qa",
               "PROJECT_ID": "compile-check-only",
               "REVERSED_CLIENT_ID": reversed_id,
+              # Made up, but in the right shape: Firebase stops the app otherwise.
+              "GOOGLE_APP_ID": "1:100000000001:ios:" + "0" * 24,
+              "GCM_SENDER_ID": "100000000001",
+              "API_KEY": "A" * 39,
           }))
           with Path("ios/Flutter/Debug-qa.xcconfig").open("a") as f:
               f.write(f"\nMM_GOOGLE_REVERSED_CLIENT_ID = {reversed_id}\n")
