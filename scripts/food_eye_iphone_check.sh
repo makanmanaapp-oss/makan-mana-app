@@ -8,13 +8,13 @@ found = [d["udid"] for name, devices in json.load(sys.stdin)["devices"].items()
          if "iOS" in name for d in devices if d["name"].startswith("iPhone")]
 print(found[-1])')"
 xcrun simctl boot "$udid"
-xcrun simctl bootstatus "$udid" -b
+xcrun simctl bootstatus "$udid" -b > /dev/null
 app="$(find build/ios/iphonesimulator -maxdepth 1 -name '*.app' -type d | head -1)"
 xcrun simctl install "$udid" "$app"
 log="$(mktemp)"
 xcrun simctl launch --console-pty "$udid" com.makanmana.apps.qa > "$log" 2>&1 &
 for _ in $(seq 1 100); do
-  if line="$(grep -a -m1 'FOOD EYE' "$log")"; then
+  if line="$(grep -a -m1 -E 'FOOD EYE (OK|FAILED)' "$log")"; then
     echo "$line"
     case "$line" in *"FOOD EYE OK"*) exit 0 ;; *) exit 1 ;; esac
   fi
@@ -23,4 +23,6 @@ for _ in $(seq 1 100); do
 done
 grep -a -m3 -A3 '\*\*\* ' "$log" || true
 tail -60 "$log"
+xcrun simctl spawn "$udid" log show --last 10m --style compact \
+  --predicate 'process == "Runner"' | grep -iE 'FOOD EYE|flutter|onnx' | tail -60
 exit 1

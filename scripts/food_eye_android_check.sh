@@ -6,7 +6,7 @@ adb install -r build/app/outputs/flutter-apk/app-qa-release.apk
 adb logcat -c
 adb shell monkey -p com.makanmana.apps.qa -c android.intent.category.LAUNCHER 1
 for _ in $(seq 1 60); do
-  line="$(adb logcat -d | grep -m1 'FOOD EYE' || true)"
+  line="$(adb logcat -d | grep -m1 -E 'FOOD EYE (OK|FAILED)' || true)"
   if [ -n "$line" ]; then
     echo "$line"
     case "$line" in *"FOOD EYE OK"*) exit 0 ;; *) exit 1 ;; esac
