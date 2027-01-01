@@ -1,0 +1,994 @@
+dish,source,file_or_row,url,licence
+Tempura,WorldCuisines food-kb v1.1,383_tempura_2.jpg,https://upload.wikimedia.org/wikipedia/commons/4/43/%E3%81%A4%E3%81%AA%E5%85%AB_%E7%9B%9B%E3%82%8A%E4%BB%98%E3%81%91_%2825086067202%29.jpg?download,CC-BY 2.0
+Soto Banjar,WorldCuisines food-kb v1.1,3_soto-banjar_2.jpg,https://upload.wikimedia.org/wikipedia/commons/a/af/Soto_Banjar_1.jpg?download,CC-BY-SA 4.0
+Gaifan,WorldCuisines food-kb v1.1,79_gaifan_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Rice_topped_with_Yuxiang_Rousi_at_Beixinqiao_%2820221031111236%29.jpg/1024px-Rice_topped_with_Yuxiang_Rousi_at_Beixinqiao_%2820221031111236%29.jpg?download,CC-BY-SA 4.0
+Dahi,WorldCuisines food-kb v1.1,2039_dahi_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Dahi_Chiura_2.jpg/810px-Dahi_Chiura_2.jpg?download,CC-BY-SA 4.0
+Agar,WorldCuisines food-kb v1.1,1671_agar_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Agar_Agar_Dessert.JPG/1440px-Agar_Agar_Dessert.JPG?download,CC0
+Dahi,WorldCuisines food-kb v1.1,2039_dahi_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Curd_und_treacle-Sri_Lanka.jpg/1920px-Curd_und_treacle-Sri_Lanka.jpg?download,CC-BY-SA 3.0
+Sushi,WorldCuisines food-kb v1.1,205_sushi_1.jpg,https://upload.wikimedia.org/wikipedia/commons/6/60/Sushi_platter.jpg?download,CC-BY-SA 2.0
+Hainanese chicken rice,WorldCuisines food-kb v1.1,86_hainanese-chicken-rice_1.jpg,https://upload.wikimedia.org/wikipedia/commons/7/71/Hainanese_Chicken_Rice.jpg?download,CC-BY-SA 3.0
+Fried egg,WorldCuisines food-kb v1.1,1794_fried-egg_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Fried_Egg_2.jpg/1739px-Fried_Egg_2.jpg?download,CC-BY 2.0
+Blini,WorldCuisines food-kb v1.1,428_blini_4.jpg,https://upload.wikimedia.org/wikipedia/commons/e/e0/Blini_Tanya.jpg?download,Public domain
+Sate,WorldCuisines food-kb v1.1,456_sate_4.jpg,https://upload.wikimedia.org/wikipedia/commons/6/63/Sate_Khas_Ponorogo.jpg?download,CC-BY-SA 4.0
+Banmian,WorldCuisines food-kb v1.1,307_banmian_1.jpg,https://upload.wikimedia.org/wikipedia/commons/5/5c/Ban_mian.jpg?download,CC-BY-SA 3.0
+Roti john,WorldCuisines food-kb v1.1,848_roti-john_2.jpg,https://upload.wikimedia.org/wikipedia/commons/0/02/Roti_John_-_preparation.jpg?download,CC-BY 2.0
+Pho,WorldCuisines food-kb v1.1,171_pho_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Pho_in_Saigon.jpg/1440px-Pho_in_Saigon.jpg?download,CC-BY 2.0
+Hamburger,WorldCuisines food-kb v1.1,1737_hamburger_6.jpg,https://upload.wikimedia.org/wikipedia/commons/3/3f/Flickr_-_cyclonebill_-_Burger.jpg?download,CC-BY-SA 2.0
+Tempura,WorldCuisines food-kb v1.1,383_tempura_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Tempura_01.jpg/810px-Tempura_01.jpg?download,CC-BY 2.0
+Chocolate chip cookie,WorldCuisines food-kb v1.1,605_chocolate-chip-cookie_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Choc-Chip-Cookie.jpg/1571px-Choc-Chip-Cookie.jpg?download,Public domain
+Detroit-style pizza,WorldCuisines food-kb v1.1,564_detroit-style-pizza_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Detroit-style_pizza_showing_typica_lacy_cheese_crust.jpg/1685px-Detroit-style_pizza_showing_typica_lacy_cheese_crust.jpg?download,CC-BY-SA 4.0
+Nasi Campur,WorldCuisines food-kb v1.1,15_nasi-campur_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Nasi_campur_sop_saudara_warung_Pangkep.JPG/1024px-Nasi_campur_sop_saudara_warung_Pangkep.JPG?download,CC-BY 3.0
+Cha siu bao,WorldCuisines food-kb v1.1,513_cha-siu-bao_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Char_siu_bun_in_lunch.jpg/1440px-Char_siu_bun_in_lunch.jpg?download,CC-BY-SA 2.0
+Cream cracker,WorldCuisines food-kb v1.1,612_cream-cracker_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Cream_Crackers_Khong_Guan.JPG/1440px-Cream_Crackers_Khong_Guan.JPG?download,CC-BY 3.0
+Chocolate chip cookie,WorldCuisines food-kb v1.1,605_chocolate-chip-cookie_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Galleta_con_trozos_de_chocolate.jpg/1080px-Galleta_con_trozos_de_chocolate.jpg?download,CC-BY 2.0
+Chocolate brownie,WorldCuisines food-kb v1.1,2090_chocolate-brownie_3.jpg,https://upload.wikimedia.org/wikipedia/commons/5/50/Brownie_Dessert.jpg?download,CC0
+Oladyi,WorldCuisines food-kb v1.1,431_oladyi_1.jpg,https://upload.wikimedia.org/wikipedia/commons/6/62/%D0%9E%D0%BB%D0%B0%D0%B4%D0%BA%D0%B8%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D1%96.jpg?download,CC-BY-SA 4.0
+Dal Makhani,WorldCuisines food-kb v1.1,12_dal-makhani_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Dal-makhani.jpg/1024px-Dal-makhani.jpg?download,CC-BY-SA 4.0
+Laksa,WorldCuisines food-kb v1.1,350_laksa_2.jpg,https://upload.wikimedia.org/wikipedia/commons/c/c2/Laksa_Johor_Roza_Roslan_2.jpg?download,CC-BY-SA 4.0
+Bihun Goreng,WorldCuisines food-kb v1.1,368_bihun-goreng_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Bihun_goreng.JPG/1440px-Bihun_goreng.JPG?download,CC-BY-SA 3.0
+Omurice,WorldCuisines food-kb v1.1,25_omurice_3.jpg,https://upload.wikimedia.org/wikipedia/commons/e/e9/Omurice_by_kina3.jpg?20070320113507?download,CC-BY 2.0
+Texas toast,WorldCuisines food-kb v1.1,1025_texas-toast_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Grilled_Cheese_with_Texas_Toast_%40_Horne%27s.jpg/1440px-Grilled_Cheese_with_Texas_Toast_%40_Horne%27s.jpg?download,CC-BY-SA 4.0
+Bánh cuốn,WorldCuisines food-kb v1.1,490_bánh-cuốn_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/B%C3%A1nh_cu%E1%BB%91n_Thanh_Tr%C3%AC.jpg/1440px-B%C3%A1nh_cu%E1%BB%91n_Thanh_Tr%C3%AC.jpg?download,Public domain
+Seri muka,WorldCuisines food-kb v1.1,533_seri-muka_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Kuih_Seri_Muka.jpg/1444px-Kuih_Seri_Muka.jpg?download,CC-BY-SA 4.0
+Tahu sumedang,WorldCuisines food-kb v1.1,482_tahu-sumedang_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/TAHU_SUMEDANG.jpg/810px-TAHU_SUMEDANG.jpg?download,CC-BY-SA 4.0
+Hot dog,WorldCuisines food-kb v1.1,1976_hot-dog_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Hotdog_-_Evan_Swigart.jpg/1280px-Hotdog_-_Evan_Swigart.jpg?download,CC-BY 2.0
+Bakmi,WorldCuisines food-kb v1.1,349_bakmi_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Bakmi_Bangka_1.jpg/1360px-Bakmi_Bangka_1.jpg?download,CC-BY-SA 4.0
+Bánh cuốn,WorldCuisines food-kb v1.1,490_bánh-cuốn_3.jpg,https://upload.wikimedia.org/wikipedia/commons/6/68/Banhcuon.jpg?download,CC-BY 2.0
+Nasi Lemak,WorldCuisines food-kb v1.1,14_nasi-lemak_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Nasi_Lemak%2C_Mamak%2C_Sydney.jpg/1024px-Nasi_Lemak%2C_Mamak%2C_Sydney.jpg?download,CC-BY-SA 3.0
+Hawaiian pizza,WorldCuisines food-kb v1.1,1759_hawaiian-pizza_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Hawaiian_Pizza_-_Satellite_Restaurant_-_Chatham%2C_ON.jpg/608px-Hawaiian_Pizza_-_Satellite_Restaurant_-_Chatham%2C_ON.jpg?download,CC-BY-SA 4.0
+Gimbap,WorldCuisines food-kb v1.1,83_gimbap_1.jpg,https://upload.wikimedia.org/wikipedia/commons/5/56/Vegetable_gimbap.jpg?download,CC0
+Olivier salad,WorldCuisines food-kb v1.1,1197_olivier-salad_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Olivier_salad.jpg/640px-Olivier_salad.jpg?download,CC-BY 2.0
+Detroit-style pizza,WorldCuisines food-kb v1.1,564_detroit-style-pizza_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Detroit-style_pizza.jpg/1920px-Detroit-style_pizza.jpg?download,CC-BY-SA 4.0
+Maggi goreng,WorldCuisines food-kb v1.1,297_maggi-goreng_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Maggi_Goreng.jpg/1440px-Maggi_Goreng.jpg?download,CC-BY 2.0
+White bread,WorldCuisines food-kb v1.1,1018_white-bread_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/White_sandwich_bread.jpg/1920px-White_sandwich_bread.jpg?download,CC0
+Bubur ketan hitam,WorldCuisines food-kb v1.1,262_bubur-ketan-hitam_2.jpg,https://upload.wikimedia.org/wikipedia/commons/0/05/Bubur_ketan_hitam.jpg?download,CC-BY 2.0
+Chocolate brownie,WorldCuisines food-kb v1.1,2090_chocolate-brownie_6.jpg,https://upload.wikimedia.org/wikipedia/commons/2/23/Chocolate_brownies_%2813498738854%29.jpg?download,CC-BY-SA 2.0
+Bread pudding,WorldCuisines food-kb v1.1,561_bread-pudding_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Bread_Pudding.jpg/1920px-Bread_Pudding.jpg?download,CC-BY-SA 4.0
+Curry mee,WorldCuisines food-kb v1.1,356_curry-mee_3.jpg,https://upload.wikimedia.org/wikipedia/commons/1/15/Ipoh_Curry_Mee.jpg?download,Public domain
+Khao lam,WorldCuisines food-kb v1.1,107_khao-lam_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Thai_Bamboo_Rice.jpg/810px-Thai_Bamboo_Rice.jpg?download,CC0
+Makizushi,WorldCuisines food-kb v1.1,1482_makizushi_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Hosomaki-zushi_%28sushi%29.jpg/1024px-Hosomaki-zushi_%28sushi%29.jpg?download,CC-BY-SA 4.0
+Klepon,WorldCuisines food-kb v1.1,235_klepon_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Klepon_Khas_Tulungagung.jpg/720px-Klepon_Khas_Tulungagung.jpg?download,CC-BY-SA 4.0
+Chicken curry,WorldCuisines food-kb v1.1,1168_chicken-curry_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/North_Korea_-_Chicken_%286146530155%29.jpg/1620px-North_Korea_-_Chicken_%286146530155%29.jpg?download,CC-BY-SA 2.0
+Bubur ketan hitam,WorldCuisines food-kb v1.1,262_bubur-ketan-hitam_1.jpg,https://upload.wikimedia.org/wikipedia/commons/2/29/Bubuh_Injin_Bali_1.jpg?download,CC-BY-SA 4.0
+Nasi Goreng,WorldCuisines food-kb v1.1,16_nasi-goreng_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Nasi_Goreng_Tongkol_Balado.jpg/1024px-Nasi_Goreng_Tongkol_Balado.jpg?download,CC-BY 4.0
+Whole wheat bread,WorldCuisines food-kb v1.1,1017_whole-wheat-bread_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/140_Reines_Vollkornbrot_beim_Mittagessen_auf_dem_Hochsitz.jpg/1440px-140_Reines_Vollkornbrot_beim_Mittagessen_auf_dem_Hochsitz.jpg?download,CC-BY-SA 4.0
+Samgye-tang,WorldCuisines food-kb v1.1,1339_samgye-tang_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Korean_chicken_soup-Samgyetang-01.jpg/1024px-Korean_chicken_soup-Samgyetang-01.jpg?download,CC-BY-SA 2.0
+Omelette,WorldCuisines food-kb v1.1,1858_omelette_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Omelet_With_Fixings.jpg/1920px-Omelet_With_Fixings.jpg?download,CC-BY-SA 3.0
+Puttu,WorldCuisines food-kb v1.1,182_puttu_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Wheat_puttu_and_banana.jpg/1743px-Wheat_puttu_and_banana.jpg?download,CC-BY-SA 4.0
+Digestive biscuit,WorldCuisines food-kb v1.1,615_digestive-biscuit_1.jpg,https://upload.wikimedia.org/wikipedia/commons/4/47/Digestive_biscuits.jpg?download,Public domain
+Bratwurst,WorldCuisines food-kb v1.1,1490_bratwurst_5.jpg,https://upload.wikimedia.org/wikipedia/commons/1/19/Bratwurst_2.jpg?download,Public domain
+Tea egg,WorldCuisines food-kb v1.1,1813_tea-egg_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Tea_eggs_1.jpg/1592px-Tea_eggs_1.jpg?download,CC-BY-SA 4.0
+Gỏi cuốn,WorldCuisines food-kb v1.1,1449_gỏi-cuốn_1.jpg,https://upload.wikimedia.org/wikipedia/commons/9/90/G%E1%BB%8Fi_cu%E1%BB%91n.jpg?download,CC0
+Chicken tikka,WorldCuisines food-kb v1.1,8_chicken-tikka_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Chicken_Tikka_Kebab.jpg/1024px-Chicken_Tikka_Kebab.jpg?download,CC-BY-SA 4.0
+Nasi Lemak,WorldCuisines food-kb v1.1,14_nasi-lemak_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Nasi_Lemak_Sambal_Cumi_in_Indonesia_2.jpg/1280px-Nasi_Lemak_Sambal_Cumi_in_Indonesia_2.jpg?download,CC-BY-SA 4.0
+Biryani,WorldCuisines food-kb v1.1,20_biryani_2.jpg,https://upload.wikimedia.org/wikipedia/commons/3/34/Plate_of_Biryani_Rice.jpg?20210217205339?download,CC-BY-SA 4.0
+White bread,WorldCuisines food-kb v1.1,1018_white-bread_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/White_bread.jpg/1131px-White_bread.jpg?download,CC-BY-SA 3.0
+Mee Bandung Muar,WorldCuisines food-kb v1.1,298_mee-bandung-muar_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Mee_bandung_in_Muar.jpg/1080px-Mee_bandung_in_Muar.jpg?download,CC-BY-SA 4.0
+Pineapple tart,WorldCuisines food-kb v1.1,676_pineapple-tart_6.jpg,https://upload.wikimedia.org/wikipedia/commons/4/4b/Pineapple_tarts_2.jpg?download,CC-BY-SA 3.0
+Naan,WorldCuisines food-kb v1.1,1138_naan_7.jpg,https://upload.wikimedia.org/wikipedia/commons/3/35/Butter_Garlic_Naan.jpg?download,CC-BY-SA 4.0
+Takoyaki,WorldCuisines food-kb v1.1,1761_takoyaki_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Takoyaki.jpg/1440px-Takoyaki.jpg?download,CC-BY-SA 2.5
+Chapati,WorldCuisines food-kb v1.1,1059_chapati_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Chapati_2.jpg/1440px-Chapati_2.jpg?download,CC-BY-SA 3.0
+Shawarma,WorldCuisines food-kb v1.1,455_shawarma_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/%D0%A8%D0%B0%D1%83%D1%80%D0%BC%D0%B0_6.jpg/1618px-%D0%A8%D0%B0%D1%83%D1%80%D0%BC%D0%B0_6.jpg?download,CC-BY-SA 4.0
+Chocolate chip cookie,WorldCuisines food-kb v1.1,605_chocolate-chip-cookie_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Chocolate_cookie_dough.jpg/1618px-Chocolate_cookie_dough.jpg?download,CC0
+Yangzhou Fried Rice,WorldCuisines food-kb v1.1,29_yangzhou-fried-rice_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Hung_Hom_Station_Maxim%27s_MX_Yangzhou_fried_rice_11-01-2023.jpg/1024px-Hung_Hom_Station_Maxim%27s_MX_Yangzhou_fried_rice_11-01-2023.jpg?download,CC-BY-SA 4.0
+White bread,WorldCuisines food-kb v1.1,1018_white-bread_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Sliced_sandwich_breads_2021-8-28.jpg/1440px-Sliced_sandwich_breads_2021-8-28.jpg?download,CC-BY-SA 4.0
+Pineapple tart,WorldCuisines food-kb v1.1,676_pineapple-tart_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Tat_nanas_%28Pineapple_tart%29_20230425_084201.jpg/1440px-Tat_nanas_%28Pineapple_tart%29_20230425_084201.jpg?download,CC0
+Gyros,WorldCuisines food-kb v1.1,450_gyros_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Gryo_2.jpg/1440px-Gryo_2.jpg?download,CC0
+Kripik,WorldCuisines food-kb v1.1,393_kripik_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Keripik_gadung.jpg/857px-Keripik_gadung.jpg?download,CC-BY 3.0
+Samosa,WorldCuisines food-kb v1.1,1774_samosa_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Samosa-and-Chatni.jpg/1142px-Samosa-and-Chatni.jpg?download,CC-BY-SA 4.0
+Thalassery biryani,WorldCuisines food-kb v1.1,211_thalassery-biryani_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Thalassery_biriyani_in_dining_table.jpg/1629px-Thalassery_biriyani_in_dining_table.jpg?download,CC-BY 2.0
+Thalassery biryani,WorldCuisines food-kb v1.1,211_thalassery-biryani_4.jpg,https://upload.wikimedia.org/wikipedia/commons/4/44/Prepared_Thalassery_Biriyani.jpg?download,CC-BY 2.0
+Khao Phat,WorldCuisines food-kb v1.1,21_khao-phat_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Khao_phat_nam_phrik_long_ruea.jpg/1024px-Khao_phat_nam_phrik_long_ruea.jpg?download,CC-BY-SA 3.0
+Douhua,WorldCuisines food-kb v1.1,467_douhua_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Doufunao_at_Xixinlitun_Breakfast_%2820220324073656%29.jpg/1620px-Doufunao_at_Xixinlitun_Breakfast_%2820220324073656%29.jpg?download,CC-BY-SA 4.0
+Udon,WorldCuisines food-kb v1.1,373_udon_2.jpg,https://upload.wikimedia.org/wikipedia/commons/f/f3/Udon-M1336.jpg?download,Public domain
+Akara,WorldCuisines food-kb v1.1,486_akara_1.jpg,https://upload.wikimedia.org/wikipedia/commons/b/bb/Beans_Ball-Akara.jpg?download,CC-BY-SA 4.0
+Hokkien char mee,WorldCuisines food-kb v1.1,277_hokkien-char-mee_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/KL_hokkien_mee.jpg/1440px-KL_hokkien_mee.jpg?download,CC-BY 2.0
+Sachertorte,WorldCuisines food-kb v1.1,858_sachertorte_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Sachertorte_DSC03027_retouched.jpg/1440px-Sachertorte_DSC03027_retouched.jpg?download,CC-BY-SA 3.0
+Pannenkoek,WorldCuisines food-kb v1.1,410_pannenkoek_1.jpg,https://upload.wikimedia.org/wikipedia/commons/6/69/2015_01_Spekpannenkoek.jpg?download,CC-BY-SA 4.0
+Krupuk,WorldCuisines food-kb v1.1,394_krupuk_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Kerupuk_mi_kuning.JPG/1440px-Kerupuk_mi_kuning.JPG?download,CC-BY-SA 3.0
+Claypot rice,WorldCuisines food-kb v1.1,71_claypot-rice_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Claypot_Chicken_Rice%2C_Singapore.JPG/1024px-Claypot_Chicken_Rice%2C_Singapore.JPG?download,CC-BY-SA 3.0
+Har gow,WorldCuisines food-kb v1.1,539_har-gow_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Food_%E6%99%B6%E7%91%A9%E9%AE%AE%E8%9D%A6%E9%A4%83%2C_%E6%B7%BB%E5%A5%BD%E9%81%8B%2C_Timhowan%2C_%E5%8F%B0%E5%8C%97_%2822266191364%29.jpg/1280px-Food_%E6%99%B6%E7%91%A9%E9%AE%AE%E8%9D%A6%E9%A4%83%2C_%E6%B7%BB%E5%A5%BD%E9%81%8B%2C_Timhowan%2C_%E5%8F%B0%E5%8C%97_%2822266191364%29.jpg?download,CC-BY-SA 2.0
+Akara,WorldCuisines food-kb v1.1,486_akara_6.jpg,https://upload.wikimedia.org/wikipedia/commons/4/45/Akara.jpg?download,CC-BY-SA 4.0
+Laksa,WorldCuisines food-kb v1.1,350_laksa_7.jpg,https://upload.wikimedia.org/wikipedia/commons/c/c5/Laksa_Tangerang.jpg?download,CC-BY 4.0
+Shumai,WorldCuisines food-kb v1.1,407_shumai_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/%E9%83%BD%E4%B8%80%E5%A4%84.jpg/1440px-%E9%83%BD%E4%B8%80%E5%A4%84.jpg?download,CC-BY-SA 3.0
+Nasi kuning,WorldCuisines food-kb v1.1,151_nasi-kuning_2.jpg,https://upload.wikimedia.org/wikipedia/commons/d/dc/Nasi_Kuning.jpg?download,CC-BY-SA 2.0
+Popiah,WorldCuisines food-kb v1.1,1450_popiah_1.jpg,https://upload.wikimedia.org/wikipedia/commons/a/ae/LunBhia.jpg?download,CC-BY-SA 3.0
+Urap,WorldCuisines food-kb v1.1,506_urap_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Urap.JPG/1440px-Urap.JPG?download,CC-BY-SA 3.0
+Jalangkote,WorldCuisines food-kb v1.1,1390_jalangkote_1.jpg,https://upload.wikimedia.org/wikipedia/commons/8/87/Jalangkote.jpg?download,CC-BY-SA 4.0
+White bread,WorldCuisines food-kb v1.1,1018_white-bread_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/2020-05-04_23_37_00_A_slice_of_Sara_Lee_white_whole_grain_bread_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg/1440px-2020-05-04_23_37_00_A_slice_of_Sara_Lee_white_whole_grain_bread_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg?download,CC-BY-SA 4.0
+Seri muka,WorldCuisines food-kb v1.1,533_seri-muka_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Tindalam_%28Kuih_seri_muka_pandan%29.jpg/810px-Tindalam_%28Kuih_seri_muka_pandan%29.jpg?download,CC-BY 4.0
+Bibimbap,WorldCuisines food-kb v1.1,51_bibimbap_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Brighton_Bibimbap_%28tofu%29_-_Time_For_Kimchi.jpg/1024px-Brighton_Bibimbap_%28tofu%29_-_Time_For_Kimchi.jpg?download,CC0
+Jucy Lucy,WorldCuisines food-kb v1.1,1455_jucy-lucy_3.jpg,https://upload.wikimedia.org/wikipedia/commons/5/56/Jucy_Lucy_burger_-_5-8_Club%2C_Minneapolis%2C_Minnesota.jpg?download,CC-BY-SA 2.0
+Samgye-tang,WorldCuisines food-kb v1.1,1339_samgye-tang_2.jpg,https://upload.wikimedia.org/wikipedia/commons/b/b5/Korean_chicken_soup-Samgyetang-01.jpg?download,CC-BY-SA 2.0
+Mee siam,WorldCuisines food-kb v1.1,280_mee-siam_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Mee_siam.jpg/1440px-Mee_siam.jpg?download,CC-BY-SA 2.0
+Mie ayam,WorldCuisines food-kb v1.1,301_mie-ayam_4.jpg,https://upload.wikimedia.org/wikipedia/commons/e/e4/Wonogiri-style_noodle_soup_mie_ayam.jpg?download,CC-BY-SA 4.0
+Chicken tikka,WorldCuisines food-kb v1.1,8_chicken-tikka_1.jpg,https://upload.wikimedia.org/wikipedia/commons/e/ea/Chicken_Tikka_%281%29.jpg?20111023115340?download,Public domain
+Pho,WorldCuisines food-kb v1.1,171_pho_7.jpg,https://upload.wikimedia.org/wikipedia/commons/a/ab/Pho_at_green_leaf_in_Seattle.jpg?download,CC-BY-SA 2.0
+Asam pedas,WorldCuisines food-kb v1.1,1511_asam-pedas_2.jpg,https://upload.wikimedia.org/wikipedia/commons/e/ea/Ikan_Asam_Pedas_Mempawah.jpg?download,CC-BY-SA 4.0
+Naan,WorldCuisines food-kb v1.1,1138_naan_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Wheat_Naan_2.jpg/1024px-Wheat_Naan_2.jpg?download,CC-BY-SA 4.0
+Ham sandwich,WorldCuisines food-kb v1.1,1758_ham-sandwich_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Kanapki_%281%29.JPG/1440px-Kanapki_%281%29.JPG?download,CC-BY 3.0
+Singapore-style noodles,WorldCuisines food-kb v1.1,287_singapore-style-noodles_1.jpg,https://upload.wikimedia.org/wikipedia/commons/4/4a/R5_2023_08_02_0147-singapore-noodles.jpg?download,CC-BY-SA 4.0
+Yong tau foo,WorldCuisines food-kb v1.1,485_yong-tau-foo_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Yong_tau_foo_sweet.jpg/865px-Yong_tau_foo_sweet.jpg?download,CC-BY-SA 3.0
+Grass jelly,WorldCuisines food-kb v1.1,2234_grass-jelly_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/GrassJellyBlocks.jpg/1024px-GrassJellyBlocks.jpg?download,CC-BY-SA 4.0
+Tonkotsu ramen,WorldCuisines food-kb v1.1,370_tonkotsu-ramen_1.jpg,https://upload.wikimedia.org/wikipedia/commons/9/95/Tonkotsu_ramen.JPG?download,Public domain
+Sate,WorldCuisines food-kb v1.1,456_sate_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Satay_from_Indonesia.jpg/1620px-Satay_from_Indonesia.jpg?download,CC-BY-SA 4.0
+Rava idli,WorldCuisines food-kb v1.1,524_rava-idli_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Rava_idli_%28south_Indian_dishes%29.jpg/998px-Rava_idli_%28south_Indian_dishes%29.jpg?download,CC-BY-SA 4.0
+Kue putri salju,WorldCuisines food-kb v1.1,678_kue-putri-salju_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Kue_putri_salju.JPG/1637px-Kue_putri_salju.JPG?download,CC-BY 3.0
+Omurice,WorldCuisines food-kb v1.1,25_omurice_2.jpg,https://upload.wikimedia.org/wikipedia/commons/7/70/Omurice_with_Demi-glace_Sause_in_Osaka%2C_Japan.jpg?download,CC0
+Samgye-tang,WorldCuisines food-kb v1.1,1339_samgye-tang_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Samgye-tang_%2832014619515%29.jpg/1024px-Samgye-tang_%2832014619515%29.jpg?download,CC-BY-SA 2.0
+Rendang,WorldCuisines food-kb v1.1,1575_rendang_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Nasi_ramas_rendang.JPG/2560px-Nasi_ramas_rendang.JPG?download,CC-BY-SA 3.0
+Khao tom,WorldCuisines food-kb v1.1,108_khao-tom_1.jpg,https://upload.wikimedia.org/wikipedia/commons/8/85/Lao_cuisine_khaotom.jpg?download,Public domain
+Lemang,WorldCuisines food-kb v1.1,117_lemang_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Lemang_dihidang_bersama_rendang_ayam.jpg/810px-Lemang_dihidang_bersama_rendang_ayam.jpg?download,CC-BY-SA 4.0
+Chapati,WorldCuisines food-kb v1.1,1059_chapati_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/2_Chapati_warm_and_ready_to_be_eaten.jpg/1614px-2_Chapati_warm_and_ready_to_be_eaten.jpg?download,CC-BY-SA 2.0
+White bread,WorldCuisines food-kb v1.1,1018_white-bread_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/HK_food_white_sliced_sanwich_breads_May_2017_Lnv2_02.jpg/1440px-HK_food_white_sliced_sanwich_breads_May_2017_Lnv2_02.jpg?download,CC-BY-SA 4.0
+Bubur ketan hitam,WorldCuisines food-kb v1.1,262_bubur-ketan-hitam_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Bubur_Pulut_Hitam.jpg/1609px-Bubur_Pulut_Hitam.jpg?download,CC-BY 2.0
+Chicken tikka masala,WorldCuisines food-kb v1.1,7_chicken-tikka-masala_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Chicken_Tikka_Masala_on_White_Plate_with_Spoon.jpg/1109px-Chicken_Tikka_Masala_on_White_Plate_with_Spoon.jpg?download,CC-BY-SA 4.0
+Naan,WorldCuisines food-kb v1.1,1138_naan_1.jpg,https://upload.wikimedia.org/wikipedia/commons/c/c5/Naan_shiva.jpg?download,CC-BY-SA 2.5
+Naan,WorldCuisines food-kb v1.1,1138_naan_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Annapurna_Naan.jpg/1024px-Annapurna_Naan.jpg?download,CC-BY 2.0
+Mee goreng,WorldCuisines food-kb v1.1,279_mee-goreng_3.jpg,https://upload.wikimedia.org/wikipedia/commons/4/46/Maggi_Goreng.jpg?download,CC-BY 2.0
+Makizushi,WorldCuisines food-kb v1.1,1482_makizushi_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Maki_rolls.jpg/1024px-Maki_rolls.jpg?download,CC-BY-SA 4.0
+Dosa,WorldCuisines food-kb v1.1,419_dosa_5.jpg,https://upload.wikimedia.org/wikipedia/commons/3/34/Paper_Masala_Dosa.jpg?download,CC-BY 2.0
+Yangzhou Fried Rice,WorldCuisines food-kb v1.1,29_yangzhou-fried-rice_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Chinese_fried_rice_by_stu_spivack_in_Cleveland%2C_OH.jpg/1024px-Chinese_fried_rice_by_stu_spivack_in_Cleveland%2C_OH.jpg?download,CC-BY-SA 2.0
+Soto Betawi,WorldCuisines food-kb v1.1,1_soto-betawi_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Soto_kaki_kambing.JPG/1024px-Soto_kaki_kambing.JPG?download,CC-BY-SA 3.0
+Pizza,WorldCuisines food-kb v1.1,1150_pizza_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Neapolitan_pizza.jpg/1385px-Neapolitan_pizza.jpg?download,Public domain
+Baozi,WorldCuisines food-kb v1.1,511_baozi_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Char_siu_bao.jpg/1080px-Char_siu_bao.jpg?download,CC-BY-SA 3.0
+Chapati,WorldCuisines food-kb v1.1,1059_chapati_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/2020-05-08_19_30_21_Chapati_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg/1440px-2020-05-08_19_30_21_Chapati_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg?download,CC-BY-SA 4.0
+Denver sandwich,WorldCuisines food-kb v1.1,1753_denver-sandwich_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Denver_sandwich.jpg/1920px-Denver_sandwich.jpg?download,CC-BY 2.0
+Mee pok,WorldCuisines food-kb v1.1,320_mee-pok_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/MeePok.JPG/1440px-MeePok.JPG?download,Public domain
+Melonpan,WorldCuisines food-kb v1.1,1113_melonpan_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Melonpan_on_the_plastic_bag.jpg/1476px-Melonpan_on_the_plastic_bag.jpg?download,CC-BY-SA 4.0
+Bibimbap,WorldCuisines food-kb v1.1,51_bibimbap_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Korean.food-Bibimbap-02.jpg/1024px-Korean.food-Bibimbap-02.jpg?download,CC-BY-SA 2.0
+White bread,WorldCuisines food-kb v1.1,1018_white-bread_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Wei%C3%9Fbrot-1.jpg/1440px-Wei%C3%9Fbrot-1.jpg?download,CC-BY-SA 3.0
+Rendang,WorldCuisines food-kb v1.1,1575_rendang_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Nasi_Lemak_Medan_Rendang_3.jpg/2880px-Nasi_Lemak_Medan_Rendang_3.jpg?download,CC-BY-SA 4.0
+Nasi Campur,WorldCuisines food-kb v1.1,15_nasi-campur_1.jpg,https://upload.wikimedia.org/wikipedia/commons/2/25/Plate_of_nasi_campur_%28Mandarin_Oriental_Hotel_Mahapahit%2C_Surabaya%2C_Indonesia%29.png?20070205023340?download,Public domain
+Kati roll,WorldCuisines food-kb v1.1,1445_kati-roll_5.jpg,https://upload.wikimedia.org/wikipedia/commons/0/0a/Kaati_roll.jpg?download,CC-BY-SA 4.0
+Makizushi,WorldCuisines food-kb v1.1,1482_makizushi_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Homemade_sushi_rolls%2C_2009.jpg/1024px-Homemade_sushi_rolls%2C_2009.jpg?download,CC-BY 2.0
+Cheesecake,WorldCuisines food-kb v1.1,913_cheesecake_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/NY_cheesecake_with_rose.jpg/1440px-NY_cheesecake_with_rose.jpg?download,CC-BY-SA 4.0
+Khao Phat,WorldCuisines food-kb v1.1,21_khao-phat_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Khao_phat_thale_%28rice_fried_with_seafood%29%2C_2018-05-20.jpg/1024px-Khao_phat_thale_%28rice_fried_with_seafood%29%2C_2018-05-20.jpg?download,CC0
+Nasi kandar,WorldCuisines food-kb v1.1,146_nasi-kandar_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/A_plate_of_Nasi_Kandar.jpg/1620px-A_plate_of_Nasi_Kandar.jpg?download,CC-BY-SA 4.0
+Pizza,WorldCuisines food-kb v1.1,1150_pizza_7.jpg,https://upload.wikimedia.org/wikipedia/commons/b/b0/NewYorkSlices.jpg?download,CC-BY 2.0
+Pho,WorldCuisines food-kb v1.1,171_pho_3.jpg,https://upload.wikimedia.org/wikipedia/commons/5/53/Pho-Beef-Noodles-2008.jpg?download,CC-BY 3.0
+Krupuk,WorldCuisines food-kb v1.1,394_krupuk_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Kerupuk_dalam_kaleng.jpg/944px-Kerupuk_dalam_kaleng.jpg?download,CC-BY 2.0
+Chicken curry,WorldCuisines food-kb v1.1,1168_chicken-curry_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Philippine_Chicken_curry.jpg/1440px-Philippine_Chicken_curry.jpg?download,CC-BY-SA 3.0
+Brown bread,WorldCuisines food-kb v1.1,1054_brown-bread_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Dinkelbrot-4.jpg/1440px-Dinkelbrot-4.jpg?download,CC0
+Lugaw,WorldCuisines food-kb v1.1,123_lugaw_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/04580jfCuisine_Philippines_Manilafvf_01.jpg/1440px-04580jfCuisine_Philippines_Manilafvf_01.jpg?download,CC0
+Spring roll,WorldCuisines food-kb v1.1,1448_spring-roll_6.jpg,https://upload.wikimedia.org/wikipedia/commons/1/1f/Vietnamese_spring_roll.jpg?download,CC-BY-SA 4.0
+Pollo a la brasa,WorldCuisines food-kb v1.1,2068_pollo-a-la-brasa_3.jpg,https://upload.wikimedia.org/wikipedia/commons/8/82/Pollo_a_la_brasa_-_29837174642.jpg?download,CC-BY 2.0
+Cream cracker,WorldCuisines food-kb v1.1,612_cream-cracker_2.jpg,https://upload.wikimedia.org/wikipedia/commons/3/3b/Cheeseboard_platter_at_Black_Horse_Inn%2C_Nuthurst%2C_West_Sussex%2C_England.jpg?download,CC-BY-SA 4.0
+Douhua,WorldCuisines food-kb v1.1,467_douhua_5.jpg,https://upload.wikimedia.org/wikipedia/commons/0/0d/Douhua_dessert.jpg?download,CC-BY-SA 4.0
+Blini,WorldCuisines food-kb v1.1,428_blini_2.jpg,https://upload.wikimedia.org/wikipedia/commons/d/d7/Blini_with_salmon_roe.jpg?download,CC-BY 4.0
+Ketupat,WorldCuisines food-kb v1.1,104_ketupat_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Patupat_or_Sinambong%2C_a_Philippine_dessert.jpg/812px-Patupat_or_Sinambong%2C_a_Philippine_dessert.jpg?download,CC-BY-SA 4.0
+Bakmi,WorldCuisines food-kb v1.1,349_bakmi_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Bami.JPG/1079px-Bami.JPG?download,CC-BY-SA 3.0
+Olivier salad,WorldCuisines food-kb v1.1,1197_olivier-salad_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/%D0%A1%D0%B0%D0%BB%D0%B0%D1%82_%D0%9E%D0%BB%D0%B8%D0%B2%D1%8C%D0%B5_03.jpg/640px-%D0%A1%D0%B0%D0%BB%D0%B0%D1%82_%D0%9E%D0%BB%D0%B8%D0%B2%D1%8C%D0%B5_03.jpg?download,CC-BY-SA 4.0
+Gimbap,WorldCuisines food-kb v1.1,83_gimbap_4.jpg,https://upload.wikimedia.org/wikipedia/commons/6/68/Gimbap_with_meat.png,CC-BY-SA 4.0
+Melonpan,WorldCuisines food-kb v1.1,1113_melonpan_2.jpg,https://upload.wikimedia.org/wikipedia/commons/3/3e/Kurume_Kimuraya_Maruaji.jpg?download,CC-BY-SA 4.0
+Brown bread,WorldCuisines food-kb v1.1,1054_brown-bread_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Brown_Bread_with_Oatmeal_%284643220815%29.jpg/1440px-Brown_Bread_with_Oatmeal_%284643220815%29.jpg?download,CC-BY 2.0
+Empanada,WorldCuisines food-kb v1.1,764_empanada_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Empanada_de_Kaliskis_in_front_of_Barasoain_church_in_Bulacan.jpg/1080px-Empanada_de_Kaliskis_in_front_of_Barasoain_church_in_Bulacan.jpg?download,CC-BY-SA 4.0
+Lard na,WorldCuisines food-kb v1.1,354_lard-na_1.jpg,https://upload.wikimedia.org/wikipedia/commons/8/8a/Kuay-tiew_rad_na.jpg?download,CC-BY-SA 2.0
+Yong tau foo,WorldCuisines food-kb v1.1,485_yong-tau-foo_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Hakka_yong_tau_foo.jpg/1280px-Hakka_yong_tau_foo.jpg?download,CC-BY-SA 3.0
+Chocolate brownie,WorldCuisines food-kb v1.1,2090_chocolate-brownie_7.jpg,https://upload.wikimedia.org/wikipedia/commons/7/70/Sepotong_bronis.jpg?download,CC-BY-SA 4.0
+Klepon,WorldCuisines food-kb v1.1,235_klepon_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Kalalapun_001.jpg/1920px-Kalalapun_001.jpg?download,CC-BY-SA 4.0
+Green tea ice cream,WorldCuisines food-kb v1.1,1637_green-tea-ice-cream_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Matcha_ice_cream_001.jpg/600px-Matcha_ice_cream_001.jpg?download,CC-BY 2.0
+Cracker,WorldCuisines food-kb v1.1,1069_cracker_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Food_Symmetry_%2816000256966%29.jpg/1451px-Food_Symmetry_%2816000256966%29.jpg?download,CC-BY 2.0
+Lumpia,WorldCuisines food-kb v1.1,124_lumpia_5.jpg,https://upload.wikimedia.org/wikipedia/commons/b/b6/Lumpia.JPG?download,CC-BY-SA 3.0
+Cheesecake,WorldCuisines food-kb v1.1,913_cheesecake_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Italian_style_cheesecake.jpg/1440px-Italian_style_cheesecake.jpg?download,CC-BY-SA 2.0
+Rava idli,WorldCuisines food-kb v1.1,524_rava-idli_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Rave_idly.jpg/1918px-Rave_idly.jpg?download,CC-BY-SA 4.0
+Paratha,WorldCuisines food-kb v1.1,1132_paratha_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Paratha_is_a_dough_fried_flatbread_of_India_and_Pakistan.jpg/1024px-Paratha_is_a_dough_fried_flatbread_of_India_and_Pakistan.jpg?download,CC-BY-SA 4.0
+Bubur ayam,WorldCuisines food-kb v1.1,59_bubur-ayam_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Bubur_ayam_mojosari.jpg/768px-Bubur_ayam_mojosari.jpg?download,CC-BY-SA 4.0
+Tea egg,WorldCuisines food-kb v1.1,1813_tea-egg_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/HK_Sai_Ying_Pun_Des_Voeux_Road_West_Tea_Eggs_Snack_Shop.JPG/1440px-HK_Sai_Ying_Pun_Des_Voeux_Road_West_Tea_Eggs_Snack_Shop.JPG?download,CC-BY-SA 3.0
+Chahan,WorldCuisines food-kb v1.1,24_chahan_7.jpg,https://upload.wikimedia.org/wikipedia/commons/d/d0/A_mound_of_chahan.jpg?20160425043918?download,CC-BY-SA 2.0
+Asam pedas,WorldCuisines food-kb v1.1,1511_asam-pedas_1.jpg,https://upload.wikimedia.org/wikipedia/commons/8/8a/Ikan_Asam_Padeh_Padang.jpg?download,CC-BY-SA 3.0
+Kwetiau Goreng,WorldCuisines food-kb v1.1,268_kwetiau-goreng_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Kwetiau_goreng.jpg/810px-Kwetiau_goreng.jpg?download,CC-BY-SA 4.0
+Popiah,WorldCuisines food-kb v1.1,1450_popiah_5.jpg,https://upload.wikimedia.org/wikipedia/commons/9/93/Popiah_cu.JPG?download,CC-BY-SA 3.0
+Curry mee,WorldCuisines food-kb v1.1,356_curry-mee_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Laksa.JPG/1440px-Laksa.JPG?download,Public domain
+Egg sandwich,WorldCuisines food-kb v1.1,1828_egg-sandwich_1.jpg,https://upload.wikimedia.org/wikipedia/commons/f/ff/Egg_Sandwich.jpg?download,CC-BY-SA 4.0
+Hainanese chicken rice,WorldCuisines food-kb v1.1,86_hainanese-chicken-rice_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Singpore_style_chicken%2C_at_restaurant_in_Roppongi.jpg/1440px-Singpore_style_chicken%2C_at_restaurant_in_Roppongi.jpg?download,CC0
+Sushi,WorldCuisines food-kb v1.1,205_sushi_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Makizushi.jpg/1620px-Makizushi.jpg?download,CC-BY 2.0
+Bihun Goreng,WorldCuisines food-kb v1.1,368_bihun-goreng_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Bihun_goreng_vegetarian_Siti_Fang_Fang.jpg/1920px-Bihun_goreng_vegetarian_Siti_Fang_Fang.jpg?download,CC-BY-SA 4.0
+Shepherd's pie,WorldCuisines food-kb v1.1,975_shepherd's-pie_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Shepherd%27s_Pie_%288227698373%29.jpg/1620px-Shepherd%27s_Pie_%288227698373%29.jpg?download,CC-BY 2.0
+Japanese-style peanuts,WorldCuisines food-kb v1.1,2017_japanese-style-peanuts_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Fish_skin_texture_peanuts.jpg/1024px-Fish_skin_texture_peanuts.jpg?download,CC0
+Mie Goreng,WorldCuisines food-kb v1.1,269_mie-goreng_1.jpg,https://upload.wikimedia.org/wikipedia/commons/f/f0/Mi_Goreng_GM.jpg?download,CC-BY-SA 3.0
+Green tea ice cream,WorldCuisines food-kb v1.1,1637_green-tea-ice-cream_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Green_tea_ice_cream.JPG/1280px-Green_tea_ice_cream.JPG?download,CC-BY-SA 3.0
+Bakwan,WorldCuisines food-kb v1.1,2228_bakwan_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Cabbage_fritters_gorengan.JPG/1024px-Cabbage_fritters_gorengan.JPG?download,CC-BY 3.0
+Bubur ayam,WorldCuisines food-kb v1.1,59_bubur-ayam_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Bubur_ayam_garlic.jpg/768px-Bubur_ayam_garlic.jpg?download,CC-BY-SA 4.0
+Udon,WorldCuisines food-kb v1.1,373_udon_1.jpg,https://upload.wikimedia.org/wikipedia/commons/9/97/Kakeudon.jpg?download,CC-BY-SA 3.0
+Ketupat,WorldCuisines food-kb v1.1,104_ketupat_1.jpg,https://upload.wikimedia.org/wikipedia/commons/e/e4/Ketupat2.jpg?download,CC-BY-SA 3.0
+Cracker,WorldCuisines food-kb v1.1,1069_cracker_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Freshippo_milk_salt_soda_crackers.jpg/1080px-Freshippo_milk_salt_soda_crackers.jpg?download,CC0
+Biryani,WorldCuisines food-kb v1.1,20_biryani_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Biryani_5.jpg/768px-Biryani_5.jpg?download,CC-BY-SA 4.0
+Wonton noodles,WorldCuisines food-kb v1.1,322_wonton-noodles_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/HK_%E7%81%A3%E4%BB%94_Wan_Chai_%E4%BA%A4%E5%8A%A0%E8%A1%97_Cross_Street_shop_%E6%AC%8A%E8%A8%98%E9%9B%B2%E5%90%9E%E9%BA%B5_Kuen_Kee_noodle_restaurant_wonton_August_2021_SS2_03.jpg/1440px-HK_%E7%81%A3%E4%BB%94_Wan_Chai_%E4%BA%A4%E5%8A%A0%E8%A1%97_Cross_Street_shop_%E6%AC%8A%E8%A8%98%E9%9B%B2%E5%90%9E%E9%BA%B5_Kuen_Kee_noodle_restaurant_wonton_August_2021_SS2_03.jpg?download,CC-BY-SA 4.0
+Hamburger,WorldCuisines food-kb v1.1,1737_hamburger_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/NYC-Diner-Bacon-Cheeseburger.jpg/1290px-NYC-Diner-Bacon-Cheeseburger.jpg?download,Public domain
+Yakitori,WorldCuisines food-kb v1.1,457_yakitori_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Yakitori_by_MShades_in_Kujo%2C_Kyoto.jpg/1280px-Yakitori_by_MShades_in_Kujo%2C_Kyoto.jpg?download,CC-BY 2.0
+Naan,WorldCuisines food-kb v1.1,1138_naan_3.jpg,https://upload.wikimedia.org/wikipedia/commons/b/b4/Naan_in_Afghanistan.jpg?download,CC-BY 4.0
+Tahu campur,WorldCuisines food-kb v1.1,480_tahu-campur_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Tahu_Campur_3.jpg/1772px-Tahu_Campur_3.jpg?download,CC-BY-SA 4.0
+Naan,WorldCuisines food-kb v1.1,1138_naan_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Butter_Naan_2.jpg/1024px-Butter_Naan_2.jpg?download,CC-BY-SA 4.0
+Wiener schnitzel,WorldCuisines food-kb v1.1,1504_wiener-schnitzel_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Wiener_Schnitzel_Wien2005_8319.JPG/640px-Wiener_Schnitzel_Wien2005_8319.JPG?download,CC-BY-SA 2.0 de
+Dahi,WorldCuisines food-kb v1.1,2039_dahi_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Curd_India.jpg/1106px-Curd_India.jpg?download,CC-BY-SA 4.0
+Bread pudding,WorldCuisines food-kb v1.1,561_bread-pudding_2.jpg,https://upload.wikimedia.org/wikipedia/commons/6/66/Breadpudding.jpg?download,Public domain
+Akara,WorldCuisines food-kb v1.1,486_akara_3.jpg,https://upload.wikimedia.org/wikipedia/commons/9/94/Akara_-_Bean-Cake-Meal.jpg?download,CC-BY-SA 4.0
+Agedashi dōfu,WorldCuisines food-kb v1.1,463_agedashi-dōfu_1.jpg,https://upload.wikimedia.org/wikipedia/commons/f/f3/Agedashi_tofu%2C_fried_tofu_with_broth.jpg?download,CC-BY 2.0
+Salted duck egg,WorldCuisines food-kb v1.1,1850_salted-duck-egg_1.jpg,https://upload.wikimedia.org/wikipedia/commons/e/e6/Salty_egg.JPG?download,Public domain
+Murtabak,WorldCuisines food-kb v1.1,423_murtabak_3.jpg,https://upload.wikimedia.org/wikipedia/commons/d/dd/Martabak_telur_Palembang.jpg?download,CC-BY 2.0
+Ebi furai,WorldCuisines food-kb v1.1,1704_ebi-furai_1.jpg,https://upload.wikimedia.org/wikipedia/commons/5/59/CdazziEbifurai1.jpg?20060927153741?download,CC-BY-SA 3.0
+Kue lapis,WorldCuisines food-kb v1.1,236_kue-lapis_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Kue_Lapis.jpg/1620px-Kue_Lapis.jpg?download,CC-BY-SA 4.0
+Nasi Campur,WorldCuisines food-kb v1.1,15_nasi-campur_2.jpg,https://upload.wikimedia.org/wikipedia/commons/2/20/Nasi_Campur.jpg?download,CC-BY 2.0
+Samosa,WorldCuisines food-kb v1.1,1774_samosa_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Samosa_with_sauce_available_at_Indian_Coffee_Houses_in_Kerala_.jpg/759px-Samosa_with_sauce_available_at_Indian_Coffee_Houses_in_Kerala_.jpg?download,CC-BY-SA 4.0
+Beefsteak,WorldCuisines food-kb v1.1,2061_beefsteak_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/B%C3%B2_b%C3%ADt_t%E1%BA%BFt_t%E1%BA%A1i_qu%C3%A1n_Funybeef_%28tr%C6%B0%E1%BB%9Bc_%C4%91%C3%A2y_l%C3%A0_S%26B%29_g%C3%A0y_23_th%C3%A1ng_10_n%C4%83m_2019_%282%29.jpg/1024px-B%C3%B2_b%C3%ADt_t%E1%BA%BFt_t%E1%BA%A1i_qu%C3%A1n_Funybeef_%28tr%C6%B0%E1%BB%9Bc_%C4%91%C3%A2y_l%C3%A0_S%26B%29_g%C3%A0y_23_th%C3%A1ng_10_n%C4%83m_2019_%282%29.jpg?download,CC-BY-SA 4.0
+Udon,WorldCuisines food-kb v1.1,373_udon_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Mori_udon_of_Fuji-soba.jpg/1913px-Mori_udon_of_Fuji-soba.jpg?download,CC0
+Fish ball,WorldCuisines food-kb v1.1,2191_fish-ball_2.jpg,https://upload.wikimedia.org/wikipedia/commons/9/97/Kibun_fried_fishballs.jpg?download,CC-BY 3.0
+Claypot rice,WorldCuisines food-kb v1.1,71_claypot-rice_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Cured_Meat_Claypot_Rice_at_The_Soup_Kitchen_%2820200718171540%29.jpg/1024px-Cured_Meat_Claypot_Rice_at_The_Soup_Kitchen_%2820200718171540%29.jpg?download,CC-BY-SA 4.0
+Cheesecake,WorldCuisines food-kb v1.1,913_cheesecake_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Blueberry_cheesecake_at_the_Queen_of_Tarts_Cafe.jpg/1440px-Blueberry_cheesecake_at_the_Queen_of_Tarts_Cafe.jpg?download,CC-BY-SA 2.0
+Gimbap,WorldCuisines food-kb v1.1,83_gimbap_5.jpg,https://upload.wikimedia.org/wikipedia/commons/a/a3/Chungmu_gimbab.jpg,CC-BY-SA 3.0
+Biryani,WorldCuisines food-kb v1.1,20_biryani_6.jpg,https://upload.wikimedia.org/wikipedia/commons/8/89/Biryani---story_647_032917094114.jpg?20200217140342?download,CC-BY-SA 4.0
+Paratha,WorldCuisines food-kb v1.1,1132_paratha_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/A_Tandoori_Parata.jpg/1024px-A_Tandoori_Parata.jpg?download,CC-BY-SA 4.0
+Kati roll,WorldCuisines food-kb v1.1,1445_kati-roll_2.jpg,https://upload.wikimedia.org/wikipedia/commons/2/23/Kathiroll.jpg?download,CC-BY-SA 2.0
+Curry puff,WorldCuisines food-kb v1.1,759_curry-puff_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Curry_puffs_%281862141216%29.jpg/1625px-Curry_puffs_%281862141216%29.jpg?download,CC-BY 2.0
+Chicken curry,WorldCuisines food-kb v1.1,1168_chicken-curry_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Chicken_Dry_Curry_-_Howrah_2015-04-26_8515.JPG/1624px-Chicken_Dry_Curry_-_Howrah_2015-04-26_8515.JPG?download,CC-BY 3.0
+Takoyaki,WorldCuisines food-kb v1.1,1761_takoyaki_2.jpg,https://upload.wikimedia.org/wikipedia/commons/e/e3/Takoyaki-1.jpg?download,CC-BY 2.0
+Pisang Goreng,WorldCuisines food-kb v1.1,459_pisang-goreng_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Pisang_goreng_fried_banana.JPG/1440px-Pisang_goreng_fried_banana.JPG?download,CC-BY-SA 3.0
+Boiled egg,WorldCuisines food-kb v1.1,1799_boiled-egg_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Overcooked_hardboiled_egg_cut_in_half.jpg/1920px-Overcooked_hardboiled_egg_cut_in_half.jpg?download,CC0
+Kagoshima ramen,WorldCuisines food-kb v1.1,1633_kagoshima-ramen_1.jpg,https://upload.wikimedia.org/wikipedia/commons/9/9c/Kagoshima_Ramen.jpg?download,CC-BY 3.0
+Chahan,WorldCuisines food-kb v1.1,24_chahan_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Ramen_and_Chahan_002.jpg/1024px-Ramen_and_Chahan_002.jpg?download,CC0
+Pineapple tart,WorldCuisines food-kb v1.1,676_pineapple-tart_2.jpg,https://upload.wikimedia.org/wikipedia/commons/2/26/5_pineapple_tarts.jpg?download,CC-BY 2.0
+Bratwurst,WorldCuisines food-kb v1.1,1490_bratwurst_1.jpg,https://upload.wikimedia.org/wikipedia/commons/1/15/Bratwurst_long.jpg?download,CC-BY 2.0
+Cup Noodles,WorldCuisines food-kb v1.1,1619_cup-noodles_1.jpg,https://upload.wikimedia.org/wikipedia/commons/c/c4/Cup-Noodles-2.jpg?download,CC-BY-SA 3.0
+Cracker,WorldCuisines food-kb v1.1,1069_cracker_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/ABasketOfCrackers.jpg/1631px-ABasketOfCrackers.jpg?download,CC0
+Half-smoke,WorldCuisines food-kb v1.1,1978_half-smoke_1.jpg,https://upload.wikimedia.org/wikipedia/commons/b/be/Weenie_Beenie_Halfsmokes.jpg?download,CC-BY-SA 4.0
+Kaasstengels,WorldCuisines food-kb v1.1,640_kaasstengels_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Kastengel.JPG/1440px-Kastengel.JPG?download,CC-BY 3.0
+Empanada,WorldCuisines food-kb v1.1,764_empanada_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Empanada_%28Philippines%29.jpg/1440px-Empanada_%28Philippines%29.jpg?download,CC0
+Pineapple tart,WorldCuisines food-kb v1.1,676_pineapple-tart_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Tat_nanas_%28Pineapple_tart%29_20230425_084309.jpg/1440px-Tat_nanas_%28Pineapple_tart%29_20230425_084309.jpg?download,CC0
+Jelly doughnut,WorldCuisines food-kb v1.1,1419_jelly-doughnut_4.jpg,https://upload.wikimedia.org/wikipedia/commons/f/f1/Jelly_Filled_Doughnut_Top_View_%2841962440844%29.jpg?download,CC-BY-SA 2.0
+Sayur lodeh,WorldCuisines food-kb v1.1,1766_sayur-lodeh_1.jpg,https://upload.wikimedia.org/wikipedia/commons/8/8f/Lodeh.jpg?download,CC-BY-SA 4.0
+Chee Cheong Fun,WorldCuisines food-kb v1.1,1763_chee-cheong-fun_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/A_Rice_noodles_roll_from_Fat_Kee_Congee_and_Rice_Noodle_Rolls.jpg/1440px-A_Rice_noodles_roll_from_Fat_Kee_Congee_and_Rice_Noodle_Rolls.jpg?download,CC-BY-SA 4.0
+Whole wheat bread,WorldCuisines food-kb v1.1,1017_whole-wheat-bread_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Vegan_Nine_Grain_Whole_Wheat_Bread.jpg/1620px-Vegan_Nine_Grain_Whole_Wheat_Bread.jpg?download,CC-BY-SA 2.0
+Maruya,WorldCuisines food-kb v1.1,460_maruya_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Maruya_01_Philippines.jpg/1554px-Maruya_01_Philippines.jpg?download,CC0
+Hamburger,WorldCuisines food-kb v1.1,1737_hamburger_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/RedDot_Burger.jpg/1620px-RedDot_Burger.jpg?download,CC-BY-SA 3.0
+Lugaw,WorldCuisines food-kb v1.1,123_lugaw_3.jpg,https://upload.wikimedia.org/wikipedia/commons/4/4f/0395jfCuisine_of_Bulacan_Fried_itik_pugo_pancitfvf_20.jpg?download,CC0
+Cheesecake,WorldCuisines food-kb v1.1,913_cheesecake_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/The_two_of_cheese_cake_in_mohk.jpg/1440px-The_two_of_cheese_cake_in_mohk.jpg?download,CC-BY-SA 4.0
+Pad see ew,WorldCuisines food-kb v1.1,284_pad-see-ew_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Pad_see_ew.jpg/1440px-Pad_see_ew.jpg?download,CC-BY-SA 2.0
+Chicken tikka,WorldCuisines food-kb v1.1,8_chicken-tikka_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Chicken_Tikka_in_oven.jpg/1024px-Chicken_Tikka_in_oven.jpg?download,CC-BY-SA 4.0
+Half-smoke,WorldCuisines food-kb v1.1,1978_half-smoke_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Chili_Half_Smoke_from_Ben%27s_Chili_Bowl_-_4497144202.jpg/2560px-Chili_Half_Smoke_from_Ben%27s_Chili_Bowl_-_4497144202.jpg?download,CC-BY-SA 2.0
+California roll,WorldCuisines food-kb v1.1,1470_california-roll_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Sushi1.jpg/1024px-Sushi1.jpg?download,CC-BY-SA 2.5
+Omelette,WorldCuisines food-kb v1.1,1858_omelette_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Iranian_omelet.jpg/1920px-Iranian_omelet.jpg?download,CC-BY-SA 4.0
+Wonton noodles,WorldCuisines food-kb v1.1,322_wonton-noodles_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Chasyu_Wonton_Men_.jpg/1440px-Chasyu_Wonton_Men_.jpg?download,CC-BY-SA 4.0
+Chicken tikka masala,WorldCuisines food-kb v1.1,7_chicken-tikka-masala_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Homemade_chicken_tikka_masala.jpg/1024px-Homemade_chicken_tikka_masala.jpg?download,CC-BY-SA 3.0
+Lugaw,WorldCuisines food-kb v1.1,123_lugaw_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/09728jfdCuisine_of_Bulacanfvf.jpg/1440px-09728jfdCuisine_of_Bulacanfvf.jpg?download,CC0
+Spanish omelette,WorldCuisines food-kb v1.1,1843_spanish-omelette_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Tortilla_de_Betanzos_La_Penela.jpg/1440px-Tortilla_de_Betanzos_La_Penela.jpg?download,CC-BY 4.0
+Cream cracker,WorldCuisines food-kb v1.1,612_cream-cracker_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Cream_crackers_with_cheese_spread.jpg/1440px-Cream_crackers_with_cheese_spread.jpg?download,CC-BY-SA 2.0
+Chow mein,WorldCuisines food-kb v1.1,272_chow-mein_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Homemade_Chow_mein_with_shrimps_and_meat_with_a_choy_and_Choung.jpg/1440px-Homemade_Chow_mein_with_shrimps_and_meat_with_a_choy_and_Choung.jpg?download,CC-BY-SA 4.0
+Melonpan,WorldCuisines food-kb v1.1,1113_melonpan_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Melon_pan_%26_iced_coffee.jpg/1588px-Melon_pan_%26_iced_coffee.jpg?download,CC-BY 2.0
+Fried egg,WorldCuisines food-kb v1.1,1794_fried-egg_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Two_eggs_with_blue_cheese_on_a_plate.jpg/1440px-Two_eggs_with_blue_cheese_on_a_plate.jpg?download,CC-BY-SA 4.0
+Pad thai,WorldCuisines food-kb v1.1,281_pad-thai_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Phat_Thai_kung_Chang_Khien_street_stall.jpg/1080px-Phat_Thai_kung_Chang_Khien_street_stall.jpg?download,CC-BY-SA 3.0
+Gaifan,WorldCuisines food-kb v1.1,79_gaifan_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Spare_Ribs_in_Black_Bean_%26_Bell_Pepper_Sauce_with_Rice.jpg/1024px-Spare_Ribs_in_Black_Bean_%26_Bell_Pepper_Sauce_with_Rice.jpg?download,CC-BY-SA 4.0
+Lemang,WorldCuisines food-kb v1.1,117_lemang_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Malay_Lemang.jpg/875px-Malay_Lemang.jpg?download,CC-BY-SA 4.0
+Taho,WorldCuisines food-kb v1.1,479_taho_1.jpg,https://upload.wikimedia.org/wikipedia/commons/b/b8/3777Taho_street_vendors_Baliuag_Philippines_12.jpg?download,CC0
+Curry puff,WorldCuisines food-kb v1.1,759_curry-puff_2.jpg,https://upload.wikimedia.org/wikipedia/commons/1/12/Inside_Yank_Sing_Chicken_Curry_Puff_Pastry_%2815271515734%29.jpg?download,CC-BY-SA 2.0
+Samosa,WorldCuisines food-kb v1.1,1774_samosa_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Samosas%2C_snack_food_at_Wikipedia%27s_16th_Birthday_celebration_in_Chittagong_%2801%29.jpg/1080px-Samosas%2C_snack_food_at_Wikipedia%27s_16th_Birthday_celebration_in_Chittagong_%2801%29.jpg?download,CC-BY-SA 4.0
+Roti,WorldCuisines food-kb v1.1,1164_roti_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Roti_Style_Paratha.jpg/1440px-Roti_Style_Paratha.jpg?download,CC-BY-SA 4.0
+Omelette,WorldCuisines food-kb v1.1,1858_omelette_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Tortang_Kalabasa_%28Calabaza_omelet_-_Philippines%29_02.jpg/2560px-Tortang_Kalabasa_%28Calabaza_omelet_-_Philippines%29_02.jpg?download,CC0
+Nilaga,WorldCuisines food-kb v1.1,1582_nilaga_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/NilagangBaka.jpg/440px-NilagangBaka.jpg?download,CC-BY-SA 4.0
+Bibimbap,WorldCuisines food-kb v1.1,51_bibimbap_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Dolsot-bibimbap.jpg/1024px-Dolsot-bibimbap.jpg?download,CC-BY 2.0
+Hainanese chicken rice,WorldCuisines food-kb v1.1,86_hainanese-chicken-rice_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Hainanese_Chicken_Rice_-_Kotaraya_AUD8.90_%284449024879%29.jpg/1613px-Hainanese_Chicken_Rice_-_Kotaraya_AUD8.90_%284449024879%29.jpg?download,CC-BY-SA 2.0
+Digestive biscuit,WorldCuisines food-kb v1.1,615_digestive-biscuit_2.jpg,https://upload.wikimedia.org/wikipedia/commons/9/9c/Bowl_of_digestive_biscuits.jpg?download,CC-BY 2.0
+Chapati,WorldCuisines food-kb v1.1,1059_chapati_5.jpg,https://upload.wikimedia.org/wikipedia/commons/6/61/Chapathi.jpg?download,CC-BY-SA 4.0
+Bubur ayam,WorldCuisines food-kb v1.1,59_bubur-ayam_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Bubur_Ayam_Sukabumi.jpg/1024px-Bubur_Ayam_Sukabumi.jpg?download,CC-BY-SA 4.0
+Rendang,WorldCuisines food-kb v1.1,1575_rendang_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Rendang_daging_sapi_asli_Padang.JPG/500px-Rendang_daging_sapi_asli_Padang.JPG?download,CC-BY 3.0
+Pizza,WorldCuisines food-kb v1.1,1150_pizza_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Margherita_-_Five50_Aria.jpg/1624px-Margherita_-_Five50_Aria.jpg?download,CC-BY-SA 2.0
+Har gow,WorldCuisines food-kb v1.1,539_har-gow_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Steamed_prawn_dumplings.jpg/1280px-Steamed_prawn_dumplings.jpg?download,CC-BY-SA 4.0
+Lumpia,WorldCuisines food-kb v1.1,124_lumpia_2.jpg,https://upload.wikimedia.org/wikipedia/commons/c/c6/Lumpiang_ubod_%28Filipino_heart_of_palm_spring_roll%29.jpg?download,CC-BY 2.0
+Rendang,WorldCuisines food-kb v1.1,1575_rendang_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Sepotong_rendang2.jpg/2560px-Sepotong_rendang2.jpg?download,CC-BY-SA 4.0
+Wonton noodles,WorldCuisines food-kb v1.1,322_wonton-noodles_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/HK_SW_%E4%B8%8A%E7%92%B0_Sheung_Wan_%E7%9A%87%E5%90%8E%E5%A4%A7%E9%81%93%E4%B8%AD_303_Queen%27s_Road_Central_%E6%AC%8A%E8%A8%98%E9%9B%B2%E5%90%9E%E9%BA%B5_Wonton_noodle_soup_shop_June_2020_SS2_10.jpg/1440px-HK_SW_%E4%B8%8A%E7%92%B0_Sheung_Wan_%E7%9A%87%E5%90%8E%E5%A4%A7%E9%81%93%E4%B8%AD_303_Queen%27s_Road_Central_%E6%AC%8A%E8%A8%98%E9%9B%B2%E5%90%9E%E9%BA%B5_Wonton_noodle_soup_shop_June_2020_SS2_10.jpg?download,CC-BY-SA 4.0
+Shepherd's pie,WorldCuisines food-kb v1.1,975_shepherd's-pie_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Shepherds-pie---2023-11-02.jpg/1440px-Shepherds-pie---2023-11-02.jpg?download,CC-BY 4.0
+Breakfast sausage,WorldCuisines food-kb v1.1,1980_breakfast-sausage_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Breakfast_Sausage%2C_Ye_Olde_Cottage_Restaurant%2C_Weston_MA.jpg/2560px-Breakfast_Sausage%2C_Ye_Olde_Cottage_Restaurant%2C_Weston_MA.jpg?download,CC-BY-SA 3.0
+Yong tau foo,WorldCuisines food-kb v1.1,485_yong-tau-foo_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Yong_tau_foo_zz.jpg/1280px-Yong_tau_foo_zz.jpg?download,CC-BY-SA 3.0
+Okoy,WorldCuisines food-kb v1.1,162_okoy_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Ukoy_%28shrimp_fritters%29_from_Vigan%2C_Philippines.jpg/1613px-Ukoy_%28shrimp_fritters%29_from_Vigan%2C_Philippines.jpg?download,CC-BY 2.0
+Okoy,WorldCuisines food-kb v1.1,162_okoy_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/7569Santa_Rita_Pampanga_Duman_Festival_09.jpg/1440px-7569Santa_Rita_Pampanga_Duman_Festival_09.jpg?download,CC0
+Breakfast sausage,WorldCuisines food-kb v1.1,1980_breakfast-sausage_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Breakfast_Sausage.jpg/2560px-Breakfast_Sausage.jpg?download,CC-BY 3.0
+Douhua,WorldCuisines food-kb v1.1,467_douhua_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Taho2.jpg/1440px-Taho2.jpg?download,CC-BY 2.5
+Jalangkote,WorldCuisines food-kb v1.1,1390_jalangkote_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Jalangkote_di_atas_piring.jpg/1024px-Jalangkote_di_atas_piring.jpg?download,CC-BY-SA 4.0
+Nasi kerabu,WorldCuisines food-kb v1.1,149_nasi-kerabu_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Nasi_kerabu.jpg/1609px-Nasi_kerabu.jpg?download,CC-BY 2.0
+Nilaga,WorldCuisines food-kb v1.1,1582_nilaga_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Bulacan%2CBatangasjf8355_22.JPG/440px-Bulacan%2CBatangasjf8355_22.JPG?download,CC-BY-SA 3.0
+Dahi,WorldCuisines food-kb v1.1,2039_dahi_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/DAHI.JPG/1440px-DAHI.JPG?download,CC-BY-SA 3.0
+Bakmi,WorldCuisines food-kb v1.1,349_bakmi_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Bakmi_Aloi_Grogol_2.jpg/1920px-Bakmi_Aloi_Grogol_2.jpg?download,CC-BY-SA 4.0
+Ham sandwich,WorldCuisines food-kb v1.1,1758_ham-sandwich_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Tosta_de_Jam%C3%B3n-2011.JPG/1620px-Tosta_de_Jam%C3%B3n-2011.JPG?download,CC-BY 3.0
+Lumpia,WorldCuisines food-kb v1.1,124_lumpia_3.jpg,https://upload.wikimedia.org/wikipedia/commons/2/24/Loenpia_Gang_Lombok_Semarang.jpg?download,CC0
+Parotta,WorldCuisines food-kb v1.1,1147_parotta_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/An_image_of_Parotta.jpg/1919px-An_image_of_Parotta.jpg?download,CC-BY-SA 4.0
+Olivier salad,WorldCuisines food-kb v1.1,1197_olivier-salad_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Olivier_Russian_salad_made_to_the_Hermitage_restaurant_recipe.jpg/640px-Olivier_Russian_salad_made_to_the_Hermitage_restaurant_recipe.jpg?download,CC-BY-SA 3.0
+Samosa,WorldCuisines food-kb v1.1,1774_samosa_4.jpg,https://upload.wikimedia.org/wikipedia/commons/1/1a/Vegetable_Samosa.jpg?download,CC-BY-SA 4.0
+Cha siu bao,WorldCuisines food-kb v1.1,513_cha-siu-bao_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Char_siu_bao.jpg/1080px-Char_siu_bao.jpg?download,CC-BY-SA 3.0
+Lanzhou beef noodle soup,WorldCuisines food-kb v1.1,317_lanzhou-beef-noodle-soup_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Beef_noodle_soup_in_Erzhuzi_thickness_%2820200102131419%29.jpg/1620px-Beef_noodle_soup_in_Erzhuzi_thickness_%2820200102131419%29.jpg?download,CC-BY-SA 4.0
+Brown bread,WorldCuisines food-kb v1.1,1054_brown-bread_1.jpg,https://upload.wikimedia.org/wikipedia/commons/3/39/Breadindia.jpg?download,CC-BY-SA 2.0
+Juk,WorldCuisines food-kb v1.1,98_juk_1.jpg,https://upload.wikimedia.org/wikipedia/commons/a/a8/Korean_abalone_porridge-Jeonbokjuk-02.jpg?download,CC-BY-SA 2.0
+Green tea ice cream,WorldCuisines food-kb v1.1,1637_green-tea-ice-cream_6.jpg,https://upload.wikimedia.org/wikipedia/commons/b/b6/Korean_shaved_ice-Green_tea_bingsu-03.jpg?download,CC-BY 2.0
+Pineapple tart,WorldCuisines food-kb v1.1,676_pineapple-tart_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Tat_nanas_%28Pineapple_tart%29_20230425_084103.jpg/1440px-Tat_nanas_%28Pineapple_tart%29_20230425_084103.jpg?download,CC0
+Taho,WorldCuisines food-kb v1.1,479_taho_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/3777Taho_street_vendors_Baliuag_Philippines_11.jpg/1440px-3777Taho_street_vendors_Baliuag_Philippines_11.jpg?download,CC0
+Udon,WorldCuisines food-kb v1.1,373_udon_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Udon_%28Kitsune_udon%29_2.jpg/1619px-Udon_%28Kitsune_udon%29_2.jpg?download,CC-BY-SA 4.0
+Shepherd's pie,WorldCuisines food-kb v1.1,975_shepherd's-pie_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Shepherd%27s_pie_%2822470901009%29.jpg/932px-Shepherd%27s_pie_%2822470901009%29.jpg?download,CC-BY 2.0
+Bratwurst,WorldCuisines food-kb v1.1,1490_bratwurst_3.jpg,https://upload.wikimedia.org/wikipedia/commons/1/15/Johnsonville_Brats_Beer_Bratwursts_plated_%2836219332030%29.jpg?download,CC-BY-SA 2.0
+Samosa,WorldCuisines food-kb v1.1,1774_samosa_2.jpg,https://upload.wikimedia.org/wikipedia/commons/f/f4/Samosasindia.jpg?download,CC-BY-SA 2.0
+Roti,WorldCuisines food-kb v1.1,1164_roti_3.jpg,https://upload.wikimedia.org/wikipedia/commons/1/15/Plainrotiparatha.jpg?download,CC-BY-SA 2.0
+Dal Makhani,WorldCuisines food-kb v1.1,12_dal-makhani_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Creamy_Lentils_%28Dal_Makhani%29_%282239000538%29.jpg/1094px-Creamy_Lentils_%28Dal_Makhani%29_%282239000538%29.jpg?download,CC-BY 2.0
+Khao Phat,WorldCuisines food-kb v1.1,21_khao-phat_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Khao_phat_nam_phrik_narok.jpg/1022px-Khao_phat_nam_phrik_narok.jpg?download,CC-BY-SA 3.0
+Croissant,WorldCuisines food-kb v1.1,756_croissant_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Croissants_au_beurre_%2818953292873%29.jpg/810px-Croissants_au_beurre_%2818953292873%29.jpg?download,CC0
+Spanish omelette,WorldCuisines food-kb v1.1,1843_spanish-omelette_3.jpg,https://upload.wikimedia.org/wikipedia/commons/3/37/Tortilla_de_Betanzos.jpg?download,CC-BY 2.0
+Nasi Goreng,WorldCuisines food-kb v1.1,16_nasi-goreng_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Nasi_Goreng_Telur_Balado.jpg/1024px-Nasi_Goreng_Telur_Balado.jpg?download,CC-BY 4.0
+Konro,WorldCuisines food-kb v1.1,1777_konro_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Konro_Bakar_6.jpg/1542px-Konro_Bakar_6.jpg?download,CC-BY-SA 4.0
+Pineapple tart,WorldCuisines food-kb v1.1,676_pineapple-tart_3.jpg,https://upload.wikimedia.org/wikipedia/commons/4/41/Julia%27s_Pineapple_Tarts_and_Green_Tea_Longue_de_Chat.jpg?download,CC-BY-SA 2.0
+Half-smoke,WorldCuisines food-kb v1.1,1978_half-smoke_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Chili_Half_Smoke_from_Ben%27s_Chili_Bowl_-_4497139624.jpg/2560px-Chili_Half_Smoke_from_Ben%27s_Chili_Bowl_-_4497139624.jpg?download,CC-BY-SA 2.0
+Samosa,WorldCuisines food-kb v1.1,1774_samosa_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Samosa.jpg/1443px-Samosa.jpg?download,CC-BY-SA 3.0
+Cracker,WorldCuisines food-kb v1.1,1069_cracker_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Arnott%27s_Jatz_crackers.jpg/1080px-Arnott%27s_Jatz_crackers.jpg?download,CC0
+Bánh cuốn,WorldCuisines food-kb v1.1,490_bánh-cuốn_4.jpg,https://upload.wikimedia.org/wikipedia/commons/8/8c/Banh_Cuon_VN.jpg?download,CC0
+Urap,WorldCuisines food-kb v1.1,506_urap_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Urap_Jakarta_Dec_11.jpg/810px-Urap_Jakarta_Dec_11.jpg?download,CC-BY-SA 4.0
+Chicken tikka masala,WorldCuisines food-kb v1.1,7_chicken-tikka-masala_2.jpg,https://upload.wikimedia.org/wikipedia/commons/4/44/Chicken_tikka_masala_at_Yeti_in_Glen_Ellen_2015_-_Sarah_Stierch.jpg?download,CC-BY 4.0
+Claypot rice,WorldCuisines food-kb v1.1,71_claypot-rice_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Claypot_chicken_rice.jpg/1024px-Claypot_chicken_rice.jpg?download,CC-BY-SA 4.0
+Mie ayam,WorldCuisines food-kb v1.1,301_mie-ayam_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Mi_ayam_jamur.JPG/1440px-Mi_ayam_jamur.JPG?download,CC-BY-SA 3.0
+Mee goreng,WorldCuisines food-kb v1.1,279_mee-goreng_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Mee_goreng_mamak_20231114_133123.jpg/1440px-Mee_goreng_mamak_20231114_133123.jpg?download,CC0
+Soto Banjar,WorldCuisines food-kb v1.1,3_soto-banjar_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Soto_Banjar_di_Balikpapan.jpg/768px-Soto_Banjar_di_Balikpapan.jpg?download,CC-BY-SA 4.0
+Ham sandwich,WorldCuisines food-kb v1.1,1758_ham-sandwich_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Ham_sandwich1.jpg/1620px-Ham_sandwich1.jpg?download,CC-BY-SA 2.0
+Roti canai,WorldCuisines food-kb v1.1,1129_roti-canai_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Roticanai_bukittinggi.jpg/1440px-Roticanai_bukittinggi.jpg?download,CC-BY-SA 3.0
+Nasi padang,WorldCuisines food-kb v1.1,153_nasi-padang_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Masakan_Khas_Minang_Melayu.jpg/810px-Masakan_Khas_Minang_Melayu.jpg?download,CC-BY-SA 2.0
+Empanada,WorldCuisines food-kb v1.1,764_empanada_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Tapa_de_empanadillitas.JPG/1563px-Tapa_de_empanadillitas.JPG?download,CC-BY 3.0
+Boiled egg,WorldCuisines food-kb v1.1,1799_boiled-egg_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Boiled_eggs%2C_increasing_in_boiling_time_from_left_to_right.jpg/1920px-Boiled_eggs%2C_increasing_in_boiling_time_from_left_to_right.jpg?download,CC-BY-SA 3.0
+Mandi,WorldCuisines food-kb v1.1,128_mandi_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Chicken_Mandi_Rice_%D9%85%D9%86%D8%AF%D9%8A_%D8%AF%D8%AC%D8%A7%D8%AC.JPG/1440px-Chicken_Mandi_Rice_%D9%85%D9%86%D8%AF%D9%8A_%D8%AF%D8%AC%D8%A7%D8%AC.JPG?download,CC0
+Pollo a la brasa,WorldCuisines food-kb v1.1,2068_pollo-a-la-brasa_4.jpg,https://upload.wikimedia.org/wikipedia/commons/7/76/Pollo_a_la_brasa_con_arroz.jpg?download,CC-BY-SA 4.0
+Bihun Goreng,WorldCuisines food-kb v1.1,368_bihun-goreng_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Bihun_Singapore.jpg/1920px-Bihun_Singapore.jpg?download,CC-BY-SA 4.0
+Green tea ice cream,WorldCuisines food-kb v1.1,1637_green-tea-ice-cream_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/%E6%8A%B9%E8%8C%B6%E5%8C%97%E6%B5%B7%E9%81%93%E9%9C%9C%E6%B7%87%E6%B7%8B%2C_108_MATCHA_SARO_%E6%8A%B9%E8%8C%B6%E8%8C%B6%E5%BB%8A%2C_%E4%B8%80%E3%80%87%E5%85%AB%E6%8A%B9%E8%8C%B6%E8%8C%B6%E5%BB%8A%2C_108_MATCHA_SARO%2C_%E5%8F%B0%E5%8C%97_%2815256851000%29.jpg/440px-%E6%8A%B9%E8%8C%B6%E5%8C%97%E6%B5%B7%E9%81%93%E9%9C%9C%E6%B7%87%E6%B7%8B%2C_108_MATCHA_SARO_%E6%8A%B9%E8%8C%B6%E8%8C%B6%E5%BB%8A%2C_%E4%B8%80%E3%80%87%E5%85%AB%E6%8A%B9%E8%8C%B6%E8%8C%B6%E5%BB%8A%2C_108_MATCHA_SARO%2C_%E5%8F%B0%E5%8C%97_%2815256851000%29.jpg?download,CC-BY-SA 2.0
+Asinan,WorldCuisines food-kb v1.1,2225_asinan_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Asinan_Betawi_Sarinah.JPG/1024px-Asinan_Betawi_Sarinah.JPG?download,CC-BY-SA 4.0
+Nasi Lemak,WorldCuisines food-kb v1.1,14_nasi-lemak_4.jpg,https://upload.wikimedia.org/wikipedia/commons/f/f5/Nasi_Lemak_di_medan_selera.jpg?download,CC-BY-SA 4.0
+Yangzhou Fried Rice,WorldCuisines food-kb v1.1,29_yangzhou-fried-rice_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Yeung_Chow_Fried_Rice_in_Hong_Kong_Fast_Food_Shop.JPG/1024px-Yeung_Chow_Fried_Rice_in_Hong_Kong_Fast_Food_Shop.JPG?download,CC-BY-SA 4.0
+Kakigōri,WorldCuisines food-kb v1.1,1641_kakigōri_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Kakigori.jpg/440px-Kakigori.jpg?download,CC-BY 2.0
+Chicken curry,WorldCuisines food-kb v1.1,1168_chicken-curry_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Kerala_Chicken_Curry_2024.jpg/715px-Kerala_Chicken_Curry_2024.jpg?download,CC0
+Popiah,WorldCuisines food-kb v1.1,1450_popiah_2.jpg,https://upload.wikimedia.org/wikipedia/commons/0/00/Half_eaten_popiah.jpg?download,CC0
+Roti,WorldCuisines food-kb v1.1,1164_roti_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Roti-obaid.jpg/1386px-Roti-obaid.jpg?download,CC-BY-SA 4.0
+Lugaw,WorldCuisines food-kb v1.1,123_lugaw_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/170Lugaw_and_egg.jpg/1440px-170Lugaw_and_egg.jpg?download,CC0
+Mee pok,WorldCuisines food-kb v1.1,320_mee-pok_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/FishBallMeePok.jpg/1620px-FishBallMeePok.jpg?download,CC-BY-SA 3.0
+Boiled peanuts,WorldCuisines food-kb v1.1,1945_boiled-peanuts_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Cajun_boiled_peanuts.jpg/1280px-Cajun_boiled_peanuts.jpg?download,CC-BY 2.0
+Idli,WorldCuisines food-kb v1.1,92_idli_1.jpg,https://upload.wikimedia.org/wikipedia/commons/1/11/Idli_Sambar.JPG?download,CC-BY-SA 3.0
+Shawarma,WorldCuisines food-kb v1.1,455_shawarma_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/2019.07.09_DC_Shawarma_People_and_Places%2C_Washington%2C_DC_USA_190_60018.jpg/1538px-2019.07.09_DC_Shawarma_People_and_Places%2C_Washington%2C_DC_USA_190_60018.jpg?download,CC-BY-SA 2.0
+Chicken tikka,WorldCuisines food-kb v1.1,8_chicken-tikka_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Grilled_Chicken_Tikka_Sizzler_with_Vegetables_and_Lemon_Wedge.jpg/1024px-Grilled_Chicken_Tikka_Sizzler_with_Vegetables_and_Lemon_Wedge.jpg?download,CC-BY-SA 4.0
+Brown bread,WorldCuisines food-kb v1.1,1054_brown-bread_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Brown_Bread.jpg/1620px-Brown_Bread.jpg?download,CC-BY-SA 4.0
+Roti canai,WorldCuisines food-kb v1.1,1129_roti-canai_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Roti_Canai_-_Rich_Maha_-_AUD4_for_2_roti_%284054894043%29.jpg/1024px-Roti_Canai_-_Rich_Maha_-_AUD4_for_2_roti_%284054894043%29.jpg?download,CC-BY-SA 2.0
+Binignit,WorldCuisines food-kb v1.1,54_binignit_2.jpg,https://upload.wikimedia.org/wikipedia/commons/8/88/Binignit.jpg?download,CC-BY-SA 3.0
+Jelly doughnut,WorldCuisines food-kb v1.1,1419_jelly-doughnut_2.jpg,https://upload.wikimedia.org/wikipedia/commons/c/c5/2019-03-01_10_21_32_A_sugar-coated_raspberry_jelly_doughnut_in_the_Dulles_section_of_Sterling%2C_Loudoun_County%2C_Virginia.jpg?download,CC-BY-SA 4.0
+Bubur ayam,WorldCuisines food-kb v1.1,59_bubur-ayam_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Bubur_ayam_chicken_porridge.JPG/1024px-Bubur_ayam_chicken_porridge.JPG?download,CC-BY 3.0
+Chapati,WorldCuisines food-kb v1.1,1059_chapati_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/2020-05-08_19_39_37_Chapati_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg/1440px-2020-05-08_19_39_37_Chapati_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg?download,CC-BY-SA 4.0
+Hainanese chicken rice,WorldCuisines food-kb v1.1,86_hainanese-chicken-rice_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Hainanese_chicken_rice.jpg/1440px-Hainanese_chicken_rice.jpg?download,CC-BY 4.0
+Sate,WorldCuisines food-kb v1.1,456_sate_5.jpg,https://upload.wikimedia.org/wikipedia/commons/f/ff/Sate_Lilit.jpg?download,CC-BY-SA 4.0
+Lugaw,WorldCuisines food-kb v1.1,123_lugaw_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/1374Food_fruits_Cuisine_of_the_Philippines_20.jpg/1440px-1374Food_fruits_Cuisine_of_the_Philippines_20.jpg?download,CC0
+Makizushi,WorldCuisines food-kb v1.1,1482_makizushi_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Sushi_vegetarisch_%2825966206524%29.jpg/1024px-Sushi_vegetarisch_%2825966206524%29.jpg?download,CC-BY 2.0
+Whole wheat bread,WorldCuisines food-kb v1.1,1017_whole-wheat-bread_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Home_made_whole_grain_bread.jpg/1737px-Home_made_whole_grain_bread.jpg?download,CC-BY-SA 4.0
+Fried egg,WorldCuisines food-kb v1.1,1794_fried-egg_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Pecena_jaja1.jpg/1620px-Pecena_jaja1.jpg?download,CC-BY-SA 3.0
+Whole wheat bread,WorldCuisines food-kb v1.1,1017_whole-wheat-bread_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Batter_bread_1.5_tsp_yeast.jpg/1853px-Batter_bread_1.5_tsp_yeast.jpg?download,CC-BY-SA 4.0
+Douhua,WorldCuisines food-kb v1.1,467_douhua_2.jpg,https://upload.wikimedia.org/wikipedia/commons/4/45/%E8%B1%86%E8%85%90%E8%8A%B11.jpg?download,Public domain
+Binignit,WorldCuisines food-kb v1.1,54_binignit_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Binignit_%28Philippines%29.jpg/1023px-Binignit_%28Philippines%29.jpg?download,CC0
+Sate,WorldCuisines food-kb v1.1,456_sate_1.jpg,https://upload.wikimedia.org/wikipedia/commons/a/ad/Sate_Ponorogo.jpg?download,CC-BY-SA 3.0
+Rice noodle roll,WorldCuisines food-kb v1.1,189_rice-noodle-roll_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Cha_siu_choeng.jpg/958px-Cha_siu_choeng.jpg?download,CC-BY-SA 3.0
+Sushi,WorldCuisines food-kb v1.1,205_sushi_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Typical_japanese_sushi_set.jpg/1920px-Typical_japanese_sushi_set.jpg?download,CC-BY-SA 3.0
+Nasi dagang,WorldCuisines food-kb v1.1,143_nasi-dagang_1.jpg,https://upload.wikimedia.org/wikipedia/commons/6/6c/Mak_ngah_nasi_dagang.jpg?download,CC-BY 2.0
+Popiah,WorldCuisines food-kb v1.1,1450_popiah_7.jpg,https://upload.wikimedia.org/wikipedia/commons/8/80/YosriPopiaGoreng1.jpg?download,CC-BY-SA 2.5
+Shawarma,WorldCuisines food-kb v1.1,455_shawarma_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Iraqi_cuisine-Mixed_Shawarma_platter.jpg/1440px-Iraqi_cuisine-Mixed_Shawarma_platter.jpg?download,CC-BY 2.0
+Murtabak,WorldCuisines food-kb v1.1,423_murtabak_4.jpg,https://upload.wikimedia.org/wikipedia/commons/9/9a/MartabakManis.JPG?download,CC-BY-SA 2.1 jp
+Spanish omelette,WorldCuisines food-kb v1.1,1843_spanish-omelette_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Tortilla_de_patata_-_San_Sebasti%C3%A1n.jpg/1620px-Tortilla_de_patata_-_San_Sebasti%C3%A1n.jpg?download,CC-BY-SA 2.0
+Sayur lodeh,WorldCuisines food-kb v1.1,1766_sayur-lodeh_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Sayur_Lodeh_Ibu_Sulastri.jpg/1462px-Sayur_Lodeh_Ibu_Sulastri.jpg?download,CC-BY-SA 4.0
+Puttu,WorldCuisines food-kb v1.1,182_puttu_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Puttu_with_Kadala.JPG/1440px-Puttu_with_Kadala.JPG?download,CC-BY-SA 4.0
+Plecing Kangkung,WorldCuisines food-kb v1.1,1764_plecing-kangkung_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Pelecing_kangkung.JPG/1440px-Pelecing_kangkung.JPG?download,CC-BY 3.0
+Cheesecake,WorldCuisines food-kb v1.1,913_cheesecake_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Cheesecake_au_chocolat_blanc.jpg/1625px-Cheesecake_au_chocolat_blanc.jpg?download,CC-BY 2.0
+Hamburger,WorldCuisines food-kb v1.1,1737_hamburger_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Burger_King_Angus_Bacon_%26_Cheese_Steak_Burger.jpg/1452px-Burger_King_Angus_Bacon_%26_Cheese_Steak_Burger.jpg?download,CC-BY-SA 2.0
+Salted duck egg,WorldCuisines food-kb v1.1,1850_salted-duck-egg_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/1096Cuisine_food_of_Bulacan_Province_78.jpg/1440px-1096Cuisine_food_of_Bulacan_Province_78.jpg?download,CC0
+Gyros,WorldCuisines food-kb v1.1,450_gyros_1.jpg,https://upload.wikimedia.org/wikipedia/commons/c/c7/Pita_giros.JPG?download,CC-BY-SA 3.0
+Dahi,WorldCuisines food-kb v1.1,2039_dahi_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Curd-Sri_Lanka.jpg/1434px-Curd-Sri_Lanka.jpg?download,CC-BY-SA 3.0
+Chocolate brownie,WorldCuisines food-kb v1.1,2090_chocolate-brownie_5.jpg,https://upload.wikimedia.org/wikipedia/commons/4/48/Chocolate_Brownie_Decorated.jpg?download,CC0
+Chicken tikka,WorldCuisines food-kb v1.1,8_chicken-tikka_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Chicken_tikka_in_Araku_Valley%2C_Andhra_Pradesh_01.jpg/1024px-Chicken_tikka_in_Araku_Valley%2C_Andhra_Pradesh_01.jpg?download,CC-BY-SA 4.0
+Tea egg,WorldCuisines food-kb v1.1,1813_tea-egg_4.jpg,https://upload.wikimedia.org/wikipedia/commons/c/cf/Tea_egg_05.JPG?download,Public domain
+Chee Cheong Fun,WorldCuisines food-kb v1.1,1763_chee-cheong-fun_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/JueCheungFan_with_sauce.jpg/1920px-JueCheungFan_with_sauce.jpg?download,CC-BY-SA 3.0
+Kripik,WorldCuisines food-kb v1.1,393_kripik_6.jpg,https://upload.wikimedia.org/wikipedia/commons/c/c4/%EA%A6%8F%EA%A6%BF%EA%A6%B6%EA%A6%A5%EA%A6%B6%EA%A6%8F%EA%A7%80_%EA%A6%B1%EA%A6%B8%EA%A6%8F%EA%A6%B8%EA%A6%A4%EA%A7%80_%EA%A6%A5%EA%A6%B6%EA%A6%AD%EA%A6%81%EA%A6%B1%EA%A6%AB%EA%A6%B6_-_keripik_sukun_-_pilangsari_2019_01.jpg?download,CC-BY-SA 4.0
+Omurice,WorldCuisines food-kb v1.1,25_omurice_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Omurice_%2851878073678%29.jpg/1024px-Omurice_%2851878073678%29.jpg?download,CC-BY 2.0
+Asinan,WorldCuisines food-kb v1.1,2225_asinan_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Asinan_Betawi_2.jpg/1024px-Asinan_Betawi_2.jpg?download,CC-BY-SA 3.0
+Mandazi,WorldCuisines food-kb v1.1,1275_mandazi_1.jpg,https://upload.wikimedia.org/wikipedia/commons/6/69/Bowl_of_mandazi.jpg?download,CC-BY 2.0
+Shumai,WorldCuisines food-kb v1.1,407_shumai_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/%E3%81%94%E3%81%BE%E9%BA%BA%E3%81%AE%E3%82%B7%E3%83%A5%E3%82%A6%E3%83%9E%E3%82%A4.jpg/1326px-%E3%81%94%E3%81%BE%E9%BA%BA%E3%81%AE%E3%82%B7%E3%83%A5%E3%82%A6%E3%83%9E%E3%82%A4.jpg?download,CC-BY-SA 4.0
+Terang Bulan,WorldCuisines food-kb v1.1,424_terang-bulan_1.jpg,https://upload.wikimedia.org/wikipedia/commons/6/65/Martabak_toblerone.jpg?download,CC-BY-SA 4.0
+Hainanese chicken rice,WorldCuisines food-kb v1.1,86_hainanese-chicken-rice_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Food_%E6%B5%B7%E5%8D%97%E9%9B%9E%E9%A3%AF%2C_Mamak%E6%AA%94%2C_%E6%98%9F%E9%A6%AC%E6%96%99%E7%90%86%2C_%E5%8F%B0%E5%8C%97_%2824234958253%29.jpg/1440px-Food_%E6%B5%B7%E5%8D%97%E9%9B%9E%E9%A3%AF%2C_Mamak%E6%AA%94%2C_%E6%98%9F%E9%A6%AC%E6%96%99%E7%90%86%2C_%E5%8F%B0%E5%8C%97_%2824234958253%29.jpg?download,CC-BY-SA 2.0
+Detroit-style pizza,WorldCuisines food-kb v1.1,564_detroit-style-pizza_2.jpg,https://upload.wikimedia.org/wikipedia/commons/d/da/Detroit_Style_Pizza_from_Calphalon_Bread_Pans.png?download,CC-BY-SA 4.0
+Cheesecake,WorldCuisines food-kb v1.1,913_cheesecake_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Marco%27s_cheesecake_from_Hong_Kong.jpg/1440px-Marco%27s_cheesecake_from_Hong_Kong.jpg?download,CC-BY-SA 4.0
+Thalassery biryani,WorldCuisines food-kb v1.1,211_thalassery-biryani_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Ready_biriyaani.jpg/1440px-Ready_biriyaani.jpg?download,CC-BY 3.0
+Curry puff,WorldCuisines food-kb v1.1,759_curry-puff_4.jpg,https://upload.wikimedia.org/wikipedia/commons/a/a2/Karipap_Daging.jpg?download,CC-BY-SA 4.0
+Laksa,WorldCuisines food-kb v1.1,350_laksa_4.jpg,https://upload.wikimedia.org/wikipedia/commons/7/76/First_time_trying_Katong.Laksa._Thumbs_up._Fragrant%2C_creamy%2C_light._I_like._-vernenoms_%2833503880125%29.jpg?download,CC-BY 2.0
+Kakigōri,WorldCuisines food-kb v1.1,1641_kakigōri_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Macha_kakigori_snow_cone.jpg/500px-Macha_kakigori_snow_cone.jpg?download,CC-BY-SA 3.0
+Douhua,WorldCuisines food-kb v1.1,467_douhua_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Tahwa.jpg/810px-Tahwa.jpg?download,CC-BY-SA 4.0
+Dal Makhani,WorldCuisines food-kb v1.1,12_dal-makhani_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Dal_makhani.JPG/682px-Dal_makhani.JPG?download,CC-BY-SA 4.0
+Pizza,WorldCuisines food-kb v1.1,1150_pizza_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Pizza_16.jpg/1024px-Pizza_16.jpg?download,CC0
+Oladyi,WorldCuisines food-kb v1.1,431_oladyi_2.jpg,https://upload.wikimedia.org/wikipedia/commons/b/b5/Caviar%2C_Bob_Bob_Ricard%2C_Soho%2C_London.jpg?download,CC-BY-SA 2.0
+Boiled egg,WorldCuisines food-kb v1.1,1799_boiled-egg_3.jpg,https://upload.wikimedia.org/wikipedia/commons/c/c3/Hard_boiled_egg.jpg?download,CC-BY 2.0
+Nasi dagang,WorldCuisines food-kb v1.1,143_nasi-dagang_2.jpg,https://upload.wikimedia.org/wikipedia/commons/4/48/Nasi_Dagang_PSU.jpg?download,CC-BY 2.5
+Bap,WorldCuisines food-kb v1.1,1876_bap_2.jpg,https://upload.wikimedia.org/wikipedia/commons/0/04/Korea-Icheon-Dolsotbap-Cooked_rice_in_a_stone_pot-01.jpg?download,CC-BY-SA 3.0
+Green tea ice cream,WorldCuisines food-kb v1.1,1637_green-tea-ice-cream_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/GreenTeaMochiIceCream.jpg/1920px-GreenTeaMochiIceCream.jpg?download,CC-BY 3.0
+Boiled egg,WorldCuisines food-kb v1.1,1799_boiled-egg_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Soft-boiled-egg.jpg/807px-Soft-boiled-egg.jpg?download,CC-BY-SA 4.0
+Empanada,WorldCuisines food-kb v1.1,764_empanada_7.jpg,https://upload.wikimedia.org/wikipedia/commons/4/4e/Barrica%2C_Fitzrovia%2C_London_%284094169570%29.jpg?download,CC-BY-SA 2.0
+Seri muka,WorldCuisines food-kb v1.1,533_seri-muka_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Seri_Muka2.JPG/1440px-Seri_Muka2.JPG?download,Public domain
+Karaage,WorldCuisines food-kb v1.1,382_karaage_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Octopus_karaage_by_june29.jpg/1620px-Octopus_karaage_by_june29.jpg?download,CC-BY 2.0
+Tokushima Ramen,WorldCuisines food-kb v1.1,1994_tokushima-ramen_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/%E5%B2%A1%E6%9C%AC%E4%B8%AD%E8%8F%AF.jpg/1280px-%E5%B2%A1%E6%9C%AC%E4%B8%AD%E8%8F%AF.jpg?download,CC-BY-SA 4.0
+Brown bread,WorldCuisines food-kb v1.1,1054_brown-bread_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Brot_schneiden.JPG/1440px-Brot_schneiden.JPG?download,CC-BY-SA 4.0
+Bánh cuốn,WorldCuisines food-kb v1.1,490_bánh-cuốn_2.jpg,https://upload.wikimedia.org/wikipedia/commons/9/97/B%C3%A1nh_cu%E1%BB%91n_nh%C3%A2n_th%E1%BB%8Bt.JPG?download,Public domain
+Shawarma,WorldCuisines food-kb v1.1,455_shawarma_2.jpg,https://upload.wikimedia.org/wikipedia/commons/5/53/Beef_Shawarma.jpg?download,CC-BY-SA 4.0
+Green tea ice cream,WorldCuisines food-kb v1.1,1637_green-tea-ice-cream_4.jpg,https://upload.wikimedia.org/wikipedia/commons/a/a7/Matcha_ice_cream_shiratama.jpg?download,CC-BY-SA 4.0
+Chahan,WorldCuisines food-kb v1.1,24_chahan_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Chahan%2C_Yoyo_Ramen%2C_Paris_2_September_2016.jpg/1024px-Chahan%2C_Yoyo_Ramen%2C_Paris_2_September_2016.jpg?download,CC-BY 2.0
+Omelette,WorldCuisines food-kb v1.1,1858_omelette_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Tortilla_de_patata_-_San_Sebasti%C3%A1n.jpg/1920px-Tortilla_de_patata_-_San_Sebasti%C3%A1n.jpg?download,CC-BY-SA 2.0
+Nasi kandar,WorldCuisines food-kb v1.1,146_nasi-kandar_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Nasi_Lemak_Utara.jpg/810px-Nasi_Lemak_Utara.jpg?download,CC-BY-SA 4.0
+Whole wheat bread,WorldCuisines food-kb v1.1,1017_whole-wheat-bread_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Bread_%2813805384963%29.jpg/1620px-Bread_%2813805384963%29.jpg?download,CC-BY-SA 2.0
+Roast chicken,WorldCuisines food-kb v1.1,2171_roast-chicken_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Madrid_-_Fiestas_de_San_Isidro_-_Pollo_rostizado_-_20070515-59.jpg/720px-Madrid_-_Fiestas_de_San_Isidro_-_Pollo_rostizado_-_20070515-59.jpg?download,CC-BY-SA 3.0
+Roti canai,WorldCuisines food-kb v1.1,1129_roti-canai_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Roti_canai_with_sauce.JPG/1024px-Roti_canai_with_sauce.JPG?download,CC-BY-SA 3.0
+Empanada,WorldCuisines food-kb v1.1,764_empanada_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Apple_empanadas_%286266848910%29.jpg/1440px-Apple_empanadas_%286266848910%29.jpg?download,CC-BY 2.0
+Kripik,WorldCuisines food-kb v1.1,393_kripik_5.jpg,https://upload.wikimedia.org/wikipedia/commons/a/a5/Criping_gadung_Pj_IMG_20150531_223938.JPG?download,CC-BY-SA 4.0
+Gỏi cuốn,WorldCuisines food-kb v1.1,1449_gỏi-cuốn_4.jpg,https://upload.wikimedia.org/wikipedia/commons/0/02/G%E1%BB%8Fi_Cu%E1%BB%91n_Chay_Vietnamese_Fresh_Vegetarian_Spring_Roll_2019-1599.jpg?download,CC-BY-SA 4.0
+Sandwich cookie,WorldCuisines food-kb v1.1,687_sandwich-cookie_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Bourbon_and_Custard_Cream.jpeg/1920px-Bourbon_and_Custard_Cream.jpeg?download,Public domain
+Omelette,WorldCuisines food-kb v1.1,1858_omelette_4.jpg,https://upload.wikimedia.org/wikipedia/commons/a/a5/Onion_omlette.jpg?download,CC0
+Croissant,WorldCuisines food-kb v1.1,756_croissant_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/APileOfCroissants.jpg/1631px-APileOfCroissants.jpg?download,CC0
+Bubur ayam,WorldCuisines food-kb v1.1,59_bubur-ayam_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Bubur_Ayam_Cianjur_style.jpg/1024px-Bubur_Ayam_Cianjur_style.jpg?download,CC-BY-SA 4.0
+Dal Makhani,WorldCuisines food-kb v1.1,12_dal-makhani_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Dal_Makhani..JPG/1024px-Dal_Makhani..JPG?download,CC0
+Brown bread,WorldCuisines food-kb v1.1,1054_brown-bread_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Pan_de_centeno_%282010%29.jpg/1620px-Pan_de_centeno_%282010%29.jpg?download,CC-BY-SA 3.0
+Nasi Lemak,WorldCuisines food-kb v1.1,14_nasi-lemak_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Nasi_lemak_on_banana_leaf.jpg/1024px-Nasi_lemak_on_banana_leaf.jpg?download,CC-BY-SA 4.0
+Bubur cha cha,WorldCuisines food-kb v1.1,2224_bubur-cha-cha_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Peter%27s_Mum%27s_Bubur_Cha_Cha.jpg/1024px-Peter%27s_Mum%27s_Bubur_Cha_Cha.jpg?download,CC-BY-SA 2.0
+Bread pudding,WorldCuisines food-kb v1.1,561_bread-pudding_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Bread_pudding_on_white_background-2.jpg/1920px-Bread_pudding_on_white_background-2.jpg?download,CC-BY 2.0
+Kati roll,WorldCuisines food-kb v1.1,1445_kati-roll_3.jpg,https://upload.wikimedia.org/wikipedia/commons/0/04/Kati_Roll_Company%2C_Soho%2C_London_%282809874428%29.jpg?download,CC-BY-SA 2.0
+Bahulu,WorldCuisines food-kb v1.1,721_bahulu_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Khairul_Izwan_Wedding_%40_Bukit_Jelutong.jpg/725px-Khairul_Izwan_Wedding_%40_Bukit_Jelutong.jpg?download,CC-BY 2.0
+Chee Cheong Fun,WorldCuisines food-kb v1.1,1763_chee-cheong-fun_2.jpg,https://upload.wikimedia.org/wikipedia/commons/e/e0/Laai_cheung.jpg?download,CC-BY-SA 4.0
+Chee Cheong Fun,WorldCuisines food-kb v1.1,1763_chee-cheong-fun_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Cha_siu_choeng.jpg/958px-Cha_siu_choeng.jpg?download,CC-BY-SA 3.0
+Khao Phat,WorldCuisines food-kb v1.1,21_khao-phat_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Khao_phat_kaeng_khiao_wan.jpg/1024px-Khao_phat_kaeng_khiao_wan.jpg?download,CC-BY-SA 3.0
+Kwetiau Goreng,WorldCuisines food-kb v1.1,268_kwetiau-goreng_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Kwetiau_Kuah_Ayam_-_rice_noodles_and_chicken.jpg/1367px-Kwetiau_Kuah_Ayam_-_rice_noodles_and_chicken.jpg?download,CC-BY 3.0
+Biryani,WorldCuisines food-kb v1.1,20_biryani_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Biryani_of_Lahore.jpg/1274px-Biryani_of_Lahore.jpg?download,CC-BY-SA 4.0
+Makizushi,WorldCuisines food-kb v1.1,1482_makizushi_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Maki_Sushi_%2825966169334%29.jpg/1024px-Maki_Sushi_%2825966169334%29.jpg?download,CC-BY 2.0
+Baozi,WorldCuisines food-kb v1.1,511_baozi_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Num_pao.jpg/723px-Num_pao.jpg?download,CC-BY 2.0
+Jucy Lucy,WorldCuisines food-kb v1.1,1455_jucy-lucy_2.jpg,https://upload.wikimedia.org/wikipedia/commons/e/e3/Inside_of_the_Juicy_Lucy_from_the_5-8_Club%2C_July_2011.jpg?download,CC-BY-SA 2.0
+Pizza,WorldCuisines food-kb v1.1,1150_pizza_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Pizza_31.jpg/1024px-Pizza_31.jpg?download,CC0
+Roti,WorldCuisines food-kb v1.1,1164_roti_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Roti_pisang.jpg/1440px-Roti_pisang.jpg?download,CC-BY-SA 3.0
+Roast chicken,WorldCuisines food-kb v1.1,2171_roast-chicken_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Yonghui_roast_chicken.jpg/1024px-Yonghui_roast_chicken.jpg?download,CC0
+Spring roll,WorldCuisines food-kb v1.1,1448_spring-roll_4.jpg,https://upload.wikimedia.org/wikipedia/commons/c/c1/Spring_roll_001.jpg?download,CC0
+Nasi kandar,WorldCuisines food-kb v1.1,146_nasi-kandar_3.jpg,https://upload.wikimedia.org/wikipedia/commons/a/a1/Nasi_Ganja.jpg?download,CC-BY-SA 4.0
+Baozi,WorldCuisines food-kb v1.1,511_baozi_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Naihuangbao.jpg/1080px-Naihuangbao.jpg?download,CC-BY 2.0
+Curry puff,WorldCuisines food-kb v1.1,759_curry-puff_3.jpg,https://upload.wikimedia.org/wikipedia/commons/b/b5/Karipap_Chiang_Mai.jpg?download,CC-BY-SA 3.0
+Chicken curry,WorldCuisines food-kb v1.1,1168_chicken-curry_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Curry_chicken_in_a_big_bread.jpg/810px-Curry_chicken_in_a_big_bread.jpg?download,CC-BY-SA 4.0
+Roti john,WorldCuisines food-kb v1.1,848_roti-john_1.jpg,https://upload.wikimedia.org/wikipedia/commons/a/a7/Roti_John_-_served.jpg?download,CC-BY 2.0
+Kue putu,WorldCuisines food-kb v1.1,239_kue-putu_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Kue_putu_klepon_keliling.JPG/1440px-Kue_putu_klepon_keliling.JPG?download,CC-BY 3.0
+Blini,WorldCuisines food-kb v1.1,428_blini_1.jpg,https://upload.wikimedia.org/wikipedia/commons/e/ea/50_%D0%B1%D0%BB%D1%96%D0%BD%D0%BA%D0%BE%D1%9E_%D0%BD%D0%B0_%D1%82%D0%B0%D0%BB%D0%B5%D1%80%D1%86%D1%8B_240_%D0%BC%D0%BC.jpg?download,CC-BY-SA 4.0
+Shepherd's pie,WorldCuisines food-kb v1.1,975_shepherd's-pie_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Homerton_College_-_Shepherd%27s_pie_%28cropped%29.jpg/1613px-Homerton_College_-_Shepherd%27s_pie_%28cropped%29.jpg?download,CC-BY-SA 3.0
+Paratha,WorldCuisines food-kb v1.1,1132_paratha_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Paratha.JPG/1024px-Paratha.JPG?download,CC0
+Chahan,WorldCuisines food-kb v1.1,24_chahan_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Tekonezushi_Chahan.jpg/1024px-Tekonezushi_Chahan.jpg?download,CC-BY-SA 4.0
+Kwetiau Goreng,WorldCuisines food-kb v1.1,268_kwetiau-goreng_1.jpg,https://upload.wikimedia.org/wikipedia/commons/a/a1/Indonesian_fried_kwetiau.JPG?download,CC-BY-SA 3.0
+Cream cracker,WorldCuisines food-kb v1.1,612_cream-cracker_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Maltose_with_biscuits.jpg/1440px-Maltose_with_biscuits.jpg?download,CC-BY-SA 2.5
+Gyros,WorldCuisines food-kb v1.1,450_gyros_4.jpg,https://upload.wikimedia.org/wikipedia/commons/5/51/Gyro_with_fries.jpg?download,CC-BY-SA 2.0
+Spring roll,WorldCuisines food-kb v1.1,1448_spring-roll_5.jpg,https://upload.wikimedia.org/wikipedia/commons/1/14/Spring_Rolls.jpg?download,CC-BY 2.0
+Hawaiian pizza,WorldCuisines food-kb v1.1,1759_hawaiian-pizza_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Pizza_with_pineapple.jpg/1613px-Pizza_with_pineapple.jpg?download,CC-BY 2.0
+Samgye-tang,WorldCuisines food-kb v1.1,1339_samgye-tang_1.jpg,https://upload.wikimedia.org/wikipedia/commons/e/e8/Samgye-tang_2.jpg?download,CC0
+Siomay,WorldCuisines food-kb v1.1,408_siomay_2.jpg,https://upload.wikimedia.org/wikipedia/commons/2/2b/Panci_siomay.jpg?download,CC-BY-SA 3.0
+Dosa,WorldCuisines food-kb v1.1,419_dosa_4.jpg,https://upload.wikimedia.org/wikipedia/commons/3/30/%D7%93%D7%95%D7%A1%D7%94.jpg?download,CC-BY-SA 4.0
+Hamburger,WorldCuisines food-kb v1.1,1737_hamburger_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/A_party_tray_of_sliders_at_a_restaurant.jpg/1890px-A_party_tray_of_sliders_at_a_restaurant.jpg?download,CC-BY 2.0
+Shumai,WorldCuisines food-kb v1.1,407_shumai_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Yellow_dim_sum_in_steamer_basket.jpg/1440px-Yellow_dim_sum_in_steamer_basket.jpg?download,CC0
+Bratwurst,WorldCuisines food-kb v1.1,1490_bratwurst_6.jpg,https://upload.wikimedia.org/wikipedia/commons/6/65/Bratwurst_auf_Grill.jpg?download,CC-BY-SA 2.0
+Samosa,WorldCuisines food-kb v1.1,1774_samosa_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Samoosa.jpg/810px-Samoosa.jpg?download,CC-BY-SA 4.0
+Nasi Lemak,WorldCuisines food-kb v1.1,14_nasi-lemak_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Nasi_Lemak_dengan_Chili_Nasi_Lemak_dan_Sotong_Pedas%2C_di_Penang_Summer_Restaurant.jpg/806px-Nasi_Lemak_dengan_Chili_Nasi_Lemak_dan_Sotong_Pedas%2C_di_Penang_Summer_Restaurant.jpg?download,CC-BY-SA 4.0
+Spring roll,WorldCuisines food-kb v1.1,1448_spring-roll_1.jpg,https://upload.wikimedia.org/wikipedia/commons/a/a8/202407171853_IMG_7151.jpg?download,CC-BY-SA 4.0
+Biryani,WorldCuisines food-kb v1.1,20_biryani_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/A_home_made_plate_of_mutton_biryani_served_with_chicken_kassa_cooked_in_the_bengali_style.jpg/1024px-A_home_made_plate_of_mutton_biryani_served_with_chicken_kassa_cooked_in_the_bengali_style.jpg?download,CC-BY-SA 4.0
+Idiyappam,WorldCuisines food-kb v1.1,358_idiyappam_1.jpg,https://upload.wikimedia.org/wikipedia/commons/8/8a/Idiyappam_with_Egg_Masala_Curry.jpg?download,CC-BY-SA 4.0
+Sorbet,WorldCuisines food-kb v1.1,446_sorbet_1.jpg,https://upload.wikimedia.org/wikipedia/commons/3/3f/Strawberry_sorbet_zoomed.jpg?download,CC-BY-SA 2.0
+Lemang,WorldCuisines food-kb v1.1,117_lemang_1.jpg,https://upload.wikimedia.org/wikipedia/commons/7/72/Lemang_Raya%2C_2007.jpg?download,CC-BY 2.0
+Tempura,WorldCuisines food-kb v1.1,383_tempura_3.jpg,https://upload.wikimedia.org/wikipedia/commons/4/4c/Mushroom_tempura_%281841913668%29.jpg?download,CC-BY-SA 2.0
+Sachertorte,WorldCuisines food-kb v1.1,858_sachertorte_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/SacherTorta-Ribizli.jpg/1624px-SacherTorta-Ribizli.jpg?download,CC-BY-SA 3.0
+Ketupat,WorldCuisines food-kb v1.1,104_ketupat_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Ketupat.jpg/1402px-Ketupat.jpg?download,CC-BY 3.0
+Puttu,WorldCuisines food-kb v1.1,182_puttu_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Puttu_%28%E0%B4%AA%E0%B5%81%E0%B4%9F%E0%B5%8D%E0%B4%9F%E0%B5%8D%29.jpg/1440px-Puttu_%28%E0%B4%AA%E0%B5%81%E0%B4%9F%E0%B5%8D%E0%B4%9F%E0%B5%8D%29.jpg?download,CC-BY-SA 4.0
+Nasi padang,WorldCuisines food-kb v1.1,153_nasi-padang_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Nasi_Padang_Pak_Nurdin.jpg/1388px-Nasi_Padang_Pak_Nurdin.jpg?download,CC-BY-SA 4.0
+Bakpau,WorldCuisines food-kb v1.1,512_bakpau_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Broodje_Bapao_Driekwart.jpg/1440px-Broodje_Bapao_Driekwart.jpg?download,Public domain
+Parotta,WorldCuisines food-kb v1.1,1147_parotta_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Parotta_in_Salem.jpg/586px-Parotta_in_Salem.jpg?download,CC-BY-SA 4.0
+Curry mee,WorldCuisines food-kb v1.1,356_curry-mee_1.jpg,https://upload.wikimedia.org/wikipedia/commons/5/59/Malaysian_noodles-Curry_Mee-01.jpg?download,CC-BY 2.0
+Empanada,WorldCuisines food-kb v1.1,764_empanada_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Black_bean_%2B_banana_empanadas_%284956616117%29.jpg/1440px-Black_bean_%2B_banana_empanadas_%284956616117%29.jpg?download,CC-BY 2.0
+Kati roll,WorldCuisines food-kb v1.1,1445_kati-roll_7.jpg,https://upload.wikimedia.org/wikipedia/commons/7/75/Paneer_kathi_roll_homemade.jpg?download,CC-BY-SA 4.0
+Nilaga,WorldCuisines food-kb v1.1,1582_nilaga_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Filipino_nilagang_manok1.jpg/2560px-Filipino_nilagang_manok1.jpg?download,CC-BY-SA 4.0
+New York-style cheesecake,WorldCuisines food-kb v1.1,568_new-york-style-cheesecake_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Carnegie_Deli_Strawberry_Cheesecake.jpg/1440px-Carnegie_Deli_Strawberry_Cheesecake.jpg?download,CC-BY-SA 3.0
+Pollo a la brasa,WorldCuisines food-kb v1.1,2068_pollo-a-la-brasa_6.jpg,https://upload.wikimedia.org/wikipedia/commons/c/c4/Pollo_a_la_brasa_para_llevar.JPG?download,CC-BY-SA 4.0
+Char Kway Teow,WorldCuisines food-kb v1.1,267_char-kway-teow_1.jpg,https://upload.wikimedia.org/wikipedia/commons/0/04/Char_kway_teow.jpg?download,Public domain
+Makizushi,WorldCuisines food-kb v1.1,1482_makizushi_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Makizushi2.jpg/1024px-Makizushi2.jpg?download,CC0
+Soto Banjar,WorldCuisines food-kb v1.1,3_soto-banjar_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Soto_Banjar_ketupat.jpg/1024px-Soto_Banjar_ketupat.jpg?download,CC-BY 3.0
+Gaifan,WorldCuisines food-kb v1.1,79_gaifan_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Mapo_Tofu_with_rice.jpg/1024px-Mapo_Tofu_with_rice.jpg?download,CC-BY-SA 4.0
+California roll,WorldCuisines food-kb v1.1,1470_california-roll_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/California_Sushi_mit_Kaviar_%2826545022496%29.jpg/1024px-California_Sushi_mit_Kaviar_%2826545022496%29.jpg?download,CC-BY 2.0
+Shrimp creole,WorldCuisines food-kb v1.1,200_shrimp-creole_1.jpg,https://upload.wikimedia.org/wikipedia/commons/f/f6/Shrimp_creole.jpg?download,Public domain
+Vienna sausage,WorldCuisines food-kb v1.1,1958_vienna-sausage_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/2021_03_04_Wien_175657_491_%2851106652891%29.jpg/1185px-2021_03_04_Wien_175657_491_%2851106652891%29.jpg?download,CC-BY-SA 2.0
+Soto Bandung,WorldCuisines food-kb v1.1,2_soto-bandung_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Soto_Bandung_2.JPG/1144px-Soto_Bandung_2.JPG?download,CC-BY-SA 3.0
+Chow mein,WorldCuisines food-kb v1.1,272_chow-mein_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Chicken_Chow_Mein.JPG/1440px-Chicken_Chow_Mein.JPG?download,CC0
+Whole wheat bread,WorldCuisines food-kb v1.1,1017_whole-wheat-bread_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Underbaked_whole_wheat_pan_loaf.jpg/1440px-Underbaked_whole_wheat_pan_loaf.jpg?download,CC-BY 2.0
+Hainanese chicken rice,WorldCuisines food-kb v1.1,86_hainanese-chicken-rice_4.jpg,https://upload.wikimedia.org/wikipedia/commons/6/65/Hainan_chicken_rice_with_steamed_bok_choy%2C_tomatoes%2C_and_bean_noodle_soup_-%E6%B5%B7%E5%8D%97%E9%B6%8F%E9%A3%AF%E3%80%81%E9%9D%92%E6%A2%97%E8%8F%9C%E3%81%A8%E3%83%88%E3%83%9E%E3%83%88%E6%B7%BB%E3%81%88%E3%80%81%E6%98%A5%E9%9B%A8%E3%82%B9%E3%83%BC%E3%83%97.jpg?download,CC-BY 2.0
+Dal Makhani,WorldCuisines food-kb v1.1,12_dal-makhani_2.jpg,https://upload.wikimedia.org/wikipedia/commons/f/f8/Dal_Makhani.jpg?20090311150710?download,CC-BY-SA 2.0
+Shumai,WorldCuisines food-kb v1.1,407_shumai_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Li_Wah_%2817097462259%29.jpg/1542px-Li_Wah_%2817097462259%29.jpg?download,CC-BY-SA 2.0
+Bratwurst,WorldCuisines food-kb v1.1,1490_bratwurst_2.jpg,https://upload.wikimedia.org/wikipedia/commons/7/7e/Bratwurst_%2820960455909%29.jpg?download,Public domain
+Pollo a la brasa,WorldCuisines food-kb v1.1,2068_pollo-a-la-brasa_1.jpg,https://upload.wikimedia.org/wikipedia/commons/1/1e/Un_cuarto_de_Pollo_a_la_Brasa.JPG?download,CC-BY-SA 3.0
+Bread pudding,WorldCuisines food-kb v1.1,561_bread-pudding_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Rew13c05-745a_Bread_Pudding.JPG/1510px-Rew13c05-745a_Bread_Pudding.JPG?download,CC-BY-SA 3.0
+Gimbap,WorldCuisines food-kb v1.1,83_gimbap_3.jpg,https://upload.wikimedia.org/wikipedia/commons/9/92/Gimbap_9.jpg?download,CC-BY-SA 2.0
+Rice noodle roll,WorldCuisines food-kb v1.1,189_rice-noodle-roll_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/%E9%B8%A1%E8%9B%8B%E7%98%A6%E8%82%89%E7%9F%B3%E7%A3%A8%E8%82%A0%E7%B2%89.jpg/1440px-%E9%B8%A1%E8%9B%8B%E7%98%A6%E8%82%89%E7%9F%B3%E7%A3%A8%E8%82%A0%E7%B2%89.jpg?download,CC-BY-SA 4.0
+Parotta,WorldCuisines food-kb v1.1,1147_parotta_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Parotas.jpg/810px-Parotas.jpg?download,CC-BY-SA 4.0
+Texas toast,WorldCuisines food-kb v1.1,1025_texas-toast_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Cheese_Toasts_free_creative_commons_%284269663447%29.jpg/1620px-Cheese_Toasts_free_creative_commons_%284269663447%29.jpg?download,CC-BY 2.0
+Dahi,WorldCuisines food-kb v1.1,2039_dahi_7.jpg,https://upload.wikimedia.org/wikipedia/commons/2/25/Dahi_masala_by_fatima.jpg?download,CC-BY-SA 4.0
+Kati roll,WorldCuisines food-kb v1.1,1445_kati-roll_4.jpg,https://upload.wikimedia.org/wikipedia/commons/a/a8/Chicken-kathi-roll-recipe.jpg?download,CC-BY-SA 4.0
+Beefsteak,WorldCuisines food-kb v1.1,2061_beefsteak_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Beef_steak_%2811888070325%29.jpg/1024px-Beef_steak_%2811888070325%29.jpg?download,CC-BY-SA 2.0
+Schnitzel,WorldCuisines food-kb v1.1,386_schnitzel_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/The_pork_schnitzel_at_the_Figlmuller_restaurant_in_Vienna%2C_Austria.jpg/1440px-The_pork_schnitzel_at_the_Figlmuller_restaurant_in_Vienna%2C_Austria.jpg?download,CC-BY-SA 4.0
+Hamburger,WorldCuisines food-kb v1.1,1737_hamburger_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Danish_Beef_Sandwich.JPG/1446px-Danish_Beef_Sandwich.JPG?download,CC-BY-SA 3.0
+Chocolate chip cookie,WorldCuisines food-kb v1.1,605_chocolate-chip-cookie_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/C_is_for_cookie_-_chocolate_chip_cookie_detail.jpg/1440px-C_is_for_cookie_-_chocolate_chip_cookie_detail.jpg?download,CC-BY 2.0
+Gỏi cuốn,WorldCuisines food-kb v1.1,1449_gỏi-cuốn_2.jpg,https://upload.wikimedia.org/wikipedia/commons/3/31/Vietnamese_salad_roll.jpg?download,CC-BY 2.0
+Chocolate brownie,WorldCuisines food-kb v1.1,2090_chocolate-brownie_1.jpg,https://upload.wikimedia.org/wikipedia/commons/6/68/Chocolatebrownie.JPG?download,CC-BY-SA 3.0
+Chocolate brownie,WorldCuisines food-kb v1.1,2090_chocolate-brownie_4.jpg,https://upload.wikimedia.org/wikipedia/commons/b/b1/Brownie_with_cherry.jpg?download,CC-BY-SA 4.0
+Siomay,WorldCuisines food-kb v1.1,408_siomay_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Siomay_Udang_Glodok.JPG/1674px-Siomay_Udang_Glodok.JPG?download,CC-BY-SA 3.0
+Mee goreng,WorldCuisines food-kb v1.1,279_mee-goreng_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Local_Street_Style_%284857314400%29.jpg/1279px-Local_Street_Style_%284857314400%29.jpg?download,CC-BY-SA 2.0
+Bubur kacang hijau,WorldCuisines food-kb v1.1,1915_bubur-kacang-hijau_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Bubur_kacang_hijau.JPG/1920px-Bubur_kacang_hijau.JPG?download,CC-BY-SA 3.0
+Schnitzel,WorldCuisines food-kb v1.1,386_schnitzel_2.jpg,https://upload.wikimedia.org/wikipedia/commons/a/ae/Wiener-Schnitzel02.jpg?download,CC-BY-SA 2.5
+Nasi Campur,WorldCuisines food-kb v1.1,15_nasi-campur_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Made%27s_Warung_Nasi_Campur.jpg/1024px-Made%27s_Warung_Nasi_Campur.jpg?download,CC-BY-SA 2.0
+Cha siu bao,WorldCuisines food-kb v1.1,513_cha-siu-bao_3.jpg,https://upload.wikimedia.org/wikipedia/commons/f/f2/HK_Pacific_Plaza_%E5%BE%B7%E9%9F%BE%E8%8B%91_SYP_Tak_Hing_Yuen_Seafood_Restaurant_Bamboo_steamer_n_Steamed_baozi_Mar-2013.JPG?download,CC-BY-SA 3.0
+Curry mee,WorldCuisines food-kb v1.1,356_curry-mee_4.jpg,https://upload.wikimedia.org/wikipedia/commons/0/08/Curry_Mee_at_Sister_Curry_Mee_in_Penang.jpg?download,CC-BY-SA 4.0
+Gimbap,WorldCuisines food-kb v1.1,83_gimbap_2.jpg,https://upload.wikimedia.org/wikipedia/commons/7/79/Kimbap_-Korean_sushi-_%286380679527%29.jpg?download,CC-BY 2.0
+Nasi Goreng,WorldCuisines food-kb v1.1,16_nasi-goreng_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Nasi_goreng_selimut.jpg/1024px-Nasi_goreng_selimut.jpg?download,CC-BY-SA 4.0
+Chow mein,WorldCuisines food-kb v1.1,272_chow-mein_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/HK_Arena_Sunday_AsiaWorld_Expo_Food_Soy_Sauce_Fried_Noodles_%E8%B1%89%E6%B2%B9%E7%9A%87%E7%82%92%E9%BA%B5.JPG/1440px-HK_Arena_Sunday_AsiaWorld_Expo_Food_Soy_Sauce_Fried_Noodles_%E8%B1%89%E6%B2%B9%E7%9A%87%E7%82%92%E9%BA%B5.JPG?download,CC-BY-SA 3.0
+Dal Makhani,WorldCuisines food-kb v1.1,12_dal-makhani_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Dal_Makhani_01.jpg/1024px-Dal_Makhani_01.jpg?download,CC-BY-SA 4.0
+Lugaw,WorldCuisines food-kb v1.1,123_lugaw_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/227San_Miguel%2C_Bulacan_03.jpg/1440px-227San_Miguel%2C_Bulacan_03.jpg?download,CC0
+Nasi Goreng,WorldCuisines food-kb v1.1,16_nasi-goreng_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Nasi_Goreng_Pete_Kambing.JPG/1024px-Nasi_Goreng_Pete_Kambing.JPG?download,CC-BY-SA 3.0
+Tahu sumedang,WorldCuisines food-kb v1.1,482_tahu-sumedang_1.jpg,https://upload.wikimedia.org/wikipedia/commons/0/07/Tahu_sumedang.jpg?download,CC-BY-SA 3.0
+Sushi,WorldCuisines food-kb v1.1,205_sushi_7.jpg,https://upload.wikimedia.org/wikipedia/commons/f/f4/Eho-maki_by_zenjiro.jpg?download,CC-BY 2.0
+Nasi Lemak,WorldCuisines food-kb v1.1,14_nasi-lemak_5.jpg,https://upload.wikimedia.org/wikipedia/commons/8/84/Nasi_Lemak_dengan_Ayam_Rendang_dengan_Sos_chili.jpg?download,CC-BY-SA 4.0
+Parotta,WorldCuisines food-kb v1.1,1147_parotta_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Round_spiralled_ball_of_dough.jpg/1199px-Round_spiralled_ball_of_dough.jpg?download,CC-BY-SA 4.0
+Sata andagi,WorldCuisines food-kb v1.1,1639_sata-andagi_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Sata_andagi_001.jpg/440px-Sata_andagi_001.jpg?download,CC0
+Laksa,WorldCuisines food-kb v1.1,350_laksa_1.jpg,https://upload.wikimedia.org/wikipedia/commons/1/1c/Nyonya_Laksa.jpg?download,CC-BY-SA 4.0
+Puttu,WorldCuisines food-kb v1.1,182_puttu_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Puttu_%28Rice_Flour_steamed_cake%29.jpg/1920px-Puttu_%28Rice_Flour_steamed_cake%29.jpg?download,CC-BY-SA 4.0
+Roast chicken,WorldCuisines food-kb v1.1,2171_roast-chicken_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Max%27s_Roasted_Chicken_-_Evan_Swigart.jpg/1024px-Max%27s_Roasted_Chicken_-_Evan_Swigart.jpg?download,CC-BY 2.0
+Naan,WorldCuisines food-kb v1.1,1138_naan_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Naan_%282795631105%29.jpg/1024px-Naan_%282795631105%29.jpg?download,CC-BY 2.0
+Beefsteak,WorldCuisines food-kb v1.1,2061_beefsteak_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Beef_steak_%286814865687%29.jpg/1024px-Beef_steak_%286814865687%29.jpg?download,CC-BY-SA 2.0
+Chicken tikka masala,WorldCuisines food-kb v1.1,7_chicken-tikka-masala_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Taj_Mahal_-_Chicken_Tikka_Massala.jpg/1023px-Taj_Mahal_-_Chicken_Tikka_Massala.jpg?download,CC-BY-SA 4.0
+Rice noodle roll,WorldCuisines food-kb v1.1,189_rice-noodle-roll_2.jpg,https://upload.wikimedia.org/wikipedia/commons/e/e0/Laai_cheung.jpg?download,CC-BY-SA 4.0
+Pho,WorldCuisines food-kb v1.1,171_pho_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Saigon_style_chicken_ph%E1%BB%9F.jpg/810px-Saigon_style_chicken_ph%E1%BB%9F.jpg?download,CC-BY-SA 4.0
+Sushi,WorldCuisines food-kb v1.1,205_sushi_5.jpg,https://upload.wikimedia.org/wikipedia/commons/3/30/%E7%B4%8D%E8%B1%86%E3%81%BE%E3%81%8D.jpg?download,CC-BY-SA 3.0
+Gỏi cuốn,WorldCuisines food-kb v1.1,1449_gỏi-cuốn_3.jpg,https://upload.wikimedia.org/wikipedia/commons/7/78/Vegetarian_vietnam_rolls.jpg?download,CC-BY-SA 4.0
+Gaifan,WorldCuisines food-kb v1.1,79_gaifan_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/%E7%B1%B3%E9%A5%AD_%2853799680643%29.jpg/1024px-%E7%B1%B3%E9%A5%AD_%2853799680643%29.jpg?download,CC-BY 2.0
+Sata andagi,WorldCuisines food-kb v1.1,1639_sata-andagi_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/HK_TST_%E5%B0%96%E6%B2%99%E5%92%80_Tsim_Sha_Tsui_%E6%A2%B3%E5%A3%AB%E5%B7%B4%E5%88%A9%E9%81%93_Salisbury_Road_%E5%A4%A9%E6%98%9F%E5%B0%8F%E8%BC%AA%E7%A2%BC%E9%A0%AD_Star_Ferry_Pier_shop_Tai_Cheong_Bakery_%E6%B2%99%E7%BF%81_Saa_jung_July_2021_SS2_01.jpg/400px-HK_TST_%E5%B0%96%E6%B2%99%E5%92%80_Tsim_Sha_Tsui_%E6%A2%B3%E5%A3%AB%E5%B7%B4%E5%88%A9%E9%81%93_Salisbury_Road_%E5%A4%A9%E6%98%9F%E5%B0%8F%E8%BC%AA%E7%A2%BC%E9%A0%AD_Star_Ferry_Pier_shop_Tai_Cheong_Bakery_%E6%B2%99%E7%BF%81_Saa_jung_July_2021_SS2_01.jpg?download,CC-BY-SA 4.0
+Pizza,WorldCuisines food-kb v1.1,1150_pizza_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Eataly_Las_Vegas_-_Feb_2019_-_Sarah_Stierch_12.jpg/1440px-Eataly_Las_Vegas_-_Feb_2019_-_Sarah_Stierch_12.jpg?download,CC-BY 4.0
+Omurice,WorldCuisines food-kb v1.1,25_omurice_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Omurice_by_Taimeiken.jpg/1024px-Omurice_by_Taimeiken.jpg?download,CC-BY 2.0
+Rava idli,WorldCuisines food-kb v1.1,524_rava-idli_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Rava_idlis.jpg/1440px-Rava_idlis.jpg?download,CC-BY-SA 4.0
+Chicken tikka masala,WorldCuisines food-kb v1.1,7_chicken-tikka-masala_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Chicken_Tikka_Masala.jpg/1280px-Chicken_Tikka_Masala.jpg?download,CC-BY-SA 3.0
+Chocolate brownie,WorldCuisines food-kb v1.1,2090_chocolate-brownie_8.jpg,https://upload.wikimedia.org/wikipedia/commons/2/22/Whiskey_Chocolate_Cake_brownie_slices.jpg?download,CC-BY-SA 2.0
+Mandi,WorldCuisines food-kb v1.1,128_mandi_3.jpg,https://upload.wikimedia.org/wikipedia/commons/f/fe/Mandi.PNG?download,CC-BY-SA 3.0
+Akara,WorldCuisines food-kb v1.1,486_akara_8.jpg,https://upload.wikimedia.org/wikipedia/commons/3/3d/AKARA.jpg?download,CC-BY-SA 4.0
+Laksa,WorldCuisines food-kb v1.1,350_laksa_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/The_laksa_broth.jpg/1440px-The_laksa_broth.jpg?download,CC-BY-SA 4.0
+Whole wheat bread,WorldCuisines food-kb v1.1,1017_whole-wheat-bread_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Brot_2010_11_07_000.JPG/1620px-Brot_2010_11_07_000.JPG?download,CC-BY-SA 3.0
+Curry puff,WorldCuisines food-kb v1.1,759_curry-puff_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Yank_Sing_Chicken_Curry_Puff_Pastry_%2815271515224%29.jpg/960px-Yank_Sing_Chicken_Curry_Puff_Pastry_%2815271515224%29.jpg?download,CC-BY-SA 2.0
+Brown bread,WorldCuisines food-kb v1.1,1054_brown-bread_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Brown_bread_%2820499808143%29.jpg/1920px-Brown_bread_%2820499808143%29.jpg?download,CC-BY 2.0
+Laksa,WorldCuisines food-kb v1.1,350_laksa_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Laksa_Betawi_3.jpg/1260px-Laksa_Betawi_3.jpg?download,CC-BY-SA 4.0
+Hawaiian pizza,WorldCuisines food-kb v1.1,1759_hawaiian-pizza_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/2023-03-14_18_38_09_A_Hawaiian_pizza_pie_on_Pi_Day_2023_along_Aquetong_Lane_in_the_Mountainview_section_of_Ewing_Township%2C_Mercer_County%2C_New_Jersey.jpg/1440px-2023-03-14_18_38_09_A_Hawaiian_pizza_pie_on_Pi_Day_2023_along_Aquetong_Lane_in_the_Mountainview_section_of_Ewing_Township%2C_Mercer_County%2C_New_Jersey.jpg?download,CC-BY-SA 4.0
+Okoy,WorldCuisines food-kb v1.1,162_okoy_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Mac_MG_5988.jpg/1620px-Mac_MG_5988.jpg?download,CC-BY-SA 4.0
+Chicken tikka,WorldCuisines food-kb v1.1,8_chicken-tikka_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Chicken-Tikka.jpg/1024px-Chicken-Tikka.jpg?download,CC-BY-SA 4.0
+Chahan,WorldCuisines food-kb v1.1,24_chahan_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Chahan_bowl.jpg/1024px-Chahan_bowl.jpg?download,CC-BY-SA 2.0
+White bread,WorldCuisines food-kb v1.1,1018_white-bread_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Homemade_White_Bread_with_Strawberry_Jam.jpg/1626px-Homemade_White_Bread_with_Strawberry_Jam.jpg?download,CC-BY 2.0
+Frozen custard,WorldCuisines food-kb v1.1,1820_frozen-custard_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/FrozenCustard.jpg/1440px-FrozenCustard.jpg?download,CC-BY-SA 2.0
+Bakwan,WorldCuisines food-kb v1.1,2228_bakwan_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Bakwan_Sayur.jpg/1024px-Bakwan_Sayur.jpg?download,CC-BY-SA 4.0
+Kue lapis,WorldCuisines food-kb v1.1,236_kue-lapis_2.jpg,https://upload.wikimedia.org/wikipedia/commons/d/d9/Kue_lapis_-_driekleur_en_rozen.jpg?download,Public domain
+Carbonara,WorldCuisines food-kb v1.1,1795_carbonara_2.jpg,https://upload.wikimedia.org/wikipedia/commons/c/c1/Spaghetti_alla_Carbonara_%28cropped%29.jpg?download,Public domain
+Kripik,WorldCuisines food-kb v1.1,393_kripik_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Keripik_sanjay.JPG/1450px-Keripik_sanjay.JPG?download,CC-BY 3.0
+Cap cay,WorldCuisines food-kb v1.1,1765_cap-cay_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Cap_cai.jpg/967px-Cap_cai.jpg?download,CC-BY-SA 4.0
+Nasi Goreng,WorldCuisines food-kb v1.1,16_nasi-goreng_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Nasi_Goreng_Kampung.jpg/1024px-Nasi_Goreng_Kampung.jpg?download,CC-BY-SA 4.0
+Lanzhou beef noodle soup,WorldCuisines food-kb v1.1,317_lanzhou-beef-noodle-soup_3.jpg,https://upload.wikimedia.org/wikipedia/commons/2/25/Beef_noodle_soup_at_Western_Mahua%2C_Sanlihe_%2820220224174228%29.jpg?download,CC-BY-SA 4.0
+Grass jelly,WorldCuisines food-kb v1.1,2234_grass-jelly_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Grass_jelly_in_Tung_Yuen_Chinese_Restaurant.jpg/1024px-Grass_jelly_in_Tung_Yuen_Chinese_Restaurant.jpg?download,CC-BY-SA 4.0
+Kaasstengels,WorldCuisines food-kb v1.1,640_kaasstengels_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Kastengel_2.JPG/1441px-Kastengel_2.JPG?download,CC-BY 3.0
+Claypot rice,WorldCuisines food-kb v1.1,71_claypot-rice_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Spare_Rib_%26_Chicken_Feet_Claypot_Rice.jpg/1024px-Spare_Rib_%26_Chicken_Feet_Claypot_Rice.jpg?download,CC-BY-SA 4.0
+Paratha,WorldCuisines food-kb v1.1,1132_paratha_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Smash_Paratha_-_Howrah_2014-04-14_0217.JPG/1624px-Smash_Paratha_-_Howrah_2014-04-14_0217.JPG?download,CC-BY 3.0
+Bubur ayam,WorldCuisines food-kb v1.1,59_bubur-ayam_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Bubur_ayam_di_Solo.JPG/1024px-Bubur_ayam_di_Solo.JPG?download,CC-BY 3.0
+Chocolate chip cookie,WorldCuisines food-kb v1.1,605_chocolate-chip-cookie_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Plate_of_chocolate_chip_cookies%2C_ready_to_munch.jpg/1440px-Plate_of_chocolate_chip_cookies%2C_ready_to_munch.jpg?download,CC-BY-SA 4.0
+Biryani,WorldCuisines food-kb v1.1,20_biryani_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Biryani_Home.jpg/1024px-Biryani_Home.jpg?download,CC-BY-SA 4.0
+Chapati,WorldCuisines food-kb v1.1,1059_chapati_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Chapati_em_Lisboa.jpg/1440px-Chapati_em_Lisboa.jpg?download,CC-BY 3.0
+Douhua,WorldCuisines food-kb v1.1,467_douhua_1.jpg,https://upload.wikimedia.org/wikipedia/commons/e/e4/David_enjoying_D%C3%B2uhu%C4%81.jpg?download,Public domain
+Bakmi,WorldCuisines food-kb v1.1,349_bakmi_4.jpg,https://upload.wikimedia.org/wikipedia/commons/8/8c/Bami_haeng.jpg?download,CC-BY-SA 3.0
+Sushi,WorldCuisines food-kb v1.1,205_sushi_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Futomaki_zushi_in_201902.jpg/1440px-Futomaki_zushi_in_201902.jpg?download,CC-BY-SA 4.0
+Tokushima Ramen,WorldCuisines food-kb v1.1,1994_tokushima-ramen_1.jpg,https://upload.wikimedia.org/wikipedia/commons/7/7c/Tokushima_ramen.jpg?download,CC-BY 3.0
+Popiah,WorldCuisines food-kb v1.1,1450_popiah_3.jpg,https://upload.wikimedia.org/wikipedia/commons/c/c9/Po_pia_1.jpg?download,CC-BY 2.0
+Makizushi,WorldCuisines food-kb v1.1,1482_makizushi_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Maki_Sushi_%2826545027206%29.jpg/1024px-Maki_Sushi_%2826545027206%29.jpg?download,CC-BY 2.0
+Paratha,WorldCuisines food-kb v1.1,1132_paratha_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Alooparatha.jpg/1440px-Alooparatha.jpg?download,CC-BY-SA 2.0
+Egg sandwich,WorldCuisines food-kb v1.1,1828_egg-sandwich_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Brbagel.jpg/1440px-Brbagel.jpg?download,Public domain
+Wonton noodles,WorldCuisines food-kb v1.1,322_wonton-noodles_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/HK_%E5%8C%97%E8%A7%92_North_Point_%E6%B8%A3%E8%8F%AF%E9%81%93_108_Java_Road_shop_%E6%AC%8A%E8%A8%98%E9%9B%B2%E5%90%9E%E9%BA%B5_Kuen_Kee_Noodle_Restaurant_%E9%9B%B2%E5%90%9E%E9%BA%B5_wonton_noodle_May_2022_Px3_01.jpg/1440px-HK_%E5%8C%97%E8%A7%92_North_Point_%E6%B8%A3%E8%8F%AF%E9%81%93_108_Java_Road_shop_%E6%AC%8A%E8%A8%98%E9%9B%B2%E5%90%9E%E9%BA%B5_Kuen_Kee_Noodle_Restaurant_%E9%9B%B2%E5%90%9E%E9%BA%B5_wonton_noodle_May_2022_Px3_01.jpg?download,CC-BY-SA 4.0
+Chee Cheong Fun,WorldCuisines food-kb v1.1,1763_chee-cheong-fun_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/%E9%B8%A1%E8%9B%8B%E7%98%A6%E8%82%89%E7%9F%B3%E7%A3%A8%E8%82%A0%E7%B2%89.jpg/1440px-%E9%B8%A1%E8%9B%8B%E7%98%A6%E8%82%89%E7%9F%B3%E7%A3%A8%E8%82%A0%E7%B2%89.jpg?download,CC-BY-SA 4.0
+Paratha,WorldCuisines food-kb v1.1,1132_paratha_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Roti_Style_Paratha.jpg/1024px-Roti_Style_Paratha.jpg?download,CC-BY-SA 4.0
+Mee Bandung Muar,WorldCuisines food-kb v1.1,298_mee-bandung-muar_3.jpg,https://upload.wikimedia.org/wikipedia/commons/7/72/Mee_rebus_and_Bandung_drink.jpg?download,CC-BY-SA 4.0
+Jucy Lucy,WorldCuisines food-kb v1.1,1455_jucy-lucy_4.jpg,https://upload.wikimedia.org/wikipedia/commons/4/40/Juicy_Lucy_from_the_5-8_Club%2C_July_2011.jpg?download,CC-BY-SA 2.0
+Japanese-style peanuts,WorldCuisines food-kb v1.1,2017_japanese-style-peanuts_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Japanese-style_crispy_peanuts.jpg/1024px-Japanese-style_crispy_peanuts.jpg?download,CC0
+Chocolate brownie,WorldCuisines food-kb v1.1,2090_chocolate-brownie_2.jpg,https://upload.wikimedia.org/wikipedia/commons/c/c5/Dancing-Deer-Brownies-Stack.jpg?download,Public domain
+Wonton noodles,WorldCuisines food-kb v1.1,322_wonton-noodles_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/CantoneseWontonnoodle.jpg/1440px-CantoneseWontonnoodle.jpg?download,CC-BY-SA 2.0
+Whole wheat bread,WorldCuisines food-kb v1.1,1017_whole-wheat-bread_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Vegan_no-knead_whole_wheat_bread_loaf%2C_September_2010.jpg/1620px-Vegan_no-knead_whole_wheat_bread_loaf%2C_September_2010.jpg?download,CC-BY-SA 2.0
+Egg sandwich,WorldCuisines food-kb v1.1,1828_egg-sandwich_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Egg_salad_sandwich.jpg/1440px-Egg_salad_sandwich.jpg?download,CC-BY-SA 2.0
+Tokushima Ramen,WorldCuisines food-kb v1.1,1994_tokushima-ramen_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Todairamen%40juso.jpg/1280px-Todairamen%40juso.jpg?download,CC-BY-SA 4.0
+Mandazi,WorldCuisines food-kb v1.1,1275_mandazi_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Andazi.jpg/1440px-Andazi.jpg?download,CC-BY-SA 3.0
+Bap,WorldCuisines food-kb v1.1,1876_bap_1.jpg,https://upload.wikimedia.org/wikipedia/commons/7/7f/Bap_%28cooked_rice%29.jpg?download,CC-BY 2.5
+Nasi Campur,WorldCuisines food-kb v1.1,15_nasi-campur_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Nasi_campur_mie_goreng_ayam_goreng.jpg/1024px-Nasi_campur_mie_goreng_ayam_goreng.jpg?download,CC-BY 2.0
+Nasi Goreng,WorldCuisines food-kb v1.1,16_nasi-goreng_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Nasi_Goreng_Jamur_Kuping.jpg/1024px-Nasi_Goreng_Jamur_Kuping.jpg?download,CC-BY 4.0
+Chapati,WorldCuisines food-kb v1.1,1059_chapati_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/2020-05-08_19_39_03_Chapati_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg/1440px-2020-05-08_19_39_03_Chapati_in_the_Franklin_Farm_section_of_Oak_Hill%2C_Fairfax_County%2C_Virginia.jpg?download,CC-BY-SA 4.0
+Omelette,WorldCuisines food-kb v1.1,1858_omelette_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Gorgonzola_%2B_Bacon_Omelette_%40_Omelegg_%40_Amsterdam_%2816600947041%29.jpg/1920px-Gorgonzola_%2B_Bacon_Omelette_%40_Omelegg_%40_Amsterdam_%2816600947041%29.jpg?download,CC-BY 2.0
+Har gow,WorldCuisines food-kb v1.1,539_har-gow_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Shrimp_dumplings.jpg/1280px-Shrimp_dumplings.jpg?download,CC-BY-SA 2.0
+Lanzhou beef noodle soup,WorldCuisines food-kb v1.1,317_lanzhou-beef-noodle-soup_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Beef_noodles_set_in_Anning%2C_Lanzhou_%2820171005085705%29.jpg/1620px-Beef_noodles_set_in_Anning%2C_Lanzhou_%2820171005085705%29.jpg?download,CC-BY-SA 4.0
+Khao tom,WorldCuisines food-kb v1.1,108_khao-tom_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Khao_tom_mat_sai_kluai.jpg/720px-Khao_tom_mat_sai_kluai.jpg?download,CC-BY-SA 3.0
+White bread,WorldCuisines food-kb v1.1,1018_white-bread_2.jpg,https://upload.wikimedia.org/wikipedia/commons/0/06/Flickr_-_cyclonebill_-_Br%C3%B8d_%281%29.jpg?download,CC-BY-SA 2.0
+Konro,WorldCuisines food-kb v1.1,1777_konro_1.jpg,https://upload.wikimedia.org/wikipedia/commons/4/4a/Sop_Konro.JPG?download,CC-BY-SA 3.0
+Rat na,WorldCuisines food-kb v1.1,285_rat-na_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Kuai-tiao_rat_na_mu.JPG/1630px-Kuai-tiao_rat_na_mu.JPG?download,CC-BY-SA 3.0
+Yakitori,WorldCuisines food-kb v1.1,457_yakitori_1.jpg,https://upload.wikimedia.org/wikipedia/commons/4/4b/Cooking_yakitori.jpg?download,CC-BY-SA 3.0
+Seri muka,WorldCuisines food-kb v1.1,533_seri-muka_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Seri_Muka1.JPG/1440px-Seri_Muka1.JPG?download,Public domain
+Kati roll,WorldCuisines food-kb v1.1,1445_kati-roll_6.jpg,https://upload.wikimedia.org/wikipedia/commons/0/04/Kathi_Roll.jpg?download,CC-BY-SA 4.0
+Wonton noodles,WorldCuisines food-kb v1.1,322_wonton-noodles_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Wonton_Noodle_Soup_01.jpg/1440px-Wonton_Noodle_Soup_01.jpg?download,CC-BY-SA 4.0
+Croissant,WorldCuisines food-kb v1.1,756_croissant_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Croissant%2C_cross_section.jpg/1440px-Croissant%2C_cross_section.jpg?download,CC-BY-SA 3.0
+Blini,WorldCuisines food-kb v1.1,428_blini_3.jpg,https://upload.wikimedia.org/wikipedia/commons/0/08/Blini.jpg?download,CC-BY-SA 4.0
+Chicken tikka masala,WorldCuisines food-kb v1.1,7_chicken-tikka-masala_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Chicken_Tikka_Masala_-_4705955437.jpg/680px-Chicken_Tikka_Masala_-_4705955437.jpg?download,CC-BY 2.0
+Roti,WorldCuisines food-kb v1.1,1164_roti_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/GuyaneseRoti.JPG/1440px-GuyaneseRoti.JPG?download,CC-BY 3.0
+Pineapple tart,WorldCuisines food-kb v1.1,676_pineapple-tart_4.jpg,https://upload.wikimedia.org/wikipedia/commons/4/4f/Julia%27s_Pineapple_Tarts.jpg?download,CC-BY-SA 2.0
+Akara,WorldCuisines food-kb v1.1,486_akara_5.jpg,https://upload.wikimedia.org/wikipedia/commons/d/d3/Akara_Okpoto_04.jpg?download,CC-BY-SA 4.0
+Omurice,WorldCuisines food-kb v1.1,25_omurice_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Omurice_with_cheese_at_Denny%27s_by_hirotomo.jpg/1024px-Omurice_with_cheese_at_Denny%27s_by_hirotomo.jpg?download,CC-BY-SA 2.0
+Roti canai,WorldCuisines food-kb v1.1,1129_roti-canai_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Roti_sardin_20231105_101634.jpg/1440px-Roti_sardin_20231105_101634.jpg?download,CC0
+Laksa,WorldCuisines food-kb v1.1,350_laksa_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Assam_Laksa%2C_Air_Itam%2C_Penang.JPG/1613px-Assam_Laksa%2C_Air_Itam%2C_Penang.JPG?download,CC-BY-SA 3.0
+Soto Banjar,WorldCuisines food-kb v1.1,3_soto-banjar_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Sop_Banjar_Bang_Amat.jpg/1024px-Sop_Banjar_Bang_Amat.jpg?download,CC-BY 3.0
+Cup Noodles,WorldCuisines food-kb v1.1,1619_cup-noodles_2.jpg,https://upload.wikimedia.org/wikipedia/commons/7/7d/Cup_Noodles_ad_-Times_Square_02.jpg?download,CC-BY-SA 2.0
+Juk,WorldCuisines food-kb v1.1,98_juk_2.jpg,https://upload.wikimedia.org/wikipedia/commons/1/1f/Heugimja-juk.jpg?download,CC-BY 2.0 kr
+Yakitori,WorldCuisines food-kb v1.1,457_yakitori_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Typical_yakitori_001.jpg/1280px-Typical_yakitori_001.jpg?download,CC0
+Nasi kerabu,WorldCuisines food-kb v1.1,149_nasi-kerabu_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Nasi_Kerabu_J%26K_Restaurant.jpg/1162px-Nasi_Kerabu_J%26K_Restaurant.jpg?download,CC-BY-SA 4.0
+Takoyaki,WorldCuisines food-kb v1.1,1761_takoyaki_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/TakoyakiUeno.jpg/717px-TakoyakiUeno.jpg?download,CC-BY 3.0
+Nasi Lemak,WorldCuisines food-kb v1.1,14_nasi-lemak_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Menu_Makan_%2C_Nasi_Lemak_Pak_Nasser_%28Isinya%29.jpg/768px-Menu_Makan_%2C_Nasi_Lemak_Pak_Nasser_%28Isinya%29.jpg?download,CC-BY-SA 4.0
+Lanzhou beef noodle soup,WorldCuisines food-kb v1.1,317_lanzhou-beef-noodle-soup_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Lanzhou_beef_lamian_%2820150227145650%29.JPG/1440px-Lanzhou_beef_lamian_%2820150227145650%29.JPG?download,CC-BY-SA 4.0
+Lumpia,WorldCuisines food-kb v1.1,124_lumpia_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Loenpia_Semarang.JPG/1440px-Loenpia_Semarang.JPG?download,CC-BY-SA 3.0
+Bratwurst,WorldCuisines food-kb v1.1,1490_bratwurst_4.jpg,https://upload.wikimedia.org/wikipedia/commons/b/ba/Bratwurst_-_14030362060.jpg?download,CC-BY 2.0
+Hainanese chicken rice,WorldCuisines food-kb v1.1,86_hainanese-chicken-rice_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/%28So-called%3F%29_Hainan-style_Chicken_Rice_in_Bangkok_%2848881306971%29.jpg/1620px-%28So-called%3F%29_Hainan-style_Chicken_Rice_in_Bangkok_%2848881306971%29.jpg?download,CC-BY 2.0
+Carbonara,WorldCuisines food-kb v1.1,1795_carbonara_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Espaguetis_carbonara.jpg/1620px-Espaguetis_carbonara.jpg?download,CC-BY-SA 4.0
+Hamburger,WorldCuisines food-kb v1.1,1737_hamburger_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/McD_Big_Mac.jpg/1080px-McD_Big_Mac.jpg?download,CC-BY-SA 4.0
+Detroit-style pizza,WorldCuisines food-kb v1.1,564_detroit-style-pizza_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/IMG-9087_-_Copy.jpg/1437px-IMG-9087_-_Copy.jpg?download,CC-BY-SA 4.0
+Roti,WorldCuisines food-kb v1.1,1164_roti_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/A_thali_with_daal_roti_bhindi_ki_sabzi_and_mango_pickle.jpg/1440px-A_thali_with_daal_roti_bhindi_ki_sabzi_and_mango_pickle.jpg?download,CC-BY-SA 2.0
+Bubur ayam,WorldCuisines food-kb v1.1,59_bubur-ayam_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Bubur_Ayam_Cianjur.jpg/853px-Bubur_Ayam_Cianjur.jpg?download,CC-BY-SA 4.0
+Fish ball,WorldCuisines food-kb v1.1,2191_fish-ball_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Fish_ball_and_fish_meat_slice.jpg/1280px-Fish_ball_and_fish_meat_slice.jpg?download,CC-BY-SA 4.0
+Mango pudding,WorldCuisines food-kb v1.1,1722_mango-pudding_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Mango_pudding.JPG/1440px-Mango_pudding.JPG?download,CC-BY-SA 3.0
+Omelette,WorldCuisines food-kb v1.1,1858_omelette_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Omelet_de_la_Mere_Poulard.jpg/1920px-Omelet_de_la_Mere_Poulard.jpg?download,CC-BY-SA 4.0
+Pho,WorldCuisines food-kb v1.1,171_pho_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Ph%E1%BB%9F_b%C3%B2_%2839425047901%29.jpg/3240px-Ph%E1%BB%9F_b%C3%B2_%2839425047901%29.jpg?download,CC-BY 2.0
+Egg sandwich,WorldCuisines food-kb v1.1,1828_egg-sandwich_3.jpg,https://upload.wikimedia.org/wikipedia/commons/5/57/Egg_sandwich.jpg?download,Public domain
+Kwetiau Goreng,WorldCuisines food-kb v1.1,268_kwetiau-goreng_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Kwetiau_Goreng_Kepiting.jpg/1375px-Kwetiau_Goreng_Kepiting.jpg?download,CC-BY-SA 3.0
+Soto Bandung,WorldCuisines food-kb v1.1,2_soto-bandung_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Soto_Bandung.jpg/1002px-Soto_Bandung.jpg?download,CC-BY-SA 3.0
+Bakwan,WorldCuisines food-kb v1.1,2228_bakwan_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Bakwan_%28seafood_cake_with_whole_shrimp%29.jpg/1024px-Bakwan_%28seafood_cake_with_whole_shrimp%29.jpg?download,CC-BY 2.0
+Lugaw,WorldCuisines food-kb v1.1,123_lugaw_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/09117jfCuisine_of_Bulacan_Lugaw_Pancit_Lumpia_Spaghettifvf_01.jpg/1440px-09117jfCuisine_of_Bulacan_Lugaw_Pancit_Lumpia_Spaghettifvf_01.jpg?download,CC0
+Soto Banjar,WorldCuisines food-kb v1.1,3_soto-banjar_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Soto_banjar%2C_Pak_Ahmat%2C_Martapura%2C_South_Kalimantan%2C_2018-07-28_02.jpg/1024px-Soto_banjar%2C_Pak_Ahmat%2C_Martapura%2C_South_Kalimantan%2C_2018-07-28_02.jpg?download,CC-BY-SA 4.0
+Popiah,WorldCuisines food-kb v1.1,1450_popiah_4.jpg,https://upload.wikimedia.org/wikipedia/commons/7/78/Popiah_2.jpg?download,CC-BY-SA 3.0
+Nasi kandar,WorldCuisines food-kb v1.1,146_nasi-kandar_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Nasi_Kandar_Kayu.jpg/1440px-Nasi_Kandar_Kayu.jpg?download,CC-BY-SA 4.0
+Cracker,WorldCuisines food-kb v1.1,1069_cracker_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/1710Food_cuisine_of_Bulacan_Baliuag_31.jpg/1440px-1710Food_cuisine_of_Bulacan_Baliuag_31.jpg?download,CC0
+Soto Betawi,WorldCuisines food-kb v1.1,1_soto-betawi_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Soto_Betawi_in_Sarinah.JPG/1280px-Soto_Betawi_in_Sarinah.JPG?download,CC-BY-SA 4.0
+Pho,WorldCuisines food-kb v1.1,171_pho_4.jpg,https://upload.wikimedia.org/wikipedia/commons/1/16/Ph%E1%BB%9F_v%E1%BB%8Bt_quay.jpg?download,CC-BY-SA 4.0
+Lanzhou beef noodle soup,WorldCuisines food-kb v1.1,317_lanzhou-beef-noodle-soup_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Lanzhou-style_beef_noodle_soup_at_Qiaotou_%2820190610190359%29.jpg/1620px-Lanzhou-style_beef_noodle_soup_at_Qiaotou_%2820190610190359%29.jpg?download,CC-BY-SA 4.0
+Ketupat,WorldCuisines food-kb v1.1,104_ketupat_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Kulit_ketupat.JPG/1440px-Kulit_ketupat.JPG?download,Public domain
+Wiener schnitzel,WorldCuisines food-kb v1.1,1504_wiener-schnitzel_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Wiener-Schnitzel02.jpg/640px-Wiener-Schnitzel02.jpg?download,CC-BY-SA 2.5
+Baozi,WorldCuisines food-kb v1.1,511_baozi_5.jpg,https://upload.wikimedia.org/wikipedia/commons/d/dc/Broodje_Bapao_Driekwart.jpg?download,Public domain
+Chicken tikka,WorldCuisines food-kb v1.1,8_chicken-tikka_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Chicken_Tikka_1.jpg/805px-Chicken_Tikka_1.jpg?download,CC-BY-SA 4.0
+Bibimbap,WorldCuisines food-kb v1.1,51_bibimbap_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Seoul_Bibimbap_%28beef%29_-_Time_For_Kimchi.jpg/1024px-Seoul_Bibimbap_%28beef%29_-_Time_For_Kimchi.jpg?download,CC0
+Chee Cheong Fun,WorldCuisines food-kb v1.1,1763_chee-cheong-fun_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Dried_shrimp_rice_noodle_roll.jpg/1440px-Dried_shrimp_rice_noodle_roll.jpg?download,CC-BY-SA 4.0
+Yakitori,WorldCuisines food-kb v1.1,457_yakitori_3.jpg,https://upload.wikimedia.org/wikipedia/commons/a/a8/Yakitori_-_Chicken_thigh_and_negi.jpg?download,CC-BY 3.0
+Shumai,WorldCuisines food-kb v1.1,407_shumai_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Palette_Tea_House_-_March_2023_-_Sarah_Stierch_05.jpg/1440px-Palette_Tea_House_-_March_2023_-_Sarah_Stierch_05.jpg?download,CC-BY 4.0
+Ebi furai,WorldCuisines food-kb v1.1,1704_ebi-furai_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Ebi_Fry_002.jpg/640px-Ebi_Fry_002.jpg?download,CC0
+Paratha,WorldCuisines food-kb v1.1,1132_paratha_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Aloo_Paratha_with_Butter_from_India.jpg/1440px-Aloo_Paratha_with_Butter_from_India.jpg?download,CC-BY-SA 4.0
+Hamburger,WorldCuisines food-kb v1.1,1737_hamburger_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Steak_burger_with_cheese_and_onion_rings.jpg/810px-Steak_burger_with_cheese_and_onion_rings.jpg?download,CC-BY-SA 2.0
+Bubur cha cha,WorldCuisines food-kb v1.1,2224_bubur-cha-cha_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/%E6%91%A9%E6%91%A9%E5%96%B3%E5%96%B3.jpg/1024px-%E6%91%A9%E6%91%A9%E5%96%B3%E5%96%B3.jpg?download,CC-BY-SA 3.0
+Lumpia,WorldCuisines food-kb v1.1,124_lumpia_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Lumpia_at_Teh_Jawa%2C_Purwokerto_Station%2C_Purwokerto_2015-03-20.jpg/1805px-Lumpia_at_Teh_Jawa%2C_Purwokerto_Station%2C_Purwokerto_2015-03-20.jpg?download,CC-BY-SA 4.0
+Kabsa,WorldCuisines food-kb v1.1,100_kabsa_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/%D8%A7%D9%84%D9%83%D8%A8%D8%B3%D8%A9_%D8%A7%D9%84%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86%D9%8A%D8%A9.jpg/1440px-%D8%A7%D9%84%D9%83%D8%A8%D8%B3%D8%A9_%D8%A7%D9%84%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86%D9%8A%D8%A9.jpg?download,CC-BY-SA 4.0
+Vienna sausage,WorldCuisines food-kb v1.1,1958_vienna-sausage_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Vienna_sausage.jpg/1073px-Vienna_sausage.jpg?download,Public domain
+Roti,WorldCuisines food-kb v1.1,1164_roti_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Bajhar_ji_maani.jpg/810px-Bajhar_ji_maani.jpg?download,CC-BY-SA 4.0
+Dosa,WorldCuisines food-kb v1.1,419_dosa_2.jpg,https://upload.wikimedia.org/wikipedia/commons/d/d1/Dosa_Classic.jpg?download,CC-BY-SA 4.0
+Samgye-tang,WorldCuisines food-kb v1.1,1339_samgye-tang_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Samgye-tang_3.jpg/1024px-Samgye-tang_3.jpg?download,CC-BY-SA 2.0
+Dal Makhani,WorldCuisines food-kb v1.1,12_dal-makhani_6.jpg,https://upload.wikimedia.org/wikipedia/commons/b/be/Punjabi_Dal_Makhani.JPG?20150615174602?download,CC-BY-SA 4.0
+Baozi,WorldCuisines food-kb v1.1,511_baozi_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Xiao_Long_Bao_at_Nanxiang_Mantou_Dian_1.jpg/961px-Xiao_Long_Bao_at_Nanxiang_Mantou_Dian_1.jpg?download,CC-BY-SA 2.0
+Hot dog,WorldCuisines food-kb v1.1,1976_hot-dog_2.jpg,https://upload.wikimedia.org/wikipedia/commons/5/51/Hot_dog_from_B%C3%A6jarins_Beztu_Pylsur.jpg?download,CC-BY-SA 3.0
+Yakitori,WorldCuisines food-kb v1.1,457_yakitori_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Torikizoku_20200801-05.jpg/1280px-Torikizoku_20200801-05.jpg?download,CC-BY-SA 4.0
+Curry puff,WorldCuisines food-kb v1.1,759_curry-puff_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Karipap.jpg/1436px-Karipap.jpg?download,CC-BY-SA 2.0
+Shumai,WorldCuisines food-kb v1.1,407_shumai_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Food_%E9%BB%9E8%E8%99%9F%2C_%E7%B1%B3%E5%85%B6%E6%9E%97%E6%98%9F%E7%B4%9A%E4%B8%BB%E5%BB%9A%E5%B0%88%E8%B3%A3%E5%BA%97%2C_%E5%8F%B0%E5%8C%97%2C_%E5%8F%B0%E7%81%A3%2C_Taipei%2C_Taiwan_%2845421733214%29.jpg/1080px-Food_%E9%BB%9E8%E8%99%9F%2C_%E7%B1%B3%E5%85%B6%E6%9E%97%E6%98%9F%E7%B4%9A%E4%B8%BB%E5%BB%9A%E5%B0%88%E8%B3%A3%E5%BA%97%2C_%E5%8F%B0%E5%8C%97%2C_%E5%8F%B0%E7%81%A3%2C_Taipei%2C_Taiwan_%2845421733214%29.jpg?download,CC-BY-SA 2.0
+Chahan,WorldCuisines food-kb v1.1,24_chahan_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Han-Chahan_at_Gifu_Tanmen.jpg/1024px-Han-Chahan_at_Gifu_Tanmen.jpg?download,CC-BY-SA 4.0
+Baozi,WorldCuisines food-kb v1.1,511_baozi_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Baozi_Chengdu.JPG/1620px-Baozi_Chengdu.JPG?download,CC0
+Shepherd's pie,WorldCuisines food-kb v1.1,975_shepherd's-pie_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Shepherd%27s_pie_at_restaurant_Paddy_Whelans_Irish_Pub%2C_Riga.jpg/1440px-Shepherd%27s_pie_at_restaurant_Paddy_Whelans_Irish_Pub%2C_Riga.jpg?download,CC-BY-SA 4.0
+Parotta,WorldCuisines food-kb v1.1,1147_parotta_6.jpg,https://upload.wikimedia.org/wikipedia/commons/0/0b/Parotta.jpg?download,CC-BY-SA 2.0
+California roll,WorldCuisines food-kb v1.1,1470_california-roll_2.jpg,https://upload.wikimedia.org/wikipedia/commons/2/2e/California_roll_sushi%2C_September_2008.jpg?download,CC-BY 2.0
+Khao Phat,WorldCuisines food-kb v1.1,21_khao-phat_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Khao_Phat_Mu.jpg/1024px-Khao_Phat_Mu.jpg?download,Public domain
+Chicken curry,WorldCuisines food-kb v1.1,1168_chicken-curry_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/IndianChickenCurry.jpg/1920px-IndianChickenCurry.jpg?download,CC-BY-SA 4.0
+Pisang Goreng,WorldCuisines food-kb v1.1,459_pisang-goreng_1.jpg,https://upload.wikimedia.org/wikipedia/commons/8/8c/Pisang_goreng_in_a_basket.jpg?download,CC-BY-SA 2.0
+Chả giò,WorldCuisines food-kb v1.1,1329_chả-giò_1.jpg,https://upload.wikimedia.org/wikipedia/commons/6/6b/Cha_gio.jpg?download,CC-BY 2.0
+Chicken tikka,WorldCuisines food-kb v1.1,8_chicken-tikka_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Grilled_Chicken_Tikka_served_on_a_sizzling_platter_with_vegetables.jpg/1024px-Grilled_Chicken_Tikka_served_on_a_sizzling_platter_with_vegetables.jpg?download,CC-BY-SA 4.0
+Nasi Campur,WorldCuisines food-kb v1.1,15_nasi-campur_8.jpg,https://upload.wikimedia.org/wikipedia/commons/0/06/Nasi_campur_200507-1.jpg?20050803144847?download,CC-BY-SA 3.0
+Nasi Campur,WorldCuisines food-kb v1.1,15_nasi-campur_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Nasi_campur_sambal_goreng_ubi_jalar.JPG/1024px-Nasi_campur_sambal_goreng_ubi_jalar.JPG?download,CC-BY 3.0
+Shepherd's pie,WorldCuisines food-kb v1.1,975_shepherd's-pie_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Bermuda_%28UK%29_image_number_123_Shepherds_Pie_dinner_dish_at_restaurant.jpg/1805px-Bermuda_%28UK%29_image_number_123_Shepherds_Pie_dinner_dish_at_restaurant.jpg?download,CC0
+Vienna sausage,WorldCuisines food-kb v1.1,1958_vienna-sausage_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Wiener_Wuerstchen_fcm.jpg/1280px-Wiener_Wuerstchen_fcm.jpg?download,CC-BY-SA 3.0
+Detroit-style pizza,WorldCuisines food-kb v1.1,564_detroit-style-pizza_1.jpg,https://upload.wikimedia.org/wikipedia/commons/a/a1/Detroit_Style_Pizza_in_Lloyds_Detroit_Style_Pan.png?download,CC-BY-SA 4.0
+Khao Phat,WorldCuisines food-kb v1.1,21_khao-phat_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Khao_phat_mu.jpg/1024px-Khao_phat_mu.jpg?download,CC-BY-SA 3.0
+Urap,WorldCuisines food-kb v1.1,506_urap_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Anyang_Minang.JPG/1620px-Anyang_Minang.JPG?download,CC-BY-SA 3.0
+Neer dosa,WorldCuisines food-kb v1.1,420_neer-dosa_1.jpg,https://upload.wikimedia.org/wikipedia/commons/f/f3/Neer-dosa.jpg?download,CC-BY-SA 4.0
+Da bao,WorldCuisines food-kb v1.1,517_da-bao_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/%E5%A4%A7%E5%8C%85.jpg/1249px-%E5%A4%A7%E5%8C%85.jpg?download,CC-BY-SA 3.0
+Chapati,WorldCuisines food-kb v1.1,1059_chapati_6.jpg,https://upload.wikimedia.org/wikipedia/commons/e/e1/CHAPATI_%26_KHEER_%28RICE_KHEER%29.JPG?download,CC-BY-SA 4.0
+Terang Bulan,WorldCuisines food-kb v1.1,424_terang-bulan_2.jpg,https://upload.wikimedia.org/wikipedia/commons/0/08/Giant_Apam_Balik.jpg?download,CC-BY 2.0
+Gyros,WorldCuisines food-kb v1.1,450_gyros_5.jpg,https://upload.wikimedia.org/wikipedia/commons/e/e4/Gyros_%286737773501%29.jpg?download,CC-BY-SA 2.0
+Spring roll,WorldCuisines food-kb v1.1,1448_spring-roll_2.jpg,https://upload.wikimedia.org/wikipedia/commons/5/53/Chicken_and_shrimp_spring_rolls.jpg?download,CC-BY 2.0
+Kati roll,WorldCuisines food-kb v1.1,1445_kati-roll_1.jpg,https://upload.wikimedia.org/wikipedia/commons/f/fc/Kolkata_Rolls.jpg?download,CC-BY-SA 4.0
+Soto Betawi,WorldCuisines food-kb v1.1,1_soto-betawi_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Soto_Betawi_Glodok.JPG/1024px-Soto_Betawi_Glodok.JPG?download,CC-BY-SA 3.0
+Roti tissue,WorldCuisines food-kb v1.1,849_roti-tissue_1.jpg,https://upload.wikimedia.org/wikipedia/commons/c/c8/RotiTissue001.jpg?download,Public domain
+Soto Betawi,WorldCuisines food-kb v1.1,1_soto-betawi_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Soto_Betawi_Jakarta_Street_Side_Food.JPG/909px-Soto_Betawi_Jakarta_Street_Side_Food.JPG?download,CC-BY-SA 4.0
+Rendang,WorldCuisines food-kb v1.1,1575_rendang_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Nasi_Rendang.JPG/1920px-Nasi_Rendang.JPG?download,CC-BY-SA 3.0
+Green tea ice cream,WorldCuisines food-kb v1.1,1637_green-tea-ice-cream_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/%E3%83%AD%E3%83%83%E3%83%86ZERO%E3%83%93%E3%82%B9%E3%82%B1%E3%83%83%E3%83%88%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%81%E3%83%81%E3%83%A7%E3%82%B3%E3%83%90%E3%83%BC%E9%A6%99%E3%82%8B%E7%84%99%E7%85%8E%E6%8A%B9%E8%8C%B6_-_2.jpg/440px-%E3%83%AD%E3%83%83%E3%83%86ZERO%E3%83%93%E3%82%B9%E3%82%B1%E3%83%83%E3%83%88%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%81%E3%83%81%E3%83%A7%E3%82%B3%E3%83%90%E3%83%BC%E9%A6%99%E3%82%8B%E7%84%99%E7%85%8E%E6%8A%B9%E8%8C%B6_-_2.jpg?download,CC-BY-SA 4.0
+Omelette,WorldCuisines food-kb v1.1,1858_omelette_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Omurice_by_Taimeiken.jpg/1920px-Omurice_by_Taimeiken.jpg?download,CC-BY 2.0
+Gyros,WorldCuisines food-kb v1.1,450_gyros_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Gyro_03.jpg/1440px-Gyro_03.jpg?download,CC-BY-SA 4.0
+Ebi furai,WorldCuisines food-kb v1.1,1704_ebi-furai_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Fried_Shrimp%2C_Renga-Tei%2C_Ginza_%286639263015%29.jpg/640px-Fried_Shrimp%2C_Renga-Tei%2C_Ginza_%286639263015%29.jpg?download,CC-BY 2.0
+Shepherd's pie,WorldCuisines food-kb v1.1,975_shepherd's-pie_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Shepherd%27s_pie_at_restaurant_Hell_Hunt%2C_Tallinn.jpg/1440px-Shepherd%27s_pie_at_restaurant_Hell_Hunt%2C_Tallinn.jpg?download,CC-BY-SA 4.0
+Krupuk,WorldCuisines food-kb v1.1,394_krupuk_2.jpg,https://upload.wikimedia.org/wikipedia/commons/f/fc/Kerupuk_putih.jpg?download,CC-BY-SA 3.0
+Shepherd's pie,WorldCuisines food-kb v1.1,975_shepherd's-pie_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Shepherd%27s_pie_with_a_mozzarella_cheese_topping.jpg/1620px-Shepherd%27s_pie_with_a_mozzarella_cheese_topping.jpg?download,CC-BY 3.0
+Dosa,WorldCuisines food-kb v1.1,419_dosa_1.jpg,https://upload.wikimedia.org/wikipedia/commons/9/9f/Dosa_at_Sri_Ganesha_Restauran%2C_Bangkok_%2844570742744%29.jpg?download,CC-BY 2.0
+Khao Phat,WorldCuisines food-kb v1.1,21_khao-phat_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Khao_phat_naem.jpg/1024px-Khao_phat_naem.jpg?download,CC-BY 2.0
+Sata andagi,WorldCuisines food-kb v1.1,1639_sata-andagi_2.jpg,https://upload.wikimedia.org/wikipedia/commons/6/6b/Making_sata_andagi.jpg?download,Public domain
+Douhua,WorldCuisines food-kb v1.1,467_douhua_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Tofu_brains_doufunao.jpg/1440px-Tofu_brains_doufunao.jpg?download,CC-BY-SA 4.0
+Cracker,WorldCuisines food-kb v1.1,1069_cracker_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/The_Visit_of_the_Prime_Minister_of_Ireland_to_the_White_House_%2846472863805%29.jpg/1620px-The_Visit_of_the_Prime_Minister_of_Ireland_to_the_White_House_%2846472863805%29.jpg?download,Public domain
+Pineapple tart,WorldCuisines food-kb v1.1,676_pineapple-tart_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Pineapple_Tarts_%2853544184751%29.jpg/1620px-Pineapple_Tarts_%2853544184751%29.jpg?download,CC-BY 2.0
+Karaage,WorldCuisines food-kb v1.1,382_karaage_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/%E9%A4%83%E5%AD%90%E3%81%AE%E7%8E%8B%E5%B0%86_%2815673149720%29.jpg/1440px-%E9%A4%83%E5%AD%90%E3%81%AE%E7%8E%8B%E5%B0%86_%2815673149720%29.jpg?download,CC-BY-SA 2.0
+Nasi kerabu,WorldCuisines food-kb v1.1,149_nasi-kerabu_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Nasi_kerabu_2.jpg/1440px-Nasi_kerabu_2.jpg?download,CC-BY-SA 3.0
+Agar,WorldCuisines food-kb v1.1,1671_agar_1.jpg,https://upload.wikimedia.org/wikipedia/commons/5/59/Umu-muk.jpg?download,CC-BY 4.0
+Biryani,WorldCuisines food-kb v1.1,20_biryani_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/%22Hyderabadi_Dum_Biryani%22.jpg/1024px-%22Hyderabadi_Dum_Biryani%22.jpg?download,CC-BY-SA 4.0
+Pollo a la brasa,WorldCuisines food-kb v1.1,2068_pollo-a-la-brasa_8.jpg,https://upload.wikimedia.org/wikipedia/commons/b/b4/Rotisserie_chicken_%2826860655431%29.jpg?download,CC-BY 2.0
+Salted duck egg,WorldCuisines food-kb v1.1,1850_salted-duck-egg_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/HK_SKD_%E8%A5%BF%E8%B2%A2_Sai_Kung_Town_%E5%AE%9C%E6%98%A5%E8%A1%97_67_Yi_Chun_Street_%E8%A5%BF%E8%B2%A2%E8%A1%97%E5%B8%82_Sai_Kung_Market_%E9%AB%98%E8%A8%98%E7%87%92%E8%87%98_Ko_Kee_Siu_Mei_box_plastic_salt_duck_egg_April_2024_R12S_02.jpg/1440px-thumbnail.jpg?download,CC0
+Mee Bandung Muar,WorldCuisines food-kb v1.1,298_mee-bandung-muar_2.jpg,https://upload.wikimedia.org/wikipedia/commons/6/60/Mee_Bandung_Parit_Bulat.jpg?download,CC-BY-SA 4.0
+Nasi Campur,WorldCuisines food-kb v1.1,15_nasi-campur_3.jpg,https://upload.wikimedia.org/wikipedia/commons/6/61/Nasi_campur_gorontalo.png?download,CC-BY-SA 4.0
+Lanzhou beef noodle soup,WorldCuisines food-kb v1.1,317_lanzhou-beef-noodle-soup_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Lanzhou_La_Mian.jpg/1440px-Lanzhou_La_Mian.jpg?download,CC-BY-SA 4.0
+Khao lam,WorldCuisines food-kb v1.1,107_khao-lam_1.jpg,https://upload.wikimedia.org/wikipedia/commons/5/5b/Khao_lam87.jpg?download,CC-BY-SA 3.0
+Red bean ice,WorldCuisines food-kb v1.1,1897_red-bean-ice_2.jpg,https://upload.wikimedia.org/wikipedia/commons/1/1e/Ice_kachang.jpg?download,CC-BY-SA 3.0
+Murtabak,WorldCuisines food-kb v1.1,423_murtabak_2.jpg,https://upload.wikimedia.org/wikipedia/commons/d/db/Murtabak_Raja_Kelantan.jpg?download,CC-BY-SA 3.0
+Jelly doughnut,WorldCuisines food-kb v1.1,1419_jelly-doughnut_3.jpg,https://upload.wikimedia.org/wikipedia/commons/4/42/2019-03-01_10_21_50_A_sugar-coated_raspberry_jelly_doughnut_which_has_been_broken_open_in_the_Dulles_section_of_Sterling%2C_Loudoun_County%2C_Virginia.jpg?download,CC-BY-SA 4.0
+Roti,WorldCuisines food-kb v1.1,1164_roti_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Ruti_%28%E0%A6%B0%E0%A7%81%E0%A6%9F%E0%A6%BF%29.jpg/1440px-Ruti_%28%E0%A6%B0%E0%A7%81%E0%A6%9F%E0%A6%BF%29.jpg?download,CC-BY-SA 4.0
+Apam balik,WorldCuisines food-kb v1.1,425_apam-balik_1.jpg,https://upload.wikimedia.org/wikipedia/commons/0/08/Giant_Apam_Balik.jpg?download,CC-BY 2.0
+Melonpan,WorldCuisines food-kb v1.1,1113_melonpan_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Melonpan.jpg/1440px-Melonpan.jpg?download,CC-BY-SA 2.1 jp
+Nasi padang,WorldCuisines food-kb v1.1,153_nasi-padang_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Hidangan_restoran_Padang_di_Sukabumi.JPG/1440px-Hidangan_restoran_Padang_di_Sukabumi.JPG?download,CC-BY 3.0
+Fish ball,WorldCuisines food-kb v1.1,2191_fish-ball_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/LianjiangFishball.jpg/1280px-LianjiangFishball.jpg?download,CC-BY 2.0
+Roast chicken,WorldCuisines food-kb v1.1,2171_roast-chicken_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Chicken_dinner.jpg/1440px-Chicken_dinner.jpg?download,CC-BY-SA 4.0
+Karaage,WorldCuisines food-kb v1.1,382_karaage_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Shige_Sushi_and_Izakaya_-_Nov_2019_-_Stierch_02.jpg/810px-Shige_Sushi_and_Izakaya_-_Nov_2019_-_Stierch_02.jpg?download,CC-BY 4.0
+Plecing Kangkung,WorldCuisines food-kb v1.1,1764_plecing-kangkung_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Pelecing_kangkung_Lombok.JPG/1440px-Pelecing_kangkung_Lombok.JPG?download,CC-BY 3.0
+Dosa,WorldCuisines food-kb v1.1,419_dosa_3.jpg,https://upload.wikimedia.org/wikipedia/commons/8/89/Butter_Dosa_served_with_coconut_chutney_and_sambhar.jpg?download,CC-BY-SA 4.0
+Nasi Goreng,WorldCuisines food-kb v1.1,16_nasi-goreng_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Nasi_Goreng_%28Indonesian_Fried_Rice%29_at_Bungalow_Bar_%26_Kitchen%2C_Dehradun.jpg/1024px-Nasi_Goreng_%28Indonesian_Fried_Rice%29_at_Bungalow_Bar_%26_Kitchen%2C_Dehradun.jpg?download,CC-BY-SA 4.0
+Soto Banjar,WorldCuisines food-kb v1.1,3_soto-banjar_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Soto_Banjar_di_Kandangan.JPG/1024px-Soto_Banjar_di_Kandangan.JPG?download,CC-BY 3.0
+Dahi,WorldCuisines food-kb v1.1,2039_dahi_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Curd_in_a_traditional_Manipuri_earthen_pot.JPG/1620px-Curd_in_a_traditional_Manipuri_earthen_pot.JPG?download,CC-BY-SA 4.0
+Gimbap,WorldCuisines food-kb v1.1,83_gimbap_6.jpg,https://upload.wikimedia.org/wikipedia/commons/1/1a/Gimbap_3.jpg,CC0
+Rava idli,WorldCuisines food-kb v1.1,524_rava-idli_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Rava_idli_-tamilnadu_-_IMG_20200508_083044.jpg/1920px-Rava_idli_-tamilnadu_-_IMG_20200508_083044.jpg?download,CC-BY-SA 4.0
+Terang Bulan,WorldCuisines food-kb v1.1,424_terang-bulan_3.jpg,https://upload.wikimedia.org/wikipedia/commons/2/29/Hoklopan-Martabak_Bangka.JPG?download,CC-BY 3.0
+Lanzhou beef noodle soup,WorldCuisines food-kb v1.1,317_lanzhou-beef-noodle-soup_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/%E5%8A%A0%E8%BE%A3%E5%AD%90%E7%9A%84%E5%85%B0%E5%B7%9E%E7%89%9B%E8%82%89%E9%9D%A2.jpg/1440px-%E5%8A%A0%E8%BE%A3%E5%AD%90%E7%9A%84%E5%85%B0%E5%B7%9E%E7%89%9B%E8%82%89%E9%9D%A2.jpg?download,CC-BY-SA 4.0
+Cream cracker,WorldCuisines food-kb v1.1,612_cream-cracker_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Cream_crackers_with_kaya_and_butter%2C_Ya_Kun_Kaya_Toast%2C_Singapore_-_20160807.jpg/1440px-Cream_crackers_with_kaya_and_butter%2C_Ya_Kun_Kaya_Toast%2C_Singapore_-_20160807.jpg?download,CC-BY-SA 4.0
+Pizza,WorldCuisines food-kb v1.1,1150_pizza_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Pizza-3007395.jpg/1620px-Pizza-3007395.jpg?download,CC0
+Akara,WorldCuisines food-kb v1.1,486_akara_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Akara%3BBean_Cake.jpg/1440px-Akara%3BBean_Cake.jpg?download,CC-BY-SA 4.0
+Pollo a la brasa,WorldCuisines food-kb v1.1,2068_pollo-a-la-brasa_2.jpg,https://upload.wikimedia.org/wikipedia/commons/1/1a/Pollo_a_la_brasa_pierna_con_papas.JPG?download,Public domain
+Kabsa,WorldCuisines food-kb v1.1,100_kabsa_1.jpg,https://upload.wikimedia.org/wikipedia/commons/4/4c/Kabsa.jpg?download,Public domain
+Jelly doughnut,WorldCuisines food-kb v1.1,1419_jelly-doughnut_5.jpg,https://upload.wikimedia.org/wikipedia/commons/e/ee/All_Stars_Donuts_Jelly_Doughnut_%2835186046125%29.jpg?download,CC-BY-SA 2.0
+Green tea ice cream,WorldCuisines food-kb v1.1,1637_green-tea-ice-cream_5.jpg,https://upload.wikimedia.org/wikipedia/commons/d/d2/Ice_Cream_Taiyaki.jpg?download,CC-BY-SA 4.0
+Murtabak,WorldCuisines food-kb v1.1,423_murtabak_1.jpg,https://upload.wikimedia.org/wikipedia/commons/a/a2/MartabakTelur.JPG?download,CC-BY-SA 2.1 jp
+Hawaiian pizza,WorldCuisines food-kb v1.1,1759_hawaiian-pizza_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Fellini%27s_Pizza%2C_Roswell_Rd%2C_Atlanta%2C_2_slices_Hawaiian.JPG/1440px-Fellini%27s_Pizza%2C_Roswell_Rd%2C_Atlanta%2C_2_slices_Hawaiian.JPG?download,CC-BY-SA 4.0
+Tea egg,WorldCuisines food-kb v1.1,1813_tea-egg_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Tea_eggs_ez.jpg/1618px-Tea_eggs_ez.jpg?download,CC-BY-SA 4.0
+Chicken curry,WorldCuisines food-kb v1.1,1168_chicken-curry_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Aesthetic_Chicken_Curry.jpg/1919px-Aesthetic_Chicken_Curry.jpg?download,CC-BY-SA 4.0
+Cheesecake,WorldCuisines food-kb v1.1,913_cheesecake_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Little_ricotta_and_honey_tarts_with_rosemary-scented_ice_cream.jpg/831px-Little_ricotta_and_honey_tarts_with_rosemary-scented_ice_cream.jpg?download,CC-BY 2.0
+Puttu,WorldCuisines food-kb v1.1,182_puttu_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Puttu_with_different_flours.jpg/1915px-Puttu_with_different_flours.jpg?download,CC-BY-SA 4.0
+Thalassery biryani,WorldCuisines food-kb v1.1,211_thalassery-biryani_2.jpg,https://upload.wikimedia.org/wikipedia/commons/5/5c/Chicken_Biriyani_with_Raita.jpg?download,CC-BY 2.5
+Roti canai,WorldCuisines food-kb v1.1,1129_roti-canai_3.jpg,https://upload.wikimedia.org/wikipedia/commons/c/cb/Roti_canai_2.jpg?download,CC-BY-SA 3.0
+Empanada,WorldCuisines food-kb v1.1,764_empanada_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Empanadas_cordobesas_%28Argentina%29_caseras.JPG/1440px-Empanadas_cordobesas_%28Argentina%29_caseras.JPG?download,CC-BY-SA 3.0
+Cheesecake,WorldCuisines food-kb v1.1,913_cheesecake_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/NYCheesecake.jpg/1440px-NYCheesecake.jpg?download,CC-BY 2.0
+Nasi kuning,WorldCuisines food-kb v1.1,151_nasi-kuning_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Nasi_Kuning_Ibu_Sulastri.jpg/1198px-Nasi_Kuning_Ibu_Sulastri.jpg?download,CC-BY-SA 3.0
+Khao tom,WorldCuisines food-kb v1.1,108_khao-tom_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Khao_tom_mat_sai_kluai_01.jpg/1080px-Khao_tom_mat_sai_kluai_01.jpg?download,CC-BY-SA 3.0
+Sandwich cookie,WorldCuisines food-kb v1.1,687_sandwich-cookie_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Sandwich_cookie%2C_split.jpg/1920px-Sandwich_cookie%2C_split.jpg?download,CC-BY-SA 3.0
+Rice noodle roll,WorldCuisines food-kb v1.1,189_rice-noodle-roll_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/JueCheungFan_with_sauce.jpg/1920px-JueCheungFan_with_sauce.jpg?download,CC-BY-SA 3.0
+Da bao,WorldCuisines food-kb v1.1,517_da-bao_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/20150103_%E9%BC%8E%E6%B3%B0%E8%B1%90_14_%E8%B1%86%E6%B2%99%E5%A4%A7%E5%8C%85_%2815996245750%29.jpg/1919px-20150103_%E9%BC%8E%E6%B3%B0%E8%B1%90_14_%E8%B1%86%E6%B2%99%E5%A4%A7%E5%8C%85_%2815996245750%29.jpg?download,CC-BY-SA 2.0
+Wiener schnitzel,WorldCuisines food-kb v1.1,1504_wiener-schnitzel_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Wiener_Schnitzel_at_Gasthaus_Joainig_%28lightened%29.jpg/640px-Wiener_Schnitzel_at_Gasthaus_Joainig_%28lightened%29.jpg?download,CC-BY-SA 3.0
+Sushi,WorldCuisines food-kb v1.1,205_sushi_6.jpg,https://upload.wikimedia.org/wikipedia/commons/4/49/Kaiten-zushi_005.jpg?download,CC0
+Mee Bandung Muar,WorldCuisines food-kb v1.1,298_mee-bandung-muar_1.jpg,https://upload.wikimedia.org/wikipedia/commons/6/6c/Mee_Bandung_Muar.jpg?download,CC-BY-SA 2.0
+Muroran curry ramen,WorldCuisines food-kb v1.1,1643_muroran-curry-ramen_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Muroran_Curry_Ramen_Ajino-Daioh_Muroran_Honten.jpg/440px-Muroran_Curry_Ramen_Ajino-Daioh_Muroran_Honten.jpg?download,CC-BY-SA 4.0
+Jelly doughnut,WorldCuisines food-kb v1.1,1419_jelly-doughnut_1.jpg,https://upload.wikimedia.org/wikipedia/commons/3/31/Jelly-Donut.jpg?download,Public domain
+Fish ball,WorldCuisines food-kb v1.1,2191_fish-ball_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Fischkloesschen-01.jpg/2560px-Fischkloesschen-01.jpg?download,CC-BY-SA 2.5
+Pollo a la brasa,WorldCuisines food-kb v1.1,2068_pollo-a-la-brasa_7.jpg,https://upload.wikimedia.org/wikipedia/commons/b/b3/Pollo_a_la_brasa_peruano.jpg?download,CC-BY-SA 3.0
+Har gow,WorldCuisines food-kb v1.1,539_har-gow_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Xia_jiao_a_un_restaurant_japon%C3%A9s_de_X%C3%A0bia.jpg/1280px-Xia_jiao_a_un_restaurant_japon%C3%A9s_de_X%C3%A0bia.jpg?download,CC-BY-SA 4.0
+Kue putri salju,WorldCuisines food-kb v1.1,678_kue-putri-salju_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Putri_salju.JPG/1046px-Putri_salju.JPG?download,CC-BY 3.0
+Gelato,WorldCuisines food-kb v1.1,445_gelato_1.jpg,https://upload.wikimedia.org/wikipedia/commons/4/47/CafeMia.jpg?download,CC-BY-SA 3.0
+Rava idli,WorldCuisines food-kb v1.1,524_rava-idli_2.jpg,https://upload.wikimedia.org/wikipedia/commons/0/02/Rava_Idli_%286005015965%29.jpg?download,CC-BY 2.0
+Chow mein,WorldCuisines food-kb v1.1,272_chow-mein_3.jpg,https://upload.wikimedia.org/wikipedia/commons/5/5e/Subgum_chow_mein.jpg?download,CC-BY-SA 2.0
+Pad thai,WorldCuisines food-kb v1.1,281_pad-thai_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Ang_Thong_%282024%29_-_%22ancient%22_pad_thai_%E0%B8%9C%E0%B8%B1%E0%B8%94%E0%B9%84%E0%B8%97%E0%B8%A2%E0%B9%82%E0%B8%9A%E0%B8%A3%E0%B8%B2%E0%B8%93.jpg/1440px-Ang_Thong_%282024%29_-_%22ancient%22_pad_thai_%E0%B8%9C%E0%B8%B1%E0%B8%94%E0%B9%84%E0%B8%97%E0%B8%A2%E0%B9%82%E0%B8%9A%E0%B8%A3%E0%B8%B2%E0%B8%93.jpg?download,CC-BY 4.0
+Omurice,WorldCuisines food-kb v1.1,25_omurice_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Omurice_by_alainkun_in_Tokyo.jpg/1024px-Omurice_by_alainkun_in_Tokyo.jpg?download,CC-BY 2.0
+Puttu,WorldCuisines food-kb v1.1,182_puttu_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Rice_Puttu_with_Gram_Curry.jpg/1440px-Rice_Puttu_with_Gram_Curry.jpg?download,CC-BY-SA 4.0
+Schnitzel,WorldCuisines food-kb v1.1,386_schnitzel_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Breitenlesau_Krug_Br%C3%A4u_Schnitzel.JPG/1620px-Breitenlesau_Krug_Br%C3%A4u_Schnitzel.JPG?download,CC-BY-SA 3.0
+Chả giò,WorldCuisines food-kb v1.1,1329_chả-giò_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Ch%E1%BA%A3_gi%C3%B2_SG_%28nem_r%C3%A1n_gi%C3%B2n%29_%E1%BB%9F_qu%C3%A1n_b%C3%BAn_ri%C3%AAu_B%C3%A0_Ti_ng26th7n2023_%287%29.jpg/1024px-Ch%E1%BA%A3_gi%C3%B2_SG_%28nem_r%C3%A1n_gi%C3%B2n%29_%E1%BB%9F_qu%C3%A1n_b%C3%BAn_ri%C3%AAu_B%C3%A0_Ti_ng26th7n2023_%287%29.jpg?download,CC-BY-SA 4.0
+Pollo a la brasa,WorldCuisines food-kb v1.1,2068_pollo-a-la-brasa_5.jpg,https://upload.wikimedia.org/wikipedia/commons/e/e7/Pollo_a_la_brasa_Lima_Peru.jpg?download,CC-BY-SA 2.0
+Mandi,WorldCuisines food-kb v1.1,128_mandi_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Mandhi_Dijaj-Emarat_Hotel_Kalamassery-Kerala-IMG_20210131_130053.jpg/1440px-Mandhi_Dijaj-Emarat_Hotel_Kalamassery-Kerala-IMG_20210131_130053.jpg?download,CC-BY-SA 4.0
+Cracker,WorldCuisines food-kb v1.1,1069_cracker_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Arnott%27s_Shapes_%28barbecue_flavour%29.jpg/1440px-Arnott%27s_Shapes_%28barbecue_flavour%29.jpg?download,CC0
+Wiener schnitzel,WorldCuisines food-kb v1.1,1504_wiener-schnitzel_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/2022-12-29_Wiener_Schnitzel_im_Hotel_Kaiserin_Elisabeth.jpg/640px-2022-12-29_Wiener_Schnitzel_im_Hotel_Kaiserin_Elisabeth.jpg?download,CC-BY-SA 4.0
+Cream cracker,WorldCuisines food-kb v1.1,612_cream-cracker_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Jacob%27s_cream_crackers.jpg/1440px-Jacob%27s_cream_crackers.jpg?download,CC0
+Paratha,WorldCuisines food-kb v1.1,1132_paratha_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Sweet_Honey_Paratha.jpg/1024px-Sweet_Honey_Paratha.jpg?download,CC-BY-SA 4.0
+Rava idli,WorldCuisines food-kb v1.1,524_rava-idli_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Rava_Idli_%286005561226%29.jpg/1083px-Rava_Idli_%286005561226%29.jpg?download,CC-BY 2.0
+Yong tau foo,WorldCuisines food-kb v1.1,485_yong-tau-foo_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Hakka_yong_tau_foo_with_noodles.jpg/1280px-Hakka_yong_tau_foo_with_noodles.jpg?download,CC-BY-SA 4.0
+Pizza,WorldCuisines food-kb v1.1,1150_pizza_5.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Pizza_Margherita_stu_spivack.jpg/1624px-Pizza_Margherita_stu_spivack.jpg?download,CC-BY-SA 2.0
+Shumai,WorldCuisines food-kb v1.1,407_shumai_7.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Shaomai_stuffed_with_mutton_and_scallion_at_Kui_Sheng_Ge%2C_Liudaokou_%2820220808115101%29.jpg/1620px-Shaomai_stuffed_with_mutton_and_scallion_at_Kui_Sheng_Ge%2C_Liudaokou_%2820220808115101%29.jpg?download,CC-BY-SA 4.0
+Cha siu bao,WorldCuisines food-kb v1.1,513_cha-siu-bao_2.jpg,https://upload.wikimedia.org/wikipedia/commons/1/1c/BBQ_Pork_Buns_at_Yum_Cha_Cafe%2C_2008.jpg?download,CC-BY-SA 2.0
+Mie ayam,WorldCuisines food-kb v1.1,301_mie-ayam_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Mi_Bangka_Keliling.jpg/1452px-Mi_Bangka_Keliling.jpg?download,CC-BY 3.0
+Bibimbap,WorldCuisines food-kb v1.1,51_bibimbap_2.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Bibimbap_6.jpg/1024px-Bibimbap_6.jpg?download,CC-BY 2.0
+Grass jelly,WorldCuisines food-kb v1.1,2234_grass-jelly_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/HK_MK_%E9%87%91%E7%94%B2%E9%9F%93%E5%9C%8B%E6%96%99%E7%90%86_Gold_Beetle_Korean_Restaurant_food_%E6%B6%BC%E7%B2%89_black_Grass_jelly_April_2017_IX1.jpg/1024px-HK_MK_%E9%87%91%E7%94%B2%E9%9F%93%E5%9C%8B%E6%96%99%E7%90%86_Gold_Beetle_Korean_Restaurant_food_%E6%B6%BC%E7%B2%89_black_Grass_jelly_April_2017_IX1.jpg?download,CC-BY-SA 4.0
+Roti canai,WorldCuisines food-kb v1.1,1129_roti-canai_1.jpg,https://upload.wikimedia.org/wikipedia/commons/5/56/Canai.jpg?download,CC-BY-SA 3.0
+Jucy Lucy,WorldCuisines food-kb v1.1,1455_jucy-lucy_1.jpg,https://upload.wikimedia.org/wikipedia/commons/8/8d/Jucy_Lucy_Cheeseburger.JPG?download,CC-BY-SA 3.0
+Dahi,WorldCuisines food-kb v1.1,2039_dahi_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Curd_sprinkled_with_Cumin_powder.jpg/1920px-Curd_sprinkled_with_Cumin_powder.jpg?download,CC-BY-SA 4.0
+Chahan,WorldCuisines food-kb v1.1,24_chahan_6.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Umakara_chahan.jpg/1024px-Umakara_chahan.jpg?download,CC-BY-SA 2.0
+Cracker,WorldCuisines food-kb v1.1,1069_cracker_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/APlateOfCrackers.jpg/1620px-APlateOfCrackers.jpg?download,CC0
+Taho,WorldCuisines food-kb v1.1,479_taho_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Taho%2C_Apr_2024.jpg/813px-Taho%2C_Apr_2024.jpg?download,CC-BY-SA 4.0
+Brown bread,WorldCuisines food-kb v1.1,1054_brown-bread_4.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Brown_bread_made_with_dinkel_wheat_and_millet_01.jpg/1620px-Brown_bread_made_with_dinkel_wheat_and_millet_01.jpg?download,CC-BY-SA 4.0
+Nasi kuning,WorldCuisines food-kb v1.1,151_nasi-kuning_3.jpg,https://upload.wikimedia.org/wikipedia/commons/f/f0/Nasi_Kuning_Banjar_001.jpg?download,CC-BY-SA 4.0
+Pho,WorldCuisines food-kb v1.1,171_pho_6.jpg,https://upload.wikimedia.org/wikipedia/commons/6/6d/Vietnamese_Pho_Beef_Noodles_2007.jpg?download,CC-BY 3.0
+Popiah,WorldCuisines food-kb v1.1,1450_popiah_6.jpg,https://upload.wikimedia.org/wikipedia/commons/8/8d/Popiah.jpg?download,CC-BY 2.0
+Makizushi,WorldCuisines food-kb v1.1,1482_makizushi_8.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Himo-kyu-maki.jpg/1024px-Himo-kyu-maki.jpg?download,CC-BY-SA 4.0
+Har gow,WorldCuisines food-kb v1.1,539_har-gow_3.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/3_pieces_of_har_gow_at_Plum_Blossom_Room_20230125.jpg/1280px-3_pieces_of_har_gow_at_Plum_Blossom_Room_20230125.jpg?download,CC-BY-SA 4.0
+Parotta,WorldCuisines food-kb v1.1,1147_parotta_1.jpg,https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Malabar_Porotta.jpg/1080px-Malabar_Porotta.jpg?download,CC-BY-SA 4.0
+Spring roll,WorldCuisines food-kb v1.1,1448_spring-roll_3.jpg,https://upload.wikimedia.org/wikipedia/commons/1/1a/Homemade_spring_rolls_%287010969349%29.jpg?download,CC-BY-SA 2.0
+Canja de galinha,WorldCuisines food-kb v1.1,2176_canja-de-galinha_1.jpg,https://upload.wikimedia.org/wikipedia/commons/0/0d/Canja_de_galinha.jpg?download,CC-BY-SA 2.0
+kangkung,SEA-VL crowdsourcing,part 0 row 5,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+kangkung,SEA-VL crowdsourcing,part 0 row 551,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+kangkung,SEA-VL crowdsourcing,part 5 row 155,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+ikan_goreng,SEA-VL crowdsourcing,part 1 row 539,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+mi_wantan,SEA-VL crowdsourcing,part 0 row 80,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+mi_wantan,SEA-VL crowdsourcing,part 2 row 123,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+mi_wantan,SEA-VL crowdsourcing,part 2 row 321,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+mi_wantan,SEA-VL crowdsourcing,part 2 row 478,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+mi_wantan,SEA-VL crowdsourcing,part 2 row 669,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+mi_wantan,SEA-VL crowdsourcing,part 3 row 511,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+mi_wantan,SEA-VL crowdsourcing,part 5 row 434,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+mi_wantan,SEA-VL crowdsourcing,part 6 row 246,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+mi_wantan,SEA-VL crowdsourcing,part 6 row 338,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+tauhu_goreng,SEA-VL crowdsourcing,part 0 row 274,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+tauhu_goreng,SEA-VL crowdsourcing,part 1 row 526,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+tauhu_goreng,SEA-VL crowdsourcing,part 3 row 151,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+tau_fu_fa,SEA-VL crowdsourcing,part 0 row 44,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+popia_goreng,SEA-VL crowdsourcing,part 0 row 66,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+popia_goreng,SEA-VL crowdsourcing,part 4 row 166,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+popia_goreng,SEA-VL crowdsourcing,part 8 row 411,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+popia_goreng,SEA-VL crowdsourcing,part 9 row 537,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+popia_goreng,SEA-VL crowdsourcing,part 5 row 484,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+rendang_daging,SEA-VL crowdsourcing,part 0 row 67,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+rendang_daging,SEA-VL crowdsourcing,part 0 row 217,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+rendang_daging,SEA-VL crowdsourcing,part 0 row 643,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+rendang_daging,SEA-VL crowdsourcing,part 5 row 270,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+rendang_daging,SEA-VL crowdsourcing,part 8 row 372,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+rendang_daging,SEA-VL crowdsourcing,part 9 row 116,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+durian,SEA-VL crowdsourcing,part 0 row 153,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+durian,SEA-VL crowdsourcing,part 0 row 200,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+durian,SEA-VL crowdsourcing,part 0 row 324,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+durian,SEA-VL crowdsourcing,part 1 row 483,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+durian,SEA-VL crowdsourcing,part 3 row 2,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+teh_tarik_satu,SEA-VL crowdsourcing,part 2 row 174,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+teh_tarik_satu,SEA-VL crowdsourcing,part 0 row 303,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+soto,SEA-VL crowdsourcing,part 1 row 315,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+soto,SEA-VL crowdsourcing,part 1 row 425,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+soto,SEA-VL crowdsourcing,part 1 row 450,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+soto,SEA-VL crowdsourcing,part 2 row 534,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+soto,SEA-VL crowdsourcing,part 3 row 189,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+soto,SEA-VL crowdsourcing,part 3 row 514,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_ayam_kulit,SEA-VL crowdsourcing,part 2 row 275,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_ayam_kulit,SEA-VL crowdsourcing,part 2 row 340,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_ayam_kulit,SEA-VL crowdsourcing,part 3 row 409,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_ayam_kulit,SEA-VL crowdsourcing,part 3 row 569,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nangka,SEA-VL crowdsourcing,part 0 row 172,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nangka,SEA-VL crowdsourcing,part 0 row 382,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+cendol,SEA-VL crowdsourcing,part 0 row 186,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+cendol,SEA-VL crowdsourcing,part 3 row 180,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pho_daging,SEA-VL crowdsourcing,part 0 row 187,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pho_daging,SEA-VL crowdsourcing,part 0 row 446,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pho_daging,SEA-VL crowdsourcing,part 1 row 30,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pho_daging,SEA-VL crowdsourcing,part 2 row 221,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pho_daging,SEA-VL crowdsourcing,part 2 row 415,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pho_daging,SEA-VL crowdsourcing,part 5 row 24,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pho_daging,SEA-VL crowdsourcing,part 5 row 30,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pho_daging,SEA-VL crowdsourcing,part 5 row 314,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pho_daging,SEA-VL crowdsourcing,part 7 row 542,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pho_daging,SEA-VL crowdsourcing,part 8 row 43,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+betik,SEA-VL crowdsourcing,part 0 row 238,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+betik,SEA-VL crowdsourcing,part 1 row 568,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+betik,SEA-VL crowdsourcing,part 2 row 214,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+betik,SEA-VL crowdsourcing,part 4 row 38,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+betik,SEA-VL crowdsourcing,part 5 row 74,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+betik,SEA-VL crowdsourcing,part 5 row 489,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+betik,SEA-VL crowdsourcing,part 6 row 65,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+betik,SEA-VL crowdsourcing,part 7 row 522,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_goreng_biasa,SEA-VL crowdsourcing,part 0 row 227,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_goreng_biasa,SEA-VL crowdsourcing,part 0 row 299,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_goreng_biasa,SEA-VL crowdsourcing,part 0 row 611,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_goreng_biasa,SEA-VL crowdsourcing,part 0 row 677,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_goreng_biasa,SEA-VL crowdsourcing,part 1 row 176,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_goreng_biasa,SEA-VL crowdsourcing,part 1 row 504,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_goreng_biasa,SEA-VL crowdsourcing,part 1 row 583,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_campur,SEA-VL crowdsourcing,part 0 row 234,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_campur,SEA-VL crowdsourcing,part 0 row 639,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_campur,SEA-VL crowdsourcing,part 2 row 251,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_campur,SEA-VL crowdsourcing,part 2 row 656,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_campur,SEA-VL crowdsourcing,part 3 row 321,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_campur,SEA-VL crowdsourcing,part 4 row 387,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pulut_kuning,SEA-VL crowdsourcing,part 0 row 260,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pulut_kuning,SEA-VL crowdsourcing,part 0 row 296,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pulut_kuning,SEA-VL crowdsourcing,part 2 row 302,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pulut_kuning,SEA-VL crowdsourcing,part 5 row 279,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pulut_kuning,SEA-VL crowdsourcing,part 6 row 280,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+mi_goreng,SEA-VL crowdsourcing,part 1 row 573,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+mi_goreng,SEA-VL crowdsourcing,part 6 row 358,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+mi_goreng,SEA-VL crowdsourcing,part 8 row 104,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+ayam_goreng,SEA-VL crowdsourcing,part 0 row 338,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_briyani,SEA-VL crowdsourcing,part 0 row 281,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+otak_otak,SEA-VL crowdsourcing,part 0 row 317,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_ayam_penyet,SEA-VL crowdsourcing,part 9 row 327,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+sate_ayam,SEA-VL crowdsourcing,part 0 row 363,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+sate_ayam,SEA-VL crowdsourcing,part 0 row 605,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+sate_ayam,SEA-VL crowdsourcing,part 0 row 612,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+sate_ayam,SEA-VL crowdsourcing,part 1 row 55,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+sate_ayam,SEA-VL crowdsourcing,part 1 row 169,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+sate_ayam,SEA-VL crowdsourcing,part 1 row 222,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+sate_ayam,SEA-VL crowdsourcing,part 1 row 285,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+sate_ayam,SEA-VL crowdsourcing,part 1 row 352,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+sate_ayam,SEA-VL crowdsourcing,part 1 row 394,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+sate_ayam,SEA-VL crowdsourcing,part 1 row 423,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+sambal_tempe,SEA-VL crowdsourcing,part 2 row 69,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+sambal_tempe,SEA-VL crowdsourcing,part 2 row 468,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+gado_gado,SEA-VL crowdsourcing,part 1 row 223,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+gado_gado,SEA-VL crowdsourcing,part 5 row 106,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+mangga,SEA-VL crowdsourcing,part 0 row 550,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+onde_onde,SEA-VL crowdsourcing,part 1 row 26,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+onde_onde,SEA-VL crowdsourcing,part 4 row 217,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+onde_onde,SEA-VL crowdsourcing,part 4 row 358,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+laksa_lemak,SEA-VL crowdsourcing,part 1 row 447,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+laksa_lemak,SEA-VL crowdsourcing,part 2 row 329,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+laksa_lemak,SEA-VL crowdsourcing,part 2 row 618,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+laksa_lemak,SEA-VL crowdsourcing,part 4 row 514,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+laksa_lemak,SEA-VL crowdsourcing,part 6 row 589,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+bubur_nasi,SEA-VL crowdsourcing,part 0 row 479,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+bubur_nasi,SEA-VL crowdsourcing,part 0 row 537,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+bubur_nasi,SEA-VL crowdsourcing,part 0 row 619,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+bubur_nasi,SEA-VL crowdsourcing,part 2 row 637,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+bubur_nasi,SEA-VL crowdsourcing,part 3 row 462,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+bubur_nasi,SEA-VL crowdsourcing,part 6 row 312,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_lemak,SEA-VL crowdsourcing,part 0 row 519,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_lemak,SEA-VL crowdsourcing,part 0 row 563,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_lemak,SEA-VL crowdsourcing,part 3 row 230,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_lemak,SEA-VL crowdsourcing,part 3 row 631,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_lemak,SEA-VL crowdsourcing,part 3 row 668,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+nasi_lemak,SEA-VL crowdsourcing,part 5 row 579,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+char_kuetiau,SEA-VL crowdsourcing,part 1 row 8,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+char_kuetiau,SEA-VL crowdsourcing,part 3 row 658,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+char_kuetiau,SEA-VL crowdsourcing,part 3 row 678,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+char_kuetiau,SEA-VL crowdsourcing,part 7 row 119,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+rojak_buah,SEA-VL crowdsourcing,part 1 row 617,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+rojak_buah,SEA-VL crowdsourcing,part 4 row 581,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+rojak_buah,SEA-VL crowdsourcing,part 6 row 486,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pad_thai,SEA-VL crowdsourcing,part 5 row 430,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+pad_thai,SEA-VL crowdsourcing,part 7 row 101,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+tomyam_campur,SEA-VL crowdsourcing,part 3 row 309,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+tomyam_campur,SEA-VL crowdsourcing,part 4 row 642,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+rojak_buah,SEA-VL crowdsourcing,part 7 row 652,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+keropok_ikan,SEA-VL crowdsourcing,part 2 row 59,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+keropok_ikan,SEA-VL crowdsourcing,part 4 row 408,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+keropok_ikan,SEA-VL crowdsourcing,part 8 row 84,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+telur_dadar_dua,SEA-VL crowdsourcing,part 2 row 245,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+telur_dadar_dua,SEA-VL crowdsourcing,part 4 row 592,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+kari_ayam,SEA-VL crowdsourcing,part 1 row 629,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+kari_ayam,SEA-VL crowdsourcing,part 2 row 54,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+kari_ayam,SEA-VL crowdsourcing,part 3 row 542,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+kari_ayam,SEA-VL crowdsourcing,part 4 row 340,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+kari_ayam,SEA-VL crowdsourcing,part 4 row 392,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+kari_ayam,SEA-VL crowdsourcing,part 5 row 71,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+apam_balik,SEA-VL crowdsourcing,part 1 row 635,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+apam_balik,SEA-VL crowdsourcing,part 4 row 12,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+apam_balik,SEA-VL crowdsourcing,part 5 row 479,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+apam_balik,SEA-VL crowdsourcing,part 5 row 675,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+apam_balik,SEA-VL crowdsourcing,part 8 row 453,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+abc,SEA-VL crowdsourcing,part 3 row 302,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+abc,SEA-VL crowdsourcing,part 3 row 581,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+abc,SEA-VL crowdsourcing,part 6 row 88,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+abc,SEA-VL crowdsourcing,part 7 row 415,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+ais_krim,SEA-VL crowdsourcing,part 6 row 311,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+ikan_goreng,SEA-VL crowdsourcing,part 4 row 128,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+ikan_panggang,SEA-VL crowdsourcing,part 2 row 127,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+ikan_panggang,SEA-VL crowdsourcing,part 3 row 531,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+ikan_panggang,SEA-VL crowdsourcing,part 4 row 443,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+ikan_panggang,SEA-VL crowdsourcing,part 7 row 551,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+har_gow,SEA-VL crowdsourcing,part 2 row 494,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+kari_ikan,SEA-VL crowdsourcing,part 2 row 547,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+manggis,SEA-VL crowdsourcing,part 3 row 23,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+murtabak,SEA-VL crowdsourcing,part 4 row 678,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+murtabak,SEA-VL crowdsourcing,part 6 row 232,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+roti_canai,SEA-VL crowdsourcing,part 4 row 540,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+roti_canai,SEA-VL crowdsourcing,part 5 row 557,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+roti_canai,SEA-VL crowdsourcing,part 7 row 349,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+roti_canai,SEA-VL crowdsourcing,part 8 row 467,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+roti_canai,SEA-VL crowdsourcing,part 8 row 508,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+roti_canai,SEA-VL crowdsourcing,part 9 row 195,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+rambutan,SEA-VL crowdsourcing,part 5 row 299,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+ais_krim,SEA-VL crowdsourcing,part 5 row 475,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+ais_krim,SEA-VL crowdsourcing,part 7 row 598,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0
+naan,SEA-VL crowdsourcing,part 9 row 61,https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing,CC BY-SA 4.0

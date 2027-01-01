@@ -465,6 +465,7 @@ class AppLocalizations {
       // PROMPT 11: legal + padam akaun.
       'legalSection': 'Perundangan & Sokongan',
       'termsLabel': 'Terma Penggunaan',
+      'licencesLabel': 'Lesen sumber terbuka',
       'guidelinesLabel': 'Garis Panduan Komuniti',
       'supportLabel': 'Sokongan',
       'deleteAccountLabel': 'Padam Akaun',
@@ -1261,31 +1262,17 @@ class AppLocalizations {
       'faq5A':
           'Melalui {store} > Langganan. Pelan kekal aktif sehingga tarikh pembaharuan.',
       'scanIntro':
-          'Ambil gambar makanan anda — MakanMana akan menganalisis kalorinya.',
-      'scanning': 'MakanMana sedang menganalisis makanan anda...',
-      'scanEstCalories': 'Anggaran kalori',
-      'scanEstNutrition': 'Anggaran pemakanan',
-      'scanNotEstimated': 'Tidak dianggar',
+          'Ambil gambar makanan anda. MakanMana mengecam hidangannya dan mengira kalori.',
+      'scanning':
+          'Mengecam makanan dalam gambar...',
       'scanEstimateDisclosure':
-          'Nilai ini anggaran sahaja. Saiz hidangan boleh mengubah hasil — '
-              'sunting hasil jika bahagian yang dikesan tidak tepat.',
+          'Kalori ialah anggaran bagi satu hidangan biasa. Ubah bahagian jika anda makan lebih atau kurang.',
       'scanSafetyDisclaimer':
           'Imbasan ini tidak mengesahkan keselamatan alahan, tidak mengesahkan '
               'status halal, dan bukan nasihat perubatan.',
-      'scanEditResult': 'Sunting hasil',
-      'scanFieldName': 'Nama makanan',
-      'scanFieldServing': 'Saiz hidangan (pilihan)',
-      'scanSaveCorrected': 'Simpan hasil diperbetulkan',
-      'scanCancel': 'Batal',
-      'scanNameRequired': 'Sila masukkan nama makanan.',
-      'scanInvalidCalories': 'Kalori tidak sah (0–20000 kcal).',
-      'scanInvalidMacro': 'Nilai makro tidak sah (0–2000 g).',
-      'scanSaveFailed': 'Gagal simpan. Semak internet dan cuba lagi.',
       'scanNoFood': 'Tiada makanan dikesan dalam gambar ini.',
-      'macroProtein': 'Protein',
-      'macroCarbs': 'Karbohidrat',
-      'macroFat': 'Lemak',
-      'scanFailed': 'Analisis gagal. Semak internet dan cuba lagi.',
+      'scanFailed':
+          'Gambar ini tidak dapat dibaca. Cuba sekali lagi atau pilih daripada senarai.',
       'groupIntro':
           'Buat sesi undian, kongsi kod ke grup WhatsApp, dan semua ahli boleh mengundi — keputusan dipaparkan secara langsung.',
       'createSession': 'Buat Sesi Undian',
@@ -1378,7 +1365,6 @@ class AppLocalizations {
           'Preview ini tunjuk score, workout dan cadangan menu yang akan dibuka dengan Pro.',
       'fitUpgradeCta': 'Naik taraf Pro',
       'fitLogThis': 'Log ini',
-      'fitLogged': 'direkod',
       'fitLogMealTitle': 'Log makanan',
       'fitQuickLog': 'Quick Log',
       'fitManualLog': 'Manual',
@@ -1503,7 +1489,6 @@ class AppLocalizations {
       'fitPermSleep': 'Tidur',
       'fitPermNote':
           'Anda mengawal sepenuhnya data kesihatan anda. Matikan mana-mana kebenaran pada bila-bila masa dan data berkaitan tidak lagi disegerakkan.',
-      'fitLogScan': 'Log ke Fit Coach',
       'fitStreakDays': 'hari streak',
       'noGroups': 'Belum ada grup. Buat grup makan pertama anda!',
     },
@@ -1896,6 +1881,7 @@ class AppLocalizations {
       // PROMPT 11: legal + delete account.
       'legalSection': 'Legal & Support',
       'termsLabel': 'Terms of Use',
+      'licencesLabel': 'Open-source licences',
       'guidelinesLabel': 'Community Guidelines',
       'supportLabel': 'Support',
       'deleteAccountLabel': 'Delete Account',
@@ -2675,31 +2661,18 @@ class AppLocalizations {
       'faq5Q': 'How do I cancel my subscription?',
       'faq5A':
           'Via {store} > Subscriptions. Your plan stays active until the renewal date.',
-      'scanIntro': 'Snap your food — MakanMana will analyse the calories.',
-      'scanning': 'MakanMana is analysing your food...',
-      'scanEstCalories': 'Estimated calories',
-      'scanEstNutrition': 'Estimated nutrition',
-      'scanNotEstimated': 'Not estimated',
+      'scanIntro':
+          'Take a photo of your food. MakanMana recognises the dish and counts the calories.',
+      'scanning':
+          'Recognising the food in the photo...',
       'scanEstimateDisclosure':
-          'These values are estimates only. Serving size can change the result '
-              '— edit the result if the detected portion is inaccurate.',
+          'Calories are estimates for one usual serving. Change the portion if you ate more or less.',
       'scanSafetyDisclaimer':
           'This scan does not confirm allergy safety, does not certify halal '
               'status, and is not medical advice.',
-      'scanEditResult': 'Edit result',
-      'scanFieldName': 'Meal name',
-      'scanFieldServing': 'Serving size (optional)',
-      'scanSaveCorrected': 'Save corrected result',
-      'scanCancel': 'Cancel',
-      'scanNameRequired': 'Please enter a meal name.',
-      'scanInvalidCalories': 'Invalid calories (0–20000 kcal).',
-      'scanInvalidMacro': 'Invalid macro value (0–2000 g).',
-      'scanSaveFailed': 'Save failed. Check your internet and try again.',
       'scanNoFood': 'No food detected in this image.',
-      'macroProtein': 'Protein',
-      'macroCarbs': 'Carbs',
-      'macroFat': 'Fat',
-      'scanFailed': 'Analysis failed. Check your internet and try again.',
+      'scanFailed':
+          'This photo could not be read. Try again or pick from the list.',
       'groupIntro':
           'Create a voting session, share the code to your group chat, everyone votes — results live. No more "anything la"!',
       'createSession': 'Create Voting Session',
@@ -2792,7 +2765,6 @@ class AppLocalizations {
           'This preview shows the score, workout and menu coaching unlocked with Pro.',
       'fitUpgradeCta': 'Upgrade to Pro',
       'fitLogThis': 'Log this',
-      'fitLogged': 'logged',
       'fitLogMealTitle': 'Log meal',
       'fitQuickLog': 'Quick Log',
       'fitManualLog': 'Manual',
@@ -2916,7 +2888,6 @@ class AppLocalizations {
       'fitPermSleep': 'Sleep',
       'fitPermNote':
           'You are in full control of your health data. Turn off any permission at any time and the related data stops syncing.',
-      'fitLogScan': 'Log to Fit Coach',
       'fitStreakDays': 'day streak',
       'noGroups': 'No groups yet. Create your first makan group!',
     },
@@ -3280,6 +3251,7 @@ class AppLocalizations {
       'authErrPhoneRegion': '该地区暂未开放手机号登录，请先使用邮箱或 Google 登录。',
       'legalSection': '法律与支持',
       'termsLabel': '使用条款',
+      'licencesLabel': '开源许可证',
       'guidelinesLabel': '社区准则',
       'supportLabel': '支持',
       'deleteAccountLabel': '删除账号',
@@ -4012,30 +3984,18 @@ class AppLocalizations {
       'faq4A': '安全。个人数据只有你自己的账户可以访问。动态只显示你选择的名字和头像。',
       'faq5Q': '如何取消订阅？',
       'faq5A': '通过 {store} > 订阅。套餐将保持有效直到续订日期。',
-      'scanIntro': '拍下你的食物 — MakanMana 将分析卡路里。',
-      'scanning': 'MakanMana 正在分析你的食物...',
+      'scanIntro':
+          '拍下你的食物。MakanMana 会认出菜肴并计算卡路里。',
+      'scanning':
+          '正在识别照片中的食物...',
       // zh: machine-translated, pending native review.
-      'scanEstCalories': '估计卡路里',
-      'scanEstNutrition': '估计营养',
-      'scanNotEstimated': '未估计',
       'scanEstimateDisclosure':
-          '这些数值仅为估计。份量会影响结果 — 如果检测到的份量不准确，请编辑结果。',
+          '卡路里是一般一份的估计值。如果你吃得更多或更少，请调整份量。',
       'scanSafetyDisclaimer':
           '此扫描不确认过敏安全性，不认证清真状态，也不构成医疗建议。',
-      'scanEditResult': '编辑结果',
-      'scanFieldName': '食物名称',
-      'scanFieldServing': '份量（可选）',
-      'scanSaveCorrected': '保存已更正的结果',
-      'scanCancel': '取消',
-      'scanNameRequired': '请输入食物名称。',
-      'scanInvalidCalories': '卡路里无效（0–20000 kcal）。',
-      'scanInvalidMacro': '宏量营养素数值无效（0–2000 g）。',
-      'scanSaveFailed': '保存失败。请检查网络后重试。',
       'scanNoFood': '此图片中未检测到食物。',
-      'macroProtein': '蛋白质',
-      'macroCarbs': '碳水化合物',
-      'macroFat': '脂肪',
-      'scanFailed': '分析失败。请检查网络后重试。',
+      'scanFailed':
+          '无法读取这张照片。请重试或从列表选择。',
       'groupIntro': '创建投票，分享代码到群聊，大家投票 — 实时出结果。不再有"随便啦"！',
       'createSession': '创建投票',
       'joinSession': '用代码加入',
@@ -4121,7 +4081,6 @@ class AppLocalizations {
       'fitLockedBody': '此预览展示 Pro 解锁后的评分、锻炼与菜单指导。',
       'fitUpgradeCta': '升级 Pro',
       'fitLogThis': '记录',
-      'fitLogged': '已记录',
       'fitLogMealTitle': '记录餐食',
       'fitQuickLog': '快速记录',
       'fitManualLog': '手动',
@@ -4235,7 +4194,6 @@ class AppLocalizations {
       'fitPermHeart': '心率',
       'fitPermSleep': '睡眠',
       'fitPermNote': '你完全掌控自己的健康数据。随时可关闭任何权限，相关数据将停止同步。',
-      'fitLogScan': '记录到 Fit Coach',
       'fitStreakDays': '天连续',
       'noGroups': '还没有群组，来创建第一个美食群吧！',
     },
@@ -4643,6 +4601,7 @@ class AppLocalizations {
           'இந்த பகுதிக்கு தொலைபேசி உள்நுழைவு இன்னும் திறக்கப்படவில்லை. மின்னஞ்சல் அல்லது Google பயன்படுத்தவும்.',
       'legalSection': 'சட்டம் & ஆதரவு',
       'termsLabel': 'பயன்பாட்டு விதிமுறைகள்',
+      'licencesLabel': 'திறந்த மூல உரிமங்கள்',
       'guidelinesLabel': 'சமூக வழிகாட்டுதல்கள்',
       'supportLabel': 'ஆதரவு',
       'deleteAccountLabel': 'கணக்கை நீக்கு',
@@ -5438,32 +5397,19 @@ class AppLocalizations {
       'faq4A': 'ஆம். தனிப்பட்ட தரவு உங்கள் கணக்கால் மட்டுமே அணுக முடியும்.',
       'faq5Q': 'சந்தாவை எப்படி ரத்து செய்வது?',
       'faq5A': '{store} > Subscriptions வழியாக.',
-      'scanIntro': 'உணவை படமெடுங்கள் — MakanMana கலோரிகளை பகுப்பாய்வு செய்யும்.',
-      'scanning': 'MakanMana உங்கள் உணவை பகுப்பாய்வு செய்கிறது...',
+      'scanIntro':
+          'உங்கள் உணவைப் படமெடுங்கள். MakanMana உணவை அடையாளம் கண்டு கலோரிகளைக் கணக்கிடும்.',
+      'scanning':
+          'படத்தில் உள்ள உணவை அடையாளம் காண்கிறது...',
       // ta: machine-translated, pending native review.
-      'scanEstCalories': 'மதிப்பிடப்பட்ட கலோரிகள்',
-      'scanEstNutrition': 'மதிப்பிடப்பட்ட ஊட்டச்சத்து',
-      'scanNotEstimated': 'மதிப்பிடப்படவில்லை',
       'scanEstimateDisclosure':
-          'இந்த மதிப்புகள் மதிப்பீடுகள் மட்டுமே. பரிமாறும் அளவு முடிவை மாற்றலாம் — '
-              'கண்டறியப்பட்ட பகுதி தவறாக இருந்தால் முடிவைத் திருத்தவும்.',
+          'கலோரிகள் ஒரு வழக்கமான பரிமாறலுக்கான மதிப்பீடு. அதிகமாகவோ குறைவாகவோ சாப்பிட்டால் அளவை மாற்றவும்.',
       'scanSafetyDisclaimer':
           'இந்த ஸ்கேன் ஒவ்வாமை பாதுகாப்பை உறுதிப்படுத்தாது, ஹலால் நிலையை '
               'சான்றளிக்காது, மேலும் இது மருத்துவ ஆலோசனை அல்ல.',
-      'scanEditResult': 'முடிவைத் திருத்து',
-      'scanFieldName': 'உணவின் பெயர்',
-      'scanFieldServing': 'பரிமாறும் அளவு (விருப்பம்)',
-      'scanSaveCorrected': 'திருத்திய முடிவைச் சேமி',
-      'scanCancel': 'ரத்து',
-      'scanNameRequired': 'உணவின் பெயரை உள்ளிடவும்.',
-      'scanInvalidCalories': 'தவறான கலோரிகள் (0–20000 kcal).',
-      'scanInvalidMacro': 'தவறான மேக்ரோ மதிப்பு (0–2000 g).',
-      'scanSaveFailed': 'சேமிப்பு தோல்வி. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
       'scanNoFood': 'இந்தப் படத்தில் உணவு கண்டறியப்படவில்லை.',
-      'macroProtein': 'புரதம்',
-      'macroCarbs': 'கார்போஹைட்ரேட்',
-      'macroFat': 'கொழுப்பு',
-      'scanFailed': 'பகுப்பாய்வு தோல்வி. மீண்டும் முயற்சிக்கவும்.',
+      'scanFailed':
+          'இந்தப் படத்தைப் படிக்க முடியவில்லை. மீண்டும் முயலவும் அல்லது பட்டியலிலிருந்து தேர்வு செய்யவும்.',
       'groupIntro':
           'வாக்கெடுப்பு உருவாக்கி, குறியீட்டை பகிர்ந்து, அனைவரும் வாக்களிக்கவும் — முடிவு நேரலையில்!',
       'createSession': 'வாக்கெடுப்பு உருவாக்கு',
@@ -5558,7 +5504,6 @@ class AppLocalizations {
               'வழிகாட்டலின் முன்னோட்டம் இது.',
       'fitUpgradeCta': 'Pro-க்கு மேம்படுத்தவும்',
       'fitLogThis': 'பதிவு செய்',
-      'fitLogged': 'பதிவு செய்யப்பட்டது',
       'fitLogMealTitle': 'உணவு பதிவு',
       'fitQuickLog': 'விரைவு பதிவு',
       'fitManualLog': 'கைமுறை',
@@ -5684,7 +5629,6 @@ class AppLocalizations {
       'fitPermSleep': 'தூக்கம்',
       'fitPermNote':
           'உங்கள் சுகாதாரத் தரவு முழுவதும் உங்கள் கட்டுப்பாட்டில். எப்போது வேண்டுமானாலும் அனுமதியை அணைக்கலாம்; தொடர்புடைய தரவு sync ஆகாது.',
-      'fitLogScan': 'Fit Coach-இல் பதிவு',
       'fitStreakDays': 'நாள் streak',
       'noGroups': 'இன்னும் குழுக்கள் இல்லை. முதல் குழுவை உருவாக்குங்கள்!',
     },

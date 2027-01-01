@@ -87,11 +87,15 @@ void showLoggedSnack(
 }
 
 /// Helaian log makanan: susun satu pinggan daripada senarai, atau isi sendiri.
-Future<void> showMealLogSheet(BuildContext context, WidgetRef ref,
-    {VoidCallback? onChanged}) async {
+/// [start] ialah makanan yang sudah dipilih. Benar jika ada yang direkod.
+Future<bool> showMealLogSheet(BuildContext context, WidgetRef ref,
+    {VoidCallback? onChanged,
+    Iterable<Portion> start = const [],
+    String? slot}) async {
   final container = ProviderScope.containerOf(context, listen: false);
-  final log = await showFitSheet<_Log>(context, const _MealLogSheet());
-  if (log == null || !context.mounted) return;
+  final log = await showFitSheet<_Log>(
+      context, _MealLogSheet(start: start.toList(), slot: slot));
+  if (log == null || !context.mounted) return false;
   final service = container.read(fitServiceProvider);
   final day = log.yesterday ? _yesterday(container.read(fitDayProvider)) : null;
   // Jumlah semalam disimpan dalam ingatan: baca semula selepas ia berubah.
@@ -100,9 +104,10 @@ Future<void> showMealLogSheet(BuildContext context, WidgetRef ref,
     onChanged?.call();
   }
 
-  showLoggedSnack(context, service, log.write(service, day),
-      onChanged: changed);
+  final logs = log.write(service, day);
+  showLoggedSnack(context, service, logs, onChanged: changed);
   changed();
+  return logs != null;
 }
 
 DateTime _yesterday(DateTime today) =>
@@ -117,7 +122,10 @@ class _Log {
 }
 
 class _MealLogSheet extends ConsumerStatefulWidget {
-  const _MealLogSheet();
+  const _MealLogSheet({this.start = const [], this.slot});
+
+  final List<Portion> start;
+  final String? slot;
 
   @override
   ConsumerState<_MealLogSheet> createState() => _MealLogSheetState();
@@ -126,13 +134,13 @@ class _MealLogSheet extends ConsumerStatefulWidget {
 class _MealLogSheetState extends ConsumerState<_MealLogSheet> {
   bool _manual = false, _tried = false, _sweetDrink = false, _yesterday = false;
   bool? _balanced;
-  String _slot = TimeSlotUtils.now();
+  late String _slot = widget.slot ?? TimeSlotUtils.now();
   String _query = '';
 
   /// null = "Kerap dimakan".
   FoodGroup? _group;
   bool _picked = false;
-  final _plate = <String, Portion>{};
+  late final _plate = {for (final p in widget.start) p.food.id: p};
   final _search = TextEditingController();
   final _name = TextEditingController();
   final _cal = TextEditingController();
@@ -244,7 +252,7 @@ class _MealLogSheetState extends ConsumerState<_MealLogSheet> {
         children: [
           Expanded(child: _manual ? _form(l) : _list(l)),
           if (!_manual && _plate.isNotEmpty)
-            _PlatePanel(
+            PlatePanel(
               items: _plate.values.toList(),
               today: !_yesterday,
               onRemove: (f) => setState(() => _plate.remove(f.id)),
@@ -397,7 +405,7 @@ class _MealLogSheetState extends ConsumerState<_MealLogSheet> {
                 );
         }
         final f = foods[i - head.length];
-        return _FoodRow(
+        return FoodRow(
           key: ValueKey(f.id),
           name: f.nameFor(code),
           food: f,
@@ -491,8 +499,9 @@ class _NoMatch extends StatelessWidget {
   }
 }
 
-class _FoodRow extends StatelessWidget {
-  const _FoodRow({
+/// Satu makanan dengan hidangan, kalori dan butang tambah atau kurang.
+class FoodRow extends StatelessWidget {
+  const FoodRow({
     super.key,
     required this.name,
     required this.food,
@@ -575,8 +584,9 @@ class _FoodRow extends StatelessWidget {
 }
 
 /// Pinggan yang sedang disusun: isi, jumlah, baki hari ini dan butang rekod.
-class _PlatePanel extends ConsumerWidget {
-  const _PlatePanel({
+class PlatePanel extends ConsumerWidget {
+  const PlatePanel({
+    super.key,
     required this.items,
     required this.today,
     required this.onRemove,

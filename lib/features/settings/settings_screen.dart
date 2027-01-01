@@ -180,6 +180,14 @@ class SettingsScreen extends ConsumerWidget {
                   label: l.t(labelKey),
                   onTap: () => context.push(route),
                 ),
+              MenuRow(
+                icon: Icons.article_outlined,
+                label: l.t('licencesLabel'),
+                onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: 'MakanMana',
+                    applicationVersion: kAppVersionLabel),
+              ),
               // Padam Akaun — hantar permintaan (deletion_requests).
               MenuRow(
                 icon: Icons.delete_outline,

@@ -2,7 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show appFlavor;
+import 'package:flutter/services.dart' show appFlavor, rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -30,6 +30,10 @@ Future<void> main() async {
   if (!kDebugMode) {
     ErrorWidget.builder = releaseErrorWidgetBuilder;
   }
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(const ['Food photo reader'],
+        await rootBundle.loadString('assets/food_eye/LICENSE.txt'));
+  });
 
   // ISOLATION GATE — the QA flavour never reaches the production path below.
   //

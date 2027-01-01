@@ -8,7 +8,6 @@ import 'package:makan_mana/features/coach/meal_habits.dart';
 import 'package:makan_mana/features/fit/energy_trend.dart';
 import 'package:makan_mana/features/fit/fit_models.dart';
 import 'package:makan_mana/features/fit/fit_service.dart';
-import 'package:makan_mana/features/pro/calorie_scan_result.dart';
 import 'package:makan_mana/features/pro/food_coach.dart';
 import 'package:makan_mana/features/pro/meal_plan_service.dart';
 import 'package:makan_mana/models/place_summary.dart';
@@ -444,41 +443,6 @@ void main() {
       expect(
           keys(week(900, days: 3), 1900).where((k) => k.startsWith('cfKcal')),
           isEmpty);
-    });
-  });
-
-  group('Imbasan boleh dibetulkan', () {
-    final scan = CalorieScanResult.fromApi({
-      'scanId': 's1',
-      'totalCalories': 900,
-      'foods': [
-        {'name': 'Nasi', 'calories': 300},
-        {'name': 'Ayam', 'calories': 400},
-        {'name': 'Kari', 'calories': 200},
-      ],
-      'proteinG': 45,
-    }, scanId: 's1');
-
-    test('separuh bahagian', () {
-      expect(scan.items, hasLength(3));
-      final half = scan.adjusted(portion: 0.5);
-      expect(half.calories, 450);
-      expect(half.mealName, scan.mealName);
-    });
-
-    test('makanan yang salah dibuang', () {
-      final r = scan.adjusted(removed: {1});
-      expect(r.calories, 500);
-      expect(r.mealName, 'Nasi + Kari');
-      expect(r.calorieSource, EstimateSource.user);
-      expect(scan.adjusted(removed: {0, 1, 2}).hasFood, isFalse);
-      expect(identical(scan.adjusted(), scan), isTrue);
-    });
-
-    test('waktu makan ikut pilihan, bukan sentiasa tengah hari', () {
-      final d = ScanEditDraft.fromResult(scan);
-      expect(d.toSavePayload(mealTime: 'dinner')['mealTime'], 'dinner');
-      expect(d.toSavePayload(mealTime: 'tea')['mealTime'], 'snack');
     });
   });
 }

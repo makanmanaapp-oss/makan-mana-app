@@ -40,7 +40,7 @@ Dijangka:
 | `*-prod` | `com.makanmana.apps` | `MakanMana` | `prod` |
 | `*-qa` | `com.makanmana.apps.qa` | `MakanMana QA` | `qa` |
 
-Kesemuanya `IPHONEOS_DEPLOYMENT_TARGET = 15.0`.
+Kesemuanya `IPHONEOS_DEPLOYMENT_TARGET = 16.0`.
 
 Semak juga konfigurasi asal — ia mesti kekal produksi:
 

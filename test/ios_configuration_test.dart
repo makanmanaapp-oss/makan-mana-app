@@ -336,13 +336,13 @@ void main() {
   });
 
   group('WAVE 3B: sasaran penempatan konsisten', () {
-    test('pbxproj dan Podfile kedua-duanya iOS 15.0', () {
+    test('pbxproj dan Podfile kedua-duanya iOS 16.0', () {
       final pbxproj = read('ios/Runner.xcodeproj/project.pbxproj');
-      expect(pbxproj.contains('IPHONEOS_DEPLOYMENT_TARGET = 13.0'), isFalse);
-      expect(pbxproj, contains('IPHONEOS_DEPLOYMENT_TARGET = 15.0'));
+      expect(pbxproj.contains('IPHONEOS_DEPLOYMENT_TARGET = 15.0'), isFalse);
+      expect(pbxproj, contains('IPHONEOS_DEPLOYMENT_TARGET = 16.0'));
       final podfile = read('ios/Podfile');
       expect(
-        RegExp(r"^platform :ios, '15\.0'", multiLine: true).hasMatch(podfile),
+        RegExp(r"^platform :ios, '16\.0'", multiLine: true).hasMatch(podfile),
         isTrue,
         reason:
             'platform dikomen atau tidak sepadan projek → pod install gagal',

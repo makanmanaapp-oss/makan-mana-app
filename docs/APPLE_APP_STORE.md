@@ -1,6 +1,6 @@
 # MakanMana di App Store: langkah, teks dan jawapan
 
-Untuk versi **0.4.1 (114)**, app App Store Connect `6817102237`, bundle `com.makanmana.apps`. Kod sudah siap dan
+Untuk versi **0.5.0 (115)**, iPhone atau iPad dengan **iOS 16 ke atas**, app App Store Connect `6817102237`, bundle `com.makanmana.apps`. Kod sudah siap dan
 disemak pada Mac oleh `ios-compile-check.yml` (binaan iOS dan semua ujian). Baki kerja memerlukan akaun Apple,
 Firebase dan Codemagic pemilik. **Jangan letak kunci, kata laluan atau fail `.p8` dalam repo atau chat.**
 
@@ -36,9 +36,9 @@ Firebase dan Codemagic pemilik. **Jangan letak kunci, kata laluan atau fail `.p8
    - Tab *Environment variables* (tandakan Secret): `IOS_FIREBASE_PLIST_BASE64` dalam kumpulan
      `makanmana_ios_production`, dan `OWN_DATA_PROD_JSON_BASE64` dalam kumpulan `makanmana_own_data`.
 8. **Binaan.** Start new build → branch di atas → *Makan Mana first iOS archive (manual)*:
-   - `ios_version`: mesti lebih tinggi daripada versi terakhir yang diluluskan di App Store. Kekalkan 0.4.1 jika belum
+   - `ios_version`: mesti lebih tinggi daripada versi terakhir yang diluluskan di App Store. Kekalkan 0.5.0 jika belum
      pernah ada versi yang lebih tinggi.
-   - `ios_build_number`: 114, naikkan satu setiap kali.
+   - `ios_build_number`: 115, naikkan satu setiap kali.
    - `upload_to_testflight`: true. Ia masuk terus ke App Store Connect; tiada fail perlu dimuat turun.
 9. **Uji di TestFlight** pada iPhone sebenar: log masuk Apple dan Google, peta dan lokasi, notifikasi, kamera, beli dan
    pulihkan langganan, padam akaun. Langganan TestFlight ialah Sandbox, dan pelayan menolaknya sehingga langkah 10.
@@ -155,7 +155,7 @@ Jika hasilnya lebih rendah daripada 13+, pilih 13+: terma kami menetapkan umur m
 >
 > Account deletion: Settings > Legal & Support > Delete Account. Saved places, reviews and similar records are removed at once; the rest of the account is deleted by our team. Sign in with Apple is revoked in the same step.
 >
-> Artificial intelligence: the photo calorie scan (Pro) sends only the photo to Google's Gemini service, after the user agrees in a dialog.
+> Photo calorie scan (Pro): the dish is recognised by a model inside the app. The photo never leaves the device and no outside service is used.
 >
 > Health: calorie and training figures are estimates, not medical advice. Sources are listed in the app: Fit > Today > "How it is worked out".
 

@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,8 +14,6 @@ import 'package:makan_mana/features/fit/energy_card.dart';
 import 'package:makan_mana/features/fit/fit_models.dart';
 import 'package:makan_mana/features/paywall/coupon_screen.dart';
 import 'package:makan_mana/features/paywall/paywall_screen.dart';
-import 'package:makan_mana/features/pro/calorie_scan_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// Peraturan App Store yang mudah dilanggar semula tanpa disedari.
 void main() {
@@ -146,42 +143,6 @@ void main() {
             reason: '$language $key: $value');
       });
     }
-  });
-
-  testWidgets('gambar tidak dihantar kepada AI tanpa izin', (t) async {
-    SharedPreferences.setMockInitialValues({});
-    final asked = <String>[];
-    const channel = MethodChannel('plugins.flutter.io/image_picker');
-    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (c) {
-      asked.add(c.method);
-      return null;
-    });
-    addTearDown(() => t.binding.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, null));
-    await tall(t);
-    await t.pumpWidget(app(const CalorieScanScreen()));
-    await t.pumpAndSettle();
-    final ms = AppLocalizations(const Locale('ms'));
-
-    await t.tap(find.text(ms.t('gallery')));
-    await t.pumpAndSettle();
-    expect(find.text(ms.t('scanConsentTitle')), findsOneWidget);
-    expect(find.textContaining('Gemini'), findsOneWidget);
-    await t.tap(find.text(ms.t('cancelAction')));
-    await t.pumpAndSettle();
-    expect(asked, isEmpty);
-
-    await t.tap(find.text(ms.t('gallery')));
-    await t.pumpAndSettle();
-    await t.tap(find.text(ms.t('scanConsentAgree')));
-    await t.pumpAndSettle();
-    expect(asked, ['pickImage']);
-
-    // Sekali sahaja bagi setiap akaun.
-    await t.tap(find.text(ms.t('gallery')));
-    await t.pumpAndSettle();
-    expect(find.text(ms.t('scanConsentTitle')), findsNothing);
-    expect(asked, hasLength(2));
   });
 
   testWidgets('cara kiraan kalori menunjukkan sumbernya', (t) async {

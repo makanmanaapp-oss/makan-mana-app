@@ -12,7 +12,8 @@
 # DENGAN TEPAT konfigurasi projek atau `pod install` gagal;
 # test/ios_configuration_test.dart menguatkuasakannya pada setiap larian ujian.
 
-# WAVE 3B: DINYAHKOMEN dan DINAIKKAN kepada 15.0.
+# WAVE 3B: DINYAHKOMEN. 15.0 untuk Firebase, kemudian 16.0 kerana
+# flutter_onnxruntime (pembaca gambar makanan) memerlukan iOS 16.
 #
 # 11 pemalam Firebase/Cloud yang TERKUNCI dalam pubspec.lock mengisytiharkan
 # `ios.deployment_target = '15.0'` (firebase_core, firebase_auth,
@@ -20,8 +21,8 @@
 # firebase_app_check, firebase_analytics, cloud_functions dan lain-lain).
 # Dengan baris ini dikomen, CocoaPods menggunakan lalainya sendiri dan
 # `pod install` gagal dengan konflik platform. Projek itu sendiri kini juga
-# IPHONEOS_DEPLOYMENT_TARGET = 15.0, jadi ketiga-tiganya konsisten.
-platform :ios, '15.0'
+# IPHONEOS_DEPLOYMENT_TARGET = 16.0, jadi ketiga-tiganya konsisten.
+platform :ios, '16.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'

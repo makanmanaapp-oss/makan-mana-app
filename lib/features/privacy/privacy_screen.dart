@@ -102,10 +102,8 @@ class PrivacyScreen extends StatelessWidget {
           'langganan. Kami tidak menyimpan maklumat kad anda.\n'
           '• Firebase/Google: infrastruktur, analitik dan log ranap '
           '(crashlytics).\n'
-          '• Vertex AI (Google): imbasan kalori gambar — gambar dihantar '
-          'untuk analisis apabila anda guna ciri Calorie Scan sahaja, '
-          'selepas anda bersetuju. Nama, email dan akaun anda tidak '
-          'dihantar bersama.'
+          '• Imbasan kalori gambar: dibuat dalam telefon anda sendiri. '
+          'Gambar makanan itu tidak dihantar atau disimpan oleh sesiapa.'
     ),
     (
       '7. Pemadaman akaun & data',

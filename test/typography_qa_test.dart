@@ -353,7 +353,9 @@ void main() {
     //   soalan: +3.
     // App Store: +9 langganan, izin AI dan sumber kiraan; -1 kunci tidak terpakai.
     // Threads dan kupon pada pelayan sendiri, termasuk skrin pentadbir: +42.
-    expect(msKeys, hasLength(3226));
+    // Imbasan makanan dalam telefon: +5 (termasuk lesen), dan -25 kunci
+    //   imbasan lama.
+    expect(msKeys, hasLength(3206));
     final placeholder = RegExp(r'\{[^}]+\}');
     final msValues = AppLocalizations.valuesForTesting(const Locale('ms'));
     for (final language in ['en', 'zh', 'ta']) {

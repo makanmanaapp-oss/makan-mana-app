@@ -110,7 +110,7 @@ workflows:
       ios_version:
         description: Version shown in the App Store. Must be higher than the last released one.
         type: string
-        default: "0.4.1"
+        default: "0.5.0"
       upload_to_testflight:
         description: Upload the signed IPA to App Store Connect/TestFlight after validation
         type: boolean

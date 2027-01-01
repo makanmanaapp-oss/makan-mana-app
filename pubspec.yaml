@@ -1,7 +1,7 @@
 name: makan_mana
 description: MakanMana - AI food recommendation app untuk Malaysia.
 publish_to: "none"
-version: 0.4.1+114
+version: 0.5.0+115
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -40,9 +40,13 @@ dependencies:
   crypto: ^3.0.6
   maplibre_gl: 0.27.1
   http: 1.6.0
+  flutter_onnxruntime: 1.10.0
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  # Ujian pembaca gambar makanan pada telefon sebenar atau simulator.
+  integration_test:
     sdk: flutter
   flutter_lints: any
   # Diperlukan oleh test/explore_fetch_failure_latch_test.dart untuk memajukan
@@ -67,6 +71,8 @@ flutter:
     - assets/images/home_food_carousel/
     # Gambar hiasan ikut jenis kedai (lib/core/utils/shop_picture.dart).
     - assets/images/shop_types/
+    # Model dan indeks pembaca gambar makanan (lib/features/pro/food_eye/).
+    - assets/food_eye/
   # Tipografi rasmi MakanMana: Inter (statik 400/500/600/700, aset tempatan
   # rasmi rsms/inter v4.1 — TIADA muat turun runtime). CJK/Tamil fallback ke
   # font sistem Android (Noto Sans SC / Noto Sans Tamil) secara automatik.

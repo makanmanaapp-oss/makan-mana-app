@@ -126,6 +126,12 @@ Untuk kemas kini 0.4.1 (114):
 >
 > EN: New: Halal status on places, together with who says so. Filter for halal places on the map and tell us what you know. More places now have an address and opening hours. Help complete places around you in a few taps. Getting started is quicker too: just three questions.
 
+Untuk kemas kini 0.5.0 (115):
+
+> BM: Baharu: Imbas makanan dalam telefon. Ambil gambar, tanda apa yang anda makan, dan kalorinya terus dikira. Gambar tidak keluar daripada telefon dan internet tidak diperlukan. Threads juga dibina semula: ikut kawan, kongsi gambar, suka, balas dan undi.
+>
+> EN: New: Food scan on your phone. Take a photo, tap what you ate, and the calories are counted. The photo never leaves your phone and no internet is needed. Threads is rebuilt too: follow friends, share photos, like, reply and vote.
+
 ## Gambar
 
 Dilukis daripada skrin sebenar aplikasi 0.4.0 dengan kedai sebenar di sekitar Shah Alam (tidak disimpan dalam repo
