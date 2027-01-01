@@ -12,7 +12,7 @@ Food photo reader / Pembaca gambar makanan
    - SEA-VL crowdsourcing (CC BY-SA 4.0):
      https://huggingface.co/datasets/SEACrowd/sea-vl_crowdsourcing
    Every photo, its address and its licence is listed in
-   https://github.com/makanmanaapp-oss/makan-mana-app/blob/main/docs/FOOD_EYE_SOURCES.csv
+   https://github.com/makanmanaapp-oss/makan-mana-app/blob/58b941acc3497176f5855923db87b547b5c848c2/docs/FOOD_EYE_SOURCES.csv
    The reference numbers (index_v1.bin, index_v1.json) may be reused under
    CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
 
